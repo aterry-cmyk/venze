@@ -15,10 +15,11 @@ export default async function CrewPage({ params }: { params: Promise<{ id: strin
   const supabase = await db();
   const { data: c } = must(await supabase.from("crews").select("*").eq("id", id).maybeSingle(), "crews");
   if (!c) notFound();
-  const [members, rec, req] = await Promise.all([
+  const [members, rec, req, titles] = await Promise.all([
     supabase.from("crew_members").select("user_id,role,profiles(display_name,handle)").eq("crew_id", id).limit(30),
     crewRecord(supabase, id),
     supabase.from("crew_requests").select("crew_id").eq("crew_id", id).eq("user_id", me.id).maybeSingle(),
+    supabase.from("tournaments").select("id,name,official").eq("winner_crew", id).eq("status", "finished").order("official", { ascending: false }).limit(12),
   ]);
   const isMine = me.crew?.id === id;
   return (
@@ -28,6 +29,11 @@ export default async function CrewPage({ params }: { params: Promise<{ id: strin
         <Crest tag={c.tag} size={64} />
         <div className="grow"><div className="h fs30">{c.name}</div><div className="t13 mut">{c.area ?? ""} · {rec.w}W {rec.d}D {rec.l}L</div></div>
       </div>
+      {(titles.data ?? []).length > 0 && (
+        <div className="row g8 mt12" style={{ flexWrap: "wrap" }}>
+          {titles.data!.map((t) => <Link key={t.id} href={`/championships/${t.id}`} className="title-chip">🏆 {t.name}{t.official ? " · Official" : ""}</Link>)}
+        </div>
+      )}
       <div className="stack mt12">
         {isMine ? <Link href="/crew" className="btn sec">This is your crew</Link> :
           me.crew?.role === "captain" && c.youth === me.crew.youth ? <Link href={`/games/new?away=${id}`} className="btn pri">Challenge {c.name}</Link> :

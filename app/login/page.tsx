@@ -3,21 +3,27 @@ import { AuthShell } from "@/components/AuthShell";
 import { BT } from "@/components/ui";
 import { Form, Submit } from "@/components/Form";
 import { sendLink, signIn } from "@/app/actions/auth";
+import { safeNext } from "@/lib/safe-next";
 
-export default async function Login({ searchParams }: { searchParams: Promise<{ expired?: string; link?: string }> }) {
+export default async function Login({ searchParams }: { searchParams: Promise<{ expired?: string; link?: string; next?: string }> }) {
   const q = await searchParams;
+  const next = safeNext(q.next, "");
+  const keep = next ? <input type="hidden" name="next" value={next} /> : null;
   return (
     <AuthShell>
       <BT size={44}>SIGN IN</BT>
       {q.expired && <p className="err mt12">That link has expired or was already used.</p>}
+      {next.startsWith("/e/") && <p className="mut t14 mt8">Sign in to check in at the event.</p>}
       {q.link ? (
         <Form action={sendLink} className="stack mt16">
+          {keep}
           <div className="field"><label htmlFor="email">Email</label><input className="input" id="email" name="email" type="email" autoComplete="email" required /></div>
           <Submit pending="Sending…">Email me a link</Submit>
           <Link href="/login" className="center mut t14">Use my password</Link>
         </Form>
       ) : (
         <Form action={signIn} className="stack mt16">
+          {keep}
           <div className="field"><label htmlFor="email">Email</label><input className="input" id="email" name="email" type="email" autoComplete="email" required /></div>
           <div className="field"><label htmlFor="password">Password</label><input className="input" id="password" name="password" type="password" autoComplete="current-password" required /></div>
           <Submit pending="Signing in…">Sign in</Submit>

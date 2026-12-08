@@ -9,13 +9,18 @@ import { enterTournament, startTournament } from "@/app/actions/compete";
 import { modeName } from "@/lib/tiers";
 import { Screen } from "@/components/motion/Screen";
 import { must } from "@/lib/must";
+import { EventView } from "./event";
 
-export default async function Championship({ params }: { params: Promise<{ id: string }> }) {
+export default async function Championship({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ crew?: string }> }) {
   const { id } = await params;
   const me = await requireMe();
   const supabase = await db();
   const { data: t } = must(await supabase.from("tournaments").select("*, courts(name), winner:crews!tournaments_winner_crew_fkey(name,tag)").eq("id", id).maybeSingle(), "tournaments");
   if (!t) notFound();
+  if (t.official && t.slug) {
+    const { crew } = await searchParams;
+    return <Screen><Top title="EVENT" back="/championships" /><EventView t={t} me={me} supabase={supabase} staffCrewTag={crew?.replace(/[^a-z0-9]/gi, "").slice(0, 4)} /></Screen>;
+  }
   const [entries, games] = await Promise.all([
     supabase.from("tournament_entries").select("crew_id,crews(name,tag)").eq("tournament_id", id),
     supabase.from("games").select("id,round,slot,status,home_score,away_score,tiebreak,home:crews!games_home_crew_fkey(name,tag),away:crews!games_away_crew_fkey(name,tag)").eq("tournament_id", id).order("round").order("slot"),

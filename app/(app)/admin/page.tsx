@@ -5,6 +5,9 @@ import { db } from "@/lib/supabase/server";
 import { Empty, Top } from "@/components/ui";
 import { Form, Submit } from "@/components/Form";
 import { staffAction } from "@/app/actions/compete";
+import { createEvent } from "@/app/actions/events";
+import { CourtPicker } from "@/components/CourtPicker";
+import { TzField, WhenFields } from "@/components/LocalTime";
 import { Screen } from "@/components/motion/Screen";
 
 export default async function Admin({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
@@ -12,14 +15,47 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   if (!me.staff) redirect("/me");
   const supabase = await db();
   const q = (await searchParams).q?.toLowerCase().replace(/[^a-z0-9_.]/g, "");
-  const [disputes, reports, player] = await Promise.all([
+  const [disputes, reports, player, events, courts] = await Promise.all([
     supabase.from("disputes").select("id,reason,game_id,games(id,home_score,away_score,mode,tournament_id,score_reports(role,home_score,away_score))").is("resolved_at", null).order("created_at").limit(30),
     supabase.from("reports").select("id,reason,post_id,user_id,created_at").is("handled_at", null).order("created_at").limit(50),
     q ? supabase.from("profiles").select("id,handle,display_name,player_stats(level,verified,platinum)").eq("handle", q).maybeSingle() : Promise.resolve({ data: null }),
+    supabase.from("tournaments").select("id,name,status,kickoff_at,prize_paid_at,tournament_entries(count)").eq("official", true).order("kickoff_at", { ascending: false }).limit(20),
+    supabase.from("courts").select("id,name").order("created_at", { ascending: false }).limit(60),
   ]);
   return (
     <Screen>
       <Top title="STAFF" back="/me" />
+      <div className="sec">Official events</div>
+      {(events.data ?? []).length > 0 && (
+        <div className="card list">{events.data!.map((t) => (
+          <Link key={t.id} href={`/championships/${t.id}`} className="li">
+            <div className="grow"><div className="b t15 ell">{t.name}</div><div className="t12 mut">{t.tournament_entries?.[0]?.count ?? 0}/8 crews · {t.status}{t.status === "finished" ? (t.prize_paid_at ? " · prize paid" : " · prize not paid") : ""}</div></div>
+          </Link>
+        ))}</div>
+      )}
+      <details className="card pad mt12">
+        <summary className="b t15">Create an official event</summary>
+        <Form action={createEvent} className="stack mt12">
+          <p className="t13 mut">8 crews, two groups of four, top two to the semi-finals, then a final. Free entry; you fund the prize.</p>
+          <div className="field"><label htmlFor="ev-name">Name</label><input className="input" id="ev-name" name="name" minLength={3} maxLength={50} placeholder="Venze Launch Cup · Miami" required /></div>
+          <div className="field"><label htmlFor="ev-slug">Public link</label><input className="input" id="ev-slug" name="slug" pattern="[a-z0-9-]{3,40}" placeholder="launch-cup-miami" required /><small className="t12 mut">venze-app.vercel.app/e/&lt;this&gt; · lowercase letters, numbers, dashes</small></div>
+          <div className="grid2">
+            <div className="field"><label htmlFor="ev-format">Format</label><select className="input" id="ev-format" name="format" defaultValue="5v5">{["3v3", "5v5", "7v7"].map((f) => <option key={f}>{f}</option>)}</select></div>
+            <div className="field"><label htmlFor="ev-age">Minimum age</label><input className="input" id="ev-age" name="min_age" type="number" min={16} max={30} defaultValue={18} required /></div>
+          </div>
+          <CourtPicker fallback={courts.data ?? []} />
+          <TzField />
+          <WhenFields dateLabel="Event day" timeLabel="First kick-off" ahead={60 * 24 * 14} />
+          <div className="field"><label htmlFor="ev-close">Registration closes</label><select className="input" id="ev-close" name="close_hours" defaultValue="24">
+            <option value="2">2 hours before</option><option value="24">1 day before</option><option value="72">3 days before</option><option value="168">1 week before</option>
+          </select></div>
+          <div className="field"><label htmlFor="ev-prize">Prize</label><input className="input" id="ev-prize" name="prize" maxLength={80} defaultValue="$500 + trophy" /></div>
+          <div className="field"><label htmlFor="ev-desc">About</label><textarea className="input" id="ev-desc" name="description" maxLength={600} rows={3} placeholder="Eight crews. One night. Groups, semis, final." /></div>
+          <div className="field"><label htmlFor="ev-venue">At the venue</label><input className="input" id="ev-venue" name="venue_note" maxLength={120} placeholder="Gate on 5th St · bring flats · arrive 30 min early" /></div>
+          <label className="row g8 t14"><input type="checkbox" name="invite_only" className="check" /> Invite only (staff register the crews, e.g. the Final Four)</label>
+          <Submit pending="Creating…">Create event</Submit>
+        </Form>
+      </details>
       <div className="sec">Disputed games</div>
       {(disputes.data ?? []).length === 0 ? <Empty>No open disputes.</Empty> : disputes.data!.map((d) => (
         <div key={d.id} className="card pad mt8">

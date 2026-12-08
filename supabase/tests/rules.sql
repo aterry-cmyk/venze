@@ -271,11 +271,93 @@ select public.accept_platinum();
 select t.eq(public.my_level(), 1000, 'Platinum unlocks every mode');
 select t.as_user(8), t.fails($$select public.accept_platinum()$$, 'don''t have an invitation', 'no invite, no Platinum');
 
+
+-- ── official event: 8 crews, groups → semis → final ──
+reset role;
+insert into auth.users (id, email) select t.uid(n), 'p' || n || '@test.local' from generate_series(31, 71) n;
+set role authenticated;
+select t.as_user(n), public.complete_onboarding('ev' || n, 'Event ' || n, 'MF', 'right', 'Riverside', date '1995-01-01') from generate_series(31, 70) n;
+select t.as_user(71), public.complete_onboarding('ev71', 'Seventeen', 'MF', 'right', 'Riverside', (current_date - interval '17 years')::date);
+select t.as_user(31 + 5 * k), public.create_crew('Event Crew ' || k, 'E' || k, 'Riverside', true) from generate_series(0, 7) k;
+select t.as_user(n), public.request_crew((select id from public.crews where tag = 'E' || ((n - 31) / 5))) from generate_series(31, 70) n where (n - 31) % 5 <> 0;
+select t.as_user(31 + 5 * ((n - 31) / 5)), public.answer_crew_request((select id from public.crews where tag = 'E' || ((n - 31) / 5)), t.uid(n), true)
+  from generate_series(31, 70) n where (n - 31) % 5 <> 0;
+select t.as_user(71), public.request_crew((select id from public.crews where tag = 'E7'));
+select t.as_user(66), public.answer_crew_request((select id from public.crews where tag = 'E7'), t.uid(71), true);
+
+select t.as_user(31), t.fails($$select public.staff_create_event('Launch Cup', 'launch-cup', '5v5', (select id from public.courts limit 1), now() + interval '1 day', null, '$500 + trophy', 'x', 'x')$$, 'Only Venze staff', 'only staff create official events');
+select t.as_user(20);
+create temp table ev as select public.staff_create_event('Launch Cup', 'launch-cup', '5v5', (select id from public.courts limit 1), now() + interval '3 days', null, '$500 + trophy', 'Four Saturdays. One trophy.', 'Pitch 2 and 3') id;
+grant select on ev to authenticated;
+select t.eq((select roster_min from public.tournaments where id = (select id from ev)), 5, '5v5 event: roster 5–10');
+
+reset role;
+create or replace function t.roster(k int) returns uuid[] language sql as $$ select array_agg(t.uid(n)) from generate_series(31 + 5 * k, 35 + 5 * k) n $$;
+grant execute on function t.roster to authenticated;
+set role authenticated;
+select t.as_user(32), t.fails($$select public.register_crew((select id from ev), t.roster(0))$$, 'captain registers', 'only the captain registers');
+select t.as_user(31), t.fails($$select public.register_crew((select id from ev), (t.roster(0))[1:4])$$, '5 to 10 players', 'roster needs 5+');
+select t.fails($$select public.register_crew((select id from ev), (t.roster(0))[1:4] || t.uid(36))$$, 'in the crew', 'roster only from your crew');
+select t.as_user(66), t.fails($$select public.register_crew((select id from ev), (t.roster(7))[1:4] || t.uid(71))$$, 'under 18', 'under-18 refused for an 18+ event');
+select t.as_user(31 + 5 * k), public.register_crew((select id from ev), t.roster(k)) from generate_series(0, 7) k;
+select t.eq((select count(*)::int from public.tournament_entries where tournament_id = (select id from ev)), 8, '8 crews registered');
+select t.as_user(20), t.fails($$select public.start_event((select id from ev))$$, 'signed waivers', 'no start without waivers');
+select t.as_user(n), public.accept_waiver((select id from ev)) from generate_series(31, 70) n;
+select t.as_user(36), t.fails($$select public.start_event((select id from ev))$$, 'organiser', 'players can''t start the event');
+reset role; update public.tournaments set kickoff_at = now() where id = (select id from ev); set role authenticated;
+select t.as_user(20), public.start_event((select id from ev));
+select t.eq((select count(*)::int from public.games where tournament_id = (select id from ev)), 15, '12 group games + 2 semis + final');
+select t.eq((select count(*)::int from public.games where tournament_id = (select id from ev) and stage = 'group' and group_name = 'A'), 6, 'group A plays 6 games');
+select t.eq((select count(*)::int from public.game_players gp join public.games g on g.id = gp.game_id where g.tournament_id = (select id from ev) and g.stage = 'group'), 120, 'rosters seated into group games');
+select t.as_user(31), t.fails($$select public.join_crew_side((select id from public.games where tournament_id = (select id from ev) and stage = 'group' limit 1))$$, 'event game', 'no joining event games by hand');
+
+-- QR check-in at the venue
+select t.as_user(31), t.fails($$select public.event_code((select id from ev))$$, 'organiser', 'players can''t read the check-in code');
+select t.fails($$select public.event_check_in('launch-cup', 'WRONG1')$$, 'isn''t right', 'wrong code refused');
+reset role; create temp table code as select checkin_code c from public.tournament_private where tournament_id = (select id from ev); grant select on code to authenticated; set role authenticated;
+select t.as_user(n), public.event_check_in('launch-cup', (select c from code)) from generate_series(31, 70) n;
+select t.eq((select count(*)::int from public.game_players gp join public.games g on g.id = gp.game_id where g.tournament_id = (select id from ev) and gp.checked_in_at is null), 0, 'QR check-in covers all your games');
+
+-- play the groups: home wins 2-0, except one draw
+reset role; update public.games set starts_at = now() - interval '15 min' where tournament_id = (select id from ev); set role authenticated;
+reset role;
+create or replace function t.cap(g uuid, s text) returns int language sql as $$
+  select right(user_id::text, 12)::int from public.game_players where game_id = g and side = s and captain $$;
+create or replace function t.play(g uuid, h int, a int, tb text default null) returns void language plpgsql as $$
+begin
+  perform t.as_user(t.cap(g, 'home')); perform public.report_score(g, h, a, tb);
+  perform t.as_user(t.cap(g, 'away')); perform public.report_score(g, h, a, tb);
+end $$;
+grant execute on function t.cap to authenticated; grant execute on function t.play to authenticated;
+set role authenticated;
+select t.play(id, 1, 1) from public.games where tournament_id = (select id from ev) and stage = 'group' and slot = 1;
+select t.eq((select status from public.games where tournament_id = (select id from ev) and stage = 'group' and slot = 1), 'confirmed', 'group games can end level');
+select t.play(id, 2, 0) from public.games where tournament_id = (select id from ev) and stage = 'group' and slot <> 1 order by slot;
+select t.eq((select count(*)::int from public.games where tournament_id = (select id from ev) and stage = 'semi' and home_crew is not null and away_crew is not null), 2, 'semis filled when the groups finish');
+select t.eq((select home_crew from public.games where tournament_id = (select id from ev) and stage = 'semi' and slot = 1),
+            (select crew_id from public.event_standings((select id from ev)) where group_name = 'A' limit 1), 'A1 plays in semi 1');
+select t.eq((select away_crew from public.games where tournament_id = (select id from ev) and stage = 'semi' and slot = 1),
+            (select crew_id from public.event_standings((select id from ev)) where group_name = 'B' offset 1 limit 1), 'semi 1 is A1 v B2');
+select t.eq((select count(*)::int from public.game_players gp join public.games g on g.id = gp.game_id where g.tournament_id = (select id from ev) and g.stage = 'semi' and gp.checked_in_at is not null), 20, 'semi players already checked in');
+select t.play(id, 3, 1) from public.games where tournament_id = (select id from ev) and stage = 'semi' order by slot;
+select t.as_user(t.cap((select id from public.games where tournament_id = (select id from ev) and stage = 'final'), 'home')),
+  t.fails($$select public.report_score((select id from public.games where tournament_id = (select id from ev) and stage = 'final'), 2, 2)$$, 'penalties', 'the final needs a winner');
+select t.play(id, 2, 2, 'away') from public.games where tournament_id = (select id from ev) and stage = 'final';
+select t.eq((select status from public.tournaments where id = (select id from ev)), 'finished', 'event finished');
+select t.eq((select winner_crew from public.tournaments where id = (select id from ev)),
+            (select away_crew from public.games where tournament_id = (select id from ev) and stage = 'final'), 'won on penalties');
+select t.as_user(31), t.fails($$select public.staff_mark_prize_paid((select id from ev))$$, 'Staff only', 'only staff mark the prize paid');
+select t.as_user(20), public.staff_mark_prize_paid((select id from ev));
+select t.fails($$select public.staff_mark_prize_paid((select id from ev))$$, 'once', 'prize paid only once');
+
 -- ── signed-out visitors see nothing ──
 reset role; set role anon;
 select set_config('request.jwt.claim.sub', '', false);
 select t.eq((select count(*)::int from public.profiles), 0, 'signed out: no profiles');
 select t.eq((select count(*)::int from public.posts), 0, 'signed out: no posts');
 select t.fails($$select public.create_game('3v3', true, null, now(), 60, 0, 100)$$, 'permission denied', 'signed out: no actions');
+select t.eq((select jsonb_array_length(public.public_event('launch-cup')->'crews')), 8, 'signed out: the public event page works');
+select t.eq((select public.public_event('launch-cup')::text like '%Event 3%'), false, 'public page shows crews, never player names');
+select t.fails($$select public.event_code((select id from public.tournaments where slug = 'launch-cup'))$$, 'permission denied', 'signed out: no check-in code');
 reset role;
 \echo 'ALL RULES TESTS PASSED'

@@ -11,13 +11,14 @@ import { RedeemButton } from "@/components/Redeem";
 import { MODES, effectiveLevel, modeName, progress, sideSize, unlockLabel } from "@/lib/tiers";
 import { myGames, openGames } from "@/lib/games";
 import { must } from "@/lib/must";
+import { liveCutoff } from "@/lib/events";
 import { cookies } from "next/headers";
 
 
 export default async function Play() {
   const me = await requireMe();
   const supabase = await db();
-  const [mine, open, bank, unread, results, clips, goals, levelGoal] = await Promise.all([
+  const [mine, open, bank, unread, results, clips, goals, levelGoal, event] = await Promise.all([
     myGames(supabase, me.id),
     openGames(supabase, 8),
     supabase.from("participation_bank").select("game_id", { count: "exact", head: true }).eq("user_id", me.id).is("redeemed_at", null),
@@ -27,8 +28,10 @@ export default async function Play() {
     supabase.from("posts").select("id", { count: "exact", head: true }).eq("user_id", me.id),
     supabase.from("goal_submissions").select("id", { count: "exact", head: true }).eq("user_id", me.id),
     supabase.from("goals").select("id,title").eq("level_up", true).eq("active", true).order("sort").limit(1).maybeSingle(),
+    supabase.from("tournaments").select("id,name,prize,status,kickoff_at,size,tournament_entries(count)").eq("official", true).in("status", ["registration", "bracket"])
+      .gt("kickoff_at", liveCutoff()).order("kickoff_at").limit(1).maybeSingle(),
   ]);
-  must(results, "recent results"); must(levelGoal, "level goal");
+  must(results, "recent results"); must(levelGoal, "level goal"); must(event, "events");
   const lvl = effectiveLevel(me.stats.level, me.stats.platinum);
   const next = mine.find((g) => ["scheduled", "awaiting", "disputed"].includes(g.status));
   const banked = bank.count ?? 0;
@@ -39,6 +42,10 @@ export default async function Play() {
   if (next) slides.push({ key: "next", href: `/games/${next.id}`, kicker: next.status === "scheduled" ? "Your next game" : "Result pending",
     title: `${next.home?.name ?? "Home"} vs ${next.away?.name ?? "Away"}`, sub: `${modeName(next.mode)} · ${next.courts?.name ?? ""}`,
     plate: "stadium", prop: "ball", ghost: "MATCHDAY", countdown: next.status === "scheduled" ? next.starts_at : undefined, cta: next.status === "scheduled" ? "Check in" : "Confirm", live: true });
+  const ev = event.data;
+  if (ev?.kickoff_at) slides.push({ key: "event", href: `/championships/${ev.id}`, kicker: ev.status === "bracket" ? "Official event · live" : "Official Venze event",
+    title: ev.name, sub: `${ev.prize ?? "Free entry"} · ${ev.tournament_entries?.[0]?.count ?? 0}/${ev.size} crews in`, plate: "stadium", prop: "trophy", ghost: "CUP",
+    countdown: ev.status === "registration" ? ev.kickoff_at : undefined, cta: ev.status === "registration" ? "Enter your crew" : "Follow it", live: ev.status === "bracket" });
   const openOne = open.find((g) => !g.game_players.some((p) => p.user_id === me.id));
   if (openOne) slides.push({ key: "open", href: `/games/${openOne.id}`, kicker: "Open game · join now", title: `${modeName(openOne.mode)} at ${openOne.courts?.name ?? "a court"}`,
     sub: `${openOne.ranked ? "Ranked" : "Friendly"} · LVL ${openOne.level_min}–${openOne.level_max}`, plate: "tunnel", prop: "ball", ghost: "OPEN", countdown: openOne.starts_at, cta: "I'm in" });

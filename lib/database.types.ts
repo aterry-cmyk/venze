@@ -92,13 +92,13 @@ export type Database = {
           away_crew: string | null; away_score: number | null; court_id: string; created_at: string; created_by: string; duration_min: number;
           first_report_at: string | null; home_crew: string | null; home_score: number | null; id: string; level_max: number; level_min: number;
           mode: string; notes: string | null; ranked: boolean; round: number | null; settled_at: string | null; slot: number | null;
-          starts_at: string; status: string; tiebreak: string | null; tournament_id: string | null;
+          starts_at: string; status: string; tiebreak: string | null; tournament_id: string | null; stage: string | null; group_name: string | null;
         };
         Insert: {
           away_crew?: string | null; away_score?: number | null; court_id: string; created_at?: string; created_by: string; duration_min?: number;
           first_report_at?: string | null; home_crew?: string | null; home_score?: number | null; id?: string; level_max?: number; level_min?: number;
           mode: string; notes?: string | null; ranked?: boolean; round?: number | null; settled_at?: string | null; slot?: number | null;
-          starts_at: string; status?: string; tiebreak?: string | null; tournament_id?: string | null;
+          starts_at: string; status?: string; tiebreak?: string | null; tournament_id?: string | null; stage?: string | null; group_name?: string | null;
         };
         Update: Partial<Database["public"]["Tables"]["games"]["Insert"]>;
         Relationships: [
@@ -263,22 +263,38 @@ export type Database = {
         Relationships: [];
       };
       tournament_entries: {
-        Row: { created_at: string; crew_id: string; seed: number | null; tournament_id: string };
-        Insert: { created_at?: string; crew_id: string; seed?: number | null; tournament_id: string };
-        Update: { created_at?: string; crew_id?: string; seed?: number | null; tournament_id?: string };
+        Row: { created_at: string; crew_id: string; seed: number | null; tournament_id: string; group_name: string | null };
+        Insert: { created_at?: string; crew_id: string; seed?: number | null; tournament_id: string; group_name?: string | null };
+        Update: { created_at?: string; crew_id?: string; seed?: number | null; tournament_id?: string; group_name?: string | null };
         Relationships: [
           { foreignKeyName: "tournament_entries_crew_id_fkey"; columns: ["crew_id"]; isOneToOne: false; referencedRelation: "crews"; referencedColumns: ["id"] },
           { foreignKeyName: "tournament_entries_tournament_id_fkey"; columns: ["tournament_id"]; isOneToOne: false; referencedRelation: "tournaments"; referencedColumns: ["id"] },
+        ];
+      };
+      tournament_roster: {
+        Row: { added_at: string; checked_in_at: string | null; crew_id: string; tournament_id: string; user_id: string; waiver_accepted_at: string | null; waiver_version: string | null };
+        Insert: { added_at?: string; checked_in_at?: string | null; crew_id: string; tournament_id: string; user_id: string; waiver_accepted_at?: string | null; waiver_version?: string | null };
+        Update: Partial<Database["public"]["Tables"]["tournament_roster"]["Insert"]>;
+        Relationships: [
+          { foreignKeyName: "tournament_roster_crew_id_fkey"; columns: ["crew_id"]; isOneToOne: false; referencedRelation: "crews"; referencedColumns: ["id"] },
+          { foreignKeyName: "tournament_roster_tournament_id_fkey"; columns: ["tournament_id"]; isOneToOne: false; referencedRelation: "tournaments"; referencedColumns: ["id"] },
+          { foreignKeyName: "tournament_roster_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
         ];
       };
       tournaments: {
         Row: {
           court_id: string | null; created_at: string; created_by: string; format: string; id: string; mode: string; name: string;
           size: number; starts_on: string; status: string; winner_crew: string | null;
+          slug: string | null; structure: string; official: boolean; prize: string | null; description: string | null; venue_note: string | null;
+          kickoff_at: string | null; registration_closes_at: string | null; min_age: number; roster_min: number; roster_max: number;
+          invite_only: boolean; prize_paid_at: string | null; waiver_version: string;
         };
         Insert: {
           court_id?: string | null; created_at?: string; created_by: string; format?: string; id?: string; mode: string; name: string;
           size: number; starts_on: string; status?: string; winner_crew?: string | null;
+          slug?: string | null; structure?: string; official?: boolean; prize?: string | null; description?: string | null; venue_note?: string | null;
+          kickoff_at?: string | null; registration_closes_at?: string | null; min_age?: number; roster_min?: number; roster_max?: number;
+          invite_only?: boolean; prize_paid_at?: string | null; waiver_version?: string;
         };
         Update: Partial<Database["public"]["Tables"]["tournaments"]["Insert"]>;
         Relationships: [
@@ -303,6 +319,26 @@ export type Database = {
       };
     };
     Functions: {
+      accept_waiver: { Args: { p_t: string }; Returns: undefined };
+      event_check_in: { Args: { p_code: string; p_slug: string }; Returns: string };
+      event_code: { Args: { p_t: string }; Returns: string };
+      event_standings: {
+        Args: { p_t: string };
+        Returns: { crew_id: string; drawn: number; ga: number; gd: number; gf: number; group_name: string; lost: number; name: string; played: number; pts: number; tag: string; won: number }[];
+      };
+      public_event: { Args: { p_slug: string }; Returns: Json };
+      register_crew: { Args: { p_t: string; p_users: string[] }; Returns: undefined };
+      staff_create_event: {
+        Args: {
+          p_closes?: string; p_court: string; p_description: string; p_format: string; p_invite_only?: boolean; p_kickoff: string; p_min_age?: number;
+          p_name: string; p_prize: string; p_size?: number; p_slug: string; p_structure?: string; p_venue_note: string;
+        };
+        Returns: string;
+      };
+      staff_mark_prize_paid: { Args: { p_t: string }; Returns: undefined };
+      staff_register_crew: { Args: { p_crew: string; p_t: string; p_users: string[] }; Returns: undefined };
+      start_event: { Args: { p_t: string }; Returns: undefined };
+      withdraw_crew: { Args: { p_t: string }; Returns: undefined };
       accept_platinum: { Args: Record<PropertyKey, never>; Returns: undefined };
       add_court: { Args: { p_lat: number; p_lit: boolean; p_lng: number; p_name: string; p_surface: string }; Returns: string };
       answer_crew_request: { Args: { p_accept: boolean; p_crew: string; p_user: string }; Returns: undefined };

@@ -21,3 +21,11 @@ nobody, including the app, writes points or results directly.
 - `components/motion/*` screen transitions, live banner, full-screen moments, count-ups
 - `lib/must.ts` failed queries throw to the error screen instead of looking like empty lists
 - Images and fonts are served from the Supabase `site` bucket through rewrites in `next.config.ts`
+
+## Official events (0008)
+Staff create them in **Staff → Create an official event**: 8 crews, two groups of four (3 pts a win, 1 a draw), top two to the semi-finals, then a final. Free entry; the prize is paid by Venze outside the app and recorded with **Mark prize as paid**.
+- Captains register a roster of 5–10 crew members (5v5), everyone at least the event's minimum age (18 by default) on event day, nobody on two rosters. Invite-only events are registered by staff (the Final Four).
+- Every rostered player accepts the waiver in the app (`lib/events.ts`, versioned; the text is a draft for a lawyer to review). A crew needs 5 signed waivers before **Start the event** will draw the groups.
+- Check-in: the event page shows a QR code (organiser/staff only) that opens `/e/<slug>/in?code=…`. Signing in returns there; one tap checks the player in for all their event games. Opens 3 hours before kick-off.
+- `/e/<slug>` is the public poster (no account needed): prize, countdown, crews, tables, bracket. It shows crew names and signed-waiver counts, never player names.
+- Event games give no fair-play penalty and skip the anti-farm rule; group games may end level, knockouts need a winner. Winners show as titles on the crew page.

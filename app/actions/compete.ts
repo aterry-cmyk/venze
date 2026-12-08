@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/supabase/server";
 import type { FormState } from "@/components/Form";
-import { num, result, str } from "./run";
+import { localToIso, num, result, str } from "./run";
 
 export async function reviewGoal(_: FormState, f: FormData): Promise<FormState> {
   const supabase = await db();
@@ -34,9 +34,9 @@ export async function enterTournament(_: FormState, f: FormData): Promise<FormSt
 }
 export async function startTournament(_: FormState, f: FormData): Promise<FormState> {
   const supabase = await db();
-  const date = str(f, "date"), time = str(f, "time"), tz = num(f, "tz");
-  const k = new Date(`${date}T${time}:00Z`); k.setMinutes(k.getMinutes() + (Number.isFinite(tz) ? tz : 0));
-  const { error } = await supabase.rpc("start_tournament", { p_t: str(f, "t"), p_first_kickoff: k.toISOString() });
+  const k = localToIso(f);
+  if (!k) return { error: "Pick the first day and kick-off." };
+  const { error } = await supabase.rpc("start_tournament", { p_t: str(f, "t"), p_first_kickoff: k });
   revalidatePath(`/championships/${str(f, "t")}`);
   return result(error, "Bracket drawn. Games are on the schedule.");
 }

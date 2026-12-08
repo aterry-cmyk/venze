@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { db } from "@/lib/supabase/server";
 import type { FormState } from "@/components/Form";
 import { passwordProblem } from "@/lib/password";
+import { safeNext } from "@/lib/safe-next";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 async function origin() {
@@ -14,7 +15,7 @@ export async function signIn(_: FormState, f: FormData): Promise<FormState> {
   const supabase = await db();
   const { error } = await supabase.auth.signInWithPassword({ email: str(f, "email"), password: String(f.get("password") ?? "") });
   if (error) return { error: error.message.includes("confirm") ? "Confirm your email first. Check your inbox." : "Wrong email or password." };
-  redirect("/play");
+  redirect(safeNext(str(f, "next")));
 }
 
 export async function signUp(_: FormState, f: FormData): Promise<FormState> {
@@ -35,7 +36,7 @@ export async function signUp(_: FormState, f: FormData): Promise<FormState> {
 export async function sendLink(_: FormState, f: FormData): Promise<FormState> {
   const supabase = await db();
   await supabase.auth.signInWithOtp({
-    email: str(f, "email"), options: { shouldCreateUser: false, emailRedirectTo: `${await origin()}/auth/callback?next=/play` },
+    email: str(f, "email"), options: { shouldCreateUser: false, emailRedirectTo: `${await origin()}/auth/callback?next=${encodeURIComponent(safeNext(str(f, "next")))}` },
   });
   return { ok: "If that email has an account, a sign-in link is on its way." };
 }
