@@ -1,0 +1,358 @@
+// Generated from the live Supabase schema (public). Regenerate after a migration.
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+
+type Rel = { foreignKeyName: string; columns: string[]; isOneToOne: boolean; referencedRelation: string; referencedColumns: string[] };
+
+export type Database = {
+  __InternalSupabase: { PostgrestVersion: "17.1" };
+  public: {
+    Tables: {
+      blocks: {
+        Row: { blocked: string; blocker: string; created_at: string };
+        Insert: { blocked: string; blocker: string; created_at?: string };
+        Update: { blocked?: string; blocker?: string; created_at?: string };
+        Relationships: [
+          { foreignKeyName: "blocks_blocked_fkey"; columns: ["blocked"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "blocks_blocker_fkey"; columns: ["blocker"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+        ];
+      };
+      comments: {
+        Row: { body: string; created_at: string; id: string; post_id: string; user_id: string };
+        Insert: { body: string; created_at?: string; id?: string; post_id: string; user_id: string };
+        Update: { body?: string; created_at?: string; id?: string; post_id?: string; user_id?: string };
+        Relationships: [
+          { foreignKeyName: "comments_post_id_fkey"; columns: ["post_id"]; isOneToOne: false; referencedRelation: "posts"; referencedColumns: ["id"] },
+          { foreignKeyName: "comments_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+        ];
+      };
+      courts: {
+        Row: { added_by: string | null; created_at: string; id: string; lat: number; lit: boolean; lng: number; name: string; surface: string; zone_id: string | null };
+        Insert: { added_by?: string | null; created_at?: string; id?: string; lat: number; lit?: boolean; lng: number; name: string; surface?: string; zone_id?: string | null };
+        Update: { added_by?: string | null; created_at?: string; id?: string; lat?: number; lit?: boolean; lng?: number; name?: string; surface?: string; zone_id?: string | null };
+        Relationships: [
+          { foreignKeyName: "courts_added_by_fkey"; columns: ["added_by"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "courts_zone_id_fkey"; columns: ["zone_id"]; isOneToOne: false; referencedRelation: "zones"; referencedColumns: ["id"] },
+        ];
+      };
+      crew_members: {
+        Row: { crew_id: string; joined_at: string; role: string; user_id: string };
+        Insert: { crew_id: string; joined_at?: string; role?: string; user_id: string };
+        Update: { crew_id?: string; joined_at?: string; role?: string; user_id?: string };
+        Relationships: [
+          { foreignKeyName: "crew_members_crew_id_fkey"; columns: ["crew_id"]; isOneToOne: false; referencedRelation: "crews"; referencedColumns: ["id"] },
+          { foreignKeyName: "crew_members_user_id_fkey"; columns: ["user_id"]; isOneToOne: true; referencedRelation: "profiles"; referencedColumns: ["id"] },
+        ];
+      };
+      crew_requests: {
+        Row: { created_at: string; crew_id: string; user_id: string };
+        Insert: { created_at?: string; crew_id: string; user_id: string };
+        Update: { created_at?: string; crew_id?: string; user_id?: string };
+        Relationships: [
+          { foreignKeyName: "crew_requests_crew_id_fkey"; columns: ["crew_id"]; isOneToOne: false; referencedRelation: "crews"; referencedColumns: ["id"] },
+          { foreignKeyName: "crew_requests_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+        ];
+      };
+      crews: {
+        Row: { area: string | null; created_at: string; created_by: string; id: string; name: string; open: boolean; tag: string; youth: boolean };
+        Insert: { area?: string | null; created_at?: string; created_by: string; id?: string; name: string; open?: boolean; tag: string; youth?: boolean };
+        Update: { area?: string | null; created_at?: string; created_by?: string; id?: string; name?: string; open?: boolean; tag?: string; youth?: boolean };
+        Relationships: [
+          { foreignKeyName: "crews_created_by_fkey"; columns: ["created_by"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+        ];
+      };
+      disputes: {
+        Row: { created_at: string; game_id: string; id: string; raised_by: string; reason: string; resolved_at: string | null };
+        Insert: { created_at?: string; game_id: string; id?: string; raised_by: string; reason: string; resolved_at?: string | null };
+        Update: { created_at?: string; game_id?: string; id?: string; raised_by?: string; reason?: string; resolved_at?: string | null };
+        Relationships: [
+          { foreignKeyName: "disputes_game_id_fkey"; columns: ["game_id"]; isOneToOne: false; referencedRelation: "games"; referencedColumns: ["id"] },
+          { foreignKeyName: "disputes_raised_by_fkey"; columns: ["raised_by"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+        ];
+      };
+      follows: {
+        Row: { created_at: string; followee: string; follower: string };
+        Insert: { created_at?: string; followee: string; follower: string };
+        Update: { created_at?: string; followee?: string; follower?: string };
+        Relationships: [
+          { foreignKeyName: "follows_followee_fkey"; columns: ["followee"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "follows_follower_fkey"; columns: ["follower"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+        ];
+      };
+      game_players: {
+        Row: { captain: boolean; check_in_distance_m: number | null; checked_in_at: string | null; game_id: string; joined_at: string; side: string; user_id: string };
+        Insert: { captain?: boolean; check_in_distance_m?: number | null; checked_in_at?: string | null; game_id: string; joined_at?: string; side: string; user_id: string };
+        Update: { captain?: boolean; check_in_distance_m?: number | null; checked_in_at?: string | null; game_id?: string; joined_at?: string; side?: string; user_id?: string };
+        Relationships: [
+          { foreignKeyName: "game_players_game_id_fkey"; columns: ["game_id"]; isOneToOne: false; referencedRelation: "games"; referencedColumns: ["id"] },
+          { foreignKeyName: "game_players_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+        ];
+      };
+      games: {
+        Row: {
+          away_crew: string | null; away_score: number | null; court_id: string; created_at: string; created_by: string; duration_min: number;
+          first_report_at: string | null; home_crew: string | null; home_score: number | null; id: string; level_max: number; level_min: number;
+          mode: string; notes: string | null; ranked: boolean; round: number | null; settled_at: string | null; slot: number | null;
+          starts_at: string; status: string; tiebreak: string | null; tournament_id: string | null;
+        };
+        Insert: {
+          away_crew?: string | null; away_score?: number | null; court_id: string; created_at?: string; created_by: string; duration_min?: number;
+          first_report_at?: string | null; home_crew?: string | null; home_score?: number | null; id?: string; level_max?: number; level_min?: number;
+          mode: string; notes?: string | null; ranked?: boolean; round?: number | null; settled_at?: string | null; slot?: number | null;
+          starts_at: string; status?: string; tiebreak?: string | null; tournament_id?: string | null;
+        };
+        Update: Partial<Database["public"]["Tables"]["games"]["Insert"]>;
+        Relationships: [
+          { foreignKeyName: "games_away_crew_fkey"; columns: ["away_crew"]; isOneToOne: false; referencedRelation: "crews"; referencedColumns: ["id"] },
+          { foreignKeyName: "games_court_id_fkey"; columns: ["court_id"]; isOneToOne: false; referencedRelation: "courts"; referencedColumns: ["id"] },
+          { foreignKeyName: "games_created_by_fkey"; columns: ["created_by"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "games_home_crew_fkey"; columns: ["home_crew"]; isOneToOne: false; referencedRelation: "crews"; referencedColumns: ["id"] },
+          { foreignKeyName: "games_tournament_id_fkey"; columns: ["tournament_id"]; isOneToOne: false; referencedRelation: "tournaments"; referencedColumns: ["id"] },
+        ];
+      };
+      goal_reviews: {
+        Row: { approve: boolean; created_at: string; note: string | null; reviewer: string; submission_id: string };
+        Insert: { approve: boolean; created_at?: string; note?: string | null; reviewer: string; submission_id: string };
+        Update: { approve?: boolean; created_at?: string; note?: string | null; reviewer?: string; submission_id?: string };
+        Relationships: [
+          { foreignKeyName: "goal_reviews_reviewer_fkey"; columns: ["reviewer"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "goal_reviews_submission_id_fkey"; columns: ["submission_id"]; isOneToOne: false; referencedRelation: "goal_submissions"; referencedColumns: ["id"] },
+        ];
+      };
+      goal_submissions: {
+        Row: { created_at: string; decided_at: string | null; goal_id: string; id: string; status: string; user_id: string; video_path: string };
+        Insert: { created_at?: string; decided_at?: string | null; goal_id: string; id?: string; status?: string; user_id: string; video_path: string };
+        Update: { created_at?: string; decided_at?: string | null; goal_id?: string; id?: string; status?: string; user_id?: string; video_path?: string };
+        Relationships: [
+          { foreignKeyName: "goal_submissions_goal_id_fkey"; columns: ["goal_id"]; isOneToOne: false; referencedRelation: "goals"; referencedColumns: ["id"] },
+          { foreignKeyName: "goal_submissions_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+        ];
+      };
+      goals: {
+        Row: { active: boolean; details: string; id: string; level_up: boolean; points: number; sort: number; tier_min: number; title: string };
+        Insert: { active?: boolean; details: string; id: string; level_up?: boolean; points?: number; sort?: number; tier_min?: number; title: string };
+        Update: { active?: boolean; details?: string; id?: string; level_up?: boolean; points?: number; sort?: number; tier_min?: number; title?: string };
+        Relationships: [];
+      };
+      likes: {
+        Row: { created_at: string; post_id: string; user_id: string };
+        Insert: { created_at?: string; post_id: string; user_id: string };
+        Update: { created_at?: string; post_id?: string; user_id?: string };
+        Relationships: [
+          { foreignKeyName: "likes_post_id_fkey"; columns: ["post_id"]; isOneToOne: false; referencedRelation: "posts"; referencedColumns: ["id"] },
+          { foreignKeyName: "likes_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+        ];
+      };
+      messages: {
+        Row: { body: string; created_at: string; crew_id: string | null; game_id: string | null; id: number; user_id: string };
+        Insert: { body: string; created_at?: string; crew_id?: string | null; game_id?: string | null; id?: never; user_id: string };
+        Update: { body?: string; created_at?: string; crew_id?: string | null; game_id?: string | null; id?: never; user_id?: string };
+        Relationships: [
+          { foreignKeyName: "messages_crew_id_fkey"; columns: ["crew_id"]; isOneToOne: false; referencedRelation: "crews"; referencedColumns: ["id"] },
+          { foreignKeyName: "messages_game_id_fkey"; columns: ["game_id"]; isOneToOne: false; referencedRelation: "games"; referencedColumns: ["id"] },
+          { foreignKeyName: "messages_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+        ];
+      };
+      notifications: {
+        Row: { body: string | null; created_at: string; id: number; kind: string; link: string | null; read_at: string | null; title: string; user_id: string };
+        Insert: { body?: string | null; created_at?: string; id?: never; kind: string; link?: string | null; read_at?: string | null; title: string; user_id: string };
+        Update: { body?: string | null; created_at?: string; id?: never; kind?: string; link?: string | null; read_at?: string | null; title?: string; user_id?: string };
+        Relationships: [
+          { foreignKeyName: "notifications_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+        ];
+      };
+      participation_bank: {
+        Row: { created_at: string; game_id: string; redeemed_at: string | null; user_id: string };
+        Insert: { created_at?: string; game_id: string; redeemed_at?: string | null; user_id: string };
+        Update: { created_at?: string; game_id?: string; redeemed_at?: string | null; user_id?: string };
+        Relationships: [
+          { foreignKeyName: "participation_bank_game_id_fkey"; columns: ["game_id"]; isOneToOne: false; referencedRelation: "games"; referencedColumns: ["id"] },
+          { foreignKeyName: "participation_bank_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+        ];
+      };
+      platinum_invites: {
+        Row: { accepted_at: string | null; created_at: string; invited_by: string | null; user_id: string };
+        Insert: { accepted_at?: string | null; created_at?: string; invited_by?: string | null; user_id: string };
+        Update: { accepted_at?: string | null; created_at?: string; invited_by?: string | null; user_id?: string };
+        Relationships: [
+          { foreignKeyName: "platinum_invites_user_id_fkey"; columns: ["user_id"]; isOneToOne: true; referencedRelation: "profiles"; referencedColumns: ["id"] },
+        ];
+      };
+      player_stats: {
+        Row: {
+          draws: number; fair_play: number; games: number; goals_done: number; level: number; losses: number; platinum: boolean;
+          points: number; updated_at: string; user_id: string; verified: boolean; wins: number;
+        };
+        Insert: {
+          draws?: number; fair_play?: number; games?: number; goals_done?: number; level?: number; losses?: number; platinum?: boolean;
+          points?: number; updated_at?: string; user_id: string; verified?: boolean; wins?: number;
+        };
+        Update: Partial<Database["public"]["Tables"]["player_stats"]["Insert"]>;
+        Relationships: [
+          { foreignKeyName: "player_stats_user_id_fkey"; columns: ["user_id"]; isOneToOne: true; referencedRelation: "profiles"; referencedColumns: ["id"] },
+        ];
+      };
+      points_ledger: {
+        Row: { amount: number; created_at: string; game_id: string | null; id: number; kind: string; note: string | null; submission_id: string | null; user_id: string };
+        Insert: { amount: number; created_at?: string; game_id?: string | null; id?: never; kind: string; note?: string | null; submission_id?: string | null; user_id: string };
+        Update: { amount?: number; created_at?: string; game_id?: string | null; id?: never; kind?: string; note?: string | null; submission_id?: string | null; user_id?: string };
+        Relationships: [
+          { foreignKeyName: "points_ledger_game_id_fkey"; columns: ["game_id"]; isOneToOne: false; referencedRelation: "games"; referencedColumns: ["id"] },
+          { foreignKeyName: "points_ledger_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+        ];
+      };
+      posts: {
+        Row: {
+          caption: string | null; court_id: string | null; created_at: string; crew_only: boolean; game_id: string | null; hidden: boolean;
+          id: string; media_kind: string; media_path: string; user_id: string;
+        };
+        Insert: {
+          caption?: string | null; court_id?: string | null; created_at?: string; crew_only?: boolean; game_id?: string | null; hidden?: boolean;
+          id?: string; media_kind: string; media_path: string; user_id: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["posts"]["Insert"]>;
+        Relationships: [
+          { foreignKeyName: "posts_court_id_fkey"; columns: ["court_id"]; isOneToOne: false; referencedRelation: "courts"; referencedColumns: ["id"] },
+          { foreignKeyName: "posts_game_id_fkey"; columns: ["game_id"]; isOneToOne: false; referencedRelation: "games"; referencedColumns: ["id"] },
+          { foreignKeyName: "posts_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+        ];
+      };
+      profiles: {
+        Row: {
+          area: string | null; avatar_path: string | null; bio: string | null; created_at: string; display_name: string; foot: string | null;
+          handle: string; id: string; is_minor: boolean; position: string | null;
+        };
+        Insert: {
+          area?: string | null; avatar_path?: string | null; bio?: string | null; created_at?: string; display_name: string; foot?: string | null;
+          handle: string; id: string; is_minor?: boolean; position?: string | null;
+        };
+        Update: Partial<Database["public"]["Tables"]["profiles"]["Insert"]>;
+        Relationships: [];
+      };
+      profiles_private: {
+        Row: { birth_date: string; id: string };
+        Insert: { birth_date: string; id: string };
+        Update: { birth_date?: string; id?: string };
+        Relationships: [
+          { foreignKeyName: "profiles_private_id_fkey"; columns: ["id"]; isOneToOne: true; referencedRelation: "profiles"; referencedColumns: ["id"] },
+        ];
+      };
+      reports: {
+        Row: { created_at: string; handled_at: string | null; id: string; message_id: number | null; post_id: string | null; reason: string; reporter: string; user_id: string | null };
+        Insert: { created_at?: string; handled_at?: string | null; id?: string; message_id?: number | null; post_id?: string | null; reason: string; reporter: string; user_id?: string | null };
+        Update: { created_at?: string; handled_at?: string | null; id?: string; message_id?: number | null; post_id?: string | null; reason?: string; reporter?: string; user_id?: string | null };
+        Relationships: [
+          { foreignKeyName: "reports_message_id_fkey"; columns: ["message_id"]; isOneToOne: false; referencedRelation: "messages"; referencedColumns: ["id"] },
+          { foreignKeyName: "reports_post_id_fkey"; columns: ["post_id"]; isOneToOne: false; referencedRelation: "posts"; referencedColumns: ["id"] },
+          { foreignKeyName: "reports_reporter_fkey"; columns: ["reporter"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "reports_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+        ];
+      };
+      score_reports: {
+        Row: { away_score: number; created_at: string; game_id: string; home_score: number; reporter: string; role: string; tiebreak: string | null };
+        Insert: { away_score: number; created_at?: string; game_id: string; home_score: number; reporter: string; role: string; tiebreak?: string | null };
+        Update: { away_score?: number; created_at?: string; game_id?: string; home_score?: number; reporter?: string; role?: string; tiebreak?: string | null };
+        Relationships: [
+          { foreignKeyName: "score_reports_game_id_fkey"; columns: ["game_id"]; isOneToOne: false; referencedRelation: "games"; referencedColumns: ["id"] },
+          { foreignKeyName: "score_reports_reporter_fkey"; columns: ["reporter"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+        ];
+      };
+      staff: {
+        Row: { user_id: string };
+        Insert: { user_id: string };
+        Update: { user_id?: string };
+        Relationships: [];
+      };
+      tournament_entries: {
+        Row: { created_at: string; crew_id: string; seed: number | null; tournament_id: string };
+        Insert: { created_at?: string; crew_id: string; seed?: number | null; tournament_id: string };
+        Update: { created_at?: string; crew_id?: string; seed?: number | null; tournament_id?: string };
+        Relationships: [
+          { foreignKeyName: "tournament_entries_crew_id_fkey"; columns: ["crew_id"]; isOneToOne: false; referencedRelation: "crews"; referencedColumns: ["id"] },
+          { foreignKeyName: "tournament_entries_tournament_id_fkey"; columns: ["tournament_id"]; isOneToOne: false; referencedRelation: "tournaments"; referencedColumns: ["id"] },
+        ];
+      };
+      tournaments: {
+        Row: {
+          court_id: string | null; created_at: string; created_by: string; format: string; id: string; mode: string; name: string;
+          size: number; starts_on: string; status: string; winner_crew: string | null;
+        };
+        Insert: {
+          court_id?: string | null; created_at?: string; created_by: string; format?: string; id?: string; mode: string; name: string;
+          size: number; starts_on: string; status?: string; winner_crew?: string | null;
+        };
+        Update: Partial<Database["public"]["Tables"]["tournaments"]["Insert"]>;
+        Relationships: [
+          { foreignKeyName: "tournaments_court_id_fkey"; columns: ["court_id"]; isOneToOne: false; referencedRelation: "courts"; referencedColumns: ["id"] },
+          { foreignKeyName: "tournaments_created_by_fkey"; columns: ["created_by"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "tournaments_winner_crew_fkey"; columns: ["winner_crew"]; isOneToOne: false; referencedRelation: "crews"; referencedColumns: ["id"] },
+        ];
+      };
+      zones: {
+        Row: { created_at: string; id: string; lat: number; lng: number; name: string; radius_m: number };
+        Insert: { created_at?: string; id?: string; lat: number; lng: number; name: string; radius_m?: number };
+        Update: { created_at?: string; id?: string; lat?: number; lng?: number; name?: string; radius_m?: number };
+        Relationships: [];
+      };
+    };
+    Views: {
+      zone_control: {
+        Row: { crew_id: string | null; share: number | null; wins: number | null; zone_id: string | null };
+        Relationships: [
+          { foreignKeyName: "courts_zone_id_fkey"; columns: ["zone_id"]; isOneToOne: false; referencedRelation: "zones"; referencedColumns: ["id"] },
+        ];
+      };
+    };
+    Functions: {
+      accept_platinum: { Args: Record<PropertyKey, never>; Returns: undefined };
+      add_court: { Args: { p_lat: number; p_lit: boolean; p_lng: number; p_name: string; p_surface: string }; Returns: string };
+      answer_crew_request: { Args: { p_accept: boolean; p_crew: string; p_user: string }; Returns: undefined };
+      cancel_game: { Args: { p_game: string }; Returns: undefined };
+      check_in: { Args: { p_game: string; p_lat: number; p_lng: number }; Returns: number };
+      complete_onboarding: {
+        Args: { p_area: string; p_birth_date: string; p_display_name: string; p_foot: string; p_handle: string; p_position: string };
+        Returns: undefined;
+      };
+      create_crew: { Args: { p_area: string; p_name: string; p_open: boolean; p_tag: string }; Returns: string };
+      create_game: {
+        Args: {
+          p_away_crew?: string; p_court: string; p_duration: number; p_home_crew?: string; p_level_max: number; p_level_min: number;
+          p_mode: string; p_notes?: string; p_ranked: boolean; p_starts_at: string;
+        };
+        Returns: string;
+      };
+      create_tournament: {
+        Args: { p_court: string; p_format: string; p_mode: string; p_name: string; p_size: number; p_starts_on: string };
+        Returns: string;
+      };
+      dispute_game: { Args: { p_game: string; p_reason: string }; Returns: undefined };
+      enter_tournament: { Args: { p_t: string }; Returns: undefined };
+      is_staff: { Args: Record<PropertyKey, never>; Returns: boolean };
+      join_crew_side: { Args: { p_game: string }; Returns: undefined };
+      join_game: { Args: { p_game: string; p_side: string }; Returns: undefined };
+      leave_crew: { Args: Record<PropertyKey, never>; Returns: undefined };
+      leave_game: { Args: { p_game: string }; Returns: undefined };
+      my_crew: { Args: Record<PropertyKey, never>; Returns: string };
+      my_level: { Args: Record<PropertyKey, never>; Returns: number };
+      nearby_courts: {
+        Args: { p_km?: number; p_lat: number; p_lng: number };
+        Returns: { distance_m: number; id: string; lat: number; lit: boolean; lng: number; name: string; surface: string; upcoming: number; zone_id: string }[];
+      };
+      redeem_participation: { Args: Record<PropertyKey, never>; Returns: number };
+      report_score: { Args: { p_away: number; p_game: string; p_home: number; p_tiebreak?: string }; Returns: string };
+      request_crew: { Args: { p_crew: string }; Returns: string };
+      resolve_dispute: { Args: { a: number; h: number; p_game: string; tb?: string }; Returns: undefined };
+      review_goal: { Args: { p_approve: boolean; p_note?: string; p_sub: string }; Returns: string };
+      set_crew_role: { Args: { p_role: string; p_user: string }; Returns: undefined };
+      staff_hide_post: { Args: { h: boolean; p: string }; Returns: undefined };
+      staff_invite_platinum: { Args: { u: string }; Returns: undefined };
+      staff_set_verified: { Args: { u: string; v: boolean }; Returns: undefined };
+      start_tournament: { Args: { p_first_kickoff: string; p_t: string }; Returns: undefined };
+      submit_goal: { Args: { p_goal: string; p_video_path: string }; Returns: string };
+    };
+    Enums: { [_ in never]: never };
+    CompositeTypes: { [_ in never]: never };
+  };
+};
+
+export type Row<T extends keyof Database["public"]["Tables"]> = Database["public"]["Tables"][T]["Row"];
+export type _Rel = Rel;

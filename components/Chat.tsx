@@ -1,0 +1,69 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { browserDb } from "@/lib/supabase/browser";
+import { friendly } from "@/lib/errors";
+import { Icon } from "./Icon";
+
+type Msg = { id: number; user_id: string; body: string; created_at: string };
+
+/** Live chat for a crew or a game. The database decides who can read and write. */
+export function Chat({ crewId, gameId, me, initial, names, bar = true }: {
+  crewId?: string; gameId?: string; me: string; initial: Msg[]; names: Record<string, string>; bar?: boolean;
+}) {
+  const [msgs, setMsgs] = useState(initial);
+  const [who, setWho] = useState(names);
+  const [text, setText] = useState("");
+  const [err, setErr] = useState("");
+  const end = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const db = browserDb();
+    const filter = crewId ? `crew_id=eq.${crewId}` : `game_id=eq.${gameId}`;
+    const ch = db.channel(`chat:${crewId ?? gameId}`)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter }, async (p) => {
+        const m = p.new as Msg;
+        setMsgs((list) => (list.some((x) => x.id === m.id) ? list : [...list, m]));
+        setWho((w) => {
+          if (!w[m.user_id]) db.from("profiles").select("display_name").eq("id", m.user_id).maybeSingle()
+            .then(({ data }) => data && setWho((x) => ({ ...x, [m.user_id]: data.display_name })));
+          return w;
+        });
+      })
+      .subscribe();
+    return () => { db.removeChannel(ch); };
+  }, [crewId, gameId]);
+
+  useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [msgs.length]);
+
+  async function send(e: React.FormEvent) {
+    e.preventDefault();
+    const body = text.trim();
+    if (!body) return;
+    setText("");
+    const { data, error } = await browserDb().from("messages")
+      .insert({ crew_id: crewId ?? null, game_id: gameId ?? null, user_id: me, body }).select().single();
+    if (error) { setErr(friendly(error, "Message not sent.")); setText(body); return; }
+    setErr("");
+    setMsgs((list) => (list.some((x) => x.id === data.id) ? list : [...list, data]));
+  }
+
+  return (
+    <>
+      <div className="chat">
+        {msgs.length === 0 && <p className="empty">No messages yet. Say what time you&apos;re there.</p>}
+        {msgs.map((m) => (
+          <div key={m.id} className={`msg${m.user_id === me ? " me" : ""}`}>
+            {m.user_id !== me && <div className="who">{who[m.user_id] ?? "Player"}</div>}
+            {m.body}
+          </div>
+        ))}
+        <div ref={end} />
+      </div>
+      {err && <p className="err mt8">{err}</p>}
+      <form onSubmit={send} className={bar ? "chatbar" : "row g8 mt12"}>
+        <input className="input" value={text} onChange={(e) => setText(e.target.value)} maxLength={500} placeholder="Message" aria-label="Message" />
+        <button className="iconbtn" style={{ background: "var(--grad)", color: "var(--on)", width: 50, height: 50 }} aria-label="Send"><Icon name="send" /></button>
+      </form>
+    </>
+  );
+}
