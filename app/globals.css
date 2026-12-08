@@ -197,7 +197,9 @@ body.go .tk-track{animation:tick 16s linear infinite}
 .t-platinum{--a:#B76BFF;--a2:#5D8BFF;--rgb:183,107,255;--on:#FFFFFF;--grad:linear-gradient(120deg,#5D8BFF,#9B5CFF 50%,#FF4FB8);--hot:#FF4FB8;--hotrgb:255,79,184}
 
 /* ---------- app layout ---------- */
-html{background:#000;color-scheme:dark}
+html{background:#000;color-scheme:dark;overflow-x:hidden}
+body{overflow-x:hidden}
+.stack>*,.row>*{min-width:0}
 body{min-height:100dvh;background:#000;overscroll-behavior-y:none}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
@@ -214,8 +216,8 @@ input,select,textarea{font:inherit;color:#fff}
 .iconbtn{width:42px;height:42px;border-radius:21px;display:flex;align-items:center;justify-content:center;flex:none;position:relative}
 .badge{position:absolute;top:6px;right:6px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--hot);color:#0a0a0b;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center}
 .stack{display:flex;flex-direction:column;gap:12px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .sec{font-size:12px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--mut);margin:18px 2px 10px}
 .pad{padding:16px}
 .t12{font-size:12px}.t13{font-size:13px}.t14{font-size:14px}.t15{font-size:15px}.t16{font-size:16px}
@@ -280,3 +282,11 @@ select.input{appearance:none}
 .ring{position:relative;display:flex;align-items:center;justify-content:center}
 .ring svg{position:absolute;inset:0}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+.modepick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:56px;border-radius:14px;cursor:pointer;
+ background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.10);font-family:'ArchivoU';font-weight:800;font-stretch:85%;font-size:17px;text-transform:uppercase;letter-spacing:.4px;min-width:0;overflow:hidden}
+.modepick small{font-family:'Inter';font-size:10.5px;font-weight:700;letter-spacing:.3px;color:var(--mut);text-transform:none}
+.modepick input{position:absolute;opacity:0;pointer-events:none}
+.modepick:has(input:checked){background:rgba(var(--rgb),.18);color:var(--a);box-shadow:inset 0 0 0 1.5px var(--a),0 0 18px rgba(var(--rgb),.25)}
+.modepick:has(input:disabled){opacity:.4;cursor:not-allowed}
+.modepick:has(input:focus-visible){outline:2px solid var(--a);outline-offset:2px}

@@ -3,7 +3,7 @@ import { db } from "@/lib/supabase/server";
 import { Top } from "@/components/ui";
 import { Form, Submit } from "@/components/Form";
 import { CourtPicker } from "@/components/CourtPicker";
-import { TzField } from "@/components/LocalTime";
+import { TzField, WhenFields } from "@/components/LocalTime";
 import { MODES, effectiveLevel, unlockLabel } from "@/lib/tiers";
 import { createGame } from "@/app/actions/game";
 
@@ -18,7 +18,6 @@ export default async function NewGame({ searchParams }: { searchParams: Promise<
   const lvl = effectiveLevel(me.stats.level, me.stats.platinum);
   const modes = MODES.filter((m) => m.pickup);
   const def = modes.find((m) => m.id === q.mode && lvl >= m.min)?.id ?? "5v5";
-  const today = new Date().toISOString().slice(0, 10);
   return (
     <main className="page">
       <Top title="NEW GAME" back="/play" />
@@ -29,9 +28,10 @@ export default async function NewGame({ searchParams }: { searchParams: Promise<
             {modes.map((m) => {
               const locked = lvl < m.min;
               return (
-                <label key={m.id} className="chip" style={{ justifyContent: "center", height: 44, opacity: locked ? 0.45 : 1, cursor: locked ? "not-allowed" : "pointer" }}>
-                  <input type="radio" name="mode" value={m.id} defaultChecked={m.id === def} disabled={locked} style={{ accentColor: "var(--a)" }} />
-                  {m.name}{locked && <span className="t12 mut2">· {unlockLabel(m.min)}</span>}
+                <label key={m.id} className="modepick" style={{ position: "relative" }}>
+                  <input type="radio" name="mode" value={m.id} defaultChecked={m.id === def} disabled={locked} />
+                  {m.name}
+                  <small>{locked ? `🔒 ${unlockLabel(m.min)}` : m.sub}</small>
                 </label>
               );
             })}
@@ -44,10 +44,7 @@ export default async function NewGame({ searchParams }: { searchParams: Promise<
           </div>
         </div>
         <CourtPicker fallback={courts.data ?? []} selected={q.court} />
-        <div className="grid2">
-          <div className="field"><label htmlFor="date">Day</label><input className="input" id="date" name="date" type="date" min={today} defaultValue={today} required /></div>
-          <div className="field"><label htmlFor="time">Kick-off</label><input className="input" id="time" name="time" type="time" defaultValue="20:00" required /></div>
-        </div>
+        <WhenFields />
         <TzField />
         <div className="grid3">
           <div className="field"><label htmlFor="duration">Minutes</label><input className="input" id="duration" name="duration" type="number" min={15} max={240} defaultValue={60} /></div>

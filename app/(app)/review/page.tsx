@@ -1,0 +1,39 @@
+import { requireMe } from "@/lib/me";
+import { db } from "@/lib/supabase/server";
+import { Empty, Top } from "@/components/ui";
+import { Form, Submit } from "@/components/Form";
+import { signed } from "@/lib/media";
+import { reviewGoal } from "@/app/actions/compete";
+
+export default async function Review() {
+  await requireMe();
+  const supabase = await db();
+  // the database only returns submissions this player is allowed to review
+  const { data: subs } = await supabase.from("goal_submissions").select("id,video_path,created_at,goals(title,details)").eq("status", "pending").order("created_at").limit(10);
+  const { data: done } = await supabase.from("goal_reviews").select("submission_id");
+  const mine = new Set((done ?? []).map((d) => d.submission_id));
+  const todo = (subs ?? []).filter((s) => !mine.has(s.id));
+  const urls = await signed(supabase, todo.map((s) => s.video_path));
+  return (
+    <main className="page">
+      <Top title="REVIEW" back="/me" />
+      <p className="t14 mut">Approve only if it&apos;s one take, whole body in frame, and the goal is really done. Three approvals award it.</p>
+      {todo.length === 0 ? <Empty>Nothing to review right now.</Empty> : (
+        <div className="stack mt16">
+          {todo.map((s) => (
+            <div key={s.id} className="card" style={{ overflow: "hidden" }}>
+              <video src={urls.get(s.video_path)} controls playsInline style={{ width: "100%", maxHeight: "60dvh", background: "#000" }} />
+              <div className="pad">
+                <div className="b t16">{s.goals?.title}</div><div className="t13 mut">{s.goals?.details}</div>
+                <div className="grid2 mt12">
+                  <Form action={reviewGoal}><input type="hidden" name="sub" value={s.id} /><input type="hidden" name="approve" value="1" /><Submit>Approve</Submit></Form>
+                  <Form action={reviewGoal}><input type="hidden" name="sub" value={s.id} /><input type="hidden" name="approve" value="0" /><Submit kind="sec">Reject</Submit></Form>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </main>
+  );
+}

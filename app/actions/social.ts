@@ -1,0 +1,56 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { db } from "@/lib/supabase/server";
+import type { FormState } from "@/components/Form";
+import { result, str } from "./run";
+
+async function uid() { const supabase = await db(); return { supabase, id: (await supabase.auth.getUser()).data.user!.id }; }
+
+export async function comment(_: FormState, f: FormData): Promise<FormState> {
+  const { supabase, id } = await uid();
+  const body = str(f, "body");
+  if (!body) return undefined;
+  const { error } = await supabase.from("comments").insert({ post_id: str(f, "post"), user_id: id, body });
+  revalidatePath(`/p/${str(f, "post")}`);
+  return result(error);
+}
+export async function deletePost(_: FormState, f: FormData): Promise<FormState> {
+  const { supabase } = await uid();
+  const { data } = await supabase.from("posts").select("media_path").eq("id", str(f, "post")).maybeSingle();
+  const { error } = await supabase.from("posts").delete().eq("id", str(f, "post"));
+  if (error) return result(error);
+  if (data) await supabase.storage.from("media").remove([data.media_path]);
+  redirect("/me");
+}
+export async function report(_: FormState, f: FormData): Promise<FormState> {
+  const { supabase, id } = await uid();
+  const { error } = await supabase.from("reports").insert({
+    reporter: id, post_id: str(f, "post") || null, user_id: str(f, "user") || null, reason: str(f, "reason") || "Reported from the app",
+  });
+  return result(error, "Thanks. The Venze team will look at it.");
+}
+export async function follow(_: FormState, f: FormData): Promise<FormState> {
+  const { supabase, id } = await uid();
+  const target = str(f, "user");
+  const { error } = str(f, "on") === "1"
+    ? await supabase.from("follows").insert({ follower: id, followee: target })
+    : await supabase.from("follows").delete().eq("follower", id).eq("followee", target);
+  revalidatePath(`/u/${str(f, "handle")}`);
+  return result(error);
+}
+export async function block(_: FormState, f: FormData): Promise<FormState> {
+  const { supabase, id } = await uid();
+  const { error } = await supabase.from("blocks").insert({ blocker: id, blocked: str(f, "user") });
+  await supabase.from("follows").delete().eq("follower", id).eq("followee", str(f, "user"));
+  return result(error, "Blocked. You won't see each other's clips or games.");
+}
+export async function updateProfile(_: FormState, f: FormData): Promise<FormState> {
+  const { supabase, id } = await uid();
+  const { error } = await supabase.from("profiles").update({
+    display_name: str(f, "name"), position: str(f, "position") || null, foot: str(f, "foot") || null,
+    area: str(f, "area") || null, bio: str(f, "bio") || null,
+  }).eq("id", id);
+  if (error) return result(error);
+  redirect("/me");
+}

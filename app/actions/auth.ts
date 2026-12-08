@@ -3,18 +3,13 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { db } from "@/lib/supabase/server";
 import type { FormState } from "@/components/Form";
+import { passwordProblem } from "@/lib/password";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 async function origin() {
   const h = await headers();
   return `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`;
 }
-export function passwordProblem(p: string) {
-  if (p.length < 8) return "Use at least 8 characters.";
-  if (!/[a-zA-Z]/.test(p) || !/[0-9]/.test(p)) return "Use letters and at least one number.";
-  return null;
-}
-
 export async function signIn(_: FormState, f: FormData): Promise<FormState> {
   const supabase = await db();
   const { error } = await supabase.auth.signInWithPassword({ email: str(f, "email"), password: String(f.get("password") ?? "") });

@@ -1,0 +1,65 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { requireMe } from "@/lib/me";
+import { db } from "@/lib/supabase/server";
+import { Crest, Top } from "@/components/ui";
+import { Form, Submit } from "@/components/Form";
+import { TzField, WhenFields } from "@/components/LocalTime";
+import { enterTournament, startTournament } from "@/app/actions/compete";
+import { modeName } from "@/lib/tiers";
+
+export default async function Championship({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const me = await requireMe();
+  const supabase = await db();
+  const { data: t } = await supabase.from("tournaments").select("*, courts(name), winner:crews!tournaments_winner_crew_fkey(name,tag)").eq("id", id).maybeSingle();
+  if (!t) notFound();
+  const [entries, games] = await Promise.all([
+    supabase.from("tournament_entries").select("crew_id,crews(name,tag)").eq("tournament_id", id),
+    supabase.from("games").select("id,round,slot,status,home_score,away_score,tiebreak,home:crews!games_home_crew_fkey(name,tag),away:crews!games_away_crew_fkey(name,tag)").eq("tournament_id", id).order("round").order("slot"),
+  ]);
+  const rounds = [...new Set((games.data ?? []).map((g) => g.round ?? 0))];
+  const roundName = (r: number) => { const left = (games.data ?? []).filter((g) => g.round === r).length; return left === 1 ? "Final" : left === 2 ? "Semi-finals" : left === 4 ? "Quarter-finals" : `Round ${r}`; };
+  const entered = (entries.data ?? []).some((e) => e.crew_id === me.crew?.id);
+  return (
+    <main className="page">
+      <Top title="CHAMPIONSHIP" back="/championships" />
+      <div className="card tier pad">
+        <div className="h" style={{ fontSize: 30 }}>{t.name}</div>
+        <div className="t13 mut mt8">{modeName(t.mode)} · {t.format} · {t.size} crews · {t.courts?.name ?? ""} · from {t.starts_on}</div>
+        {t.winner && <div className="h gradtext mt12" style={{ fontSize: 26 }}>🏆 {t.winner.name}</div>}
+      </div>
+      {t.status === "registration" && (
+        <div className="stack mt12">
+          {me.crew?.role === "captain" && !entered && <Form action={enterTournament}><input type="hidden" name="t" value={id} /><Submit>Enter {me.crew.name}</Submit></Form>}
+          {t.created_by === me.id && (
+            <Form action={startTournament} className="card pad stack">
+              <div className="b t15">Draw the bracket</div>
+              <input type="hidden" name="t" value={id} /><TzField />
+              <WhenFields dateLabel="First day" timeLabel="First kick-off" />
+              <p className="t12 mut">Needs all {t.size} crews. Games are an hour apart on the first day.</p>
+              <Submit kind="sec">Start championship</Submit>
+            </Form>
+          )}
+        </div>
+      )}
+      <div className="sec">Crews · {entries.data?.length ?? 0}/{t.size}</div>
+      <div className="grid2">
+        {(entries.data ?? []).map((e) => <Link key={e.crew_id} href={`/crews/${e.crew_id}`} className="card pad row g8"><Crest tag={e.crews?.tag ?? "?"} size={32} /><span className="b t14 ell">{e.crews?.name}</span></Link>)}
+      </div>
+      {rounds.map((r) => (
+        <div key={r}>
+          <div className="sec">{roundName(r)}</div>
+          <div className="card list">
+            {(games.data ?? []).filter((g) => g.round === r).map((g) => (
+              <Link key={g.id} href={`/games/${g.id}`} className="li">
+                <span className="b t14" style={{ flex: 1 }}>{g.home?.name ?? "TBD"} <span className="mut2">vs</span> {g.away?.name ?? "TBD"}</span>
+                <span className="h" style={{ fontSize: 18 }}>{g.status === "confirmed" ? `${g.home_score}–${g.away_score}${g.tiebreak ? " (p)" : ""}` : "—"}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      ))}
+    </main>
+  );
+}

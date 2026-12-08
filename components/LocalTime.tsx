@@ -11,3 +11,22 @@ export function TzField() {
   const tz = useSyncExternalStore(noop, () => String(new Date().getTimezoneOffset()), () => "0");
   return <input type="hidden" name="tz" value={tz} />;
 }
+
+function localParts(minutesAhead: number) {
+  const d = new Date(Date.now() + minutesAhead * 60000);
+  d.setMinutes(Math.ceil(d.getMinutes() / 15) * 15, 0, 0);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return { date: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, time: `${pad(d.getHours())}:${pad(d.getMinutes())}` };
+}
+/** Day + kick-off in the player's own time zone (the server can't know it). */
+export function WhenFields({ dateLabel = "Day", timeLabel = "Kick-off", ahead = 60 }: { dateLabel?: string; timeLabel?: string; ahead?: number }) {
+  const today = useSyncExternalStore(noop, () => localParts(0).date, () => "");
+  const def = useSyncExternalStore(noop, () => JSON.stringify(localParts(ahead)), () => "");
+  const d = def ? (JSON.parse(def) as { date: string; time: string }) : { date: "", time: "" };
+  return (
+    <div className="grid2">
+      <div className="field"><label htmlFor="date">{dateLabel}</label><input className="input" id="date" name="date" type="date" min={today || undefined} defaultValue={d.date} key={d.date} required /></div>
+      <div className="field"><label htmlFor="time">{timeLabel}</label><input className="input" id="time" name="time" type="time" defaultValue={d.time} key={d.time} required /></div>
+    </div>
+  );
+}
