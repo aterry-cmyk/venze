@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/motion/Go";
 import { requireMe } from "@/lib/me";
 import { BT } from "@/components/ui";
 import { TIERS } from "@/lib/tiers";

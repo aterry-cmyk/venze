@@ -3,6 +3,7 @@ import { requireMe } from "@/lib/me";
 import { db } from "@/lib/supabase/server";
 import { Top } from "@/components/ui";
 import { Chat } from "@/components/Chat";
+import { Screen } from "@/components/motion/Screen";
 
 export default async function CrewChat() {
   const me = await requireMe();
@@ -14,9 +15,9 @@ export default async function CrewChat() {
   ]);
   const names = Object.fromEntries((members.data ?? []).map((m) => [m.user_id, m.profiles?.display_name ?? "Player"]));
   return (
-    <main className="page" style={{ paddingBottom: "calc(90px + env(safe-area-inset-bottom))" }}>
+    <Screen className="page chatpad">
       <Top title={me.crew.name.toUpperCase()} back="/crew" />
       <Chat crewId={me.crew.id} me={me.id} initial={(msgs.data ?? []).reverse()} names={names} />
-    </main>
+    </Screen>
   );
 }

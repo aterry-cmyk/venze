@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/motion/Go";
 import { browserDb } from "@/lib/supabase/browser";
 import { km } from "@/lib/format";
 
@@ -11,7 +11,7 @@ export function CourtPicker({ fallback, selected }: { fallback: Court[]; selecte
   const [courts, setCourts] = useState<Court[]>(fallback);
   const [note, setNote] = useState("Finding courts near you…");
   useEffect(() => {
-    if (!navigator.geolocation) { setNote(""); return; }
+    if (!navigator.geolocation) { const t = setTimeout(() => setNote(""), 0); return () => clearTimeout(t); }
     navigator.geolocation.getCurrentPosition(async (p) => {
       const { data } = await browserDb().rpc("nearby_courts", { p_lat: p.coords.latitude, p_lng: p.coords.longitude, p_km: 30 });
       if (data?.length) setCourts(data);

@@ -290,3 +290,187 @@ select.input{appearance:none}
 .modepick:has(input:checked){background:rgba(var(--rgb),.18);color:var(--a);box-shadow:inset 0 0 0 1.5px var(--a),0 0 18px rgba(var(--rgb),.25)}
 .modepick:has(input:disabled){opacity:.4;cursor:not-allowed}
 .modepick:has(input:focus-visible){outline:2px solid var(--a);outline-offset:2px}
+
+/* ───────────────────── motion system ───────────────────── */
+:root{--ease-out:cubic-bezier(.16,1,.3,1);--ease-spring:cubic-bezier(.34,1.56,.64,1);--d-exit:160ms;--d-enter:260ms;--d-move:420ms}
+
+/* screen transitions (React <ViewTransition>, see components/motion/Screen.tsx) */
+::view-transition-old(.nav-forward){--slide:-70px;animation:var(--d-exit) ease-in both vt-fade reverse,var(--d-move) var(--ease-out) both vt-slide reverse}
+::view-transition-new(.nav-forward){--slide:70px;animation:var(--d-enter) ease-out var(--d-exit) both vt-fade,var(--d-move) var(--ease-out) both vt-slide}
+::view-transition-old(.nav-back){--slide:70px;animation:var(--d-exit) ease-in both vt-fade reverse,var(--d-move) var(--ease-out) both vt-slide reverse}
+::view-transition-new(.nav-back){--slide:-70px;animation:var(--d-enter) ease-out var(--d-exit) both vt-fade,var(--d-move) var(--ease-out) both vt-slide}
+::view-transition-old(.tab){animation:var(--d-exit) ease-in both vt-fade reverse,var(--d-exit) ease-in both vt-zoom-out}
+::view-transition-new(.tab){animation:var(--d-enter) ease-out var(--d-exit) both vt-fade,var(--d-move) var(--ease-out) both vt-zoom-in}
+::view-transition-old(.skeleton-out){animation:var(--d-exit) ease-out both vt-fade reverse,var(--d-exit) ease-out both vt-rise reverse}
+::view-transition-new(.content-in){animation:var(--d-enter) ease-in var(--d-exit) both vt-fade,var(--d-move) var(--ease-out) both vt-rise}
+::view-transition-group(.morph){animation-duration:var(--d-move);animation-timing-function:var(--ease-out)}
+/* the tab bar and the page backdrop never move during a transition */
+::view-transition-group(tabbar),::view-transition-group(bgfx){animation:none}
+@keyframes vt-fade{from{opacity:0;filter:blur(4px)}to{opacity:1;filter:blur(0)}}
+@keyframes vt-slide{from{translate:var(--slide)}to{translate:0}}
+@keyframes vt-zoom-in{from{transform:scale(.965)}to{transform:none}}
+@keyframes vt-zoom-out{to{transform:scale(1.02)}}
+@keyframes vt-rise{from{transform:translateY(14px)}to{transform:none}}
+
+/* content entering a screen: children rise in one after another (set --i) */
+.rise>*{animation:rise .55s var(--ease-out) both;animation-delay:calc(var(--i,0) * 55ms + 60ms)}
+.rise>*:nth-child(1){--i:0}.rise>*:nth-child(2){--i:1}.rise>*:nth-child(3){--i:2}.rise>*:nth-child(4){--i:3}.rise>*:nth-child(5){--i:4}.rise>*:nth-child(6){--i:5}.rise>*:nth-child(7){--i:6}.rise>*:nth-child(8){--i:7}.rise>*:nth-child(n+9){--i:8}
+@keyframes rise{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+.pop{animation:pop .5s var(--ease-spring) both}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+
+/* touch feedback */
+.btn,.tile,.card[href],a.card,.li,.chip,.modepick,.iconbtn,.tab,.tabplay{transition:transform .18s var(--ease-out),filter .18s,box-shadow .25s}
+.btn:active,.tile:active,a.card:active,a.li:active,.chip:active,.modepick:active,.iconbtn:active{transform:scale(.965);filter:brightness(1.12)}
+.tabplay:active{transform:scale(.9)}
+@media (hover:hover){.tile:hover{transform:translateY(-2px)}.btn.pri:hover{filter:brightness(1.08)}}
+
+/* tab bar: icon bounce and a glowing dot that slides to the active tab */
+.tabs{view-transition-name:tabbar}
+.bgfx{view-transition-name:bgfx}
+.tab.on .ic{animation:tabhop .45s var(--ease-spring)}
+@keyframes tabhop{40%{transform:translateY(-5px) scale(1.12)}}
+.tab.on::after{animation:dotin .35s var(--ease-spring)}
+@keyframes dotin{from{transform:scale(0)}}
+
+/* skeleton shimmer */
+.skel{position:relative;overflow:hidden;background:rgba(255,255,255,.06);border-radius:18px}
+.skel::after{content:'';position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(var(--rgb),.14),transparent);animation:shimmer 1.3s ease-in-out infinite}
+@keyframes shimmer{to{transform:translateX(100%)}}
+
+/* live dot */
+.livedot{width:8px;height:8px;border-radius:4px;background:#FF3B3B;box-shadow:0 0 0 0 rgba(255,59,59,.7);animation:livepulse 1.6s infinite}
+@keyframes livepulse{70%{box-shadow:0 0 0 8px rgba(255,59,59,0)}100%{box-shadow:0 0 0 0 rgba(255,59,59,0)}}
+
+@media (prefers-reduced-motion: reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+.page.chatpad{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+.page.feedempty{padding-top:80px}
+
+/* hero banner on Play */
+.hero{position:relative;height:214px;border-radius:24px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(var(--rgb),.45),0 18px 40px rgba(0,0,0,.5),0 0 34px rgba(var(--rgb),.2)}
+.hero-bars{position:absolute;top:10px;left:12px;right:12px;z-index:5;display:flex;gap:5px}
+.hero-bars button{flex:1;height:14px;display:flex;align-items:center;padding:0}
+.hero-bars i{display:block;width:100%;height:3px;border-radius:2px;background:rgba(255,255,255,.25);overflow:hidden;position:relative}
+.hero-bars i::after{content:'';position:absolute;inset:0;background:#fff;transform:scaleX(0);transform-origin:left}
+.hero-bars i.full::after{transform:none}
+.hero-bars i.run::after{animation:barfill linear both}
+.hero-bars i.paused::after{animation-play-state:paused}
+@keyframes barfill{to{transform:none}}
+.hero-slide{position:absolute;inset:0;display:block;animation:slidein .6s var(--ease-out) both}
+@keyframes slidein{from{opacity:0;transform:translateX(30px) scale(1.02)}to{opacity:1;transform:none}}
+.hero-plate{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.25) brightness(.85);animation:kb 9s ease-in-out infinite alternate}
+.hero-tint{position:absolute;inset:0;background:var(--grad);mix-blend-mode:color;opacity:.9}
+.hero-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.35) 40%,rgba(0,0,0,.88))}
+.hero-sweep{position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.18) 38%,transparent 46%);animation:sweepx 3.6s ease-in-out infinite}
+.hero-body{position:absolute;left:16px;right:16px;bottom:14px}
+.hero-kicker{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--a);text-shadow:0 0 12px rgba(var(--rgb),.6);animation:rise .5s var(--ease-out) .1s both}
+.hero-title{font-family:'ArchivoU';font-weight:900;font-stretch:90%;text-transform:uppercase;font-size:34px;line-height:.92;margin-top:6px;text-shadow:0 3px 18px rgba(0,0,0,.7);animation:rise .55s var(--ease-out) .18s both}
+.hero-sub{font-size:13px;color:var(--mut);margin-top:6px;animation:rise .55s var(--ease-out) .26s both}
+.hero-foot{display:flex;align-items:center;margin-top:10px;animation:rise .55s var(--ease-out) .32s both}
+.hero-count{font-family:'ArchivoX';font-style:italic;font-weight:900;font-stretch:80%;font-size:26px;letter-spacing:1px;font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(var(--rgb),.6)}
+
+/* particle burst */
+.burst{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
+.burst i{position:absolute;width:8px;height:8px;border-radius:2px;background:var(--grad);transform:rotate(var(--a)) translateX(0) scale(var(--s));opacity:0;animation:fly .9s var(--ease-out) .05s both}
+.burst i:nth-child(3n){background:#fff;border-radius:50%}
+@keyframes fly{0%{opacity:1;transform:rotate(var(--a)) translateX(0) scale(var(--s))}100%{opacity:0;transform:rotate(var(--a)) translateX(var(--d)) scale(0)}}
+
+/* full-screen moments: matchday intro, level-up, final score */
+.moment{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(60% 45% at 50% 45%,rgba(var(--rgb),.35),rgba(0,0,0,.94) 70%);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:fadein .25s ease-out both;text-align:center;padding:24px;overflow:hidden}
+.moment.out{animation:fadeout .35s ease-in both}
+@keyframes fadein{from{opacity:0}}
+@keyframes fadeout{to{opacity:0}}
+.moment .rays{position:absolute;inset:-60%;background:repeating-conic-gradient(rgba(var(--rgb),.16) 0 6deg,transparent 6deg 18deg);animation:spin 26s linear infinite;mask:radial-gradient(circle,#000 0,transparent 55%);-webkit-mask:radial-gradient(circle,#000 0,transparent 55%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.moment .lines{position:absolute;inset:0;background:repeating-linear-gradient(100deg,transparent 0 46px,rgba(var(--rgb),.12) 46px 48px);animation:rush .7s linear infinite;opacity:.8}
+@keyframes rush{from{background-position:0 0}to{background-position:-96px 0}}
+.slam{animation:slam .55s var(--ease-spring) both}
+@keyframes slam{0%{opacity:0;transform:scale(2.6) rotate(-4deg);filter:blur(8px)}60%{opacity:1;filter:blur(0)}100%{transform:none}}
+.from-left{animation:fromleft .6s var(--ease-out) both}
+.from-right{animation:fromright .6s var(--ease-out) both}
+@keyframes fromleft{from{opacity:0;transform:translateX(-120px) skewX(-10deg)}}
+@keyframes fromright{from{opacity:0;transform:translateX(120px) skewX(10deg)}}
+.moment .tap{position:absolute;bottom:calc(30px + env(safe-area-inset-bottom));font-size:12px;color:var(--mut);letter-spacing:1.5px;text-transform:uppercase;animation:blink 1.4s ease-in-out infinite}
+.shake{animation:shake .5s ease-in-out}
+@keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+
+/* first steps */
+.steps-title{font-size:24px}
+.steps-list{list-style:none;margin-top:12px;display:flex;flex-direction:column;gap:4px}
+.steps-row{display:flex;align-items:center;gap:12px;padding:9px 4px;border-radius:12px}
+.steps-tick{width:26px;height:26px;border-radius:13px;flex:none;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.25)}
+.steps-list .done .steps-tick{background:var(--grad);color:var(--on);box-shadow:none;animation:pop .45s var(--ease-spring) both}
+.steps-list .done b{color:var(--mut);text-decoration:line-through;text-decoration-color:rgba(255,255,255,.3)}
+.steps-list .next{background:rgba(var(--rgb),.1);border-radius:12px;box-shadow:inset 0 0 0 1px rgba(var(--rgb),.35)}
+.steps-list .next .steps-tick{box-shadow:inset 0 0 0 1.5px var(--a);animation:ringp 2s ease-out infinite}
+.steps-text{flex:1;display:flex;flex-direction:column;font-size:15px}
+.steps-text small{font-size:12px;color:var(--mut);margin-top:2px}
+.steps-go{transform:rotate(180deg);color:var(--mut)}
+.playtop .bt{font-size:44px}
+.bankrow{display:flex;align-items:center;gap:12px}
+.bankrow .grow{flex:1}
+.gamerow-mode{width:44px;height:44px;font-size:14px}
+.grow{flex:1;min-width:0}
+.sec-row{margin:24px 2px 10px}.sec-row .sec{margin:0}
+.page>.hero,.page>.ticker,.page>.steps,.page>.bankrow{margin-bottom:12px}
+
+/* how venze works */
+.tour{position:fixed;inset:0;max-width:480px;margin:0 auto;z-index:60;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 0 calc(24px + env(safe-area-inset-bottom));background:radial-gradient(80% 50% at 50% 30%,rgba(var(--rgb),.25),rgba(0,0,0,0) 70%),#050506}
+.tour-top{display:flex;justify-content:space-between;padding:0 20px;letter-spacing:2px}
+.tour-track{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.tour-track::-webkit-scrollbar{display:none}
+.tour-slide{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;justify-content:flex-end;padding:0 24px 10px}
+.tour-art{flex:1;display:flex;align-items:center;justify-content:center;min-height:260px}
+.tour-slide.on .tour-kicker{animation:rise .5s var(--ease-out) both}
+.tour-slide.on .tour-title{animation:rise .55s var(--ease-out) .08s both;margin:8px 0 10px}
+.tour-slide.on .tour-body{animation:rise .55s var(--ease-out) .16s both;line-height:1.5}
+.tour-title .bt{white-space:normal;line-height:1}
+.tour-title .bt::before,.tour-title .bt::after{white-space:normal}
+.tour-foot{padding:0 24px;display:flex;flex-direction:column;gap:16px}
+.tour-dots{display:flex;gap:6px;justify-content:center}
+.tour-dots button{width:8px;height:8px;border-radius:4px;background:rgba(255,255,255,.25);transition:width .3s var(--ease-out),background .3s}
+.tour-dots button.on{width:26px;background:var(--a)}
+.tour-points{display:flex;gap:12px}
+.tour-chip{display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 14px;border-radius:20px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(var(--rgb),.4),0 0 30px rgba(var(--rgb),.15);animation:slam .6s var(--ease-spring) both}
+.tour-chip .h{font-size:34px}.tour-chip small{font-size:11px;font-weight:800;letter-spacing:1.5px;color:var(--mut)}
+.tour-map{position:relative;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(var(--rgb),.12),transparent 70%),repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 24px),repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 1px,transparent 1px 24px);display:flex;align-items:center;justify-content:center}
+.tour-radius{position:absolute;width:60px;height:60px;border-radius:50%;border:2px solid var(--a);animation:radar 2.2s ease-out infinite}
+.tour-radius.r2{animation-delay:1.1s}
+@keyframes radar{from{transform:scale(.4);opacity:1}to{transform:scale(3.6);opacity:0}}
+.tour-pin{color:var(--a);filter:drop-shadow(0 0 12px rgba(var(--rgb),.8));animation:pindrop .7s var(--ease-spring) both}
+@keyframes pindrop{from{transform:translateY(-80px);opacity:0}}
+.tour-toast{position:absolute;bottom:18px;padding:8px 12px;border-radius:14px;background:rgba(0,0,0,.7);box-shadow:inset 0 0 0 1px rgba(var(--rgb),.5);font-size:12px;font-weight:700;animation:rise .5s var(--ease-out) .9s both}
+.tour-confirm{display:flex;flex-direction:column;align-items:center;gap:14px;position:relative}
+.tour-caps{animation:rise .5s var(--ease-out) both}
+.tour-reports .chip:nth-child(1){animation:fromleft .5s var(--ease-out) .4s both}
+.tour-reports .chip:nth-child(2){animation:fromright .5s var(--ease-out) .55s both}
+.tour-stamp{font-size:40px;color:var(--a);border:3px solid var(--a);padding:4px 14px;border-radius:10px;transform:rotate(-8deg);animation:slam .5s var(--ease-spring) 1s both;text-shadow:0 0 18px rgba(var(--rgb),.6)}
+.tour-zones{width:290px}
+.tour-zones .z{stroke:rgba(255,255,255,.35);stroke-width:1.5;fill:rgba(255,255,255,.04)}
+.tour-zones .z1{fill:rgba(var(--rgb),.0);animation:zonefill 1.2s ease-out .3s both}
+.tour-zones .z3{stroke-dasharray:6 6;animation:march 1s linear infinite}
+@keyframes zonefill{to{fill:rgba(var(--rgb),.45)}}
+@keyframes march{to{stroke-dashoffset:-24}}
+.tour-zones .zt{font:800 13px 'ArchivoU',Inter,sans-serif;fill:#fff;letter-spacing:.5px}
+.tour-zones .zt.dim{fill:rgba(255,255,255,.55)}
+.tour-tiers{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%}
+.tour-tier{display:flex;flex-direction:column;align-items:center;gap:4px;animation:rise .5s var(--ease-out) both}
+.tour-tier img{width:54px;height:54px;border-radius:13px;box-shadow:0 8px 20px rgba(0,0,0,.5)}
+.tour-tier b{font-size:11px}.tour-tier small{font-size:10px;color:var(--mut)}
+.mb16{margin-bottom:16px}
+.sk-title{width:150px;height:40px;border-radius:10px}.sk-dot{width:42px;height:42px;border-radius:21px}
+.sk-hero{height:214px;border-radius:24px}.sk-tile{height:112px;border-radius:20px}.sk-row{height:64px}
+.errscreen{min-height:80dvh;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.errscreen .stack{width:100%;max-width:320px}
+/* like burst */
+.rail .liked .ic{animation:likepop .45s var(--ease-spring)}
+@keyframes likepop{40%{transform:scale(1.45)}}
+.bigheart{position:absolute;left:50%;top:45%;width:120px;height:120px;margin:-60px 0 0 -60px;color:var(--hot);pointer-events:none;filter:drop-shadow(0 0 24px rgba(var(--hotrgb),.8));animation:bigheart .9s var(--ease-out) both}
+.bigheart svg{width:100%;height:100%;fill:currentColor;stroke:none}
+@keyframes bigheart{0%{opacity:0;transform:scale(.3) rotate(-12deg)}25%{opacity:1;transform:scale(1.15) rotate(6deg)}60%{transform:scale(1)}100%{opacity:0;transform:scale(1.3) translateY(-60px)}}
+.post .meta{animation:rise .5s var(--ease-out) .15s both}
+.post .rail>*{animation:rise .45s var(--ease-out) both}
+.post .rail>*:nth-child(2){animation-delay:.08s}.post .rail>*:nth-child(3){animation-delay:.16s}.post .rail>*:nth-child(4){animation-delay:.24s}
+.post .progress{position:absolute;left:0;right:0;bottom:calc(98px + env(safe-area-inset-bottom));height:2px;background:rgba(255,255,255,.15)}
+.post .progress i{display:block;height:100%;background:var(--grad);transform-origin:left;transform:scaleX(var(--p,0))}
+.caption{line-height:1.4}

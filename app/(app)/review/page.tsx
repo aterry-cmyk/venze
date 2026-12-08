@@ -4,6 +4,7 @@ import { Empty, Top } from "@/components/ui";
 import { Form, Submit } from "@/components/Form";
 import { signed } from "@/lib/media";
 import { reviewGoal } from "@/app/actions/compete";
+import { Screen } from "@/components/motion/Screen";
 
 export default async function Review() {
   await requireMe();
@@ -15,7 +16,7 @@ export default async function Review() {
   const todo = (subs ?? []).filter((s) => !mine.has(s.id));
   const urls = await signed(supabase, todo.map((s) => s.video_path));
   return (
-    <main className="page">
+    <Screen>
       <Top title="REVIEW" back="/me" />
       <p className="t14 mut">Approve only if it&apos;s one take, whole body in frame, and the goal is really done. Three approvals award it.</p>
       {todo.length === 0 ? <Empty>Nothing to review right now.</Empty> : (
@@ -34,6 +35,6 @@ export default async function Review() {
           ))}
         </div>
       )}
-    </main>
+    </Screen>
   );
 }

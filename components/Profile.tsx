@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/motion/Go";
 import { BT, V } from "./ui";
 import { Ring } from "./Ring";
 import { TIERS, progress, tierFor } from "@/lib/tiers";

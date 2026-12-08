@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/motion/Go";
 import { requireMe } from "@/lib/me";
 import { db } from "@/lib/supabase/server";
 import { Avatar, Crest, Empty, Lvl, Top } from "@/components/ui";
@@ -7,6 +7,7 @@ import { Form, Submit } from "@/components/Form";
 import { crewRecord } from "@/lib/crews";
 import { tierFor } from "@/lib/tiers";
 import { answerRequest, leaveCrew, requestCrew, setRole } from "@/app/actions/crew";
+import { Screen } from "@/components/motion/Screen";
 
 export default async function CrewHome({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const me = await requireMe();
@@ -19,7 +20,7 @@ export default async function CrewHome({ searchParams }: { searchParams: Promise
     const [{ data: crews }, { data: reqs }] = await Promise.all([query, supabase.from("crew_requests").select("crew_id").eq("user_id", me.id)]);
     const asked = new Set((reqs ?? []).map((r) => r.crew_id));
     return (
-      <main className="page">
+      <Screen>
         <Top title="CREW" />
         <div className="card tier pad">
           <div className="h" style={{ fontSize: 28 }}>Find your crew</div>
@@ -39,7 +40,7 @@ export default async function CrewHome({ searchParams }: { searchParams: Promise
           ))}
           {(crews ?? []).length === 0 && <div className="li t14 mut">No crews yet{q ? " with that name" : ""}. Start one.</div>}
         </div>
-      </main>
+      </Screen>
     );
   }
 
@@ -52,7 +53,7 @@ export default async function CrewHome({ searchParams }: { searchParams: Promise
     crewRecord(supabase, crew.id),
   ]);
   return (
-    <main className="page">
+    <Screen>
       <Top title="CREW" right={<Link href="/crew/chat" className="iconbtn glass dark" aria-label="Crew chat"><Icon name="chat" /></Link>} />
       <div className="card tier pad row g12">
         <Crest tag={crew.tag} size={64} />
@@ -118,6 +119,6 @@ export default async function CrewHome({ searchParams }: { searchParams: Promise
         </div>
       )}
       <Form action={leaveCrew} className="mt24"><Submit kind="sec" small>Leave crew</Submit></Form>
-    </main>
+    </Screen>
   );
 }

@@ -1,10 +1,11 @@
-import Link from "next/link";
+import Link from "@/components/motion/Go";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/supabase/server";
 import { Crest, Empty, Top } from "@/components/ui";
 import { LocalTime } from "@/components/LocalTime";
 import { GAME_SELECT } from "@/lib/games";
 import { modeName } from "@/lib/tiers";
+import { Screen } from "@/components/motion/Screen";
 
 export default async function Court({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -18,7 +19,7 @@ export default async function Court({ params }: { params: Promise<{ id: string }
   const crewIds = (control.data ?? []).map((z) => z.crew_id).filter((x): x is string => !!x);
   const crews = crewIds.length ? (await supabase.from("crews").select("id,name,tag").in("id", crewIds)).data ?? [] : [];
   return (
-    <main className="page">
+    <Screen>
       <Top title="COURT" back="/nearby" />
       <div className="card tier pad">
         <div className="h" style={{ fontSize: 30 }}>{c.name}</div>
@@ -49,6 +50,6 @@ export default async function Court({ params }: { params: Promise<{ id: string }
           ))}
         </div>
       )}
-    </main>
+    </Screen>
   );
 }

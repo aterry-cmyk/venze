@@ -2,9 +2,10 @@ import { Top } from "@/components/ui";
 import { Form, Submit } from "@/components/Form";
 import { PinMap } from "@/components/Map";
 import { addCourt } from "@/app/actions/crew";
+import { Screen } from "@/components/motion/Screen";
 export default function NewCourt() {
   return (
-    <main className="page">
+    <Screen>
       <Top title="ADD COURT" back="/nearby" />
       <Form action={addCourt}>
         <PinMap />
@@ -16,6 +17,6 @@ export default function NewCourt() {
         <label className="row g8 t15 b"><input type="checkbox" name="lit" value="1" style={{ accentColor: "var(--a)", width: 18, height: 18 }} /> Has lights for night games</label>
         <Submit pending="Adding…">Add court</Submit>
       </Form>
-    </main>
+    </Screen>
   );
 }

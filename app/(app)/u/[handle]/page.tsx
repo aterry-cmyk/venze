@@ -6,6 +6,7 @@ import { PlayerCard } from "@/components/Profile";
 import { Avatar, Top } from "@/components/ui";
 import { Form, Submit } from "@/components/Form";
 import { block, follow, report } from "@/app/actions/social";
+import { Screen } from "@/components/motion/Screen";
 
 export default async function Player({ params }: { params: Promise<{ handle: string }> }) {
   const { handle } = await params;
@@ -21,7 +22,7 @@ export default async function Player({ params }: { params: Promise<{ handle: str
   ]);
   const crew = p.crew_members?.crews;
   return (
-    <main className="page">
+    <Screen>
       <Top title="PLAYER" back="/feed" />
       <div className="row g12" style={{ marginBottom: 16 }}>
         <Avatar name={p.display_name} size={54} ring />
@@ -44,6 +45,6 @@ export default async function Player({ params }: { params: Promise<{ handle: str
             <Submit kind="sec">Report</Submit></Form>
         </div>
       </details>
-    </main>
+    </Screen>
   );
 }

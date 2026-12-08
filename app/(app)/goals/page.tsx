@@ -1,9 +1,10 @@
-import Link from "next/link";
+import Link from "@/components/motion/Go";
 import { requireMe } from "@/lib/me";
 import { db } from "@/lib/supabase/server";
 import { Top } from "@/components/ui";
 import { Icon } from "@/components/Icon";
 import { effectiveLevel } from "@/lib/tiers";
+import { Screen } from "@/components/motion/Screen";
 
 export default async function Goals({ searchParams }: { searchParams: Promise<{ sent?: string }> }) {
   const me = await requireMe();
@@ -26,7 +27,7 @@ export default async function Goals({ searchParams }: { searchParams: Promise<{ 
     );
   };
   return (
-    <main className="page">
+    <Screen>
       <Top title="GOALS" back="/play" />
       {(await searchParams).sent && <p className="okmsg">Sent. Three verified players review it; points land when it&apos;s approved.</p>}
       <p className="t14 mut">Record yourself: one take, whole body in frame, no cuts. Three verified players review each video.</p>
@@ -34,6 +35,6 @@ export default async function Goals({ searchParams }: { searchParams: Promise<{ 
       <div className="card tier list">{levelGoals.map(row)}</div>
       <div className="sec">Goals</div>
       <div className="card list">{regular.map(row)}</div>
-    </main>
+    </Screen>
   );
 }

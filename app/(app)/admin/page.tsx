@@ -1,10 +1,11 @@
-import Link from "next/link";
+import Link from "@/components/motion/Go";
 import { redirect } from "next/navigation";
 import { requireMe } from "@/lib/me";
 import { db } from "@/lib/supabase/server";
 import { Empty, Top } from "@/components/ui";
 import { Form, Submit } from "@/components/Form";
 import { staffAction } from "@/app/actions/compete";
+import { Screen } from "@/components/motion/Screen";
 
 export default async function Admin({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const me = await requireMe();
@@ -17,7 +18,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
     q ? supabase.from("profiles").select("id,handle,display_name,player_stats(level,verified,platinum)").eq("handle", q).maybeSingle() : Promise.resolve({ data: null }),
   ]);
   return (
-    <main className="page">
+    <Screen>
       <Top title="STAFF" back="/me" />
       <div className="sec">Disputed games</div>
       {(disputes.data ?? []).length === 0 ? <Empty>No open disputes.</Empty> : disputes.data!.map((d) => (
@@ -49,6 +50,6 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
           </div>
         </div>
       )}
-    </main>
+    </Screen>
   );
 }

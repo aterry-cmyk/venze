@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/motion/Go";
 import { notFound } from "next/navigation";
 import { requireMe } from "@/lib/me";
 import { db } from "@/lib/supabase/server";
@@ -6,6 +6,7 @@ import { Avatar, Crest, Top } from "@/components/ui";
 import { Form, Submit } from "@/components/Form";
 import { crewRecord } from "@/lib/crews";
 import { requestCrew } from "@/app/actions/crew";
+import { Screen } from "@/components/motion/Screen";
 
 export default async function CrewPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -20,7 +21,7 @@ export default async function CrewPage({ params }: { params: Promise<{ id: strin
   ]);
   const isMine = me.crew?.id === id;
   return (
-    <main className="page">
+    <Screen>
       <Top title="CREW" back="/crew" />
       <div className="card tier pad row g12">
         <Crest tag={c.tag} size={64} />
@@ -41,6 +42,6 @@ export default async function CrewPage({ params }: { params: Promise<{ id: strin
         ))}
         {(members.data ?? []).length === 0 && <div className="li t13 mut">Members of youth crews are only visible to the crew.</div>}
       </div>
-    </main>
+    </Screen>
   );
 }

@@ -1,8 +1,9 @@
-import Link from "next/link";
+import Link from "@/components/motion/Go";
 import { requireMe } from "@/lib/me";
 import { db } from "@/lib/supabase/server";
 import { Empty, Top } from "@/components/ui";
 import { ago } from "@/lib/format";
+import { Screen } from "@/components/motion/Screen";
 
 export default async function Notifications() {
   const me = await requireMe();
@@ -10,7 +11,7 @@ export default async function Notifications() {
   const { data } = await supabase.from("notifications").select("*").eq("user_id", me.id).order("created_at", { ascending: false }).limit(60);
   await supabase.from("notifications").update({ read_at: new Date().toISOString() }).eq("user_id", me.id).is("read_at", null);
   return (
-    <main className="page">
+    <Screen>
       <Top title="ACTIVITY" back="/play" />
       {(data ?? []).length === 0 ? <Empty>Nothing yet. Results, crew requests and level-ups show up here.</Empty> : (
         <div className="card list">
@@ -23,6 +24,6 @@ export default async function Notifications() {
           ))}
         </div>
       )}
-    </main>
+    </Screen>
   );
 }

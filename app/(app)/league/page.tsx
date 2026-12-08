@@ -1,8 +1,9 @@
-import Link from "next/link";
+import Link from "@/components/motion/Go";
 import { redirect } from "next/navigation";
 import { requireMe } from "@/lib/me";
 import { db } from "@/lib/supabase/server";
 import { Empty, Top } from "@/components/ui";
+import { Screen } from "@/components/motion/Screen";
 
 export default async function League() {
   const me = await requireMe();
@@ -10,12 +11,12 @@ export default async function League() {
   const supabase = await db();
   const { data } = await supabase.from("tournaments").select("id,name,status,starts_on").eq("mode", "league").order("starts_on", { ascending: false }).limit(20);
   return (
-    <main className="page">
+    <Screen>
       <Top title="THE LEAGUE" back="/play" />
       <p className="t14 mut">League seasons are run by Venze with verified referees. Your crew enters from here when a season opens.</p>
       {(data ?? []).length === 0 ? <Empty>The first season hasn&apos;t opened yet. You&apos;ll get a notification.</Empty> : (
         <div className="card list mt16">{data!.map((t) => <Link key={t.id} href={`/championships/${t.id}`} className="li"><span className="b t15" style={{ flex: 1 }}>{t.name}</span><span className="pill acc">{t.status}</span></Link>)}</div>
       )}
-    </main>
+    </Screen>
   );
 }

@@ -63,5 +63,5 @@ export async function onboard(_: FormState, f: FormData): Promise<FormState> {
     p_foot: str(f, "foot"), p_area: str(f, "area"), p_birth_date: str(f, "birth"),
   });
   if (error) return { error: error.code === "P0001" ? error.message : "That didn't save. Try again." };
-  redirect("/play");
+  redirect("/how?first=1");
 }

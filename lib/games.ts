@@ -22,3 +22,8 @@ export async function myGames(supabase: DB, userId: string) {
 export const STATUS_LABEL: Record<string, string> = {
   scheduled: "Upcoming", awaiting: "Waiting for confirmation", confirmed: "Final", disputed: "In review", cancelled: "Cancelled", expired: "Not played",
 };
+
+/** Score reports open 10 minutes after kick-off (the database enforces the same rule). */
+export function scoreReportsOpen(startsAt: string, now = Date.now()) {
+  return now >= new Date(startsAt).getTime() + 10 * 60000;
+}

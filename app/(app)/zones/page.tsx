@@ -1,6 +1,7 @@
-import Link from "next/link";
+import Link from "@/components/motion/Go";
 import { db } from "@/lib/supabase/server";
 import { Crest, Empty, Prog, Top } from "@/components/ui";
+import { Screen } from "@/components/motion/Screen";
 
 export default async function Zones() {
   const supabase = await db();
@@ -12,7 +13,7 @@ export default async function Zones() {
     crewIds.length ? supabase.from("crews").select("id,name,tag").in("id", crewIds) : Promise.resolve({ data: [] }),
   ]);
   return (
-    <main className="page">
+    <Screen>
       <Top title="ZONES" back="/nearby" />
       <p className="t14 mut">A crew holds a zone by winning ranked games at its courts. Shares count the last 30 days, so zones can be taken back.</p>
       {zoneIds.length === 0 ? <Empty>No zone is held yet. Win a ranked crew game at a court to claim its zone.</Empty> : (
@@ -34,6 +35,6 @@ export default async function Zones() {
           })}
         </div>
       )}
-    </main>
+    </Screen>
   );
 }

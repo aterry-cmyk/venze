@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/motion/Go";
 import { notFound } from "next/navigation";
 import { requireMe } from "@/lib/me";
 import { db } from "@/lib/supabase/server";
@@ -7,6 +7,7 @@ import { Avatar, Lvl, Top } from "@/components/ui";
 import { Form, Submit } from "@/components/Form";
 import { ago } from "@/lib/format";
 import { comment, deletePost, report } from "@/app/actions/social";
+import { Screen } from "@/components/motion/Screen";
 
 export default async function PostPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -16,7 +17,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
   if (!p) notFound();
   const { data: comments } = await supabase.from("comments").select("id,body,created_at,user_id,profiles(display_name,handle)").eq("post_id", id).order("created_at").limit(200);
   return (
-    <main className="page">
+    <Screen>
       <Top title="CLIP" back="/feed" />
       <div className="card" style={{ overflow: "hidden" }}>
         {p.kind === "video" ? <video src={p.url} controls playsInline loop style={{ width: "100%", maxHeight: "70dvh", background: "#000" }} /> : <img src={p.url} alt="" style={{ width: "100%" }} />}
@@ -48,6 +49,6 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
           </details>
         )}
       </div>
-    </main>
+    </Screen>
   );
 }

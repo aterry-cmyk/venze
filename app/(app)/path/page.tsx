@@ -1,11 +1,12 @@
 import { requireMe } from "@/lib/me";
 import { Top, V } from "@/components/ui";
 import { TIERS, TIER_ORDER, MODES, pointsForLevel } from "@/lib/tiers";
+import { Screen } from "@/components/motion/Screen";
 
 export default async function Path() {
   const me = await requireMe();
   return (
-    <main className="page">
+    <Screen>
       <Top title="YOUR PATH" back="/me" />
       <div className="card pad">
         <div className="sec" style={{ marginTop: 0 }}>How you earn</div>
@@ -33,6 +34,6 @@ export default async function Path() {
           );
         })}
       </div>
-    </main>
+    </Screen>
   );
 }

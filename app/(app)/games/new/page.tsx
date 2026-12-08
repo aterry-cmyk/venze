@@ -6,6 +6,7 @@ import { CourtPicker } from "@/components/CourtPicker";
 import { TzField, WhenFields } from "@/components/LocalTime";
 import { MODES, effectiveLevel, unlockLabel } from "@/lib/tiers";
 import { createGame } from "@/app/actions/game";
+import { Screen } from "@/components/motion/Screen";
 
 export default async function NewGame({ searchParams }: { searchParams: Promise<{ mode?: string; court?: string; away?: string }> }) {
   const q = await searchParams;
@@ -19,7 +20,7 @@ export default async function NewGame({ searchParams }: { searchParams: Promise<
   const modes = MODES.filter((m) => m.pickup);
   const def = modes.find((m) => m.id === q.mode && lvl >= m.min)?.id ?? "5v5";
   return (
-    <main className="page">
+    <Screen>
       <Top title="NEW GAME" back="/play" />
       <Form action={createGame}>
         <div className="field">
@@ -66,6 +67,6 @@ export default async function NewGame({ searchParams }: { searchParams: Promise<
         <p className="t12 mut">Ranked games count once both captains confirm the score (or a neutral scorekeeper agrees with one). Everyone checks in at the court.</p>
         <Submit pending="Creating…">Create game</Submit>
       </Form>
-    </main>
+    </Screen>
   );
 }

@@ -4,7 +4,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import type { Map as MLMap, Marker } from "maplibre-gl";
 import { browserDb } from "@/lib/supabase/browser";
 import { km } from "@/lib/format";
-import Link from "next/link";
+import Link from "@/components/motion/Go";
 
 type Court = { id: string; name: string; lat: number; lng: number; distance_m: number; upcoming: number; lit: boolean; surface: string };
 const STYLE = "https://tiles.openfreemap.org/styles/dark";

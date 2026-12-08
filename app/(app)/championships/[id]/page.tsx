@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/motion/Go";
 import { notFound } from "next/navigation";
 import { requireMe } from "@/lib/me";
 import { db } from "@/lib/supabase/server";
@@ -7,6 +7,7 @@ import { Form, Submit } from "@/components/Form";
 import { TzField, WhenFields } from "@/components/LocalTime";
 import { enterTournament, startTournament } from "@/app/actions/compete";
 import { modeName } from "@/lib/tiers";
+import { Screen } from "@/components/motion/Screen";
 
 export default async function Championship({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -22,7 +23,7 @@ export default async function Championship({ params }: { params: Promise<{ id: s
   const roundName = (r: number) => { const left = (games.data ?? []).filter((g) => g.round === r).length; return left === 1 ? "Final" : left === 2 ? "Semi-finals" : left === 4 ? "Quarter-finals" : `Round ${r}`; };
   const entered = (entries.data ?? []).some((e) => e.crew_id === me.crew?.id);
   return (
-    <main className="page">
+    <Screen>
       <Top title="CHAMPIONSHIP" back="/championships" />
       <div className="card tier pad">
         <div className="h" style={{ fontSize: 30 }}>{t.name}</div>
@@ -60,6 +61,6 @@ export default async function Championship({ params }: { params: Promise<{ id: s
           </div>
         </div>
       ))}
-    </main>
+    </Screen>
   );
 }

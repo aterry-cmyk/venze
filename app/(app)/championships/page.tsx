@@ -1,16 +1,17 @@
-import Link from "next/link";
+import Link from "@/components/motion/Go";
 import { requireMe } from "@/lib/me";
 import { db } from "@/lib/supabase/server";
 import { Empty, Top } from "@/components/ui";
 import { Icon } from "@/components/Icon";
 import { modeName } from "@/lib/tiers";
+import { Screen } from "@/components/motion/Screen";
 
 export default async function Championships() {
   const me = await requireMe();
   const supabase = await db();
   const { data } = await supabase.from("tournaments").select("id,name,mode,format,size,status,starts_on,tournament_entries(count),courts(name)").neq("mode", "league").order("starts_on", { ascending: false }).limit(40);
   return (
-    <main className="page">
+    <Screen>
       <Top title="CHAMPIONSHIPS" back="/play" right={me.crew?.role === "captain" ? <Link href="/championships/new" className="iconbtn glass dark" aria-label="New"><Icon name="plus" /></Link> : undefined} />
       <p className="t14 mut">Crew brackets. A captain enters the crew; winners move on until one crew lifts it.</p>
       {(data ?? []).length === 0 ? <Empty>No championships yet.{me.crew?.role === "captain" ? " Start one for your area." : " Crew captains can start one."}</Empty> : (
@@ -24,6 +25,6 @@ export default async function Championships() {
           ))}
         </div>
       )}
-    </main>
+    </Screen>
   );
 }

@@ -3,6 +3,7 @@ import { requireMe } from "@/lib/me";
 import { db } from "@/lib/supabase/server";
 import { Top } from "@/components/ui";
 import { GoalUpload } from "@/components/GoalUpload";
+import { Screen } from "@/components/motion/Screen";
 
 export default async function Goal({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -11,7 +12,7 @@ export default async function Goal({ params }: { params: Promise<{ id: string }>
   const { data: g } = await supabase.from("goals").select("*").eq("id", id).maybeSingle();
   if (!g) notFound();
   return (
-    <main className="page">
+    <Screen>
       <Top title="GOAL" back="/goals" />
       <div className="card tier pad">
         <div className="h" style={{ fontSize: 30 }}>{g.title}</div>
@@ -22,6 +23,6 @@ export default async function Goal({ params }: { params: Promise<{ id: string }>
         </ul>
       </div>
       <div className="mt16"><GoalUpload userId={me.id} goal={g.id} /></div>
-    </main>
+    </Screen>
   );
 }

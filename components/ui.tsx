@@ -1,4 +1,5 @@
-import Link from "next/link";
+import Link from "@/components/motion/Go";
+import { BACK } from "./motion/links";
 import { Icon } from "./Icon";
 import { TIERS, type TierId } from "@/lib/tiers";
 import { initials } from "@/lib/format";
@@ -45,7 +46,7 @@ export function Top({ title, back, right }: { title: string; back?: string; righ
   return (
     <div className="top">
       {back && (
-        <Link href={back} className="iconbtn glass dark" aria-label="Back">
+        <Link href={back} transitionTypes={BACK} className="iconbtn glass dark" aria-label="Back">
           <Icon name="back" />
         </Link>
       )}
@@ -68,11 +69,11 @@ export function Empty({ children }: { children: React.ReactNode }) {
   return <div className="empty card">{children}</div>;
 }
 
-const PLATES = ["stadium", "tunnel", "bokeh"] as const;
+type Plate = "stadium" | "tunnel" | "bokeh";
 /** A FIFA-style tile: stadium plate tinted with the tier colour, chrome title, light sweep. */
 export function Tile({
   href, title, sub, plate = "stadium", h = 140, locked, lockLabel, badge,
-}: { href?: string; title: string; sub?: string; plate?: (typeof PLATES)[number]; h?: number; locked?: boolean; lockLabel?: string; badge?: string }) {
+}: { href?: string; title: string; sub?: string; plate?: Plate; h?: number; locked?: boolean; lockLabel?: string; badge?: string }) {
   const body = (
     <div className={`tile${locked ? " locked" : ""}`} style={{ height: h }}>
       <img className="plate-img" src={`/plates/plate-${plate}.jpg`} alt="" />

@@ -2,12 +2,13 @@ import { requireMe } from "@/lib/me";
 import { Top } from "@/components/ui";
 import { Form, Submit } from "@/components/Form";
 import { updateProfile } from "@/app/actions/social";
+import { Screen } from "@/components/motion/Screen";
 
 export default async function EditMe() {
   const me = await requireMe();
   const p = me.profile;
   return (
-    <main className="page">
+    <Screen>
       <Top title="SETTINGS" back="/me" />
       <Form action={updateProfile}>
         <div className="field"><label htmlFor="name">Name</label><input className="input" id="name" name="name" defaultValue={p.display_name} maxLength={40} required /></div>
@@ -19,6 +20,6 @@ export default async function EditMe() {
       </Form>
       <p className="t12 mut mt16">Username @{p.handle} · {me.email}</p>
       <form action="/auth/signout" method="post" className="mt16"><button className="btn sec">Sign out</button></form>
-    </main>
+    </Screen>
   );
 }

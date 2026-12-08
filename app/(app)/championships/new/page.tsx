@@ -5,6 +5,7 @@ import { Form, Submit } from "@/components/Form";
 import { CourtPicker } from "@/components/CourtPicker";
 import { createTournament } from "@/app/actions/compete";
 import { effectiveLevel } from "@/lib/tiers";
+import { Screen } from "@/components/motion/Screen";
 
 export default async function NewChampionship() {
   const me = await requireMe();
@@ -12,7 +13,7 @@ export default async function NewChampionship() {
   const { data: courts } = await supabase.from("courts").select("id,name").order("created_at", { ascending: false }).limit(60);
   const lvl = effectiveLevel(me.stats.level, me.stats.platinum);
   return (
-    <main className="page">
+    <Screen>
       <Top title="NEW CHAMPIONSHIP" back="/championships" />
       <Form action={createTournament}>
         <div className="field"><label htmlFor="name">Name</label><input className="input" id="name" name="name" minLength={3} maxLength={50} placeholder="Riverside Cup" required /></div>
@@ -28,6 +29,6 @@ export default async function NewChampionship() {
         <div className="field"><label htmlFor="date">Starts</label><input className="input" id="date" name="date" type="date" required /></div>
         <Submit pending="Creating…">Create championship</Submit>
       </Form>
-    </main>
+    </Screen>
   );
 }

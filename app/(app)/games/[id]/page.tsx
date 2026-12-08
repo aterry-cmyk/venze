@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/motion/Go";
 import { notFound } from "next/navigation";
 import { requireMe } from "@/lib/me";
 import { db } from "@/lib/supabase/server";
@@ -8,9 +8,12 @@ import { Form, Submit } from "@/components/Form";
 import { CheckIn } from "@/components/CheckIn";
 import { Chat } from "@/components/Chat";
 import { LocalTime } from "@/components/LocalTime";
-import { GAME_SELECT, STATUS_LABEL } from "@/lib/games";
+import { MatchdayIntro, ResultMoment } from "@/components/motion/Moments";
+import { CountUp } from "@/components/motion/CountUp";
+import { GAME_SELECT, STATUS_LABEL, scoreReportsOpen } from "@/lib/games";
 import { modeName, sideSize } from "@/lib/tiers";
 import { cancelGame, disputeGame, joinGame, leaveGame, reportScore } from "@/app/actions/game";
+import { Screen } from "@/components/motion/Screen";
 
 export default async function Game({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -19,11 +22,12 @@ export default async function Game({ params }: { params: Promise<{ id: string }>
   const { data: g } = await supabase.from("games").select(GAME_SELECT).eq("id", id).maybeSingle();
   if (!g) notFound();
   const ids = g.game_players.map((p) => p.user_id);
-  const [profiles, reports, ledger, msgs] = await Promise.all([
+  const [profiles, reports, ledger, msgs, banked] = await Promise.all([
     supabase.from("profiles").select("id,display_name,handle").in("id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]),
     supabase.from("score_reports").select("*").eq("game_id", id),
     supabase.from("points_ledger").select("amount,kind").eq("game_id", id).eq("user_id", me.id),
     supabase.from("messages").select("id,user_id,body,created_at").eq("game_id", id).order("id").limit(100),
+    supabase.from("participation_bank").select("game_id").eq("game_id", id).eq("user_id", me.id).maybeSingle(),
   ]);
   const names = Object.fromEntries((profiles.data ?? []).map((p) => [p.id, p.display_name]));
   const handles = Object.fromEntries((profiles.data ?? []).map((p) => [p.id, p.handle]));
@@ -31,8 +35,7 @@ export default async function Game({ params }: { params: Promise<{ id: string }>
   const side = (s: string) => g.game_players.filter((p) => p.side === s);
   const keeper = side("scorekeeper")[0];
   const size = sideSize(g.mode);
-  const now = Date.now(), start = new Date(g.starts_at).getTime();
-  const kicked = now >= start + 10 * 60000;
+  const kicked = scoreReportsOpen(g.starts_at);
   const open = g.status === "scheduled";
   const canReport = !!mine?.checked_in_at && (mine.captain || mine.side === "scorekeeper") && kicked && (open || g.status === "awaiting") && g.mode !== "training";
   const first = reports.data?.[0];
@@ -58,8 +61,14 @@ export default async function Game({ params }: { params: Promise<{ id: string }>
     </div>
   );
 
+  const result = g.home_score == null || g.away_score == null ? null : g.home_score > g.away_score ? "home" : g.away_score > g.home_score ? "away" : g.tiebreak ?? "draw";
   return (
-    <main className="page">
+    <Screen>
+      <MatchdayIntro game={id} play={!!mine?.checked_in_at && open} home={homeName} away={awayName || "Training"}
+        homeTag={g.home?.tag ?? "H"} awayTag={g.away?.tag ?? "A"} mode={modeName(g.mode)} court={g.courts?.name ?? ""} />
+      <ResultMoment game={id} play={final && !!mine && mine.side !== "scorekeeper"} home={homeName} away={awayName}
+        homeScore={g.home_score ?? 0} awayScore={g.away_score ?? 0} points={earned} banked={!!banked.data}
+        won={result === "draw" ? null : mine?.side === result} />
       <Top title={modeName(g.mode).toUpperCase()} back="/play" right={<span className={`pill ${g.status === "scheduled" ? "acc" : g.status === "disputed" ? "live" : ""}`}>{STATUS_LABEL[g.status]}</span>} />
 
       <div className="card tier pad center">
@@ -81,7 +90,7 @@ export default async function Game({ params }: { params: Promise<{ id: string }>
           <Icon name="clock" size={14} /><LocalTime iso={g.starts_at} /> · {g.duration_min} min · <Icon name="pin" size={14} />{g.courts?.name}
         </div>
         <div className="t12 mut2 mt8">{g.ranked ? "Ranked" : "Friendly"} · LVL {g.level_min}–{g.level_max}{g.notes ? ` · ${g.notes}` : ""}</div>
-        {g.status === "confirmed" && mine && <div className="mt12 h gradtext" style={{ fontSize: 26 }}>{earned > 0 ? `+${earned} points` : g.mode === "training" ? "No points (needs 2 checked in, 1 hour)" : "0 points this game"}</div>}
+        {g.status === "confirmed" && mine && <div className="mt12 h gradtext" style={{ fontSize: 26 }}>{earned > 0 ? <><CountUp to={earned} prefix="+" /> points{banked.data ? " · +25 banked" : ""}</> : banked.data ? "+25 banked for playing" : g.mode === "training" ? "No points (needs 2 checked in, 1 hour)" : "No points this game"}</div>}
       </div>
 
       {/* actions */}
@@ -159,6 +168,6 @@ export default async function Game({ params }: { params: Promise<{ id: string }>
           <Chat gameId={id} me={me.id} initial={msgs.data ?? []} names={names} bar={false} />
         </>
       )}
-    </main>
+    </Screen>
   );
 }

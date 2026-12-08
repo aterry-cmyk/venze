@@ -2,10 +2,11 @@ import { Top } from "@/components/ui";
 import { Form, Submit } from "@/components/Form";
 import { createCrew } from "@/app/actions/crew";
 import { requireMe } from "@/lib/me";
+import { Screen } from "@/components/motion/Screen";
 export default async function NewCrew() {
   const me = await requireMe();
   return (
-    <main className="page">
+    <Screen>
       <Top title="NEW CREW" back="/crew" />
       <Form action={createCrew}>
         <div className="field"><label htmlFor="name">Crew name</label><input className="input" id="name" name="name" minLength={3} maxLength={30} placeholder="Night Shift" required /></div>
@@ -16,6 +17,6 @@ export default async function NewCrew() {
         {me.profile.is_minor && <p className="t13 mut">This will be a youth crew: players under 16 only.</p>}
         <Submit pending="Creating…">Create crew</Submit>
       </Form>
-    </main>
+    </Screen>
   );
 }
