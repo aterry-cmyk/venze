@@ -1,0 +1,43 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { db } from "@/lib/supabase/server";
+import { getSession } from "@/lib/me";
+import { Bg } from "@/components/ui";
+import { DraftRoom } from "@/components/DraftRoom";
+import type { DraftBoard } from "@/lib/draft";
+
+async function load(slug: string) {
+  const supabase = await db();
+  const { data, error } = await supabase.rpc("draft_board", { p_slug: slug.slice(0, 40) });
+  if (error) throw new Error(`Couldn't load the draft (${error.code}).`);
+  return data as unknown as DraftBoard | null;
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const b = await load((await params).slug);
+  return b ? { title: `The Draft · ${b.name} · Venze`, description: `${b.size} captains pick their teams live. ${b.prize ?? ""}`.trim() } : { title: "Draft · Venze" };
+}
+
+/** The draft room: public, so anyone with the link can watch. Captains pick here when signed in. */
+export default async function DraftPage({ params }: { params: Promise<{ slug: string }> }) {
+  const b = await load((await params).slug);
+  if (!b) notFound();
+  const user = await getSession();
+  return (
+    <div className="app t-fire ev-public">
+      <Bg />
+      <main className="page rise">
+        <div className="top">
+          <span className="mega" aria-hidden>DRAFT</span>
+          <Link href={user ? "/play" : "/welcome"} className="row g8" aria-label="Venze">
+            <img src="/brand/tier-fire.png" alt="" width={30} height={30} /><span className="bt" style={{ fontSize: 26 }}>VENZE</span>
+          </Link>
+          <span className="sp" />
+          <span className="mono">The Draft</span>
+        </div>
+        <DraftRoom initial={b} signedIn={!!user} eventHref={user ? `/championships/${b.id}` : `/e/${b.slug}`} />
+      </main>
+    </div>
+  );
+}

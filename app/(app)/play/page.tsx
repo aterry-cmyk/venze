@@ -28,7 +28,7 @@ export default async function Play() {
     supabase.from("posts").select("id", { count: "exact", head: true }).eq("user_id", me.id),
     supabase.from("goal_submissions").select("id", { count: "exact", head: true }).eq("user_id", me.id),
     supabase.from("goals").select("id,title").eq("level_up", true).eq("active", true).order("sort").limit(1).maybeSingle(),
-    supabase.from("tournaments").select("id,name,prize,status,kickoff_at,size,tournament_entries(count)").eq("official", true).in("status", ["registration", "bracket"])
+    supabase.from("tournaments").select("id,name,slug,prize,status,kickoff_at,size,entry,draft_state,tournament_entries(count)").eq("official", true).in("status", ["registration", "bracket"])
       .gt("kickoff_at", liveCutoff()).order("kickoff_at").limit(1).maybeSingle(),
   ]);
   must(results, "recent results"); must(levelGoal, "level goal"); must(event, "events");
@@ -43,9 +43,13 @@ export default async function Play() {
     title: `${next.home?.name ?? "Home"} vs ${next.away?.name ?? "Away"}`, sub: `${modeName(next.mode)} · ${next.courts?.name ?? ""}`,
     plate: "stadium", prop: "ball", ghost: "MATCHDAY", countdown: next.status === "scheduled" ? next.starts_at : undefined, cta: next.status === "scheduled" ? "Check in" : "Confirm", live: true });
   const ev = event.data;
-  if (ev?.kickoff_at) slides.push({ key: "event", href: `/championships/${ev.id}`, kicker: ev.status === "bracket" ? "Official event · live" : "Official Venze event",
-    title: ev.name, sub: `${ev.prize ?? "Free entry"} · ${ev.tournament_entries?.[0]?.count ?? 0}/${ev.size} crews in`, plate: "stadium", prop: "trophy", ghost: "CUP",
-    countdown: ev.status === "registration" ? ev.kickoff_at : undefined, cta: ev.status === "registration" ? "Enter your crew" : "Follow it", live: ev.status === "bracket" });
+  const drafting = ev?.entry === "draft" && ev.draft_state === "live";
+  if (ev?.kickoff_at) slides.push({ key: "event", href: drafting ? `/e/${ev.slug}/draft` : `/championships/${ev.id}`,
+    kicker: drafting ? "The draft is live" : ev.status === "bracket" ? "Official event · live" : "Official Venze event",
+    title: ev.name, sub: `${ev.prize ?? "Free entry"} · ${ev.entry === "draft" ? "enter solo, get drafted" : `${ev.tournament_entries?.[0]?.count ?? 0}/${ev.size} crews in`}`,
+    plate: "stadium", prop: "trophy", ghost: ev.entry === "draft" ? "DRAFT" : "CUP",
+    countdown: ev.status === "registration" && !drafting ? ev.kickoff_at : undefined,
+    cta: drafting ? "Watch the draft" : ev.status === "registration" ? (ev.entry === "draft" ? "Enter the draft" : "Enter your crew") : "Follow it", live: ev.status === "bracket" || drafting });
   const openOne = open.find((g) => !g.game_players.some((p) => p.user_id === me.id));
   if (openOne) slides.push({ key: "open", href: `/games/${openOne.id}`, kicker: "Open game · join now", title: `${modeName(openOne.mode)} at ${openOne.courts?.name ?? "a court"}`,
     sub: `${openOne.ranked ? "Ranked" : "Friendly"} · LVL ${openOne.level_min}–${openOne.level_max}`, plate: "tunnel", prop: "ball", ghost: "OPEN", countdown: openOne.starts_at, cta: "I'm in" });

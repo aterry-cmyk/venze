@@ -40,7 +40,23 @@ export default async function PublicEventPage({ params }: { params: Promise<{ sl
           <span className="mono">Official event</span>
         </div>
         <EventHero e={e} />
-        {open && (
+        {e.entry === "draft" && (
+          <Link href={`/e/${e.slug}/draft`} className={`btn ${e.draft_state === "live" ? "pri" : "sec"} mt12`}>
+            {e.draft_state === "live" ? "The draft is live · watch now" : e.draft_state === "done" ? "See the draft results" : "The draft room"}
+          </Link>
+        )}
+        {open && e.entry === "draft" && (
+          <div className="card paper pad mt12 stack">
+            <div className="b t15">How to enter</div>
+            <ol className="t14 lh155" style={{ paddingLeft: 18 }}>
+              <li>No crew needed. Join Venze and enter the draft from the event page. You must be {e.min_age}+. Entry is free.</li>
+              <li>Venze names {e.size} captains. On draft night they pick their teams live, one player at a time.</li>
+              <li>Get picked, then show up: scan the QR at the venue to check in.</li>
+            </ol>
+            <p className="t12 mut">{e.pool} players in the pool so far.</p>
+          </div>
+        )}
+        {open && e.entry !== "draft" && (
           <div className="card paper pad mt12 stack">
             <div className="b t15">How to enter</div>
             <ol className="t14 lh155" style={{ paddingLeft: 18 }}>
@@ -56,8 +72,8 @@ export default async function PublicEventPage({ params }: { params: Promise<{ sl
         <p className="mut2 t12 center mt24"><Link href="/terms" className="ul">Terms</Link> · <Link href="/privacy" className="ul">Privacy</Link></p>
       </main>
       <div className="ev-cta">
-        {user ? <Link href={`/championships/${e.id}`} className="btn pri">{open ? "Register in the app" : "Open in Venze"}</Link>
-          : <Link href={`/signup`} className="btn pri">{open ? "Join Venze to enter your crew" : "Join Venze"}</Link>}
+        {user ? <Link href={`/championships/${e.id}`} className="btn pri">{open ? (e.entry === "draft" ? "Enter the draft in the app" : "Register in the app") : "Open in Venze"}</Link>
+          : <Link href={`/signup`} className="btn pri">{open ? (e.entry === "draft" ? "Join Venze to enter the draft" : "Join Venze to enter your crew") : "Join Venze"}</Link>}
       </div>
     </div>
   );

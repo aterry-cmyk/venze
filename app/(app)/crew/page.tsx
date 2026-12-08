@@ -15,7 +15,7 @@ export default async function CrewHome({ searchParams }: { searchParams: Promise
   const { q } = await searchParams;
 
   if (!me.crew) {
-    let query = supabase.from("crews").select("id,name,tag,area,open,youth").eq("youth", me.profile.is_minor).order("created_at", { ascending: false }).limit(30);
+    let query = supabase.from("crews").select("id,name,tag,area,open,youth").is("event_id", null).eq("youth", me.profile.is_minor).order("created_at", { ascending: false }).limit(30);
     if (q) query = query.ilike("name", `%${q.replace(/[%_]/g, "")}%`);
     const [{ data: crews }, { data: reqs }] = await Promise.all([query, supabase.from("crew_requests").select("crew_id").eq("user_id", me.id)]);
     const asked = new Set((reqs ?? []).map((r) => r.crew_id));

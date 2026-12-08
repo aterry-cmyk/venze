@@ -53,9 +53,9 @@ export type Database = {
         ];
       };
       crews: {
-        Row: { area: string | null; created_at: string; created_by: string; id: string; name: string; open: boolean; tag: string; youth: boolean };
-        Insert: { area?: string | null; created_at?: string; created_by: string; id?: string; name: string; open?: boolean; tag: string; youth?: boolean };
-        Update: { area?: string | null; created_at?: string; created_by?: string; id?: string; name?: string; open?: boolean; tag?: string; youth?: boolean };
+        Row: { area: string | null; created_at: string; created_by: string; event_id: string | null; id: string; name: string; open: boolean; tag: string; youth: boolean };
+        Insert: { area?: string | null; created_at?: string; created_by: string; event_id?: string | null; id?: string; name: string; open?: boolean; tag: string; youth?: boolean };
+        Update: { area?: string | null; created_at?: string; created_by?: string; event_id?: string | null; id?: string; name?: string; open?: boolean; tag?: string; youth?: boolean };
         Relationships: [
           { foreignKeyName: "crews_created_by_fkey"; columns: ["created_by"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
         ];
@@ -86,6 +86,18 @@ export type Database = {
           { foreignKeyName: "game_players_game_id_fkey"; columns: ["game_id"]; isOneToOne: false; referencedRelation: "games"; referencedColumns: ["id"] },
           { foreignKeyName: "game_players_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
         ];
+      };
+      draft_picks: {
+        Row: { auto: boolean; crew_id: string; made_at: string; pick_no: number; round: number; tournament_id: string; user_id: string };
+        Insert: { auto?: boolean; crew_id: string; made_at?: string; pick_no: number; round: number; tournament_id: string; user_id: string };
+        Update: Partial<Database["public"]["Tables"]["draft_picks"]["Insert"]>;
+        Relationships: [];
+      };
+      draft_pool: {
+        Row: { entered_at: string; pitch: string | null; position: string | null; tournament_id: string; user_id: string; waiver_accepted_at: string; waiver_version: string };
+        Insert: { entered_at?: string; pitch?: string | null; position?: string | null; tournament_id: string; user_id: string; waiver_accepted_at: string; waiver_version: string };
+        Update: Partial<Database["public"]["Tables"]["draft_pool"]["Insert"]>;
+        Relationships: [];
       };
       games: {
         Row: {
@@ -272,8 +284,8 @@ export type Database = {
         ];
       };
       tournament_roster: {
-        Row: { added_at: string; checked_in_at: string | null; crew_id: string; tournament_id: string; user_id: string; waiver_accepted_at: string | null; waiver_version: string | null };
-        Insert: { added_at?: string; checked_in_at?: string | null; crew_id: string; tournament_id: string; user_id: string; waiver_accepted_at?: string | null; waiver_version?: string | null };
+        Row: { added_at: string; captain: boolean; checked_in_at: string | null; crew_id: string; tournament_id: string; user_id: string; waiver_accepted_at: string | null; waiver_version: string | null };
+        Insert: { added_at?: string; captain?: boolean; checked_in_at?: string | null; crew_id: string; tournament_id: string; user_id: string; waiver_accepted_at?: string | null; waiver_version?: string | null };
         Update: Partial<Database["public"]["Tables"]["tournament_roster"]["Insert"]>;
         Relationships: [
           { foreignKeyName: "tournament_roster_crew_id_fkey"; columns: ["crew_id"]; isOneToOne: false; referencedRelation: "crews"; referencedColumns: ["id"] },
@@ -288,6 +300,7 @@ export type Database = {
           slug: string | null; structure: string; official: boolean; prize: string | null; description: string | null; venue_note: string | null;
           kickoff_at: string | null; registration_closes_at: string | null; min_age: number; roster_min: number; roster_max: number;
           invite_only: boolean; prize_paid_at: string | null; waiver_version: string;
+          entry: string; draft_at: string | null; draft_rounds: number; pick_seconds: number; draft_state: string; pick_no: number; pick_deadline: string | null;
         };
         Insert: {
           court_id?: string | null; created_at?: string; created_by: string; format?: string; id?: string; mode: string; name: string;
@@ -295,6 +308,7 @@ export type Database = {
           slug?: string | null; structure?: string; official?: boolean; prize?: string | null; description?: string | null; venue_note?: string | null;
           kickoff_at?: string | null; registration_closes_at?: string | null; min_age?: number; roster_min?: number; roster_max?: number;
           invite_only?: boolean; prize_paid_at?: string | null; waiver_version?: string;
+          entry?: string; draft_at?: string | null; draft_rounds?: number; pick_seconds?: number; draft_state?: string; pick_no?: number; pick_deadline?: string | null;
         };
         Update: Partial<Database["public"]["Tables"]["tournaments"]["Insert"]>;
         Relationships: [
@@ -319,6 +333,21 @@ export type Database = {
       };
     };
     Functions: {
+      draft_board: { Args: { p_slug: string }; Returns: Json };
+      draft_pick: { Args: { p_t: string; p_user: string }; Returns: undefined };
+      draft_tick: { Args: { p_t: string }; Returns: undefined };
+      enter_draft: { Args: { p_pitch: string; p_position: string; p_t: string; p_waiver: boolean }; Returns: undefined };
+      leave_draft: { Args: { p_t: string }; Returns: undefined };
+      staff_add_draft_team: { Args: { p_captain: string; p_name: string; p_t: string; p_tag: string }; Returns: string };
+      staff_create_draft_event: {
+        Args: {
+          p_court: string; p_description: string; p_draft_at: string; p_format: string; p_kickoff: string; p_min_age?: number; p_name: string;
+          p_pick_seconds?: number; p_prize: string; p_rounds?: number; p_slug: string; p_venue_note: string;
+        };
+        Returns: string;
+      };
+      staff_remove_draft_team: { Args: { p_crew: string; p_t: string }; Returns: undefined };
+      start_draft: { Args: { p_t: string }; Returns: undefined };
       accept_waiver: { Args: { p_t: string }; Returns: undefined };
       event_check_in: { Args: { p_code: string; p_slug: string }; Returns: string };
       event_code: { Args: { p_t: string }; Returns: string };

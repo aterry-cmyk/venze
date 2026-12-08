@@ -14,6 +14,17 @@ export async function createEvent(_: FormState, f: FormData): Promise<FormState>
   const closeHours = num(f, "close_hours");
   const closes = new Date(new Date(kickoff).getTime() - (Number.isFinite(closeHours) && closeHours > 0 ? closeHours : 24) * 3600e3).toISOString();
   const supabase = await db();
+  if (str(f, "entry") === "draft") {
+    const draftHours = num(f, "draft_hours");
+    const draftAt = new Date(new Date(kickoff).getTime() - (Number.isFinite(draftHours) && draftHours > 0 ? draftHours : 24) * 3600e3).toISOString();
+    const { data, error } = await supabase.rpc("staff_create_draft_event", {
+      p_name: str(f, "name"), p_slug: str(f, "slug").toLowerCase(), p_format: str(f, "format") || "5v5", p_court: str(f, "court"),
+      p_kickoff: kickoff, p_draft_at: draftAt, p_prize: str(f, "prize"), p_description: str(f, "description"), p_venue_note: str(f, "venue_note"),
+      p_min_age: num(f, "min_age") || 18, p_rounds: num(f, "rounds") || undefined, p_pick_seconds: num(f, "pick_seconds") || 90,
+    });
+    if (error) return result(error);
+    redirect(`/championships/${data}`);
+  }
   const { data, error } = await supabase.rpc("staff_create_event", {
     p_name: str(f, "name"), p_slug: str(f, "slug").toLowerCase(), p_format: str(f, "format") || "5v5", p_court: str(f, "court"),
     p_kickoff: kickoff, p_closes: closes, p_prize: str(f, "prize"), p_description: str(f, "description"), p_venue_note: str(f, "venue_note"),

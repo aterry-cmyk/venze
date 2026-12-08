@@ -11,6 +11,7 @@ export type PublicEvent = {
   size: number; status: "registration" | "bracket" | "finished"; kickoff_at: string; closes_at: string; min_age: number;
   venue: { name: string | null; note: string | null; lat: number | null; lng: number | null };
   winner: { name: string; tag: string } | null; crews: EventCrew[]; games: EventGame[]; standings: Standing[];
+  entry: "crews" | "draft"; draft_at: string | null; draft_state: "pool" | "live" | "done"; pool: number;
 };
 
 export const STAGE_NAME: Record<string, string> = { group: "Group stage", round: "Knockouts", semi: "Semi-finals", final: "Final" };

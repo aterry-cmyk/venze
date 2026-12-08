@@ -29,3 +29,11 @@ Staff create them in **Staff → Create an official event**: 8 crews, two groups
 - Check-in: the event page shows a QR code (organiser/staff only) that opens `/e/<slug>/in?code=…`. Signing in returns there; one tap checks the player in for all their event games. Opens 3 hours before kick-off.
 - `/e/<slug>` is the public poster (no account needed): prize, countdown, crews, tables, bracket. It shows crew names and signed-waiver counts, never player names.
 - Event games give no fair-play penalty and skip the anti-farm rule; group games may end level, knockouts need a winner. Winners show as titles on the crew page.
+
+## Player draft (0009)
+An official event can form its teams by draft instead of crew registration (Staff → Create an official event → **Player draft**).
+- Players enter solo from the event page (age-checked, waiver accepted on entry, and they agree to their name, level and position being shown on the public draft board).
+- Staff name 8 captains from the pool, each with a team name and tag. Drafted teams are event-only crews (`crews.event_id`): nobody leaves their own crew.
+- **Start the draft** draws the pick order at random. Picks snake (1→8, 8→1). Each pick has a clock (45–180s); when it runs out the best available player by level is picked automatically. The clock runs on the server (`draft_tick`, called by every board refresh and by the 5-minute job).
+- `/e/<slug>/draft` is the draft room, public so anyone can watch: on the clock, up next, a pick reveal, available players, the board by round and every team. The captain on the clock gets a Draft button. It refreshes every 2 seconds while live (`/api/draft/<slug>`).
+- When the draft is done the event runs like any other: Start the event, QR check-in, groups, semis, final.

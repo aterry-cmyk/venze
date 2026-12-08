@@ -19,3 +19,25 @@ describe("events", () => {
     expect(sql).toContain(`waiver_version text not null default '${WAIVER_VERSION}'`);
   });
 });
+
+import { roundPick, secondsLeft, snakeSeed, upNext } from "@/lib/draft";
+describe("draft", () => {
+  it("snake order: 1..8 then 8..1", () => {
+    expect(Array.from({ length: 16 }, (_, p) => snakeSeed(p, 8))).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 8, 7, 6, 5, 4, 3, 2, 1]);
+    expect(snakeSeed(16, 8)).toBe(1);
+  });
+  it("round and pick", () => {
+    expect(roundPick(0, 8)).toEqual({ round: 1, inRound: 1 });
+    expect(roundPick(9, 8)).toEqual({ round: 2, inRound: 2 });
+  });
+  it("up next stops at the last pick", () => {
+    expect(upNext(13, 8, 16)).toEqual([{ pick: 15, seed: 2 }, { pick: 16, seed: 1 }]);
+  });
+  it("the clock uses the server's time, not the phone's", () => {
+    const server = "2026-12-20T20:00:00.000Z", deadline = "2026-12-20T20:01:30.000Z";
+    const phone = Date.parse(server) - 60_000; // phone runs a minute slow
+    expect(secondsLeft(deadline, server, phone, phone)).toBe(90);
+    expect(secondsLeft(deadline, server, phone, phone + 30_000)).toBe(60);
+    expect(secondsLeft(deadline, server, phone, phone + 200_000)).toBe(0);
+  });
+});

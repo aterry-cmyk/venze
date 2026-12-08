@@ -350,6 +350,61 @@ select t.as_user(31), t.fails($$select public.staff_mark_prize_paid((select id f
 select t.as_user(20), public.staff_mark_prize_paid((select id from ev));
 select t.fails($$select public.staff_mark_prize_paid((select id from ev))$$, 'once', 'prize paid only once');
 
+
+-- ── player draft: solo entries, 8 captains, snake order on a clock ──
+reset role;
+insert into auth.users (id, email) select t.uid(n), 'p' || n || '@test.local' from generate_series(101, 126) n;
+create or replace function t.clock(ev uuid) returns int language sql security definer as $$
+  select right(r.user_id::text, 12)::int from public.tournament_roster r, public.tournaments x
+  where x.id = ev and r.tournament_id = ev and r.captain and r.crew_id = public._draft_team(ev, x.pick_no) $$;
+create or replace function t.next_free(ev uuid) returns uuid language sql security definer as $$
+  select d.user_id from public.draft_pool d where d.tournament_id = ev
+  and not exists(select 1 from public.draft_picks x where x.tournament_id = ev and x.user_id = d.user_id) order by d.user_id limit 1 $$;
+grant execute on function t.clock to authenticated; grant execute on function t.next_free to authenticated;
+set role authenticated;
+select t.as_user(n), public.complete_onboarding('dr' || n, 'Drafter ' || n, 'FW', 'right', 'Riverside', date '1996-03-01') from generate_series(101, 125) n;
+select t.as_user(126), public.complete_onboarding('dr126', 'Young', 'FW', 'right', 'Riverside', (current_date - interval '17 years')::date);
+select t.as_user(20);
+select t.fails($$select public.staff_create_draft_event('Draft Cup', 'draft-cup', '3v3', (select id from public.courts limit 1), now() + interval '3 days', now() + interval '2 days', '$500 + trophy', 'x', 'x', 18, 9)$$, 'rounds', 'draft rounds fit the team size');
+create temp table dev as select public.staff_create_draft_event('Draft Cup', 'draft-cup', '3v3', (select id from public.courts limit 1), now() + interval '3 days', now() + interval '2 days', '$500 + trophy', 'Enter solo. Get drafted.', 'Pitch 1', 18, 2, 60) id;
+grant select on dev to authenticated;
+select t.eq((select entry || '/' || draft_rounds from public.tournaments where id = (select id from dev)), 'draft/2', 'draft event created');
+select t.as_user(1), t.fails($$select public.register_crew((select id from dev), array[t.uid(1)])$$, 'drafted', 'no crew registration for a draft event');
+select t.as_user(126), t.fails($$select public.enter_draft((select id from dev), 'FW', null, true)$$, '18 and older', 'under-18 can''t enter the draft');
+select t.as_user(101), t.fails($$select public.enter_draft((select id from dev), 'FW', null, false)$$, 'waiver', 'entering needs the waiver');
+select t.as_user(n), public.enter_draft((select id from dev), case when n % 4 = 0 then 'GK' else 'MF' end, 'Left foot, fast.', true) from generate_series(101, 125) n;
+select t.eq((select count(*)::int from public.draft_pool where tournament_id = (select id from dev)), 25, '25 players in the pool');
+select t.as_user(109), t.fails($$select public.staff_add_draft_team((select id from dev), t.uid(101), 'Team One', 'T1')$$, 'Staff only', 'only staff name captains');
+select t.as_user(20), t.fails($$select public.start_draft((select id from dev))$$, 'captains', 'no draft without 8 captains');
+select t.fails($$select public.staff_add_draft_team((select id from dev), t.uid(126), 'Team Kid', 'TK')$$, 'in the draft pool', 'captains come from the pool');
+select public.staff_add_draft_team((select id from dev), t.uid(100 + k), 'Draft Team ' || k, 'D' || k) from generate_series(1, 8) k;
+select t.fails($$select public.staff_add_draft_team((select id from dev), t.uid(109), 'Draft Team 9', 'D9')$$, 'All 8 teams', 'only 8 teams');
+select t.as_user(101), t.fails($$select public.enter_draft((select id from dev), 'FW', null, true)$$, 'already on a team', 'a captain isn''t also in the pool');
+select t.eq((select count(*)::int from public.crew_members where crew_id in (select id from public.crews where event_id = (select id from dev))), 0, 'drafted teams don''t touch anyone''s crew');
+select t.as_user(109), t.fails($$select public.start_draft((select id from dev))$$, 'Staff only', 'only staff start the draft');
+select t.as_user(20), public.start_draft((select id from dev));
+select t.eq((select draft_state from public.tournaments where id = (select id from dev)), 'live', 'the draft is live');
+select t.as_user(125), t.fails($$select public.leave_draft((select id from dev))$$, 'started', 'no leaving once it''s live');
+select t.as_user(109), t.fails($$select public.draft_pick((select id from dev), t.uid(110))$$, 'not on the clock', 'players can''t pick');
+select t.as_user(t.clock((select id from dev))), public.draft_pick((select id from dev), t.uid(109));
+select t.as_user(t.clock((select id from dev))), t.fails($$select public.draft_pick((select id from dev), t.uid(109))$$, 'already taken', 'a player is picked once');
+select t.as_user(t.clock((select id from dev))), public.draft_pick((select id from dev), t.next_free((select id from dev))) from generate_series(2, 15);
+select t.eq((select count(distinct crew_id)::int from public.draft_picks where tournament_id = (select id from dev) and pick_no in (7, 8)), 1, 'snake order: the 8th pick also makes the 9th');
+reset role;
+select public.award(t.uid(125), 900, 'admin');
+update public.tournaments set pick_deadline = now() - interval '1 second' where id = (select id from dev);
+set role anon; select set_config('request.jwt.claim.sub', '', false);
+select t.eq((select jsonb_array_length(public.draft_board('draft-cup')->'picks')), 16, 'clock ran out: the board auto-picks (signed out too)');
+reset role; set role authenticated; select t.as_user(20);
+select t.eq((select user_id from public.draft_picks where tournament_id = (select id from dev) and auto), t.uid(125), 'auto-pick takes the best available player');
+select t.eq((select draft_state from public.tournaments where id = (select id from dev)), 'done', 'draft done after 2 rounds');
+select t.eq((select count(*)::int from public.tournament_roster where tournament_id = (select id from dev) and waiver_accepted_at is not null), 24, 'every drafted player carries their waiver');
+reset role; update public.tournaments set kickoff_at = now() where id = (select id from dev); set role authenticated;
+select t.as_user(20), public.start_event((select id from dev));
+select t.eq((select count(*)::int from public.games where tournament_id = (select id from dev)), 15, 'drafted teams play groups + knockouts');
+select t.eq((select bool_and(right(gp.user_id::text, 12)::int between 101 and 108) from public.game_players gp join public.games g on g.id = gp.game_id
+             where g.tournament_id = (select id from dev) and gp.captain), true, 'the drafted captains captain their games');
+
 -- ── signed-out visitors see nothing ──
 reset role; set role anon;
 select set_config('request.jwt.claim.sub', '', false);
@@ -359,5 +414,6 @@ select t.fails($$select public.create_game('3v3', true, null, now(), 60, 0, 100)
 select t.eq((select jsonb_array_length(public.public_event('launch-cup')->'crews')), 8, 'signed out: the public event page works');
 select t.eq((select public.public_event('launch-cup')::text like '%Event 3%'), false, 'public page shows crews, never player names');
 select t.fails($$select public.event_code((select id from public.tournaments where slug = 'launch-cup'))$$, 'permission denied', 'signed out: no check-in code');
+select t.fails($$select public.draft_pick((select id from public.tournaments where slug = 'draft-cup'), null)$$, 'permission denied', 'signed out: no picking');
 reset role;
 \echo 'ALL RULES TESTS PASSED'

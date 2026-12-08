@@ -36,7 +36,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
       <details className="card pad mt12">
         <summary className="b t15">Create an official event</summary>
         <Form action={createEvent} className="stack mt12">
-          <p className="t13 mut">8 crews, two groups of four, top two to the semi-finals, then a final. Free entry; you fund the prize.</p>
+          <p className="t13 mut">8 teams, two groups of four, top two to the semi-finals, then a final. Free entry; you fund the prize. Teams are either crews that register, or drafted live by 8 captains from players who enter solo.</p>
           <div className="field"><label htmlFor="ev-name">Name</label><input className="input" id="ev-name" name="name" minLength={3} maxLength={50} placeholder="Venze Launch Cup · Miami" required /></div>
           <div className="field"><label htmlFor="ev-slug">Public link</label><input className="input" id="ev-slug" name="slug" pattern="[a-z0-9-]{3,40}" placeholder="launch-cup-miami" required /><small className="t12 mut">venze-app.vercel.app/e/&lt;this&gt; · lowercase letters, numbers, dashes</small></div>
           <div className="grid2">
@@ -52,7 +52,23 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
           <div className="field"><label htmlFor="ev-prize">Prize</label><input className="input" id="ev-prize" name="prize" maxLength={80} defaultValue="$500 + trophy" /></div>
           <div className="field"><label htmlFor="ev-desc">About</label><textarea className="input" id="ev-desc" name="description" maxLength={600} rows={3} placeholder="Eight crews. One night. Groups, semis, final." /></div>
           <div className="field"><label htmlFor="ev-venue">At the venue</label><input className="input" id="ev-venue" name="venue_note" maxLength={120} placeholder="Gate on 5th St · bring flats · arrive 30 min early" /></div>
-          <label className="row g8 t14"><input type="checkbox" name="invite_only" className="check" /> Invite only (staff register the crews, e.g. the Final Four)</label>
+          <div className="field"><label>How teams form</label><div className="seg">
+            <label><input type="radio" name="entry" value="crews" defaultChecked /><span>Crews register</span></label>
+            <label><input type="radio" name="entry" value="draft" /><span>Player draft</span></label>
+          </div></div>
+          <details className="card pad">
+            <summary className="b t14">Draft settings (player draft only)</summary>
+            <div className="stack mt12">
+              <div className="field"><label htmlFor="ev-draft">Draft night</label><select className="input" id="ev-draft" name="draft_hours" defaultValue="72">
+                <option value="2">2 hours before kick-off</option><option value="24">1 day before</option><option value="72">3 days before</option><option value="168">1 week before</option>
+              </select><small className="t12 mut">Entries close when you start the draft. Registration closing (above) doesn&apos;t apply.</small></div>
+              <div className="grid2">
+                <div className="field"><label htmlFor="ev-rounds">Rounds</label><select className="input" id="ev-rounds" name="rounds" defaultValue="6">{[2, 3, 4, 5, 6, 7, 8, 9].map((n) => <option key={n} value={n}>{n} (team of {n + 1})</option>)}</select></div>
+                <div className="field"><label htmlFor="ev-clock">Pick clock</label><select className="input" id="ev-clock" name="pick_seconds" defaultValue="90">{[45, 60, 90, 120, 180].map((n) => <option key={n} value={n}>{n}s</option>)}</select></div>
+              </div>
+            </div>
+          </details>
+          <label className="row g8 t14"><input type="checkbox" name="invite_only" className="check" /> Invite only (crew events: staff register the crews, e.g. the Final Four)</label>
           <Submit pending="Creating…">Create event</Submit>
         </Form>
       </details>
