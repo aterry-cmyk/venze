@@ -1,0 +1,281 @@
+-- Venze rules and security tests. Runs as real signed-in players (role authenticated + JWT subject).
+\set QUIET on
+\o /dev/null
+set client_min_messages = notice;
+
+create schema if not exists t;
+grant usage on schema t to authenticated, anon;
+
+create or replace function t.uid(n int) returns uuid language sql immutable as $$
+  select ('00000000-0000-0000-0000-' || lpad(n::text, 12, '0'))::uuid $$;
+create or replace function t.as_user(n int) returns void language sql as $$
+  select set_config('request.jwt.claim.sub', t.uid(n)::text, false) $$;
+create or replace function t.eq(a anyelement, b anyelement, label text) returns void language plpgsql as $$
+begin
+  if a is distinct from b then raise exception 'FAIL %: got %, expected %', label, a, b; end if;
+  raise notice 'ok  %', label;
+end $$;
+create or replace function t.fails(q text, msg text, label text) returns void language plpgsql as $$
+begin
+  begin execute q; exception when others then
+    if sqlerrm ilike '%' || msg || '%' then raise notice 'ok  % (refused: %)', label, sqlerrm; return; end if;
+    raise exception 'FAIL %: wrong error: %', label, sqlerrm;
+  end;
+  raise exception 'FAIL %: was allowed', label;
+end $$;
+-- play a game: check in everyone named, then the given reporters report
+create or replace function t.checkin(g uuid, players int[]) returns void language plpgsql as $$
+declare n int;
+begin
+  foreach n in array players loop perform t.as_user(n); perform public.check_in(g, 40.7000, -74.0000); end loop;
+end $$;
+grant execute on all functions in schema t to authenticated, anon;
+
+-- ── users: 1–20 adults, 21 is 14 years old, 22 is 12 ──
+insert into auth.users (id, email) select t.uid(n), 'p' || n || '@test.local' from generate_series(1, 22) n;
+insert into public.staff (user_id) values (t.uid(20));
+grant select on all tables in schema public to anon;
+
+set role authenticated;
+select t.as_user(n), public.complete_onboarding('player' || n, 'Player ' || n, 'MF', 'right', 'Riverside', date '1998-05-01')
+from generate_series(1, 20) n;
+select t.as_user(21), public.complete_onboarding('kid21', 'Kid', 'FW', 'left', 'Riverside', (current_date - interval '14 years')::date);
+select t.as_user(22), t.fails($$select public.complete_onboarding('kid22','Kid','FW','left','x',(current_date - interval '12 years')::date)$$, '13 or older', 'under-13 refused');
+select t.as_user(2), t.fails($$select public.complete_onboarding('player1','X','MF','left','x','1990-01-01')$$, 'taken', 'username unique');
+select t.as_user(21), t.eq((select is_minor from public.profiles where id = t.uid(21)), true, '14-year-old is a protected account');
+
+-- ── levels ──
+select t.eq(public.level_for_points(199), 0, 'LVL 0 at 199');
+select t.eq(public.level_for_points(200), 1, 'LVL 1 at 200');
+select t.eq(public.level_for_points(5000), 25, 'LVL 25 at 5,000');
+select t.eq(public.level_for_points(12499), 49, 'LVL 49 at 12,499');
+select t.eq(public.level_for_points(22500), 75, 'LVL 75 at 22,500');
+select t.eq(public.level_for_points(35000), 100, 'LVL 100 at 35,000');
+select t.eq(public.level_for_points(99999), 100, 'LVL caps at 100');
+select t.eq(public.tier_for(24, false), 'graphite', 'tier graphite');
+select t.eq(public.tier_for(64, false), 'electric', 'tier electric');
+select t.eq(public.tier_for(100, true), 'platinum', 'tier platinum');
+
+-- ── courts ──
+select t.as_user(1);
+select public.add_court('Riverside Cage', 40.7000, -74.0000, 'turf', true) is not null;
+select t.fails($$select public.add_court('Same place', 40.70001, -74.00001, 'turf', true)$$, 'already a court', 'no duplicate courts');
+select t.eq((select count(*)::int from public.zones), 1, 'a zone is made for a new area');
+
+-- ── crews ──
+select t.as_user(1), public.create_crew('Night Shift', 'NS', 'Riverside', true);
+select t.as_user(6), public.create_crew('North Block', 'NB', 'North', true);
+select t.as_user(11), public.create_crew('Kings Court', 'KC', 'East', true);
+select t.as_user(15), public.create_crew('Sandline', 'SL', 'Beach', true);
+select t.as_user(n), public.request_crew((select id from public.crews where tag = 'NS')) from generate_series(2, 5) n;
+select t.as_user(n), public.request_crew((select id from public.crews where tag = 'NB')) from generate_series(7, 10) n;
+select t.as_user(n), public.request_crew((select id from public.crews where tag = 'KC')) from generate_series(12, 14) n;
+select t.as_user(n), public.request_crew((select id from public.crews where tag = 'SL')) from generate_series(16, 18) n;
+select t.as_user(21), t.fails($$select public.request_crew((select id from public.crews where tag = 'NS'))$$, '16 and older', 'minor can''t join an adult crew');
+select t.as_user(2), t.fails($$select public.answer_crew_request((select id from public.crews where tag='NS'), t.uid(3), true)$$, 'Only a captain', 'members can''t accept requests');
+select t.as_user(1), public.answer_crew_request((select id from public.crews where tag = 'NS'), t.uid(n), true) from generate_series(2, 5) n;
+select t.as_user(6), public.answer_crew_request((select id from public.crews where tag = 'NB'), t.uid(n), true) from generate_series(7, 10) n;
+select t.as_user(11), public.answer_crew_request((select id from public.crews where tag = 'KC'), t.uid(n), true) from generate_series(12, 14) n;
+select t.as_user(15), public.answer_crew_request((select id from public.crews where tag = 'SL'), t.uid(n), true) from generate_series(16, 18) n;
+select t.eq((select count(*)::int from public.crew_members where crew_id = (select id from public.crews where tag = 'NS')), 5, 'Night Shift has 5');
+
+-- ── mode unlocks ──
+select t.as_user(1);
+select t.fails($$select public.create_game('penalties', true, (select id from public.courts limit 1), now() + interval '5 min', 60, 0, 100)$$, 'unlocks at LVL 25', 'penalties locked at LVL 0');
+select t.fails($$select public.create_game('league', true, (select id from public.courts limit 1), now() + interval '5 min', 60, 0, 100)$$, 'Platinum', 'league locked until Platinum');
+
+-- ── a ranked 3v3: Night Shift vs North Block, neutral scorekeeper ──
+create temp table g1 as select public.create_game('3v3', true, (select id from public.courts limit 1), now() + interval '5 min', 60, 0, 100,
+  (select id from public.crews where tag = 'NS'), (select id from public.crews where tag = 'NB')) id;
+grant select on g1 to authenticated;
+select t.as_user(n), public.join_crew_side((select id from g1)) from unnest(array[2, 3, 6, 7, 8]) n;
+select t.as_user(4), t.fails($$select public.join_crew_side((select id from g1))$$, 'side is full', 'side capacity');
+select t.as_user(19), public.join_game((select id from g1), 'scorekeeper');
+select t.as_user(9), t.fails($$select public.join_game((select id from g1), 'scorekeeper')$$, 'already has a scorekeeper', 'one scorekeeper');
+select t.eq((select captain from public.game_players where game_id = (select id from g1) and user_id = t.uid(6)), true, 'away crew captain captains the away side');
+select t.as_user(2), t.fails($$select public.check_in((select id from g1), 40.71, -74.0)$$, 'from the court', 'check-in needs you at the court');
+select t.checkin((select id from g1), array[1, 2, 3, 6, 7, 8, 19]);
+select t.eq((select check_in_distance_m from public.game_players where game_id = (select id from g1) and user_id = t.uid(1)), 0, 'only the distance is stored');
+select t.as_user(1), t.fails($$select public.report_score((select id from g1), 3, 1)$$, 'after kick-off', 'no score before kick-off');
+reset role; update public.games set starts_at = now() - interval '15 min' where id = (select id from g1); set role authenticated;
+select t.as_user(2), t.fails($$select public.report_score((select id from g1), 3, 1)$$, 'Only captains', 'non-captains can''t report');
+-- cheating: write points, stats or results directly
+select t.fails($$insert into public.points_ledger (user_id, amount, kind) values (t.uid(2), 9999, 'admin')$$, 'row-level security', 'can''t write points');
+select t.fails($$select public.award(t.uid(2), 9999, 'admin')$$, 'permission denied', 'can''t call award');
+update public.player_stats set points = 99999 where user_id = t.uid(2);
+select t.eq((select points from public.player_stats where user_id = t.uid(2)), 0, 'can''t edit own stats');
+update public.games set status = 'confirmed', home_score = 9 where id = (select id from g1);
+select t.eq((select status from public.games where id = (select id from g1)), 'scheduled', 'can''t edit a game');
+select t.as_user(1), t.eq(public.report_score((select id from g1), 3, 1), 'awaiting', 'home captain reports 3–1');
+select t.as_user(19), t.eq(public.report_score((select id from g1), 3, 1), 'confirmed', 'scorekeeper agrees: confirmed');
+select t.eq((select points from public.player_stats where user_id = t.uid(1)), 100, 'win +100');
+select t.eq((select points from public.player_stats where user_id = t.uid(6)), 0, 'loss 0');
+select t.as_user(19), t.eq((select points from public.player_stats where user_id = t.uid(19)), 25, 'scorekeeper +25');
+select t.as_user(1), t.eq((select count(*)::int from public.participation_bank where user_id = t.uid(1)), 1, 'participation banked');
+select t.as_user(1), t.fails($$select public.redeem_participation()$$, '2 more game', 'redeem needs 3 games');
+select t.as_user(2), t.eq((select count(*)::int from public.points_ledger where user_id = t.uid(1)), 0, 'can''t read someone else''s ledger');
+
+-- two more games against North Block, then a fourth that stops paying (anti-farming)
+reset role;
+create or replace function t.quick(h int, a int, home_tag text, away_tag text, home int[], away int[]) returns uuid language plpgsql as $$
+declare g uuid; n int;
+begin
+  perform t.as_user(home[1]);
+  g := public.create_game('3v3', true, (select id from public.courts limit 1), now() + interval '5 min', 60, 0, 100,
+        (select id from public.crews where tag = home_tag), (select id from public.crews where tag = away_tag));
+  foreach n in array home[2:] || away loop perform t.as_user(n); perform public.join_crew_side(g); end loop;
+  perform t.checkin(g, home || away);
+  reset role; update public.games set starts_at = now() - interval '15 min' where id = g; set role authenticated;
+  perform t.as_user(home[1]); perform public.report_score(g, h, a);
+  perform t.as_user(away[1]); perform public.report_score(g, h, a);
+  return g;
+end $$;
+grant execute on function t.quick to authenticated;
+set role authenticated;
+select t.quick(2, 2, 'NS', 'NB', array[1,2,3], array[6,7,8]);
+select t.eq((select points from public.player_stats where user_id = t.uid(1)), 125, 'draw +25');
+select t.quick(1, 0, 'NS', 'NB', array[1,2,3], array[6,7,8]);
+select t.eq((select points from public.player_stats where user_id = t.uid(1)), 225, 'second win');
+select t.as_user(1), t.eq(public.redeem_participation(), 75, 'redeem 3 games = +75');
+select t.eq((select level from public.player_stats where user_id = t.uid(1)), 1, '300 points = LVL 1');
+select t.eq((select count(*)::int from public.notifications where user_id = t.uid(1) and kind = 'level_up'), 1, 'level-up notification');
+select t.quick(5, 0, 'NS', 'NB', array[1,2,3], array[6,7,8]);
+select t.eq((select points from public.player_stats where user_id = t.uid(1)), 300, '4th game vs same crew in a week pays nothing');
+
+-- ── dispute: captains disagree, staff resolves, the false report costs fair play ──
+create temp table g5 as select t.quick(0, 0, 'KC', 'SL', array[11,12,13], array[15,16,17]) id;  -- consistent first
+grant select on g5 to authenticated;
+select t.as_user(11);
+create temp table g6 as select public.create_game('3v3', true, (select id from public.courts limit 1), now() + interval '5 min', 60, 0, 100,
+  (select id from public.crews where tag = 'KC'), (select id from public.crews where tag = 'SL')) id;
+grant select on g6 to authenticated;
+select t.as_user(n), public.join_crew_side((select id from g6)) from unnest(array[12, 13, 15, 16, 17]) n;
+select t.checkin((select id from g6), array[11, 12, 13, 15, 16, 17]);
+reset role; update public.games set starts_at = now() - interval '15 min' where id = (select id from g6); set role authenticated;
+select t.as_user(11), public.report_score((select id from g6), 4, 1);
+select t.as_user(15), t.eq(public.report_score((select id from g6), 1, 4), 'disputed', 'captains disagree: disputed');
+select t.as_user(11), t.fails($$select public.resolve_dispute((select id from g6), 4, 1)$$, 'Staff only', 'only staff resolve disputes');
+select t.as_user(20), public.resolve_dispute((select id from g6), 4, 1);
+select t.eq((select fair_play from public.player_stats where user_id = t.uid(15)), 90, 'false report: fair play -10');
+select t.eq((select status from public.games where id = (select id from g6)), 'confirmed', 'resolved game is confirmed');
+
+-- ── auto-confirm after 2 hours with one report ──
+select t.as_user(15);
+create temp table g7 as select public.create_game('1v1', true, (select id from public.courts limit 1), now() + interval '5 min', 60, 0, 100) id;
+grant select on g7 to authenticated;
+select t.as_user(4), public.join_game((select id from g7), 'away');
+select t.checkin((select id from g7), array[15, 4]);
+reset role; update public.games set starts_at = now() - interval '15 min' where id = (select id from g7); set role authenticated;
+select t.as_user(15), public.report_score((select id from g7), 1, 0);
+reset role;
+update public.games set first_report_at = now() - interval '3 hours' where id = (select id from g7);
+select public.finalize_due();
+select t.eq((select status from public.games where id = (select id from g7)), 'confirmed', 'auto-confirmed after 2 hours');
+
+-- ── training: 25 points an hour, needs a partner ──
+set role authenticated;
+select t.as_user(9);
+create temp table tr as select public.create_game('training', false, (select id from public.courts limit 1), now() + interval '5 min', 120, 0, 100) id;
+grant select on tr to authenticated;
+select t.as_user(10), public.join_game((select id from tr), 'home');
+select t.checkin((select id from tr), array[9, 10]);
+reset role;
+update public.games set starts_at = now() - interval '3 hours' where id = (select id from tr);
+update public.game_players set checked_in_at = now() - interval '3 hours' where game_id = (select id from tr);
+select public.finalize_due();
+select t.eq((select sum(amount)::int from public.points_ledger where user_id = t.uid(9) and kind = 'training'), 50, 'training 2 hours = +50');
+
+-- ── privacy and safety ──
+set role authenticated;
+select t.as_user(3), t.eq((select count(*)::int from public.profiles where id = t.uid(21)), 0, 'minor hidden from strangers');
+select t.fails($$insert into public.follows (follower, followee) values (t.uid(3), t.uid(21))$$, 'row-level security', 'can''t follow a minor');
+select t.as_user(21), public.create_crew('Youth FC', 'YFC', 'Riverside', true);
+insert into public.posts (user_id, media_path, media_kind, caption) values (t.uid(21), t.uid(21)::text || '/clip.mp4', 'video', 'first touch');
+select t.eq((select crew_only from public.posts where user_id = t.uid(21)), true, 'minor posts stay in the crew');
+select t.as_user(3), t.eq((select count(*)::int from public.posts where user_id = t.uid(21)), 0, 'stranger can''t see a minor''s post');
+select t.as_user(3);
+insert into public.posts (user_id, media_path, media_kind, caption) values (t.uid(3), t.uid(3)::text || '/clip.mp4', 'video', 'Friday nights');
+select t.fails($$insert into public.posts (user_id, media_path, media_kind) values (t.uid(4), t.uid(4)::text || '/x.mp4', 'video')$$, 'row-level security', 'can''t post as someone else');
+select t.fails($$insert into public.posts (user_id, media_path, media_kind) values (t.uid(3), t.uid(4)::text || '/x.mp4', 'video')$$, 'Upload the file first', 'can''t post someone else''s file');
+select t.as_user(4), t.eq((select count(*)::int from public.posts where user_id = t.uid(3)), 1, 'public post visible');
+select t.fails($$insert into public.blocks (blocker, blocked) values (t.uid(3), t.uid(4))$$, 'row-level security', 'can''t block on someone''s behalf');
+select t.as_user(3);
+insert into public.blocks (blocker, blocked) values (t.uid(3), t.uid(4));
+select t.as_user(4), t.eq((select count(*)::int from public.posts where user_id = t.uid(3)), 0, 'blocked player can''t see posts');
+select t.as_user(1), t.eq((select count(*)::int from public.messages), 0, 'chat starts empty');
+insert into public.messages (crew_id, user_id, body) values ((select id from public.crews where tag = 'NS'), t.uid(1), 'Tonight 8?');
+select t.as_user(6), t.eq((select count(*)::int from public.messages), 0, 'other crews can''t read crew chat');
+select t.fails($$insert into public.messages (crew_id, user_id, body) values ((select id from public.crews where tag = 'NS'), t.uid(6), 'hi')$$, 'row-level security', 'can''t post in another crew''s chat');
+select t.as_user(21), t.fails($$insert into public.messages (game_id, user_id, body) values ((select id from g1), t.uid(21), 'hi')$$, 'row-level security', 'minor not in adult game chat');
+
+-- ── goals: 3 reviewers approve, crewmates can't review, one level goal a week ──
+select t.as_user(1), public.submit_goal('juggle-25', t.uid(1)::text || '/juggle.mp4');
+select t.fails($$select public.submit_goal('juggle-25', t.uid(1)::text || '/juggle2.mp4')$$, 'already sent', 'goal once');
+select t.fails($$select public.submit_goal('free-kick', t.uid(1)::text || '/fk.mp4')$$, 'unlocks at LVL 75', 'goal tier locked');
+select t.as_user(20), public.staff_set_verified(t.uid(n), true) from unnest(array[2, 9, 12, 16]) n;
+select t.as_user(2), t.fails($$select public.review_goal((select id from public.goal_submissions where user_id = t.uid(1)), true)$$, 'can''t review', 'crewmate can''t review');
+select t.as_user(9), public.review_goal((select id from public.goal_submissions where user_id = t.uid(1) limit 1), true);
+select t.as_user(12), public.review_goal((select id from public.goal_submissions where user_id = t.uid(1) limit 1), true);
+select t.as_user(16), t.eq(public.review_goal((select id from public.goal_submissions where user_id = t.uid(1) limit 1), true), 'approved', '3 approvals');
+select t.eq((select points from public.player_stats where user_id = t.uid(1)), 350, 'goal +50');
+select t.as_user(1), public.submit_goal('bicycle', t.uid(1)::text || '/bike.mp4');
+select t.fails($$select public.submit_goal('olympic', t.uid(1)::text || '/oly.mp4')$$, 'One level goal a week', 'one level goal a week');
+select t.as_user(n), public.review_goal((select id from public.goal_submissions where goal_id = 'bicycle'), true) from unnest(array[9, 12, 16]) n;
+select t.eq((select level from public.player_stats where user_id = t.uid(1)), 2, 'level goal = +1 level');
+select t.eq((select points from public.player_stats where user_id = t.uid(1)), 400, 'level goal lands exactly on the next level');
+select t.as_user(5), public.submit_goal('juggle-25', t.uid(5)::text || '/j.mp4');
+select t.as_user(n), public.review_goal((select id from public.goal_submissions where user_id = t.uid(5)), false) from unnest(array[9, 12]) n;
+select t.as_user(5), t.eq((select status from public.goal_submissions where user_id = t.uid(5)), 'rejected', '2 rejections');
+
+-- ── championship: 4 crews, bracket, winners move on ──
+select t.as_user(1);
+create temp table cup as select public.create_tournament('Riverside Cup', 'championship', '3v3', 4, (select id from public.courts limit 1), current_date) id;
+grant select on cup to authenticated;
+select t.as_user(n), public.enter_tournament((select id from cup)) from unnest(array[1, 6, 11, 15]) n;
+select t.as_user(2), t.fails($$select public.start_tournament((select id from cup), now() + interval '5 min')$$, 'organiser', 'only organiser starts');
+select t.as_user(1), public.start_tournament((select id from cup), now() + interval '5 min');
+select t.eq((select count(*)::int from public.games where tournament_id = (select id from cup)), 3, '4-crew bracket has 3 games');
+reset role;
+create or replace function t.play_cup(g uuid, h int, a int, tb text) returns void language plpgsql as $$
+declare hc uuid; ac uuid; hp int[]; ap int[]; n int;
+begin
+  select home_crew, away_crew into hc, ac from public.games where id = g;
+  select array_agg(right(user_id::text, 12)::int order by role, joined_at) into hp from (select * from public.crew_members where crew_id = hc order by role, joined_at limit 3) x;
+  select array_agg(right(user_id::text, 12)::int order by role, joined_at) into ap from (select * from public.crew_members where crew_id = ac order by role, joined_at limit 3) x;
+  foreach n in array hp || ap loop perform t.as_user(n); perform public.join_crew_side(g); end loop;
+  reset role; update public.games set starts_at = now() + interval '5 min' where id = g; set role authenticated;
+  perform t.checkin(g, hp || ap);
+  reset role; update public.games set starts_at = now() - interval '15 min' where id = g; set role authenticated;
+  perform t.as_user(hp[1]); perform public.report_score(g, h, a, tb);
+  perform t.as_user(ap[1]); perform public.report_score(g, h, a, tb);
+end $$;
+grant execute on function t.play_cup to authenticated;
+set role authenticated;
+select t.as_user(1), t.fails($$select public.report_score((select id from public.games where tournament_id = (select id from cup) and round = 1 and slot = 1), 1, 1)$$, 'after kick-off', 'cup game: no score before kick-off');
+select t.play_cup(id, 2, 1, null) from public.games where tournament_id = (select id from cup) and round = 1 and slot = 1;
+select t.play_cup(id, 1, 1, 'away') from public.games where tournament_id = (select id from cup) and round = 1 and slot = 2;
+select t.eq((select (home_crew is not null and away_crew is not null) from public.games where tournament_id = (select id from cup) and round = 2), true, 'winners fill the final (incl. penalties)');
+select t.play_cup(id, 3, 0, null) from public.games where tournament_id = (select id from cup) and round = 2;
+select t.eq((select status from public.tournaments where id = (select id from cup)), 'finished', 'championship finished');
+select t.eq((select winner_crew is not null from public.tournaments where id = (select id from cup)), true, 'champion recorded');
+
+-- ── zones ──
+select t.eq((select sum(share)::int between 99 and 101 from public.zone_control), true, 'zone control shares add up');
+
+-- ── Platinum ──
+reset role;
+select public.award(t.uid(7), 35750, 'admin');
+set role authenticated;
+select t.as_user(7), t.eq((select count(*)::int from public.platinum_invites where user_id = t.uid(7)), 1, 'LVL 100 + 750 = League invitation');
+select public.accept_platinum();
+select t.eq(public.my_level(), 1000, 'Platinum unlocks every mode');
+select t.as_user(8), t.fails($$select public.accept_platinum()$$, 'don''t have an invitation', 'no invite, no Platinum');
+
+-- ── signed-out visitors see nothing ──
+reset role; set role anon;
+select set_config('request.jwt.claim.sub', '', false);
+select t.eq((select count(*)::int from public.profiles), 0, 'signed out: no profiles');
+select t.eq((select count(*)::int from public.posts), 0, 'signed out: no posts');
+select t.fails($$select public.create_game('3v3', true, null, now(), 60, 0, 100)$$, 'permission denied', 'signed out: no actions');
+reset role;
+\echo 'ALL RULES TESTS PASSED'

@@ -1,0 +1,52 @@
+// Venze icon set (line icons, 24×24, stroke = currentColor).
+const ICONS: Record<string, string> = {
+ "feed": "<svg viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"3\" width=\"16\" height=\"18\" rx=\"4\"/><path d=\"M10 9.5v5l4.5-2.5z\" fill=\"currentColor\" stroke=\"none\"/></svg>",
+ "map": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z\"/><circle cx=\"12\" cy=\"10\" r=\"2.4\"/></svg>",
+ "play": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4\"/><path d=\"M9.2 9.2l5.6 5.6M14.8 9.2l-5.6 5.6\" opacity=\".0\"/></svg>",
+ "crew": "<svg viewBox=\"0 0 24 24\"><circle cx=\"9\" cy=\"8.5\" r=\"3.2\"/><path d=\"M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5\"/><circle cx=\"16.8\" cy=\"9.5\" r=\"2.5\"/><path d=\"M15.5 14.2c2.6-.2 4.5 1.4 5 4.3\"/></svg>",
+ "me": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"8.5\" r=\"3.6\"/><path d=\"M5 20c.8-3.8 3.6-5.8 7-5.8s6.2 2 7 5.8\"/></svg>",
+ "plus": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 5v14M5 12h14\"/></svg>",
+ "search": "<svg viewBox=\"0 0 24 24\"><circle cx=\"11\" cy=\"11\" r=\"6.5\"/><path d=\"M16 16l4 4\"/></svg>",
+ "bell": "<svg viewBox=\"0 0 24 24\"><path d=\"M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z\"/><path d=\"M10 20.5a2 2 0 0 0 4 0\"/></svg>",
+ "heart": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z\"/></svg>",
+ "chat": "<svg viewBox=\"0 0 24 24\"><path d=\"M4.5 18.5V7.5a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H9z\"/></svg>",
+ "send": "<svg viewBox=\"0 0 24 24\"><path d=\"M20.5 3.5L10 14M20.5 3.5l-6.5 17-4-6.5-6.5-4z\"/></svg>",
+ "save": "<svg viewBox=\"0 0 24 24\"><path d=\"M6.5 3.5h11v17l-5.5-4-5.5 4z\"/></svg>",
+ "ball": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7.5l3.4 2.5-1.3 4h-4.2l-1.3-4z\"/><path d=\"M12 3.5v4M15.4 10l4.2-1.4M14.1 14l2.6 3.6M9.9 14l-2.6 3.6M8.6 10L4.4 8.6\"/></svg>",
+ "clock": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7.5V12l3 2\"/></svg>",
+ "pin": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z\"/></svg>",
+ "users": "<svg viewBox=\"0 0 24 24\"><circle cx=\"9\" cy=\"8.5\" r=\"3.2\"/><path d=\"M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5\"/><path d=\"M16 5.5a3 3 0 0 1 0 6M17.5 14.5c1.8.6 2.8 2.2 3 4.5\"/></svg>",
+ "back": "<svg viewBox=\"0 0 24 24\"><path d=\"M15 5l-7 7 7 7\"/></svg>",
+ "more": "<svg viewBox=\"0 0 24 24\"><circle cx=\"6\" cy=\"12\" r=\"1.3\" fill=\"currentColor\"/><circle cx=\"12\" cy=\"12\" r=\"1.3\" fill=\"currentColor\"/><circle cx=\"18\" cy=\"12\" r=\"1.3\" fill=\"currentColor\"/></svg>",
+ "music": "<svg viewBox=\"0 0 24 24\"><path d=\"M9 18V6l10-2v12\"/><circle cx=\"6.5\" cy=\"18\" r=\"2.5\"/><circle cx=\"16.5\" cy=\"16\" r=\"2.5\"/></svg>",
+ "locate": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 3v3M12 18v3M3 12h3M18 12h3\"/><circle cx=\"12\" cy=\"12\" r=\"7\"/></svg>",
+ "filter": "<svg viewBox=\"0 0 24 24\"><path d=\"M4 6h16M7 12h10M10 18h4\"/></svg>",
+ "trophy": "<svg viewBox=\"0 0 24 24\"><path d=\"M8 4h8v5a4 4 0 0 1-8 0z\"/><path d=\"M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7\"/></svg>",
+ "flame": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 21c-3.6 0-6-2.6-6-6 0-4 3.5-5.5 3.5-9.5 2.5 1.5 3.5 3.5 3.5 5.5 1-1 1.5-2 1.5-3.2 2 1.8 3.5 4.2 3.5 7.2 0 3.4-2.4 6-6 6z\"/></svg>",
+ "share": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 15V4M8 8l4-4 4 4\"/><path d=\"M5 12v6.5a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5V12\"/></svg>",
+ "gear": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8\"/></svg>",
+ "check": "<svg viewBox=\"0 0 24 24\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg>",
+ "live": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"3\" fill=\"currentColor\"/><path d=\"M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.6 4.6a10.5 10.5 0 0 0 0 14.8M19.4 4.6a10.5 10.5 0 0 1 0 14.8\"/></svg>",
+ "lock": "<svg viewBox=\"0 0 24 24\"><rect x=\"5\" y=\"10.5\" width=\"14\" height=\"10\" rx=\"2.5\"/><path d=\"M8 10.5V8a4 4 0 0 1 8 0v2.5\"/></svg>",
+ "camera": "<svg viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"6.5\" width=\"13\" height=\"11\" rx=\"2.5\"/><path d=\"M16 10.5l5-3v9l-5-3\"/></svg>",
+ "x": "<svg viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>",
+ "star": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z\"/></svg>",
+ "shield": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 3l7 3v5.5c0 4.5-3 8-7 9.5-4-1.5-7-5-7-9.5V6z\"/></svg>",
+ "whistle": "<svg viewBox=\"0 0 24 24\"><circle cx=\"9\" cy=\"14\" r=\"5\"/><path d=\"M12.5 10.5L20 7v4l-5 1.5M9 14h.01\"/></svg>",
+ "upload": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 16V4M7.5 8.5L12 4l4.5 4.5\"/><path d=\"M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4\"/></svg>",
+ "flag": "<svg viewBox=\"0 0 24 24\"><path d=\"M5 21V4M5 4h11l-2 4 2 4H5\"/></svg>",
+ "comment": "<svg viewBox=\"0 0 24 24\"><path d=\"M4.5 18.5V7.5a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H9z\"/></svg>"
+} as const;
+
+export type IconName = keyof typeof ICONS;
+
+export function Icon({ name, size = 24, className = "" }: { name: string; size?: number; className?: string }) {
+  return (
+    <i
+      className={`ic ${className}`}
+      style={{ width: size, height: size }}
+      aria-hidden
+      dangerouslySetInnerHTML={{ __html: ICONS[name] ?? "" }}
+    />
+  );
+}
