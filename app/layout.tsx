@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "Venze",
   description: "Street football. Real games, real points, your crew on the map.",
   appleWebApp: { capable: true, title: "Venze", statusBarStyle: "black-translucent" },
+  icons: { icon: "/brand/icon-48.png", apple: "/brand/apple-icon.png" },
 };
 export const viewport: Viewport = { themeColor: "#000000", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
