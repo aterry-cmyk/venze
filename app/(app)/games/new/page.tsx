@@ -29,7 +29,7 @@ export default async function NewGame({ searchParams }: { searchParams: Promise<
             {modes.map((m) => {
               const locked = lvl < m.min;
               return (
-                <label key={m.id} className="modepick" style={{ position: "relative" }}>
+                <label key={m.id} className="modepick rel">
                   <input type="radio" name="mode" value={m.id} defaultChecked={m.id === def} disabled={locked} />
                   {m.name}
                   <small>{locked ? `🔒 ${unlockLabel(m.min)}` : m.sub}</small>
@@ -54,7 +54,7 @@ export default async function NewGame({ searchParams }: { searchParams: Promise<
         </div>
         {me.crew?.role === "captain" && (
           <div className="card pad stack">
-            <label className="row g8 b t15"><input type="checkbox" name="crew" value="1" defaultChecked={!!q.away} style={{ accentColor: "var(--a)", width: 18, height: 18 }} /> Play as {me.crew.name}</label>
+            <label className="row g8 b t15"><input type="checkbox" name="crew" value="1" defaultChecked={!!q.away} className="check" /> Play as {me.crew.name}</label>
             <div className="field"><label htmlFor="away">Challenge a crew (optional)</label>
               <select className="input" id="away" name="away" defaultValue={q.away ?? ""}>
                 <option value="">Open to any crew</option>

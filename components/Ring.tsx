@@ -10,7 +10,7 @@ export function Ring({ pct, size = 196, stroke = 12, children }: { pct: number; 
           strokeDasharray={c} strokeDashoffset={c * (1 - Math.max(0.01, Math.min(1, pct / 100)))} transform={`rotate(-90 ${size / 2} ${size / 2})`}
           style={{ filter: "drop-shadow(0 0 10px rgba(var(--rgb),.8))" }} />
       </svg>
-      <div className="center" style={{ position: "relative" }}>{children}</div>
+      <div className="center rel">{children}</div>
     </div>
   );
 }

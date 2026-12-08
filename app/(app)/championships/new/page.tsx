@@ -6,11 +6,12 @@ import { CourtPicker } from "@/components/CourtPicker";
 import { createTournament } from "@/app/actions/compete";
 import { effectiveLevel } from "@/lib/tiers";
 import { Screen } from "@/components/motion/Screen";
+import { must } from "@/lib/must";
 
 export default async function NewChampionship() {
   const me = await requireMe();
   const supabase = await db();
-  const { data: courts } = await supabase.from("courts").select("id,name").order("created_at", { ascending: false }).limit(60);
+  const { data: courts } = must(await supabase.from("courts").select("id,name").order("created_at", { ascending: false }).limit(60), "courts");
   const lvl = effectiveLevel(me.stats.level, me.stats.platinum);
   return (
     <Screen>

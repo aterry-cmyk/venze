@@ -31,6 +31,8 @@ export const getMe = cache(async (): Promise<Me | null> => {
     supabase.from("crew_members").select("role, crews(*)").eq("user_id", user.id).maybeSingle(),
     supabase.rpc("is_staff"),
   ]);
+  // a failed lookup is an error, not "no profile yet": never send an existing player back to onboarding
+  for (const r of [profile, stats, member, staff]) if (r.error) throw new Error(`Couldn't load your account (${r.error.code}).`);
   if (!profile.data || !stats.data) return null;
   const c = member.data?.crews;
   return {

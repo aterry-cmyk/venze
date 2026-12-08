@@ -7,13 +7,14 @@ import { Avatar, Top } from "@/components/ui";
 import { Form, Submit } from "@/components/Form";
 import { block, follow, report } from "@/app/actions/social";
 import { Screen } from "@/components/motion/Screen";
+import { must } from "@/lib/must";
 
 export default async function Player({ params }: { params: Promise<{ handle: string }> }) {
   const { handle } = await params;
   const me = await requireMe();
   if (handle === me.profile.handle) redirect("/me");
   const supabase = await db();
-  const { data: p } = await supabase.from("profiles").select("*, player_stats(*), crew_members(crews(id,name))").eq("handle", handle).maybeSingle();
+  const { data: p } = must(await supabase.from("profiles").select("*, player_stats(*), crew_members(crews(id,name))").eq("handle", handle).maybeSingle(), "profiles");
   if (!p || !p.player_stats) notFound();
   const [posts, f, fc] = await Promise.all([
     loadFeed(supabase, me.id, { userIds: [p.id], limit: 30 }),
@@ -26,7 +27,7 @@ export default async function Player({ params }: { params: Promise<{ handle: str
       <Top title="PLAYER" back="/feed" />
       <div className="row g12" style={{ marginBottom: 16 }}>
         <Avatar name={p.display_name} size={54} ring />
-        <div style={{ flex: 1, minWidth: 0 }}>
+        <div className="grow">
           <div className="b t16 ell">{p.display_name}</div>
           <div className="t12 mut">@{p.handle}{p.position ? ` · ${p.position}` : ""}{crew ? ` · ${crew.name}` : ""} · {fc.count ?? 0} followers</div>
           {p.bio && <div className="t13 mt8">{p.bio}</div>}

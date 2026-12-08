@@ -34,7 +34,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
       <div className="sec">Reports</div>
       {(reports.data ?? []).length === 0 ? <Empty>No open reports.</Empty> : (
         <div className="card list">{reports.data!.map((r) => (
-          <div key={r.id} className="li"><div style={{ flex: 1 }}><div className="b t14">{r.reason}</div><div className="t12 mut">{r.post_id ? <Link href={`/p/${r.post_id}`}>Clip</Link> : "Player"}</div></div>
+          <div key={r.id} className="li"><div className="grow"><div className="b t14">{r.reason}</div><div className="t12 mut">{r.post_id ? <Link href={`/p/${r.post_id}`}>Clip</Link> : "Player"}</div></div>
             {r.post_id && <Form action={staffAction} className=""><input type="hidden" name="a" value="hide" /><input type="hidden" name="post" value={r.post_id} /><Submit small kind="sec">Hide clip</Submit></Form>}
           </div>
         ))}</div>

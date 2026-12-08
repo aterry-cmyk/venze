@@ -63,7 +63,7 @@ export function ResultMoment({ game, home, away, homeScore, awayScore, points, b
     <Overlay onClose={() => setShow(false)} ms={3600} label="Final score">
       <div className="rays" />
       <div className="t12 b acc slam" style={{ letterSpacing: 4 }}>{won === null ? "DRAW" : won ? "VICTORY" : "FULL TIME"}</div>
-      <div className="row g12 mt12" style={{ alignItems: "center" }}>
+      <div className="row g12 mt12 ai-center">
         <span className="b t15 from-left" style={{ animationDelay: ".2s" }}>{home}</span>
         <span className="score gradtext slam" style={{ fontSize: 96, animationDelay: ".35s" }}>{homeScore}–{awayScore}</span>
         <span className="b t15 from-right" style={{ animationDelay: ".2s" }}>{away}</span>
@@ -87,7 +87,7 @@ export function LevelUpMoment({ id, level, tier, tierName, newTier, onSeen }: {
   return (
     <Overlay onClose={() => { setShow(false); void onSeen(id); }} ms={4200} label="Level up">
       <div className="rays" />
-      <div className="pop" style={{ position: "relative" }}>
+      <div className="pop rel">
         <Burst count={26} />
         <img src={`/brand/shield-${file}.png`} alt="" style={{ width: 260, filter: `hue-rotate(${hue}deg) drop-shadow(0 0 40px rgba(var(--rgb),.6))` }} />
         <div style={{ position: "absolute", left: 0, right: 0, top: "42%" }}>

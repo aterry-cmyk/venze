@@ -14,7 +14,7 @@ export default function Welcome() {
         <Link href="/signup" className="btn pri">Create account</Link>
         <Link href="/login" className="btn sec">Sign in</Link>
       </div>
-      <p className="mut2 t12 center mt16">Players under 16 get a protected account. <Link href="/privacy" style={{ textDecoration: "underline" }}>Privacy</Link></p>
+      <p className="mut2 t12 center mt16">Players under 16 get a protected account. <Link href="/privacy" className="ul">Privacy</Link></p>
     </AuthShell>
   );
 }

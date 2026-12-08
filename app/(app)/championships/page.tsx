@@ -5,11 +5,12 @@ import { Empty, Top } from "@/components/ui";
 import { Icon } from "@/components/Icon";
 import { modeName } from "@/lib/tiers";
 import { Screen } from "@/components/motion/Screen";
+import { must } from "@/lib/must";
 
 export default async function Championships() {
   const me = await requireMe();
   const supabase = await db();
-  const { data } = await supabase.from("tournaments").select("id,name,mode,format,size,status,starts_on,tournament_entries(count),courts(name)").neq("mode", "league").order("starts_on", { ascending: false }).limit(40);
+  const { data } = must(await supabase.from("tournaments").select("id,name,mode,format,size,status,starts_on,tournament_entries(count),courts(name)").neq("mode", "league").order("starts_on", { ascending: false }).limit(40), "tournaments");
   return (
     <Screen>
       <Top title="CHAMPIONSHIPS" back="/play" right={me.crew?.role === "captain" ? <Link href="/championships/new" className="iconbtn glass dark" aria-label="New"><Icon name="plus" /></Link> : undefined} />
@@ -19,7 +20,7 @@ export default async function Championships() {
           {data!.map((t) => (
             <Link key={t.id} href={`/championships/${t.id}`} className="li">
               <Icon name="trophy" />
-              <div style={{ flex: 1, minWidth: 0 }}><div className="b t15 ell">{t.name}</div><div className="t12 mut">{modeName(t.mode)} · {t.format} · {t.tournament_entries?.[0]?.count ?? 0}/{t.size} crews · {t.courts?.name ?? ""}</div></div>
+              <div className="grow"><div className="b t15 ell">{t.name}</div><div className="t12 mut">{modeName(t.mode)} · {t.format} · {t.tournament_entries?.[0]?.count ?? 0}/{t.size} crews · {t.courts?.name ?? ""}</div></div>
               <span className={`pill ${t.status === "registration" ? "acc" : ""}`}>{t.status === "registration" ? "Open" : t.status === "bracket" ? "Live" : t.status}</span>
             </Link>
           ))}

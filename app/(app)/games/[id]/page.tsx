@@ -14,12 +14,13 @@ import { GAME_SELECT, STATUS_LABEL, scoreReportsOpen } from "@/lib/games";
 import { modeName, sideSize } from "@/lib/tiers";
 import { cancelGame, disputeGame, joinGame, leaveGame, reportScore } from "@/app/actions/game";
 import { Screen } from "@/components/motion/Screen";
+import { must } from "@/lib/must";
 
 export default async function Game({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const me = await requireMe();
   const supabase = await db();
-  const { data: g } = await supabase.from("games").select(GAME_SELECT).eq("id", id).maybeSingle();
+  const { data: g } = must(await supabase.from("games").select(GAME_SELECT).eq("id", id).maybeSingle(), "games");
   if (!g) notFound();
   const ids = g.game_players.map((p) => p.user_id);
   const [profiles, reports, ledger, msgs, banked] = await Promise.all([
@@ -52,7 +53,7 @@ export default async function Game({ params }: { params: Promise<{ id: string }>
       {side(s).map((p) => (
         <Link key={p.user_id} href={handles[p.user_id] ? `/u/${handles[p.user_id]}` : "#"} className="li">
           <Avatar name={names[p.user_id] ?? "Player"} size={34} />
-          <span className="t14 b ell" style={{ flex: 1 }}>{names[p.user_id] ?? "Player"}</span>
+          <span className="t14 b ell grow">{names[p.user_id] ?? "Player"}</span>
           {p.captain && <span className="pill acc">C</span>}
           {p.checked_in_at && <span style={{ color: "var(--a)" }} title="Checked in"><Icon name="check" size={18} /></span>}
         </Link>
@@ -75,13 +76,13 @@ export default async function Game({ params }: { params: Promise<{ id: string }>
         <div className="row" style={{ justifyContent: "space-around" }}>
           <div className="stack" style={{ alignItems: "center", gap: 6, width: 110 }}>
             <Crest tag={g.home?.tag ?? "H"} size={58} />
-            <span className="t13 b ell" style={{ maxWidth: 110 }}>{homeName}</span>
+            <span className="t13 b ell mw110">{homeName}</span>
           </div>
           {final ? <span className="score gradtext">{g.home_score}–{g.away_score}</span> : <BT size={34}>{g.mode === "training" ? "TRAIN" : "VS"}</BT>}
           {g.mode !== "training" && (
             <div className="stack" style={{ alignItems: "center", gap: 6, width: 110 }}>
               <Crest tag={g.away?.tag ?? "A"} size={58} alt />
-              <span className="t13 b ell" style={{ maxWidth: 110 }}>{awayName}</span>
+              <span className="t13 b ell mw110">{awayName}</span>
             </div>
           )}
         </div>
@@ -90,7 +91,7 @@ export default async function Game({ params }: { params: Promise<{ id: string }>
           <Icon name="clock" size={14} /><LocalTime iso={g.starts_at} /> · {g.duration_min} min · <Icon name="pin" size={14} />{g.courts?.name}
         </div>
         <div className="t12 mut2 mt8">{g.ranked ? "Ranked" : "Friendly"} · LVL {g.level_min}–{g.level_max}{g.notes ? ` · ${g.notes}` : ""}</div>
-        {g.status === "confirmed" && mine && <div className="mt12 h gradtext" style={{ fontSize: 26 }}>{earned > 0 ? <><CountUp to={earned} prefix="+" /> points{banked.data ? " · +25 banked" : ""}</> : banked.data ? "+25 banked for playing" : g.mode === "training" ? "No points (needs 2 checked in, 1 hour)" : "No points this game"}</div>}
+        {g.status === "confirmed" && mine && <div className="mt12 h gradtext fs26">{earned > 0 ? <><CountUp to={earned} prefix="+" /> points{banked.data ? " · +25 banked" : ""}</> : banked.data ? "+25 banked for playing" : g.mode === "training" ? "No points (needs 2 checked in, 1 hour)" : "No points this game"}</div>}
       </div>
 
       {/* actions */}
@@ -125,9 +126,9 @@ export default async function Game({ params }: { params: Promise<{ id: string }>
             <Form action={reportScore} className="stack mt12">
               <input type="hidden" name="game" value={id} />
               <div className="row g10">
-                <div className="field" style={{ flex: 1 }}><label htmlFor="home">{homeName}</label><input className="input" id="home" name="home" type="number" min={0} max={99} required style={{ fontSize: 24, textAlign: "center" }} /></div>
+                <div className="field grow"><label htmlFor="home">{homeName}</label><input className="input fs24 center" id="home" name="home" type="number" min={0} max={99} required /></div>
                 <BT size={24}>–</BT>
-                <div className="field" style={{ flex: 1 }}><label htmlFor="away">{awayName}</label><input className="input" id="away" name="away" type="number" min={0} max={99} required style={{ fontSize: 24, textAlign: "center" }} /></div>
+                <div className="field grow"><label htmlFor="away">{awayName}</label><input className="input fs24 center" id="away" name="away" type="number" min={0} max={99} required /></div>
               </div>
               {g.tournament_id && (
                 <div className="field"><label>If level, who won on penalties?</label>

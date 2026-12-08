@@ -8,6 +8,7 @@ import { Form, Submit } from "@/components/Form";
 import { ago } from "@/lib/format";
 import { comment, deletePost, report } from "@/app/actions/social";
 import { Screen } from "@/components/motion/Screen";
+import { must } from "@/lib/must";
 
 export default async function PostPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -15,11 +16,11 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
   const supabase = await db();
   const [p] = await loadFeed(supabase, me.id, { postId: id, limit: 1 });
   if (!p) notFound();
-  const { data: comments } = await supabase.from("comments").select("id,body,created_at,user_id,profiles(display_name,handle)").eq("post_id", id).order("created_at").limit(200);
+  const { data: comments } = must(await supabase.from("comments").select("id,body,created_at,user_id,profiles(display_name,handle)").eq("post_id", id).order("created_at").limit(200), "comments");
   return (
     <Screen>
       <Top title="CLIP" back="/feed" />
-      <div className="card" style={{ overflow: "hidden" }}>
+      <div className="card clip">
         {p.kind === "video" ? <video src={p.url} controls playsInline loop style={{ width: "100%", maxHeight: "70dvh", background: "#000" }} /> : <img src={p.url} alt="" style={{ width: "100%" }} />}
         <div className="pad">
           <div className="row g8"><Link href={`/u/${p.user.handle}`} className="b">@{p.user.handle}</Link><Lvl tier={p.user.tier} level={p.user.level} /><span className="sp" /><span className="t12 mut2">{ago(p.created_at)}</span></div>
@@ -30,9 +31,9 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
       <div className="sec">Comments</div>
       <div className="card list">
         {(comments ?? []).map((c) => (
-          <div key={c.id} className="li" style={{ alignItems: "flex-start" }}>
+          <div key={c.id} className="li top-align">
             <Avatar name={c.profiles?.display_name ?? "Player"} size={32} />
-            <div style={{ flex: 1 }}><span className="b t14">{c.profiles?.display_name ?? "Player"}</span> <span className="t12 mut2">{ago(c.created_at)}</span><div className="t14">{c.body}</div></div>
+            <div className="grow"><span className="b t14">{c.profiles?.display_name ?? "Player"}</span> <span className="t12 mut2">{ago(c.created_at)}</span><div className="t14">{c.body}</div></div>
           </div>
         ))}
         {(comments ?? []).length === 0 && <div className="li t13 mut">No comments yet.</div>}

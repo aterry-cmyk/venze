@@ -14,7 +14,7 @@ export default function NewCourt() {
           <select className="input" id="surface" name="surface" defaultValue="turf">
             {["turf", "grass", "concrete", "futsal", "sand", "indoor"].map((s) => <option key={s} value={s}>{s[0].toUpperCase() + s.slice(1)}</option>)}
           </select></div>
-        <label className="row g8 t15 b"><input type="checkbox" name="lit" value="1" style={{ accentColor: "var(--a)", width: 18, height: 18 }} /> Has lights for night games</label>
+        <label className="row g8 t15 b"><input type="checkbox" name="lit" value="1" className="check" /> Has lights for night games</label>
         <Submit pending="Adding…">Add court</Submit>
       </Form>
     </Screen>

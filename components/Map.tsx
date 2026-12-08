@@ -52,7 +52,7 @@ export function NearbyMap() {
         {courts.map((c) => (
           <Link key={c.id} href={`/courts/${c.id}`} className="li">
             <span className="crest alt" style={{ width: 40, height: 40, fontSize: 12 }}>{c.surface.slice(0, 3).toUpperCase()}</span>
-            <div style={{ flex: 1, minWidth: 0 }}>
+            <div className="grow">
               <div className="b t15 ell">{c.name}</div>
               <div className="t12 mut">{km(c.distance_m)}{c.lit ? " · Lit" : ""}</div>
             </div>

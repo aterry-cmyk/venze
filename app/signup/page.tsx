@@ -15,7 +15,7 @@ export default function Signup() {
         <Submit pending="Creating…">Create account</Submit>
       </Form>
       <p className="center t14 mt16 mut">Have an account? <Link href="/login" className="acc b">Sign in</Link></p>
-      <p className="mut2 t12 center mt12">By joining you agree to the <Link href="/terms" style={{ textDecoration: "underline" }}>terms</Link>. You must be 13 or older.</p>
+      <p className="mut2 t12 center mt12">By joining you agree to the <Link href="/terms" className="ul">terms</Link>. You must be 13 or older.</p>
     </AuthShell>
   );
 }

@@ -29,7 +29,7 @@ export function Lvl({ tier, level }: { tier: TierId; level: number }) {
 export function Avatar({ name, url, size = 40, ring = false }: { name: string; url?: string | null; size?: number; ring?: boolean }) {
   return (
     <span className={`av${ring ? " ring" : ""}`} style={{ width: size, height: size, fontSize: size * 0.34, overflow: "hidden" }}>
-      {url ? <img src={url} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : initials(name)}
+      {url ? <img src={url} alt="" className="cover" /> : initials(name)}
     </span>
   );
 }

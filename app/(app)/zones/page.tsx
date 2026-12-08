@@ -2,10 +2,11 @@ import Link from "@/components/motion/Go";
 import { db } from "@/lib/supabase/server";
 import { Crest, Empty, Prog, Top } from "@/components/ui";
 import { Screen } from "@/components/motion/Screen";
+import { must } from "@/lib/must";
 
 export default async function Zones() {
   const supabase = await db();
-  const { data: control } = await supabase.from("zone_control").select("*").order("share", { ascending: false }).limit(200);
+  const { data: control } = must(await supabase.from("zone_control").select("*").order("share", { ascending: false }).limit(200), "zone_control");
   const zoneIds = [...new Set((control ?? []).map((z) => z.zone_id).filter((x): x is string => !!x))];
   const crewIds = [...new Set((control ?? []).map((z) => z.crew_id).filter((x): x is string => !!x))];
   const [zones, crews] = await Promise.all([
@@ -22,11 +23,11 @@ export default async function Zones() {
             const rows = (control ?? []).filter((z) => z.zone_id === zid);
             return (
               <div key={zid} className="card pad">
-                <div className="h" style={{ fontSize: 24 }}>{zones.data?.find((z) => z.id === zid)?.name ?? "Zone"}</div>
+                <div className="h fs24">{zones.data?.find((z) => z.id === zid)?.name ?? "Zone"}</div>
                 <div className="stack mt12" style={{ gap: 10 }}>
                   {rows.slice(0, 3).map((r) => { const c = crews.data?.find((x) => x.id === r.crew_id); return c && (
                     <Link key={c.id} href={`/crews/${c.id}`} className="row g10">
-                      <Crest tag={c.tag} size={30} /><div style={{ flex: 1 }}><div className="row t14 b"><span>{c.name}</span><span className="sp" /><span className="acc">{r.share}%</span></div><Prog pct={r.share ?? 0} /></div>
+                      <Crest tag={c.tag} size={30} /><div className="grow"><div className="row t14 b"><span>{c.name}</span><span className="sp" /><span className="acc">{r.share}%</span></div><Prog pct={r.share ?? 0} /></div>
                     </Link>
                   ); })}
                 </div>

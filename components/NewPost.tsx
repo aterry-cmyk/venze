@@ -32,8 +32,8 @@ export function NewPost({ userId, minor, courts }: { userId: string; minor: bool
     <div className="stack">
       {!file ? <FilePick accept="video/*,image/*" label="Pick a clip or photo" onFile={(f) => { setFile(f); setPreview(URL.createObjectURL(f)); }} /> : (
         <div className="card" style={{ overflow: "hidden", aspectRatio: "9/12", position: "relative" }}>
-          {file.type.startsWith("video") ? <video src={preview} controls playsInline style={{ width: "100%", height: "100%", objectFit: "cover" }} /> :
-            <img src={preview} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />}
+          {file.type.startsWith("video") ? <video src={preview} controls playsInline className="cover" /> :
+            <img src={preview} alt="" className="cover" />}
           <button className="chip" style={{ position: "absolute", top: 10, right: 10 }} onClick={() => { setFile(null); setPreview(""); }}>Change</button>
         </div>
       )}
@@ -42,7 +42,7 @@ export function NewPost({ userId, minor, courts }: { userId: string; minor: bool
         <select id="court" className="input" value={court} onChange={(e) => setCourt(e.target.value)}>
           <option value="">No court</option>{courts.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select></div>
-      <label className="row g8 t15 b"><input type="checkbox" checked={crewOnly} disabled={minor} onChange={(e) => setCrewOnly(e.target.checked)} style={{ accentColor: "var(--a)", width: 18, height: 18 }} />
+      <label className="row g8 t15 b"><input type="checkbox" checked={crewOnly} disabled={minor} onChange={(e) => setCrewOnly(e.target.checked)} className="check" />
         Only my crew can see this{minor ? " (always on under 16)" : ""}</label>
       <p className="t12 mut">Only post people who agreed to be filmed.</p>
       {(error || err) && <p className="err">{error || err}</p>}

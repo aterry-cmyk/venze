@@ -6,11 +6,12 @@ import { LocalTime } from "@/components/LocalTime";
 import { GAME_SELECT } from "@/lib/games";
 import { modeName } from "@/lib/tiers";
 import { Screen } from "@/components/motion/Screen";
+import { must } from "@/lib/must";
 
 export default async function Court({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const supabase = await db();
-  const { data: c } = await supabase.from("courts").select("*, zones(id,name)").eq("id", id).maybeSingle();
+  const { data: c } = must(await supabase.from("courts").select("*, zones(id,name)").eq("id", id).maybeSingle(), "courts");
   if (!c) notFound();
   const [games, control] = await Promise.all([
     supabase.from("games").select(GAME_SELECT).eq("court_id", id).in("status", ["scheduled", "awaiting"]).order("starts_at").limit(20),
@@ -22,7 +23,7 @@ export default async function Court({ params }: { params: Promise<{ id: string }
     <Screen>
       <Top title="COURT" back="/nearby" />
       <div className="card tier pad">
-        <div className="h" style={{ fontSize: 30 }}>{c.name}</div>
+        <div className="h fs30">{c.name}</div>
         <div className="t13 mut mt8">{c.surface[0].toUpperCase() + c.surface.slice(1)}{c.lit ? " · Lit" : ""}{c.zones ? ` · ${c.zones.name} zone` : ""}</div>
         <div className="grid2 mt12">
           <Link href={`/games/new?court=${id}`} className="btn pri">Create game</Link>
@@ -34,7 +35,7 @@ export default async function Court({ params }: { params: Promise<{ id: string }
           <div className="sec">Who holds this zone</div>
           <div className="card list">
             {(control.data ?? []).map((z) => { const cr = crews.find((x) => x.id === z.crew_id); return cr && (
-              <Link key={cr.id} href={`/crews/${cr.id}`} className="li"><Crest tag={cr.tag} size={36} /><span className="b t15" style={{ flex: 1 }}>{cr.name}</span><span className="h acc" style={{ fontSize: 22 }}>{z.share}%</span></Link>
+              <Link key={cr.id} href={`/crews/${cr.id}`} className="li"><Crest tag={cr.tag} size={36} /><span className="b t15 grow">{cr.name}</span><span className="h acc fs22">{z.share}%</span></Link>
             ); })}
           </div>
         </>
@@ -45,7 +46,7 @@ export default async function Court({ params }: { params: Promise<{ id: string }
           {games.data!.map((g) => (
             <Link key={g.id} href={`/games/${g.id}`} className="li">
               <span className="crest alt" style={{ width: 44, height: 44, fontSize: 13 }}>{modeName(g.mode)}</span>
-              <div style={{ flex: 1 }}><div className="b t15">{g.home?.name ?? "Open game"}{g.away ? ` vs ${g.away.name}` : ""}</div><div className="t12 mut"><LocalTime iso={g.starts_at} /> · {g.game_players.length} in</div></div>
+              <div className="grow"><div className="b t15">{g.home?.name ?? "Open game"}{g.away ? ` vs ${g.away.name}` : ""}</div><div className="t12 mut"><LocalTime iso={g.starts_at} /> · {g.game_players.length} in</div></div>
             </Link>
           ))}
         </div>

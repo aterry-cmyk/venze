@@ -4,11 +4,12 @@ import { db } from "@/lib/supabase/server";
 import { Empty, Top } from "@/components/ui";
 import { ago } from "@/lib/format";
 import { Screen } from "@/components/motion/Screen";
+import { must } from "@/lib/must";
 
 export default async function Notifications() {
   const me = await requireMe();
   const supabase = await db();
-  const { data } = await supabase.from("notifications").select("*").eq("user_id", me.id).order("created_at", { ascending: false }).limit(60);
+  const { data } = must(await supabase.from("notifications").select("*").eq("user_id", me.id).order("created_at", { ascending: false }).limit(60), "notifications");
   await supabase.from("notifications").update({ read_at: new Date().toISOString() }).eq("user_id", me.id).is("read_at", null);
   return (
     <Screen>
@@ -16,9 +17,9 @@ export default async function Notifications() {
       {(data ?? []).length === 0 ? <Empty>Nothing yet. Results, crew requests and level-ups show up here.</Empty> : (
         <div className="card list">
           {data!.map((n) => (
-            <Link key={n.id} href={n.link ?? "#"} className="li" style={{ alignItems: "flex-start" }}>
+            <Link key={n.id} href={n.link ?? "#"} className="li top-align">
               <span style={{ width: 8, height: 8, borderRadius: 4, marginTop: 7, flex: "none", background: n.read_at ? "transparent" : "var(--a)" }} />
-              <div style={{ flex: 1 }}><div className="b t15">{n.title}</div>{n.body && <div className="t13 mut">{n.body}</div>}</div>
+              <div className="grow"><div className="b t15">{n.title}</div>{n.body && <div className="t13 mut">{n.body}</div>}</div>
               <span className="t12 mut2">{ago(n.created_at)}</span>
             </Link>
           ))}

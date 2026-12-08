@@ -8,12 +8,13 @@ import { TzField, WhenFields } from "@/components/LocalTime";
 import { enterTournament, startTournament } from "@/app/actions/compete";
 import { modeName } from "@/lib/tiers";
 import { Screen } from "@/components/motion/Screen";
+import { must } from "@/lib/must";
 
 export default async function Championship({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const me = await requireMe();
   const supabase = await db();
-  const { data: t } = await supabase.from("tournaments").select("*, courts(name), winner:crews!tournaments_winner_crew_fkey(name,tag)").eq("id", id).maybeSingle();
+  const { data: t } = must(await supabase.from("tournaments").select("*, courts(name), winner:crews!tournaments_winner_crew_fkey(name,tag)").eq("id", id).maybeSingle(), "tournaments");
   if (!t) notFound();
   const [entries, games] = await Promise.all([
     supabase.from("tournament_entries").select("crew_id,crews(name,tag)").eq("tournament_id", id),
@@ -26,9 +27,9 @@ export default async function Championship({ params }: { params: Promise<{ id: s
     <Screen>
       <Top title="CHAMPIONSHIP" back="/championships" />
       <div className="card tier pad">
-        <div className="h" style={{ fontSize: 30 }}>{t.name}</div>
+        <div className="h fs30">{t.name}</div>
         <div className="t13 mut mt8">{modeName(t.mode)} · {t.format} · {t.size} crews · {t.courts?.name ?? ""} · from {t.starts_on}</div>
-        {t.winner && <div className="h gradtext mt12" style={{ fontSize: 26 }}>🏆 {t.winner.name}</div>}
+        {t.winner && <div className="h gradtext mt12 fs26">🏆 {t.winner.name}</div>}
       </div>
       {t.status === "registration" && (
         <div className="stack mt12">
@@ -54,8 +55,8 @@ export default async function Championship({ params }: { params: Promise<{ id: s
           <div className="card list">
             {(games.data ?? []).filter((g) => g.round === r).map((g) => (
               <Link key={g.id} href={`/games/${g.id}`} className="li">
-                <span className="b t14" style={{ flex: 1 }}>{g.home?.name ?? "TBD"} <span className="mut2">vs</span> {g.away?.name ?? "TBD"}</span>
-                <span className="h" style={{ fontSize: 18 }}>{g.status === "confirmed" ? `${g.home_score}–${g.away_score}${g.tiebreak ? " (p)" : ""}` : "—"}</span>
+                <span className="b t14 grow">{g.home?.name ?? "TBD"} <span className="mut2">vs</span> {g.away?.name ?? "TBD"}</span>
+                <span className="h fs18">{g.status === "confirmed" ? `${g.home_score}–${g.away_score}${g.tiebreak ? " (p)" : ""}` : "—"}</span>
               </Link>
             ))}
           </div>
