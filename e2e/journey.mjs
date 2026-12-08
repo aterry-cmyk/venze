@@ -1,6 +1,6 @@
 import { createRequire } from 'module';
 const { chromium, devices } = createRequire(process.cwd() + '/')('playwright');
-const BASE = 'http://localhost:3000';
+const BASE = process.env.BASE || 'http://localhost:3000';
 const COURT = { latitude: 40.7, longitude: -74.0 };
 const PW = 'VenzeQA-2026';
 const log = (...a) => console.log('•', ...a);

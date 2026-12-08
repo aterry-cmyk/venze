@@ -1,6 +1,6 @@
 import { createRequire } from 'module';
 const { chromium, devices } = createRequire(process.cwd() + '/')('playwright');
-const BASE = 'http://localhost:3000';
+const BASE = process.env.BASE || 'http://localhost:3000';
 const COURT = { latitude: 40.7, longitude: -74.0 };
 const PW = 'VenzeQA-2026';
 const log = (...a) => console.log('•', ...a);
@@ -45,7 +45,7 @@ await B.goto(BASE + '/feed'); await B.waitForLoadState('networkidle'); await B.w
 await B.click('.post .rail button[aria-label=Like]'); await B.waitForTimeout(2000);
 log('B liked:', await B.locator('.post .rail button[aria-label=Like]').first().innerText());
 // goal
-await A.goto(BASE + '/goals/juggle-25'); await A.waitForLoadState('networkidle'); await A.waitForTimeout(1500); await A.setInputFiles('input[type=file]', '/tmp/vz/clip.mp4');
+await A.goto(BASE + '/goals/weak-foot-50'); await A.waitForLoadState('networkidle'); await A.waitForTimeout(1500); await A.setInputFiles('input[type=file]', '/tmp/vz/clip.mp4');
 await A.click('button:has-text("Send for review")'); await A.waitForURL(/goals\?sent/, { timeout: 60000 });
 log('goal:', await msg(A)); await shot(A, '11-goals');
 // crew chat
