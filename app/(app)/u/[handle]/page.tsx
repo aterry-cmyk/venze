@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { requireMe } from "@/lib/me";
 import { db } from "@/lib/supabase/server";
 import { loadFeed } from "@/lib/feed";
+import { signed } from "@/lib/media";
 import { PlayerCard } from "@/components/Profile";
 import { Avatar, Top } from "@/components/ui";
 import { Form, Submit } from "@/components/Form";
@@ -22,6 +23,7 @@ export default async function Player({ params }: { params: Promise<{ handle: str
     supabase.from("follows").select("follower", { count: "exact", head: true }).eq("followee", p.id),
   ]);
   const crew = p.crew_members?.crews;
+  const photo = p.avatar_path ? (await signed(supabase, [p.avatar_path])).get(p.avatar_path) : null;
   return (
     <Screen>
       <Top title="PLAYER" back="/feed" />
@@ -37,7 +39,7 @@ export default async function Player({ params }: { params: Promise<{ handle: str
             <Submit small kind={f.data ? "sec" : "pri"}>{f.data ? "Following" : "Follow"}</Submit></Form>
         )}
       </div>
-      <PlayerCard stats={p.player_stats} posts={posts} />
+      <PlayerCard stats={p.player_stats} posts={posts} profile={p} photo={photo} crew={crew?.name} />
       <details className="card pad mt24"><summary className="t14 b">Block or report</summary>
         <div className="stack mt12">
           <Form action={block}><input type="hidden" name="user" value={p.id} /><Submit kind="sec">Block @{p.handle}</Submit></Form>

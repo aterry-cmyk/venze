@@ -9,7 +9,7 @@ export function FirstSteps({ steps }: { steps: Step[] }) {
   if (done === steps.length) return null;
   const next = steps.find((s) => !s.done)!;
   return (
-    <section className="card tier pad steps" aria-label="Your first steps">
+    <section className="card pad steps paper" aria-label="Your first steps">
       <div className="row g8">
         <span className="h steps-title">Your first steps</span><span className="sp" />
         <span className="t13 b acc">{done}/{steps.length}</span>

@@ -2,6 +2,7 @@ import Link from "@/components/motion/Go";
 import { requireMe } from "@/lib/me";
 import { db } from "@/lib/supabase/server";
 import { loadFeed } from "@/lib/feed";
+import { signed } from "@/lib/media";
 import { PlayerCard } from "@/components/Profile";
 import { Avatar } from "@/components/ui";
 import { Icon } from "@/components/Icon";
@@ -11,6 +12,7 @@ export default async function Me() {
   const me = await requireMe();
   const supabase = await db();
   const posts = await loadFeed(supabase, me.id, { userIds: [me.id], limit: 30 });
+  const photo = me.profile.avatar_path ? (await signed(supabase, [me.profile.avatar_path])).get(me.profile.avatar_path) : null;
   return (
     <Screen>
       <div className="top">
@@ -19,7 +21,7 @@ export default async function Me() {
         <span className="sp" />
         <Link href="/me/edit" className="iconbtn glass dark" aria-label="Settings"><Icon name="gear" /></Link>
       </div>
-      <PlayerCard stats={me.stats} posts={posts} />
+      <PlayerCard stats={me.stats} posts={posts} profile={me.profile} photo={photo} crew={me.crew?.name} />
       <div className="grid2 mt16">
         <Link href="/goals" className="btn sec">Goals</Link>
         <Link href="/post/new" className="btn pri">Post a clip</Link>

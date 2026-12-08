@@ -2,6 +2,7 @@ import { requireMe } from "@/lib/me";
 import { Top } from "@/components/ui";
 import { Form, Submit } from "@/components/Form";
 import { updateProfile } from "@/app/actions/social";
+import { AvatarUpload } from "@/components/AvatarUpload";
 import { Screen } from "@/components/motion/Screen";
 
 export default async function EditMe() {
@@ -10,6 +11,8 @@ export default async function EditMe() {
   return (
     <Screen>
       <Top title="SETTINGS" back="/me" />
+      <AvatarUpload userId={me.id} has={!!p.avatar_path} />
+      <div className="mt16" />
       <Form action={updateProfile}>
         <div className="field"><label htmlFor="name">Name</label><input className="input" id="name" name="name" defaultValue={p.display_name} maxLength={40} required /></div>
         <div className="field"><label htmlFor="position">Position</label><select className="input" id="position" name="position" defaultValue={p.position ?? ""}><option value="GK">Goalkeeper</option><option value="DF">Defender</option><option value="MF">Midfielder</option><option value="FW">Forward</option></select></div>

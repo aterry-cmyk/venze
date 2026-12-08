@@ -38,16 +38,16 @@ export default async function Play() {
   const slides: Slide[] = [];
   if (next) slides.push({ key: "next", href: `/games/${next.id}`, kicker: next.status === "scheduled" ? "Your next game" : "Result pending",
     title: `${next.home?.name ?? "Home"} vs ${next.away?.name ?? "Away"}`, sub: `${modeName(next.mode)} · ${next.courts?.name ?? ""}`,
-    plate: "stadium", countdown: next.status === "scheduled" ? next.starts_at : undefined, cta: next.status === "scheduled" ? "Check in" : "Confirm", live: true });
+    plate: "stadium", prop: "ball", ghost: "MATCHDAY", countdown: next.status === "scheduled" ? next.starts_at : undefined, cta: next.status === "scheduled" ? "Check in" : "Confirm", live: true });
   const openOne = open.find((g) => !g.game_players.some((p) => p.user_id === me.id));
   if (openOne) slides.push({ key: "open", href: `/games/${openOne.id}`, kicker: "Open game · join now", title: `${modeName(openOne.mode)} at ${openOne.courts?.name ?? "a court"}`,
-    sub: `${openOne.ranked ? "Ranked" : "Friendly"} · LVL ${openOne.level_min}–${openOne.level_max}`, plate: "tunnel", countdown: openOne.starts_at, cta: "I'm in" });
-  if (!next && !openOne) slides.push({ key: "create", href: "/games/new", kicker: "No games near you yet", title: "Start the first game", sub: "Pick a court, set a time, your crew gets the call.", plate: "tunnel", cta: "Create game" });
+    sub: `${openOne.ranked ? "Ranked" : "Friendly"} · LVL ${openOne.level_min}–${openOne.level_max}`, plate: "tunnel", prop: "ball", ghost: "OPEN", countdown: openOne.starts_at, cta: "I'm in" });
+  if (!next && !openOne) slides.push({ key: "create", href: "/games/new", kicker: "No games near you yet", title: "Start the first game", sub: "Pick a court, set a time, your crew gets the call.", plate: "tunnel", prop: "ball", ghost: "KICKOFF", cta: "Create game" });
   slides.push(me.crew
-    ? { key: "crew", href: "/zones", kicker: `${me.crew.name}`, title: "Take a zone", sub: "Win ranked crew games at a court to own its zone on the map.", plate: "bokeh", cta: "See zones" }
-    : { key: "crew", href: "/crew", kicker: "Crews", title: "Find your crew", sub: "Play together, hold zones, enter championships.", plate: "bokeh", cta: "Find crew" });
-  if (levelGoal.data) slides.push({ key: "goal", href: `/goals/${levelGoal.data.id}`, kicker: "Level goal of the week", title: levelGoal.data.title, sub: "Film it in one take. Approved = +1 level instantly.", plate: "stadium", cta: "+1 LVL" });
-  if (!me.stats.platinum) slides.push({ key: "climb", href: "/path", kicker: `Level ${pr.level} → ${pr.level + 1}`, title: `${pr.need - pr.into} pts to go`, sub: "Win +100 · Draw +25 · Every game played +25", plate: "tunnel", cta: "Your path" });
+    ? { key: "crew", href: "/zones", kicker: `${me.crew.name}`, title: "Take a zone", sub: "Win ranked crew games at a court to own its zone on the map.", plate: "bokeh", prop: "cleat", ghost: "ZONES", cta: "See zones" }
+    : { key: "crew", href: "/crew", kicker: "Crews", title: "Find your crew", sub: "Play together, hold zones, enter championships.", plate: "bokeh", prop: "cleat", ghost: "CREW", cta: "Find crew" });
+  if (levelGoal.data) slides.push({ key: "goal", href: `/goals/${levelGoal.data.id}`, kicker: "Level goal of the week", title: levelGoal.data.title, sub: "Film it in one take. Approved = +1 level instantly.", plate: "stadium", prop: "ball", ghost: "GOAL", cta: "+1 LVL" });
+  if (!me.stats.platinum) slides.push({ key: "climb", href: "/path", kicker: `Level ${pr.level} → ${pr.level + 1}`, title: `${pr.need - pr.into} pts to go`, sub: "Win +100 · Draw +25 · Every game played +25", plate: "tunnel", prop: "trophy", ghost: "CLIMB", cta: "Your path" });
 
   const steps = [
     { key: "tour", label: "Learn how Venze works", why: "Two minutes: points, check-in, crews.", href: "/how", done: (await cookies()).get("venze_tour")?.value === "1" },
@@ -61,6 +61,7 @@ export default async function Play() {
   return (
     <Screen>
       <div className="top playtop">
+        <span className="mega" aria-hidden>PLAY</span>
         <BT>PLAY</BT>
         <span className="sp" />
         <Link href="/path"><Lvl tier={me.tier} level={me.stats.level} /></Link>
@@ -96,10 +97,10 @@ export default async function Play() {
 
       <div className="sec">Competitions</div>
       <div className="stack">
-        <Tile href="/championships" title="Championships" sub="Crew brackets · Pro, State, National" plate="stadium" h={120} />
+        <Tile href="/championships" title="Championships" sub="Crew brackets · Pro · State · National" prop="trophy" ghost="CUP" h={150} />
         <div className="grid2">
-          <Tile href="/goals" title="Goals" sub="Film it · level up" h={112} />
-          <Tile href={me.stats.platinum ? "/league" : "/path"} title="The League" sub={me.stats.platinum ? "Your season" : "Platinum only"} ghost="LEAGUE" h={112}
+          <Tile href="/goals" title="Goals" sub="Film it · level up" prop="ball" h={140} />
+          <Tile href={me.stats.platinum ? "/league" : "/path"} title="The League" sub={me.stats.platinum ? "Your season" : "Platinum only"} ghost="LEAGUE" h={140}
             locked={!me.stats.platinum} lockLabel="Platinum" />
         </div>
       </div>

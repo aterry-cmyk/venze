@@ -1,10 +1,12 @@
-import { Bg } from "./ui";
+/** Sign-in / sign-up frame: night cage court, giant halftone wordmark, floating ball. */
 export function AuthShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="app t-fire">
-      <Bg plate="stadium" />
-      <main className="page bare" style={{ minHeight: "100dvh", display: "flex", flexDirection: "column", justifyContent: "flex-end", paddingBottom: "calc(36px + env(safe-area-inset-bottom))" }}>
-        <img src="/brand/tier-fire.png" alt="Venze" style={{ width: 64, height: 64, borderRadius: 15, marginBottom: 18 }} />
+    <div className="app t-graphite auth">
+      <div className="auth-court" aria-hidden />
+      <span className="auth-mega" aria-hidden>VENZE</span>
+      <img className="auth-ball" src="/brand/ball.png" alt="" />
+      <main className="page bare auth-main">
+        <img src="/brand/tier-fire.png" alt="Venze" className="auth-icon" />
         {children}
       </main>
     </div>

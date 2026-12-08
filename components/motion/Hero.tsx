@@ -5,6 +5,8 @@ import Link from "./Go";
 export type Slide = {
   key: string; href: string; kicker: string; title: string; sub?: string;
   plate: "stadium" | "tunnel" | "bokeh"; cta?: string; countdown?: string; live?: boolean;
+  /** a floating cut-out on the right, and the giant halftone word behind the title */
+  prop?: "ball" | "cleat" | "trophy"; ghost?: string;
 };
 
 function useClock(ms = 1000) {
@@ -40,8 +42,9 @@ export function Hero({ slides, every = 4500 }: { slides: Slide[]; every?: number
         {slides.map((x, k) => <button key={x.key} aria-label={`Slide ${k + 1}`} onClick={() => setI(k)}><i className={k < i ? "full" : k === i ? (paused ? "run paused" : "run") : ""} style={{ animationDuration: `${every}ms` }} /></button>)}
       </div>
       <Link href={s.href} className="hero-slide" key={s.key}>
-        <img className="hero-plate" src={`/plates/plate-${s.plate}.jpg`} alt="" />
-        <div className="hero-tint" /><div className="hero-shade" /><div className="hero-sweep" />
+        <span className="hero-ghost" aria-hidden>{s.ghost ?? s.title.split(" ")[0]}</span>
+        {s.prop && <img className="hero-prop" src={`/brand/${s.prop}.png`} alt="" />}
+        <div className="hero-sweep" />
         <div className="hero-body">
           <div className="hero-kicker">{s.live && <span className="livedot" />}{s.kicker}</div>
           <div className="hero-title">{s.title}</div>

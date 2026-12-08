@@ -38,9 +38,10 @@ export function Crest({ tag, size = 48, alt = false }: { tag: string; size?: num
   );
 }
 
-export function Top({ title, back, right }: { title: string; back?: string; right?: React.ReactNode }) {
+export function Top({ title, back, right, mega }: { title: string; back?: string; right?: React.ReactNode; mega?: string | false }) {
   return (
     <div className="top">
+      {mega !== false && <span className="mega" aria-hidden>{mega ?? title}</span>}
       {back && (
         <Link href={back} transitionTypes={BACK} className="iconbtn glass dark" aria-label="Back">
           <Icon name="back" />
@@ -66,14 +67,16 @@ export function Empty({ children }: { children: React.ReactNode }) {
 }
 
 type Plate = "stadium" | "tunnel" | "bokeh";
+type Prop = "ball" | "cleat" | "trophy";
 /** A mode/competition tile: flat panel, giant outlined label behind, one accent stripe. */
 export function Tile({
-  href, title, sub, plate, h = 140, locked, lockLabel, badge, ghost,
-}: { href?: string; title: string; sub?: string; plate?: Plate; h?: number; locked?: boolean; lockLabel?: string; badge?: string; ghost?: string }) {
+  href, title, sub, plate, h = 140, locked, lockLabel, badge, ghost, prop,
+}: { href?: string; title: string; sub?: string; plate?: Plate; h?: number; locked?: boolean; lockLabel?: string; badge?: string; ghost?: string; prop?: Prop }) {
   const body = (
     <div className={`tile${locked ? " locked" : ""}${plate ? " photo" : ""}`} style={{ height: h }}>
       {plate && <><img className="ph" src={`/plates/plate-${plate}.jpg`} alt="" /><div className="phfade" /></>}
       <span className="ghost" aria-hidden>{ghost ?? title}</span>
+      {prop && <img className="prop" src={`/brand/${prop}.png`} alt="" />}
       <span className="stripe" />
       {locked ? (
         <span className="lockt"><Icon name="lock" size={12} /> {lockLabel}</span>
