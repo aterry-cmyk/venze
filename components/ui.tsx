@@ -4,13 +4,9 @@ import { Icon } from "./Icon";
 import { TIERS, type TierId } from "@/lib/tiers";
 import { initials } from "@/lib/format";
 
-/** Broadcast chrome title (the NFL-style extruded silver type). */
-export function BT({ children, size = 38, italic = true }: { children: string; size?: number; italic?: boolean }) {
-  return (
-    <span className={`bt${italic ? " it" : ""}`} data-t={children} style={{ fontSize: size }}>
-      {children}
-    </span>
-  );
+/** Display title: tall condensed caps, flat and sharp. */
+export function BT({ children, size = 40, italic = false }: { children: string; size?: number; italic?: boolean }) {
+  return <span className={`bt${italic ? " it" : ""}`} style={{ fontSize: size }}>{children}</span>;
 }
 
 export function V({ tier, h = 16 }: { tier: TierId; h?: number }) {
@@ -70,39 +66,33 @@ export function Empty({ children }: { children: React.ReactNode }) {
 }
 
 type Plate = "stadium" | "tunnel" | "bokeh";
-/** A FIFA-style tile: stadium plate tinted with the tier colour, chrome title, light sweep. */
+/** A mode/competition tile: flat panel, giant outlined label behind, one accent stripe. */
 export function Tile({
-  href, title, sub, plate = "stadium", h = 140, locked, lockLabel, badge,
-}: { href?: string; title: string; sub?: string; plate?: Plate; h?: number; locked?: boolean; lockLabel?: string; badge?: string }) {
+  href, title, sub, plate, h = 140, locked, lockLabel, badge, ghost,
+}: { href?: string; title: string; sub?: string; plate?: Plate; h?: number; locked?: boolean; lockLabel?: string; badge?: string; ghost?: string }) {
   const body = (
-    <div className={`tile${locked ? " locked" : ""}`} style={{ height: h }}>
-      <img className="plate-img" src={`/plates/plate-${plate}.jpg`} alt="" />
-      {!locked && <div className="ttint" />}
-      <div className="tg" />
-      <div className="sweep" />
-      <div className="bar" />
-      {locked && (
-        <span className="lockt">
-          <Icon name="lock" size={12} /> {lockLabel}
-        </span>
-      )}
-      {badge && !locked && <span className="lockt" style={{ background: "rgba(var(--rgb),.9)", color: "var(--on)" }}>{badge}</span>}
+    <div className={`tile${locked ? " locked" : ""}${plate ? " photo" : ""}`} style={{ height: h }}>
+      {plate && <><img className="ph" src={`/plates/plate-${plate}.jpg`} alt="" /><div className="phfade" /></>}
+      <span className="ghost" aria-hidden>{ghost ?? title}</span>
+      <span className="stripe" />
+      {locked ? (
+        <span className="lockt"><Icon name="lock" size={12} /> {lockLabel}</span>
+      ) : badge ? <span className="lockt">{badge}</span> : <span className="arrow"><Icon name="back" size={18} className="flip" /></span>}
       <div className="tt">
         <div className="ttl">{title}</div>
-        {sub && <div className="t12 mut" style={{ marginTop: 4, fontWeight: 600 }}>{sub}</div>}
+        {sub && <div className="tsub">{sub}</div>}
       </div>
     </div>
   );
   return href && !locked ? <Link href={href}>{body}</Link> : body;
 }
 
-export function Bg({ plate = "bokeh" }: { plate?: string }) {
+/** Page backdrop: a faint grid and a soft glow in the tier colour. */
+export function Bg({ plate }: { plate?: string }) {
   return (
-    <div className="bgfx" aria-hidden>
-      <div className="plate" style={{ backgroundImage: `url(/plates/plate-${plate}.jpg)` }} />
-      <div className="tint" />
-      <div className="shade" />
-      <div className="streaks" />
+    <div className="bgfx" aria-hidden data-plate={plate}>
+      <div className="glow" />
+      <div className="grid" />
     </div>
   );
 }

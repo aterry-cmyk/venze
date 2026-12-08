@@ -15,7 +15,7 @@ const TABS = [
 export function TabBar() {
   const path = usePathname();
   return (
-    <nav className="tabs glass dark" aria-label="Main">
+    <nav className="tabs" aria-label="Main">
       {TABS.map((t) =>
         t.main ? (
           <Link key={t.href} href={t.href} transitionTypes={TAB} className="tabplay" aria-label={t.label}>

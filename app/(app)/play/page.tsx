@@ -13,7 +13,6 @@ import { myGames, openGames } from "@/lib/games";
 import { must } from "@/lib/must";
 import { cookies } from "next/headers";
 
-const PLATES = ["stadium", "tunnel", "bokeh"] as const;
 
 export default async function Play() {
   const me = await requireMe();
@@ -90,8 +89,8 @@ export default async function Play() {
 
       <div className="sec">Modes</div>
       <div className="grid2 rise">
-        {MODES.filter((m) => m.pickup).map((m, i) => (
-          <Tile key={m.id} href={`/games/new?mode=${m.id}`} title={m.name} sub={m.sub} plate={PLATES[i % 3]} h={112} locked={lvl < m.min} lockLabel={unlockLabel(m.min)} />
+        {MODES.filter((m) => m.pickup).map((m) => (
+          <Tile key={m.id} href={`/games/new?mode=${m.id}`} title={m.name} sub={m.sub} h={104} locked={lvl < m.min} lockLabel={unlockLabel(m.min)} />
         ))}
       </div>
 
@@ -99,8 +98,8 @@ export default async function Play() {
       <div className="stack">
         <Tile href="/championships" title="Championships" sub="Crew brackets · Pro, State, National" plate="stadium" h={120} />
         <div className="grid2">
-          <Tile href="/goals" title="Goals" sub="Film it · level up" plate="tunnel" h={112} />
-          <Tile href={me.stats.platinum ? "/league" : "/path"} title="The League" sub={me.stats.platinum ? "Your season" : "Platinum only"} plate="bokeh" h={112}
+          <Tile href="/goals" title="Goals" sub="Film it · level up" h={112} />
+          <Tile href={me.stats.platinum ? "/league" : "/path"} title="The League" sub={me.stats.platinum ? "Your season" : "Platinum only"} ghost="LEAGUE" h={112}
             locked={!me.stats.platinum} lockLabel="Platinum" />
         </div>
       </div>
