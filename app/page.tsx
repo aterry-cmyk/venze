@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/me";
 export default async function Home() {
-  redirect((await getSession()) ? "/play" : "/welcome");
+  redirect((await getSession()) ? "/feed" : "/welcome");
 }

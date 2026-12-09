@@ -15,20 +15,20 @@ export default async function NewChampionship() {
   const lvl = effectiveLevel(me.stats.level, me.stats.platinum);
   return (
     <Screen>
-      <Top title="NEW CHAMPIONSHIP" back="/championships" />
+      <Top title="NUEVO TORNEO" back="/championships" />
       <Form action={createTournament}>
-        <div className="field"><label htmlFor="name">Name</label><input className="input" id="name" name="name" minLength={3} maxLength={50} placeholder="Riverside Cup" required /></div>
-        <div className="field"><label>Level</label><div className="seg">
-          <label><input type="radio" name="mode" value="championship" defaultChecked /><span>Championship</span></label>
-          <label style={{ opacity: lvl < 50 ? 0.4 : 1 }}><input type="radio" name="mode" value="championship_pro" disabled={lvl < 50} /><span>Pro · LVL 50</span></label>
+        <div className="field"><label htmlFor="name">Nombre</label><input className="input" id="name" name="name" minLength={3} maxLength={50} placeholder="Copa Surco" required /></div>
+        <div className="field"><label>Nivel</label><div className="seg">
+          <label><input type="radio" name="mode" value="championship" defaultChecked /><span>Torneo</span></label>
+          <label style={{ opacity: lvl < 50 ? 0.4 : 1 }}><input type="radio" name="mode" value="championship_pro" disabled={lvl < 50} /><span>Pro · Nivel 50</span></label>
         </div></div>
         <div className="grid2">
-          <div className="field"><label htmlFor="format">Format</label><select className="input" id="format" name="format" defaultValue="5v5">{["3v3", "5v5", "7v7", "11v11"].map((f) => <option key={f}>{f}</option>)}</select></div>
-          <div className="field"><label htmlFor="size">Crews</label><select className="input" id="size" name="size" defaultValue="8">{[4, 8, 16].map((n) => <option key={n} value={n}>{n}</option>)}</select></div>
+          <div className="field"><label htmlFor="format">Formato</label><select className="input" id="format" name="format" defaultValue="5v5">{["3v3", "5v5", "7v7", "11v11"].map((f) => <option key={f}>{f}</option>)}</select></div>
+          <div className="field"><label htmlFor="size">Equipos</label><select className="input" id="size" name="size" defaultValue="8">{[4, 8, 16].map((n) => <option key={n} value={n}>{n}</option>)}</select></div>
         </div>
         <CourtPicker fallback={courts ?? []} />
-        <div className="field"><label htmlFor="date">Starts</label><input className="input" id="date" name="date" type="date" required /></div>
-        <Submit pending="Creating…">Create championship</Submit>
+        <div className="field"><label htmlFor="date">Empieza</label><input className="input" id="date" name="date" type="date" required /></div>
+        <Submit pending="Creando…">Crear torneo</Submit>
       </Form>
     </Screen>
   );

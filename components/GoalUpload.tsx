@@ -22,11 +22,11 @@ export function GoalUpload({ userId, goal }: { userId: string; goal: string }) {
   }
   return (
     <div className="stack">
-      {!file ? <FilePick accept="video/*" capture label="Record or pick the video" onFile={setFile} /> : (
-        <div className="card pad row g8"><span className="b t14 ell grow">{file.name}</span><button className="chip" onClick={() => setFile(null)}>Change</button></div>
+      {!file ? <FilePick accept="video/*" capture label="Graba o elige el video" onFile={setFile} /> : (
+        <div className="card pad row g8"><span className="b t14 ell grow">{file.name}</span><button className="chip" onClick={() => setFile(null)}>Cambiar</button></div>
       )}
       {(error || err) && <p className="err">{error || err}</p>}
-      <button className="btn pri" onClick={send} disabled={!file || progress === "uploading"}>{progress === "uploading" ? "Uploading…" : "Send for review"}</button>
+      <button className="btn pri" onClick={send} disabled={!file || progress === "uploading"}>{progress === "uploading" ? "Subiendo…" : "Enviar a revisión"}</button>
     </div>
   );
 }

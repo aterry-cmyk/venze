@@ -15,22 +15,22 @@ export default async function Championships() {
   const rest = (data ?? []).filter((t) => !t.official);
   return (
     <Screen>
-      <Top title="CHAMPIONSHIPS" back="/play" right={me.crew?.role === "captain" ? <Link href="/championships/new" className="iconbtn glass dark" aria-label="New"><Icon name="plus" /></Link> : undefined} />
-      <p className="t14 mut">Crew brackets. A captain enters the crew; winners move on until one crew lifts it.</p>
-      {official.length > 0 && <div className="sec">Official Venze events</div>}
+      <Top title="TORNEOS" back="/play" right={me.crew?.role === "captain" ? <Link href="/championships/new" className="iconbtn glass dark" aria-label="Nuevo"><Icon name="plus" /></Link> : undefined} />
+      <p className="t14 mut">Torneos por llaves. El capitán inscribe al equipo; el que gana avanza hasta que uno levanta la copa.</p>
+      {official.length > 0 && <div className="sec">Eventos oficiales de Venze</div>}
       <div className="stack">
         {official.map((t) => (
           <Tile key={t.id} href={`/championships/${t.id}`} title={t.name} prop="trophy" ghost="VENZE" h={150}
-            sub={`${t.prize ?? "Official"} · ${t.tournament_entries?.[0]?.count ?? 0}/${t.size} crews · ${t.status === "registration" ? "Open" : t.status === "bracket" ? "Live" : "Finished"}`} />
+            sub={`${t.prize ?? "Oficial"} · ${t.tournament_entries?.[0]?.count ?? 0}/${t.size} equipos · ${t.status === "registration" ? "Abierto" : t.status === "bracket" ? "En vivo" : "Terminado"}`} />
         ))}
       </div>
-      {rest.length === 0 ? official.length > 0 ? null : <Empty>No championships yet.{me.crew?.role === "captain" ? " Start one for your area." : " Crew captains can start one."}</Empty> : (
-        <>{official.length > 0 && <div className="sec">Crew championships</div>}<div className="card list mt16">
+      {rest.length === 0 ? official.length > 0 ? null : <Empty>Aún no hay torneos.{me.crew?.role === "captain" ? " Crea uno para tu zona." : " Los capitanes pueden crear uno."}</Empty> : (
+        <>{official.length > 0 && <div className="sec">Torneos de equipos</div>}<div className="card list mt16">
           {rest.map((t) => (
             <Link key={t.id} href={`/championships/${t.id}`} className="li">
               <Icon name="trophy" />
-              <div className="grow"><div className="b t15 ell">{t.name}</div><div className="t12 mut">{modeName(t.mode)} · {t.format} · {t.tournament_entries?.[0]?.count ?? 0}/{t.size} crews · {t.courts?.name ?? ""}</div></div>
-              <span className={`pill ${t.status === "registration" ? "acc" : ""}`}>{t.status === "registration" ? "Open" : t.status === "bracket" ? "Live" : t.status}</span>
+              <div className="grow"><div className="b t15 ell">{t.name}</div><div className="t12 mut">{modeName(t.mode)} · {t.format} · {t.tournament_entries?.[0]?.count ?? 0}/{t.size} equipos · {t.courts?.name ?? ""}</div></div>
+              <span className={`pill ${t.status === "registration" ? "acc" : ""}`}>{t.status === "registration" ? "Abierto" : t.status === "bracket" ? "En vivo" : "Terminado"}</span>
             </Link>
           ))}
         </div></>

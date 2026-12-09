@@ -13,7 +13,7 @@ export default async function CrewChat() {
     supabase.from("messages").select("id,user_id,body,created_at").eq("crew_id", me.crew.id).order("id", { ascending: false }).limit(80),
     supabase.from("crew_members").select("user_id,profiles(display_name)").eq("crew_id", me.crew.id),
   ]);
-  const names = Object.fromEntries((members.data ?? []).map((m) => [m.user_id, m.profiles?.display_name ?? "Player"]));
+  const names = Object.fromEntries((members.data ?? []).map((m) => [m.user_id, m.profiles?.display_name ?? "Jugador"]));
   return (
     <Screen className="page chatpad">
       <Top title={me.crew.name.toUpperCase()} back="/crew" />

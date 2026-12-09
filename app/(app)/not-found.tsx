@@ -3,9 +3,9 @@ import { BT } from "@/components/ui";
 export default function NotFound() {
   return (
     <main className="page center errscreen">
-      <BT size={40}>OUT OF BOUNDS</BT>
-      <p className="t15 mut mt12">That game, crew or player doesn&apos;t exist, or it isn&apos;t visible to you.</p>
-      <Link href="/play" className="btn pri mt24">Back to Play</Link>
+      <BT size={40}>SE FUE AFUERA</BT>
+      <p className="t15 mut mt12">Ese partido, equipo o jugador no existe, o no lo puedes ver.</p>
+      <Link href="/feed" className="btn pri mt24">Volver al inicio</Link>
     </main>
   );
 }

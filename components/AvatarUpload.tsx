@@ -10,21 +10,21 @@ export function AvatarUpload({ userId, has }: { userId: string; has: boolean }) 
   const [err, setErr] = useState("");
   const router = useRouter();
   async function pick(f: File) {
-    if (!f.type.startsWith("image/")) { setErr("Pick a photo (JPG, PNG or WebP)."); return; }
+    if (!f.type.startsWith("image/")) { setErr("Elige una foto (JPG, PNG o WebP)."); return; }
     const path = await upload(f, "avatar");
     if (!path) return;
     const { error } = await browserDb().from("profiles").update({ avatar_path: path }).eq("id", userId);
-    if (error) { setErr("Couldn't save your photo."); return; }
+    if (error) { setErr("No se pudo guardar tu foto."); return; }
     router.refresh();
   }
   return (
     <div className="field">
-      <label>Card photo</label>
+      <label>Foto de tu tarjeta</label>
       <label className="btn sec">
-        {progress === "uploading" ? "Uploading…" : has ? "Change photo" : "Add your photo"}
+        {progress === "uploading" ? "Subiendo…" : has ? "Cambiar foto" : "Agregar tu foto"}
         <input type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void pick(f); }} />
       </label>
-      <span className="t12 mut2">Shows on your player card. Use a photo of you, not someone else.</span>
+      <span className="t12 mut2">Sale en tu tarjeta de jugador. Usa una foto tuya, no de otra persona.</span>
       {(error || err) && <p className="err">{error || err}</p>}
     </div>
   );

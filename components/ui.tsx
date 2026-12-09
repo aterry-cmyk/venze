@@ -43,7 +43,7 @@ export function Top({ title, back, right, mega }: { title: string; back?: string
     <div className="top">
       {mega !== false && <span className="mega" aria-hidden>{mega ?? title}</span>}
       {back && (
-        <Link href={back} transitionTypes={BACK} className="iconbtn glass dark" aria-label="Back">
+        <Link href={back} transitionTypes={BACK} className="iconbtn glass dark" aria-label="Volver">
           <Icon name="back" />
         </Link>
       )}

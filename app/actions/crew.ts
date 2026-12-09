@@ -15,7 +15,7 @@ export async function requestCrew(_: FormState, f: FormData): Promise<FormState>
   const supabase = await db();
   const { error } = await supabase.rpc("request_crew", { p_crew: str(f, "crew") });
   revalidatePath(`/crews/${str(f, "crew")}`);
-  return result(error, "Request sent. The captain decides.");
+  return result(error, "Solicitud enviada. El capitán decide.");
 }
 export async function answerRequest(_: FormState, f: FormData): Promise<FormState> {
   const supabase = await db();
@@ -35,11 +35,24 @@ export async function setRole(_: FormState, f: FormData): Promise<FormState> {
   revalidatePath("/crew");
   return result(error);
 }
+export async function joinByCode(_: FormState, f: FormData): Promise<FormState> {
+  const supabase = await db();
+  const { error } = await supabase.rpc("join_crew_by_code", { p_code: str(f, "code") });
+  if (error) return result(error);
+  revalidatePath("/crew");
+  redirect("/crew?joined=1");
+}
 export async function addCourt(_: FormState, f: FormData): Promise<FormState> {
   const supabase = await db();
   const lat = Number(f.get("lat")), lng = Number(f.get("lng"));
-  if (!Number.isFinite(lat) || !Number.isFinite(lng) || (lat === 0 && lng === 0)) return { error: "Put the pin on the court first." };
-  const { data, error } = await supabase.rpc("add_court", { p_name: str(f, "name"), p_lat: lat, p_lng: lng, p_surface: str(f, "surface") || "turf", p_lit: str(f, "lit") === "1" });
+  if (!f.get("lat") || !Number.isFinite(lat) || !Number.isFinite(lng)) return { error: "Primero pon el pin sobre la cancha." };
+  const price = Number(str(f, "price").replace(",", "."));
+  const { data, error } = await supabase.rpc("add_court", {
+    p_name: str(f, "name"), p_lat: lat, p_lng: lng, p_surface: str(f, "surface") || "turf", p_lit: str(f, "lit") === "1",
+    p_district: str(f, "district"), p_kind: str(f, "kind") === "paid" ? "paid" : "free",
+    p_price: Number.isFinite(price) && price > 0 ? price : undefined, p_contact: str(f, "contact") || undefined,
+    p_address: str(f, "address") || undefined, p_sizes: f.getAll("sizes").map(String),
+  });
   if (error) return result(error);
   redirect(`/courts/${data}`);
 }

@@ -659,3 +659,22 @@ body::after{opacity:.045}
 .auth-or::before,.auth-or::after{content:'';flex:1;height:1px;background:var(--line)}
 .input.otp{font-size:28px;letter-spacing:.5em;text-align:center;font-variant-numeric:tabular-nums}
 .tx{color:var(--tx)}
+
+/* court pins and court rows */
+.pin{width:26px;height:26px;border-radius:13px;display:flex;align-items:center;justify-content:center;font:800 11px Inter,sans-serif;cursor:pointer}
+.pin.paid{background:var(--a);color:var(--on);box-shadow:0 0 0 3px rgba(3,20,15,.7),0 0 14px rgba(var(--rgb),.6)}
+.pin.free{background:rgba(3,20,15,.85);color:#fff;border:2.5px solid #fff;box-shadow:0 0 0 2px rgba(3,20,15,.6)}
+.kind{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:999px;font-size:11.5px;font-weight:700}
+.kind.paid{background:rgba(var(--rgb),.14);color:var(--a);border:1px solid rgba(var(--rgb),.4)}
+.kind.free{background:rgba(255,255,255,.06);color:#fff;border:1px solid var(--line2)}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.tabs-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:999px;background:rgba(4,26,20,.7);border:1px solid var(--line2)}
+.tabs-seg a{height:40px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:var(--mut)}
+.tabs-seg a.on{background:#fff;color:var(--ink)}
+.tabs-seg.two{grid-template-columns:repeat(2,1fr)}
+.form-dots{display:flex;gap:5px}
+.form-dots i{width:10px;height:10px;border-radius:50%;background:var(--line2)}
+.form-dots i.W{background:var(--a)}.form-dots i.L{background:#FF6B6B}.form-dots i.D{background:#E8E3D8}
+.post iframe.embed{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.post:has(iframe.embed) .grad{pointer-events:none;opacity:.6}
+.post:has(iframe.embed) .meta{bottom:calc(150px + env(safe-area-inset-bottom))}

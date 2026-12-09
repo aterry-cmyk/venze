@@ -10,7 +10,7 @@ const refresh = (t: string) => revalidatePath(`/championships/${t}`);
 
 export async function createEvent(_: FormState, f: FormData): Promise<FormState> {
   const kickoff = localToIso(f);
-  if (!kickoff) return { error: "Pick the kick-off day and time." };
+  if (!kickoff) return { error: "Elige el día y la hora de inicio." };
   const closeHours = num(f, "close_hours");
   const closes = new Date(new Date(kickoff).getTime() - (Number.isFinite(closeHours) && closeHours > 0 ? closeHours : 24) * 3600e3).toISOString();
   const supabase = await db();
@@ -39,7 +39,7 @@ export async function registerCrew(_: FormState, f: FormData): Promise<FormState
   const supabase = await db();
   const { error } = await supabase.rpc("register_crew", { p_t: t, p_users: ids(f) });
   refresh(t);
-  return result(error, "Roster saved. Everyone on it gets a notification to accept the waiver.");
+  return result(error, "Lista guardada. Cada jugador recibe un aviso para aceptar el deslinde.");
 }
 
 export async function staffRegisterCrew(_: FormState, f: FormData): Promise<FormState> {
@@ -47,7 +47,7 @@ export async function staffRegisterCrew(_: FormState, f: FormData): Promise<Form
   const supabase = await db();
   const { error } = await supabase.rpc("staff_register_crew", { p_t: t, p_crew: str(f, "crew"), p_users: ids(f) });
   refresh(t);
-  return result(error, "Crew registered.");
+  return result(error, "Equipo inscrito.");
 }
 
 export async function withdrawCrew(_: FormState, f: FormData): Promise<FormState> {
@@ -55,16 +55,16 @@ export async function withdrawCrew(_: FormState, f: FormData): Promise<FormState
   const supabase = await db();
   const { error } = await supabase.rpc("withdraw_crew", { p_t: t });
   refresh(t);
-  return result(error, "Your crew is out of this event.");
+  return result(error, "Tu equipo salió del evento.");
 }
 
 export async function acceptWaiver(_: FormState, f: FormData): Promise<FormState> {
-  if (f.get("agree") !== "on") return { error: "Tick the box to accept the waiver." };
+  if (f.get("agree") !== "on") return { error: "Marca la casilla para aceptar el deslinde." };
   const t = str(f, "t");
   const supabase = await db();
   const { error } = await supabase.rpc("accept_waiver", { p_t: t });
   refresh(t);
-  return result(error, "Waiver accepted. You're cleared to play.");
+  return result(error, "Deslinde aceptado. Ya puedes jugar.");
 }
 
 export async function startEvent(_: FormState, f: FormData): Promise<FormState> {
@@ -72,7 +72,7 @@ export async function startEvent(_: FormState, f: FormData): Promise<FormState> 
   const supabase = await db();
   const { error } = await supabase.rpc("start_event", { p_t: t });
   refresh(t);
-  return result(error, "Groups drawn. The schedule is set and every player was told.");
+  return result(error, "Grupos sorteados. El programa está listo y avisamos a todos.");
 }
 
 export async function markPrizePaid(_: FormState, f: FormData): Promise<FormState> {
@@ -80,11 +80,11 @@ export async function markPrizePaid(_: FormState, f: FormData): Promise<FormStat
   const supabase = await db();
   const { error } = await supabase.rpc("staff_mark_prize_paid", { p_t: t });
   refresh(t);
-  return result(error, "Marked as paid.");
+  return result(error, "Marcado como pagado.");
 }
 
 export async function eventCheckIn(_: FormState, f: FormData): Promise<FormState> {
   const supabase = await db();
   const { data, error } = await supabase.rpc("event_check_in", { p_slug: str(f, "slug"), p_code: str(f, "code") });
-  return result(error, `You're checked in with ${data}. Good luck out there.`);
+  return result(error, `Check-in listo con ${data}. ¡Suerte!`);
 }

@@ -39,7 +39,7 @@ export function Hero({ slides, every = 4500 }: { slides: Slide[]; every?: number
   return (
     <div className="hero" onPointerDown={() => setPaused(true)} onPointerUp={() => setPaused(false)} onPointerLeave={() => setPaused(false)}>
       <div className="hero-bars">
-        {slides.map((x, k) => <button key={x.key} aria-label={`Slide ${k + 1}`} onClick={() => setI(k)}><i className={k < i ? "full" : k === i ? (paused ? "run paused" : "run") : ""} style={{ animationDuration: `${every}ms` }} /></button>)}
+        {slides.map((x, k) => <button key={x.key} aria-label={`Tarjeta ${k + 1}`} onClick={() => setI(k)}><i className={k < i ? "full" : k === i ? (paused ? "run paused" : "run") : ""} style={{ animationDuration: `${every}ms` }} /></button>)}
       </div>
       <Link href={s.href} className="hero-slide" key={s.key}>
         <span className="hero-ghost" aria-hidden>{s.ghost ?? s.title.split(" ")[0]}</span>

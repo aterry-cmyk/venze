@@ -21,19 +21,19 @@ export default async function Goals({ searchParams }: { searchParams: Promise<{ 
     return (
       <Link key={g.id} href={locked ? "#" : `/goals/${g.id}`} className="li" style={{ opacity: locked ? 0.5 : 1 }}>
         <span className="iconbtn glass dark" style={{ width: 40, height: 40 }}><Icon name={locked ? "lock" : st === "approved" ? "check" : "camera"} size={20} /></span>
-        <div className="grow"><div className="b t15 ell">{g.title}</div><div className="t12 mut ell">{locked ? `Unlocks at LVL ${g.tier_min}` : st === "pending" ? "In review" : st === "approved" ? "Done" : st === "rejected" ? "Not approved · try again" : g.details}</div></div>
-        <span className="h acc fs18">{g.level_up ? "+1 LVL" : `+${g.points}`}</span>
+        <div className="grow"><div className="b t15 ell">{g.title}</div><div className="t12 mut ell">{locked ? `Se desbloquea en el nivel ${g.tier_min}` : st === "pending" ? "En revisión" : st === "approved" ? "Hecho" : st === "rejected" ? "No aprobado · inténtalo otra vez" : g.details}</div></div>
+        <span className="h acc fs18">{g.level_up ? "+1 NIVEL" : `+${g.points}`}</span>
       </Link>
     );
   };
   return (
     <Screen>
-      <Top title="GOALS" back="/play" />
-      {(await searchParams).sent && <p className="okmsg">Sent. Three verified players review it; points land when it&apos;s approved.</p>}
-      <p className="t14 mut">Record yourself: one take, whole body in frame, no cuts. Three verified players review each video.</p>
-      <div className="sec">Level goals · one a week</div>
+      <Top title="RETOS" back="/play" />
+      {(await searchParams).sent && <p className="okmsg">Enviado. Tres jugadores verificados lo revisan; los puntos llegan al aprobarse.</p>}
+      <p className="t14 mut">Grábate: una sola toma, cuerpo entero en cuadro, sin cortes. Tres jugadores verificados revisan cada video.</p>
+      <div className="sec">Retos de nivel · uno por semana</div>
       <div className="card tier list">{levelGoals.map(row)}</div>
-      <div className="sec">Goals</div>
+      <div className="sec">Retos</div>
       <div className="card list">{regular.map(row)}</div>
     </Screen>
   );

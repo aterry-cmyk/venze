@@ -3,11 +3,11 @@
 export type TierId = "graphite" | "neon" | "electric" | "fire" | "platinum";
 
 export const TIERS: Record<TierId, { name: string; range: string; file: string; from: number; perLevel: number }> = {
-  graphite: { name: "Graphite", range: "LVL 0–25", file: "graphite", from: 0, perLevel: 200 },
-  neon: { name: "Neon", range: "LVL 25–50", file: "neon", from: 25, perLevel: 300 },
-  electric: { name: "Electric", range: "LVL 50–75", file: "blue", from: 50, perLevel: 400 },
-  fire: { name: "Fire", range: "LVL 75–100", file: "fire", from: 75, perLevel: 500 },
-  platinum: { name: "Platinum", range: "The League", file: "chrome", from: 100, perLevel: 0 },
+  graphite: { name: "Graphite", range: "Nivel 0–25", file: "graphite", from: 0, perLevel: 200 },
+  neon: { name: "Neon", range: "Nivel 25–50", file: "neon", from: 25, perLevel: 300 },
+  electric: { name: "Electric", range: "Nivel 50–75", file: "blue", from: 50, perLevel: 400 },
+  fire: { name: "Fire", range: "Nivel 75–100", file: "fire", from: 75, perLevel: 500 },
+  platinum: { name: "Platinum", range: "La Liga", file: "chrome", from: 100, perLevel: 0 },
 };
 export const TIER_ORDER: TierId[] = ["graphite", "neon", "electric", "fire", "platinum"];
 
@@ -51,22 +51,22 @@ export type ModeId =
   | "championship" | "championship_pro" | "state" | "national" | "league";
 
 export const MODES: { id: ModeId; name: string; sub: string; min: number; pickup: boolean }[] = [
-  { id: "1v1", name: "1v1", sub: "Ranked", min: 0, pickup: true },
-  { id: "3v3", name: "3v3", sub: "Ranked", min: 0, pickup: true },
-  { id: "5v5", name: "5v5", sub: "Ranked", min: 0, pickup: true },
-  { id: "7v7", name: "7v7", sub: "Ranked", min: 0, pickup: true },
-  { id: "11v11", name: "11v11", sub: "Ranked", min: 0, pickup: true },
-  { id: "training", name: "Training", sub: "+25 an hour", min: 0, pickup: true },
-  { id: "penalties", name: "Penalties", sub: "Shootout", min: 25, pickup: true },
-  { id: "freestyle", name: "Freestyle", sub: "1v1 battle", min: 25, pickup: true },
-  { id: "championship", name: "Championship", sub: "Crew bracket", min: 0, pickup: false },
-  { id: "championship_pro", name: "Champ Pro", sub: "Pro bracket", min: 50, pickup: false },
-  { id: "state", name: "State", sub: "Run by Venze", min: 50, pickup: false },
-  { id: "national", name: "National", sub: "Run by Venze", min: 50, pickup: false },
-  { id: "league", name: "The League", sub: "Platinum only", min: 1000, pickup: false },
+  { id: "1v1", name: "1 vs 1", sub: "Duelo", min: 0, pickup: true },
+  { id: "3v3", name: "3 vs 3", sub: "Fulbito", min: 0, pickup: true },
+  { id: "5v5", name: "5 vs 5", sub: "Fulbito", min: 0, pickup: true },
+  { id: "7v7", name: "7 vs 7", sub: "Fútbol 7", min: 0, pickup: true },
+  { id: "11v11", name: "11 vs 11", sub: "Cancha grande", min: 0, pickup: true },
+  { id: "training", name: "Entrenamiento", sub: "+25 por hora", min: 0, pickup: true },
+  { id: "penalties", name: "Penales", sub: "Tanda", min: 25, pickup: true },
+  { id: "freestyle", name: "Freestyle", sub: "Duelo 1v1", min: 25, pickup: true },
+  { id: "championship", name: "Torneo", sub: "Llaves de equipos", min: 0, pickup: false },
+  { id: "championship_pro", name: "Torneo Pro", sub: "Llaves pro", min: 50, pickup: false },
+  { id: "state", name: "Regional", sub: "Organiza Venze", min: 50, pickup: false },
+  { id: "national", name: "Nacional", sub: "Organiza Venze", min: 50, pickup: false },
+  { id: "league", name: "La Liga", sub: "Solo Platinum", min: 1000, pickup: false },
 ];
 export const modeName = (m: string) => MODES.find((x) => x.id === m)?.name ?? m;
 export const sideSize = (m: string) =>
   ({ "1v1": 1, freestyle: 1, "3v3": 3, "5v5": 5, penalties: 5, "7v7": 7, "11v11": 11, training: 30 } as Record<string, number>)[m] ?? 7;
 export const effectiveLevel = (level: number, platinum: boolean) => (platinum ? 1000 : level);
-export const unlockLabel = (min: number) => (min >= 1000 ? "Platinum" : `LVL ${min}`);
+export const unlockLabel = (min: number) => (min >= 1000 ? "Platinum" : `Nivel ${min}`);

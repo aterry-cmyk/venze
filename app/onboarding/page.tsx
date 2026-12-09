@@ -3,6 +3,8 @@ import { BT, Bg } from "@/components/ui";
 import { Form, Submit } from "@/components/Form";
 import { onboard } from "@/app/actions/auth";
 import { getMe, getSession } from "@/lib/me";
+import { DISTRICTS } from "@/lib/districts";
+import { safeNext } from "@/lib/safe-next";
 
 const seg = (name: string, options: [string, string][], def: string) => (
   <div className="seg">
@@ -12,29 +14,36 @@ const seg = (name: string, options: [string, string][], def: string) => (
   </div>
 );
 
-export default async function Onboarding() {
+export default async function Onboarding({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const user = await getSession();
   if (!user) redirect("/welcome");
+  const next = safeNext((await searchParams).next, "");
+  if (await getMe()) redirect(next || "/feed");
   // Google and Apple share the player's name; prefill it
   const meta = user.user_metadata as { full_name?: string; name?: string } | undefined;
   const name = (meta?.full_name ?? meta?.name ?? "").slice(0, 40);
-  if (await getMe()) redirect("/play");
   return (
     <div className="app t-fire">
       <Bg plate="tunnel" />
       <main className="page bare">
-        <BT size={44}>YOUR GAME</BT>
-        <p className="mut t14 mt8">This sets up your player card and the games we show you.</p>
+        <BT size={44}>TU JUEGO</BT>
+        <p className="mut t14 mt8">Con esto armamos tu tarjeta de jugador y te mostramos pichangas cerca.</p>
         <Form action={onboard} className="stack mt16">
-          <div className="field"><label htmlFor="name">Name</label><input className="input" id="name" name="name" maxLength={40} autoComplete="name" defaultValue={name} required /></div>
-          <div className="field"><label htmlFor="handle">Username</label><input className="input" id="handle" name="handle" pattern="[a-zA-Z0-9_.]{3,20}" placeholder="e.g. kairo.10" autoCapitalize="none" required /></div>
-          <div className="field"><label>Position</label>{seg("position", [["GK", "GK"], ["DF", "DF"], ["MF", "MF"], ["FW", "FW"]], "MF")}</div>
-          <div className="field"><label>Strong foot</label>{seg("foot", [["left", "Left"], ["right", "Right"], ["both", "Both"]], "right")}</div>
-          <div className="field"><label htmlFor="area">Where you play</label><input className="input" id="area" name="area" maxLength={60} placeholder="City or neighbourhood" />
-            <span className="t12 mut2">We never share your exact location. Check-in only checks you&apos;re at the court.</span></div>
-          <div className="field"><label htmlFor="birth">Date of birth</label><input className="input" id="birth" name="birth" type="date" required />
-            <span className="t12 mut2">Under 16: your profile and clips stay inside your crew. You need to be 13+.</span></div>
-          <Submit pending="Saving…">Let&apos;s play</Submit>
+          {next && <input type="hidden" name="next" value={next} />}
+          <div className="field"><label htmlFor="name">Nombre</label><input className="input" id="name" name="name" maxLength={40} autoComplete="name" defaultValue={name} required /></div>
+          <div className="field"><label htmlFor="handle">Usuario</label><input className="input" id="handle" name="handle" pattern="[a-zA-Z0-9_.]{3,20}" placeholder="ej. kairo.10" autoCapitalize="none" required /></div>
+          <div className="field"><label>Posición</label>{seg("position", [["GK", "Arquero"], ["DF", "Defensa"], ["MF", "Medio"], ["FW", "Delantero"]], "MF")}</div>
+          <div className="field"><label>Pierna hábil</label>{seg("foot", [["left", "Zurdo"], ["right", "Derecho"], ["both", "Ambas"]], "right")}</div>
+          <div className="field"><label htmlFor="area">¿Dónde juegas?</label>
+            <select className="input" id="area" name="area" defaultValue="" required>
+              <option value="" disabled>Elige tu distrito</option>
+              <optgroup label="Lima">{DISTRICTS.filter((d) => !d.callao).map((d) => <option key={d.name}>{d.name}</option>)}</optgroup>
+              <optgroup label="Callao">{DISTRICTS.filter((d) => d.callao).map((d) => <option key={d.name}>{d.name}</option>)}</optgroup>
+            </select>
+            <span className="t12 mut2">Solo tu distrito. Nunca compartimos tu ubicación exacta.</span></div>
+          <div className="field"><label htmlFor="birth">Fecha de nacimiento</label><input className="input" id="birth" name="birth" type="date" required />
+            <span className="t12 mut2">Menores de 16: su perfil y videos solo los ve su equipo. Necesitas 13 años o más.</span></div>
+          <Submit pending="Guardando…">A jugar</Submit>
         </Form>
       </main>
     </div>

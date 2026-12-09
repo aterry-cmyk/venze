@@ -47,38 +47,38 @@ export async function EventView({ t, me, supabase, staffCrewTag }: { t: Row<"tou
   return (
     <>
       <EventHero e={e} prizePaid={!!t.prize_paid_at} />
-      <Link href={`/e/${e.slug}`} className="btn sec mt12"><Icon name="share" size={16} /> Public page to share</Link>
+      <Link href={`/e/${e.slug}`} className="btn sec mt12"><Icon name="share" size={16} /> Página pública para compartir</Link>
 
       {draft && (
         <>
           <Link href={`/e/${e.slug}/draft`} className={`btn ${t.draft_state === "live" ? "pri" : "sec"} mt12`}>
-            {t.draft_state === "live" ? "The draft is live · watch now" : t.draft_state === "done" ? "See the draft results" : "Open the draft room"}
+            {t.draft_state === "live" ? "El draft está en vivo · míralo" : t.draft_state === "done" ? "Ver resultados del draft" : "Sala del draft"}
           </Link>
           <div className="card paper pad mt12 stack">
-            <div className="b t15">How this event works</div>
-            <p className="t14 lh155">Enter solo, no crew needed. Venze names {e.size} captains, and on draft night they pick their teams live, one player at a time{t.draft_at ? <>, from <LocalTime iso={t.draft_at} /></> : null}. {t.pick_seconds}s on the clock per pick, {t.draft_rounds} rounds, snake order.</p>
+            <div className="b t15">Cómo funciona este evento</div>
+            <p className="t14 lh155">Te inscribes solo, sin equipo. Venze nombra {e.size} capitanes y en la noche del draft eligen a sus jugadores en vivo, uno por uno{t.draft_at ? <>, desde el <LocalTime iso={t.draft_at} /></> : null}. {t.pick_seconds} s por elección, {t.draft_rounds} rondas, en serpiente.</p>
           </div>
-          {myTeam && <div className="card pad mt12 row g12"><Crest tag={myTeam.tag} size={40} /><div className="grow t14"><b>You play for {myTeam.name}.</b> <span className="mut">{mine.data?.checked_in_at ? "Checked in." : "Scan the QR at the venue to check in."}</span></div></div>}
+          {myTeam && <div className="card pad mt12 row g12"><Crest tag={myTeam.tag} size={40} /><div className="grow t14"><b>Juegas por {myTeam.name}.</b> <span className="mut">{mine.data?.checked_in_at ? "Check-in listo." : "Escanea el QR en la cancha para hacer check-in."}</span></div></div>}
           {pool?.data && t.draft_state === "pool" && (
             <Form action={leaveDraft} className="card pad mt12 stack">
               <input type="hidden" name="t" value={t.id} />
-              <div className="b t15">You&apos;re in the draft pool</div>
-              <p className="t13 mut">Captains will see your name, level and position. Watch the draft room on the night: you&apos;ll get a notification when you&apos;re picked.</p>
-              <Submit kind="sec" small>Leave the draft</Submit>
+              <div className="b t15">Estás en el draft</div>
+              <p className="t13 mut">Los capitanes verán tu nombre, nivel y posición. Mira la sala del draft esa noche: te avisamos cuando te elijan.</p>
+              <Submit kind="sec" small>Salir del draft</Submit>
             </Form>
           )}
           {!pool?.data && !mine.data && open && (
             <>
-              <div className="sec">Enter the draft</div>
+              <div className="sec">Inscríbete al draft</div>
               <Form action={enterDraft} className="stack">
                 <input type="hidden" name="t" value={t.id} />
-                <div className="field"><label htmlFor="dr-pos">Position</label><select className="input" id="dr-pos" name="position" defaultValue={me.profile.position ?? ""}>
-                  <option value="">Any</option>{Object.entries(POSITIONS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                <div className="field"><label htmlFor="dr-pos">Posición</label><select className="input" id="dr-pos" name="position" defaultValue={me.profile.position ?? ""}>
+                  <option value="">Cualquiera</option>{Object.entries(POSITIONS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                 </select></div>
-                <div className="field"><label htmlFor="dr-pitch">Your pitch to the captains</label><input className="input" id="dr-pitch" name="pitch" maxLength={140} placeholder="Left foot, never stops running." /></div>
+                <div className="field"><label htmlFor="dr-pitch">Tu mensaje para los capitanes</label><input className="input" id="dr-pitch" name="pitch" maxLength={140} placeholder="Zurdo, no paro de correr." /></div>
                 <div className="card paper waiver"><ol>{WAIVER.map((p) => <li key={p}>{p}</li>)}</ol></div>
-                <label className="row g8 t14"><input type="checkbox" name="agree" className="check" required /> I agree to the waiver, and to my name, level and position being shown on the public draft board</label>
-                <Submit pending="Entering…">Enter the draft</Submit>
+                <label className="row g8 t14"><input type="checkbox" name="agree" className="check" required /> Acepto el deslinde y que mi nombre, nivel y posición se muestren en el tablero público del draft</label>
+                <Submit pending="Inscribiendo…">Inscribirme al draft</Submit>
               </Form>
             </>
           )}
@@ -88,41 +88,41 @@ export async function EventView({ t, me, supabase, staffCrewTag }: { t: Row<"tou
       {/* the player */}
       {!draft && mine.data && !mine.data.waiver_accepted_at && (
         <>
-          <div className="sec">Your waiver</div>
+          <div className="sec">Tu deslinde</div>
           <div className="card paper waiver"><ol>{WAIVER.map((p) => <li key={p}>{p}</li>)}</ol></div>
           <Form action={acceptWaiver} className="stack mt12">
             <input type="hidden" name="t" value={t.id} />
-            <label className="row g8 t14"><input type="checkbox" name="agree" className="check" required /> I&apos;ve read it and I agree</label>
-            <Submit pending="Saving…">Accept waiver</Submit>
+            <label className="row g8 t14"><input type="checkbox" name="agree" className="check" required /> Lo leí y acepto</label>
+            <Submit pending="Guardando…">Aceptar deslinde</Submit>
           </Form>
         </>
       )}
       {!draft && mine.data?.waiver_accepted_at && (
         <div className="card pad mt12 row g12">
           <Icon name="check" />
-          <div className="grow t14"><b>You&apos;re on the roster.</b> <span className="mut">Waiver signed{mine.data.checked_in_at ? " · checked in" : ". Scan the QR at the venue to check in."}</span></div>
+          <div className="grow t14"><b>Estás en la lista.</b> <span className="mut">Deslinde aceptado{mine.data.checked_in_at ? " · check-in listo" : ". Escanea el QR en la cancha para hacer check-in."}</span></div>
         </div>
       )}
 
       {/* the captain */}
       {!draft && captain && open && !t.invite_only && members?.data && (
         <>
-          <div className="sec">{entered ? "Your roster" : `Register ${myCrew!.name}`}</div>
+          <div className="sec">{entered ? "Tu lista" : `Inscribir a ${myCrew!.name}`}</div>
           <Form action={registerCrew} className="stack">
             <input type="hidden" name="t" value={t.id} />
             <div className="card list">
               {members.data.map((m) => (
                 <label key={m.user_id} className="ev-roster">
                   <input type="checkbox" name="u" value={m.user_id} className="check" defaultChecked={entered ? onRoster.has(m.user_id) : true} />
-                  <span className="b t14 grow ell">{m.profiles?.display_name ?? "Player"}</span>
-                  {m.role === "captain" && <span className="pill acc">Captain</span>}
+                  <span className="b t14 grow ell">{m.profiles?.display_name ?? "Jugador"}</span>
+                  {m.role === "captain" && <span className="pill acc">Capitán</span>}
                 </label>
               ))}
             </div>
-            <p className="t12 mut">Pick {t.roster_min}–{t.roster_max} players, all {e.min_age} or older on event day. Each one accepts the waiver in the app before they can play.</p>
-            <Submit pending="Saving…">{entered ? "Update roster" : `Register ${myCrew!.name}`}</Submit>
+            <p className="t12 mut">Elige de {t.roster_min} a {t.roster_max} jugadores, todos con {e.min_age} años o más el día del evento. Cada uno acepta el deslinde en la app antes de jugar.</p>
+            <Submit pending="Saving…">{entered ? "Actualizar lista" : `Inscribir a ${myCrew!.name}`}</Submit>
           </Form>
-          {entered && <Form action={withdrawCrew} className="mt8"><input type="hidden" name="t" value={t.id} /><Submit kind="sec">Withdraw the crew</Submit></Form>}
+          {entered && <Form action={withdrawCrew} className="mt8"><input type="hidden" name="t" value={t.id} /><Submit kind="sec">Retirar al equipo</Submit></Form>}
         </>
       )}
       {captain && entered && (roster?.data ?? []).length > 0 && (
@@ -131,34 +131,34 @@ export async function EventView({ t, me, supabase, staffCrewTag }: { t: Row<"tou
           <div className="card list">
             {roster!.data!.map((r) => (
               <div key={r.user_id} className="li">
-                <span className="b t14 grow ell">{r.profiles?.display_name ?? "Player"}</span>
-                <span className={`pill ${r.waiver_accepted_at ? "acc" : ""}`}>{r.checked_in_at ? "Checked in" : r.waiver_accepted_at ? "Signed" : "Waiting"}</span>
+                <span className="b t14 grow ell">{r.profiles?.display_name ?? "Jugador"}</span>
+                <span className={`pill ${r.waiver_accepted_at ? "acc" : ""}`}>{r.checked_in_at ? "Check-in" : r.waiver_accepted_at ? "Aceptó" : "Pendiente"}</span>
               </div>
             ))}
           </div>
-          <p className="t12 mut mt8">The crew needs {t.roster_min} signed waivers before kick-off to play.</p>
+          <p className="t12 mut mt8">El equipo necesita {t.roster_min} deslindes aceptados antes del inicio para jugar.</p>
         </>
       )}
-      {!draft && !myCrew && open && !t.invite_only && <p className="t13 mut mt12">Crew captains register their crew. <Link href="/crew" className="ul">Find or start a crew</Link>.</p>}
-      {!draft && myCrew && !captain && !entered && open && !t.invite_only && <p className="t13 mut mt12">Ask your captain to register {myCrew.name}.</p>}
-      {!draft && t.invite_only && e.status === "registration" && !entered && <p className="t13 mut mt12">Invite only: Venze registers the qualified crews.</p>}
+      {!draft && !myCrew && open && !t.invite_only && <p className="t13 mut mt12">Los capitanes inscriben a su equipo. <Link href="/crew" className="ul">Busca o arma un equipo</Link>.</p>}
+      {!draft && myCrew && !captain && !entered && open && !t.invite_only && <p className="t13 mut mt12">Pídele a tu capitán que inscriba a {myCrew.name}.</p>}
+      {!draft && t.invite_only && e.status === "registration" && !entered && <p className="t13 mut mt12">Solo por invitación: Venze inscribe a los equipos clasificados.</p>}
 
       {/* the organiser */}
       {canRun && (
         <>
-          <div className="sec">Run the event</div>
+          <div className="sec">Organizar el evento</div>
           {qr && (
             <div className="card pad stack">
-              <div className="b t15">Check-in QR</div>
-              <p className="t13 mut">Print it or show it at the venue. Players scan it, sign in and they&apos;re checked in for all their games. Opens 3 hours before kick-off.</p>
+              <div className="b t15">QR de check-in</div>
+              <p className="t13 mut">Imprímelo o muéstralo en la cancha. Los jugadores lo escanean, entran y quedan con check-in para todos sus partidos. Abre 3 horas antes del inicio.</p>
               <div className="qr" dangerouslySetInnerHTML={{ __html: qr }} />
-              <div className="center mono">Code {code!.data}</div>
+              <div className="center mono">Código {code!.data}</div>
             </div>
           )}
           {draft && me.staff && t.draft_state === "pool" && (
             <div className="card pad stack mt12">
-              <div className="b t15">Captains · {(teams?.data ?? []).length}/{e.size}</div>
-              <p className="t13 mut">Name {e.size} captains from the pool ({e.pool} entered). Each captain leads one team; the pick order is drawn at random when the draft starts.</p>
+              <div className="b t15">Capitanes · {(teams?.data ?? []).length}/{e.size}</div>
+              <p className="t13 mut">Nombra {e.size} capitanes del draft ({e.pool} inscritos). Cada capitán lidera un equipo; el orden se sortea al empezar el draft.</p>
               {(teams?.data ?? []).length > 0 && (
                 <div className="card list">
                   {teams!.data!.map((x) => (
@@ -166,7 +166,7 @@ export async function EventView({ t, me, supabase, staffCrewTag }: { t: Row<"tou
                       <input type="hidden" name="t" value={t.id} /><input type="hidden" name="crew" value={x.crew_id} />
                       <Crest tag={x.crews?.tag ?? "?"} size={30} />
                       <div className="grow" style={{ minWidth: 0 }}><div className="b t14 ell">{x.crews?.name}</div><div className="t12 mut">@{x.profiles?.handle}</div></div>
-                      <Submit small kind="sec">Remove</Submit>
+                      <Submit small kind="sec">Quitar</Submit>
                     </Form>
                   ))}
                 </div>
@@ -174,49 +174,49 @@ export async function EventView({ t, me, supabase, staffCrewTag }: { t: Row<"tou
               {(teams?.data ?? []).length < e.size && (
                 <Form action={addDraftTeam} className="stack">
                   <input type="hidden" name="t" value={t.id} />
-                  <div className="field"><label htmlFor="cap-h">Captain (username, must be in the pool)</label><input className="input" id="cap-h" name="captain" placeholder="@username" required /></div>
+                  <div className="field"><label htmlFor="cap-h">Capitán (usuario, debe estar inscrito)</label><input className="input" id="cap-h" name="captain" placeholder="@usuario" required /></div>
                   <div className="grid2">
-                    <div className="field"><label htmlFor="cap-n">Team name</label><input className="input" id="cap-n" name="name" minLength={3} maxLength={30} required /></div>
-                    <div className="field"><label htmlFor="cap-t">Tag</label><input className="input" id="cap-t" name="tag" pattern="[A-Za-z0-9]{2,3}" maxLength={3} placeholder="NS" required /></div>
+                    <div className="field"><label htmlFor="cap-n">Nombre del equipo</label><input className="input" id="cap-n" name="name" minLength={3} maxLength={30} required /></div>
+                    <div className="field"><label htmlFor="cap-t">Sigla</label><input className="input" id="cap-t" name="tag" pattern="[A-Za-z0-9]{2,3}" maxLength={3} placeholder="NS" required /></div>
                   </div>
-                  <Submit small kind="sec">Name captain</Submit>
+                  <Submit small kind="sec">Nombrar capitán</Submit>
                 </Form>
               )}
-              <Form action={startDraft} className="stack"><input type="hidden" name="t" value={t.id} /><Submit pending="Starting…">Start the draft</Submit></Form>
+              <Form action={startDraft} className="stack"><input type="hidden" name="t" value={t.id} /><Submit pending="Empezando…">Empezar el draft</Submit></Form>
             </div>
           )}
           {e.status === "registration" && (!draft || t.draft_state === "done") && (
             <Form action={startEvent} className="card pad stack mt12">
               <input type="hidden" name="t" value={t.id} />
-              <div className="b t15">Draw the groups</div>
-              <p className="t13 mut">Needs all {e.size} crews, each with {t.roster_min} signed waivers. Groups A and B are drawn at random; group games run every 30 minutes on two pitches from kick-off, semis at +1h40, final at +2h20.</p>
-              <Submit kind="sec" pending="Drawing…">Start the event</Submit>
+              <div className="b t15">Sortear los grupos</div>
+              <p className="t13 mut">Necesita los {e.size} equipos, cada uno con {t.roster_min} deslindes aceptados. Los grupos A y B se sortean; los partidos de grupo van cada 30 minutos en dos canchas desde el inicio, semis a la 1h40 y final a las 2h20.</p>
+              <Submit kind="sec" pending="Sorteando…">Empezar el evento</Submit>
             </Form>
           )}
           {me.staff && e.status === "finished" && !t.prize_paid_at && (
             <Form action={markPrizePaid} className="card pad stack mt12">
               <input type="hidden" name="t" value={t.id} />
-              <div className="b t15">Prize</div>
-              <p className="t13 mut">Pay the winning captain outside the app, then record it here.</p>
-              <Submit kind="sec">Mark prize as paid</Submit>
+              <div className="b t15">Premio</div>
+              <p className="t13 mut">Paga al capitán ganador fuera de la app y luego regístralo aquí.</p>
+              <Submit kind="sec">Marcar premio pagado</Submit>
             </Form>
           )}
           {me.staff && e.status === "registration" && !draft && (
             <div className="card pad stack mt12">
-              <div className="b t15">Register a crew for them</div>
-              <p className="t13 mut">For invited or qualified crews. The players still accept the waiver themselves.</p>
-              <form className="row g8"><input className="input" name="crew" defaultValue={staffCrewTag} placeholder="Crew tag" maxLength={4} /><button className="btn sec inline">Find</button></form>
-              {staffCrewTag && !staffCrew?.data && <p className="t13 mut">No crew with that tag.</p>}
+              <div className="b t15">Inscribir a un equipo</div>
+              <p className="t13 mut">Para equipos invitados o clasificados. Cada jugador igual acepta el deslinde.</p>
+              <form className="row g8"><input className="input" name="crew" defaultValue={staffCrewTag} placeholder="Sigla" maxLength={4} /><button className="btn sec inline">Buscar</button></form>
+              {staffCrewTag && !staffCrew?.data && <p className="t13 mut">No hay equipo con esa sigla.</p>}
               {staffCrew?.data && (
                 <Form action={staffRegisterCrew} className="stack">
                   <input type="hidden" name="t" value={t.id} /><input type="hidden" name="crew" value={staffCrew.data.id} />
                   <div className="row g8"><Crest tag={staffCrew.data.tag} size={30} /><span className="b">{staffCrew.data.name}</span></div>
                   <div className="card list">
                     {staffCrew.data.crew_members.map((m) => (
-                      <label key={m.user_id} className="ev-roster"><input type="checkbox" name="u" value={m.user_id} className="check" defaultChecked /><span className="t14 grow ell">{m.profiles?.display_name ?? "Player"}</span></label>
+                      <label key={m.user_id} className="ev-roster"><input type="checkbox" name="u" value={m.user_id} className="check" defaultChecked /><span className="t14 grow ell">{m.profiles?.display_name ?? "Jugador"}</span></label>
                     ))}
                   </div>
-                  <Submit kind="sec">Register {staffCrew.data.name}</Submit>
+                  <Submit kind="sec">Inscribir a {staffCrew.data.name}</Submit>
                 </Form>
               )}
             </div>

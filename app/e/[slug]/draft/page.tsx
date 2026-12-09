@@ -10,13 +10,13 @@ import type { DraftBoard } from "@/lib/draft";
 async function load(slug: string) {
   const supabase = await db();
   const { data, error } = await supabase.rpc("draft_board", { p_slug: slug.slice(0, 40) });
-  if (error) throw new Error(`Couldn't load the draft (${error.code}).`);
+  if (error) throw new Error(`No se pudo cargar el draft (${error.code}).`);
   return data as unknown as DraftBoard | null;
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const b = await load((await params).slug);
-  return b ? { title: `The Draft · ${b.name} · Venze`, description: `${b.size} captains pick their teams live. ${b.prize ?? ""}`.trim() } : { title: "Draft · Venze" };
+  return b ? { title: `El Draft · ${b.name} · Venze`, description: `${b.size} capitanes eligen a sus equipos en vivo. ${b.prize ?? ""}`.trim() } : { title: "Draft · Venze" };
 }
 
 /** The draft room: public, so anyone with the link can watch. Captains pick here when signed in. */
@@ -30,11 +30,11 @@ export default async function DraftPage({ params }: { params: Promise<{ slug: st
       <main className="page rise">
         <div className="top">
           <span className="mega" aria-hidden>DRAFT</span>
-          <Link href={user ? "/play" : "/welcome"} className="row g8" aria-label="Venze">
+          <Link href={user ? "/feed" : "/welcome"} className="row g8" aria-label="Venze">
             <img src="/brand/tier-fire.png" alt="" width={30} height={30} /><span className="bt" style={{ fontSize: 26 }}>VENZE</span>
           </Link>
           <span className="sp" />
-          <span className="mono">The Draft</span>
+          <span className="mono">El Draft</span>
         </div>
         <DraftRoom initial={b} signedIn={!!user} eventHref={user ? `/championships/${b.id}` : `/e/${b.slug}`} />
       </main>

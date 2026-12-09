@@ -10,23 +10,23 @@ export function CheckIn({ game }: { game: string }) {
   const [busy, setBusy] = useState(false);
   const router = useRouter();
   function go() {
-    if (!navigator.geolocation) return setMsg({ t: "This phone can't share its location." });
+    if (!navigator.geolocation) return setMsg({ t: "Este celular no puede compartir su ubicación." });
     setBusy(true);
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
         const { data, error } = await browserDb().rpc("check_in", { p_game: game, p_lat: pos.coords.latitude, p_lng: pos.coords.longitude });
         setBusy(false);
         if (error) return setMsg({ t: friendly(error) });
-        setMsg({ t: `Checked in · ${data} m from the court`, ok: true });
+        setMsg({ t: `Check-in listo · a ${data} m de la cancha`, ok: true });
         router.refresh();
       },
-      () => { setBusy(false); setMsg({ t: "Allow location to check in. It's only used once, right now." }); },
+      () => { setBusy(false); setMsg({ t: "Permite la ubicación para hacer check-in. Se usa una sola vez, ahora." }); },
       { enableHighAccuracy: true, timeout: 15000 },
     );
   }
   return (
     <div className="stack">
-      <button className="btn pri" onClick={go} disabled={busy}>{busy ? "Checking…" : "Check in at the court"}</button>
+      <button className="btn pri" onClick={go} disabled={busy}>{busy ? "Verificando…" : "Hacer check-in en la cancha"}</button>
       {msg && <p className={msg.ok ? "okmsg" : "err"}>{msg.t}</p>}
     </div>
   );

@@ -5,6 +5,7 @@ import { Empty, Top } from "@/components/ui";
 import { ago } from "@/lib/format";
 import { Screen } from "@/components/motion/Screen";
 import { must } from "@/lib/must";
+import { noteToSpanish } from "@/lib/db-messages";
 
 export default async function Notifications() {
   const me = await requireMe();
@@ -13,13 +14,13 @@ export default async function Notifications() {
   await supabase.from("notifications").update({ read_at: new Date().toISOString() }).eq("user_id", me.id).is("read_at", null);
   return (
     <Screen>
-      <Top title="ACTIVITY" back="/play" />
-      {(data ?? []).length === 0 ? <Empty>Nothing yet. Results, crew requests and level-ups show up here.</Empty> : (
+      <Top title="ACTIVIDAD" back="/play" />
+      {(data ?? []).length === 0 ? <Empty>Nada todavía. Aquí verás resultados, invitaciones y subidas de nivel.</Empty> : (
         <div className="card list">
           {data!.map((n) => (
             <Link key={n.id} href={n.link ?? "#"} className="li top-align">
               <span style={{ width: 8, height: 8, borderRadius: 4, marginTop: 7, flex: "none", background: n.read_at ? "transparent" : "var(--a)" }} />
-              <div className="grow"><div className="b t15">{n.title}</div>{n.body && <div className="t13 mut">{n.body}</div>}</div>
+              <div className="grow"><div className="b t15">{noteToSpanish(n.title)}</div>{n.body && <div className="t13 mut">{noteToSpanish(n.body)}</div>}</div>
               <span className="t12 mut2">{ago(n.created_at)}</span>
             </Link>
           ))}

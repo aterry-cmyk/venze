@@ -15,15 +15,15 @@ export default async function Zones() {
   ]);
   return (
     <Screen>
-      <Top title="ZONES" back="/nearby" />
-      <p className="t14 mut">A crew holds a zone by winning ranked games at its courts. Shares count the last 30 days, so zones can be taken back.</p>
-      {zoneIds.length === 0 ? <Empty>No zone is held yet. Win a ranked crew game at a court to claim its zone.</Empty> : (
+      <Top title="ZONAS" back="/crew" />
+      <p className="t14 mut">Un equipo domina una zona ganando partidos de equipo en sus canchas. Cuentan los últimos 30 días, así que se pueden recuperar.</p>
+      {zoneIds.length === 0 ? <Empty>Nadie domina una zona todavía. Gana un partido de equipo en una cancha para conquistarla.</Empty> : (
         <div className="stack mt16">
           {zoneIds.map((zid) => {
             const rows = (control ?? []).filter((z) => z.zone_id === zid);
             return (
               <div key={zid} className="card pad">
-                <div className="h fs24">{zones.data?.find((z) => z.id === zid)?.name ?? "Zone"}</div>
+                <div className="h fs24">{zones.data?.find((z) => z.id === zid)?.name ?? "Zona"}</div>
                 <div className="stack mt12" style={{ gap: 10 }}>
                   {rows.slice(0, 3).map((r) => { const c = crews.data?.find((x) => x.id === r.crew_id); return c && (
                     <Link key={c.id} href={`/crews/${c.id}`} className="row g10">

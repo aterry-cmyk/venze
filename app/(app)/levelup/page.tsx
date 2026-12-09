@@ -17,14 +17,14 @@ export default async function LevelUp() {
       <div className="lu-shield rel">
         <img src={`/brand/shield-${file}.png`} alt="" style={{ width: 300, filter: `hue-rotate(${hue}deg) drop-shadow(0 0 40px rgba(var(--rgb),.6))` }} />
         <div style={{ position: "absolute", left: 0, right: 0, top: "44%", textAlign: "center" }}>
-          <BT size={44}>LEVEL UP</BT>
+          <BT size={44}>SUBISTE</BT>
           <div className="num gradtext" style={{ fontSize: 78, lineHeight: 1 }}>{me.stats.platinum ? "∞" : me.stats.level}</div>
         </div>
       </div>
-      <div className="h mt16 fs30">{TIERS[me.tier].name} tier</div>
-      <p className="t14 mut mt8" style={{ maxWidth: 300 }}>The app takes your tier&apos;s colours. New modes open as you climb.</p>
-      <Link href="/play" className="btn pri mt24 mw320">Keep playing</Link>
-      <Link href="/path" className="mut t14 mt16">See your path</Link>
+      <div className="h mt16 fs30">Nivel {TIERS[me.tier].name}</div>
+      <p className="t14 mut mt8" style={{ maxWidth: 300 }}>Tu tarjeta toma los colores de tu nivel. Se abren formatos nuevos mientras subes.</p>
+      <Link href="/feed" className="btn pri mt24 mw320">Seguir jugando</Link>
+      <Link href="/path" className="mut t14 mt16">Ver tu camino</Link>
     </main>
   );
 }

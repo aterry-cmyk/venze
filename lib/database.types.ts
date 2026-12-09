@@ -26,13 +26,31 @@ export type Database = {
         ];
       };
       courts: {
-        Row: { added_by: string | null; created_at: string; id: string; lat: number; lit: boolean; lng: number; name: string; surface: string; zone_id: string | null };
-        Insert: { added_by?: string | null; created_at?: string; id?: string; lat: number; lit?: boolean; lng: number; name: string; surface?: string; zone_id?: string | null };
-        Update: { added_by?: string | null; created_at?: string; id?: string; lat?: number; lit?: boolean; lng?: number; name?: string; surface?: string; zone_id?: string | null };
+        Row: { district: string | null; kind: string; price_hour: number | null; contact: string | null; address: string | null; sizes: string[]; verified: boolean; verified_at: string | null; place_id: string | null; source: string; added_by: string | null; created_at: string; id: string; lat: number; lit: boolean; lng: number; name: string; surface: string; zone_id: string | null };
+        Insert: { district?: string | null; kind?: string; price_hour?: number | null; contact?: string | null; address?: string | null; sizes?: string[]; verified?: boolean; verified_at?: string | null; place_id?: string | null; source?: string; added_by?: string | null; created_at?: string; id?: string; lat: number; lit?: boolean; lng: number; name: string; surface?: string; zone_id?: string | null };
+        Update: { district?: string | null; kind?: string; price_hour?: number | null; contact?: string | null; address?: string | null; sizes?: string[]; verified?: boolean; verified_at?: string | null; place_id?: string | null; source?: string; added_by?: string | null; created_at?: string; id?: string; lat?: number; lit?: boolean; lng?: number; name?: string; surface?: string; zone_id?: string | null };
         Relationships: [
           { foreignKeyName: "courts_added_by_fkey"; columns: ["added_by"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
           { foreignKeyName: "courts_zone_id_fkey"; columns: ["zone_id"]; isOneToOne: false; referencedRelation: "zones"; referencedColumns: ["id"] },
         ];
+      };
+      crew_invites: {
+        Row: { code: string; created_at: string; crew_id: string };
+        Insert: { code: string; created_at?: string; crew_id: string };
+        Update: { code?: string; created_at?: string; crew_id?: string };
+        Relationships: [];
+      };
+      game_private: {
+        Row: { game_id: string; pay_to: string | null };
+        Insert: { game_id: string; pay_to?: string | null };
+        Update: { game_id?: string; pay_to?: string | null };
+        Relationships: [];
+      };
+      game_votes: {
+        Row: { created_at: string; game_id: string; mvp: string | null; result: string; user_id: string };
+        Insert: { created_at?: string; game_id: string; mvp?: string | null; result: string; user_id: string };
+        Update: Partial<Database["public"]["Tables"]["game_votes"]["Insert"]>;
+        Relationships: [];
       };
       crew_members: {
         Row: { crew_id: string; joined_at: string; role: string; user_id: string };
@@ -79,9 +97,9 @@ export type Database = {
         ];
       };
       game_players: {
-        Row: { captain: boolean; check_in_distance_m: number | null; checked_in_at: string | null; game_id: string; joined_at: string; side: string; user_id: string };
-        Insert: { captain?: boolean; check_in_distance_m?: number | null; checked_in_at?: string | null; game_id: string; joined_at?: string; side: string; user_id: string };
-        Update: { captain?: boolean; check_in_distance_m?: number | null; checked_in_at?: string | null; game_id?: string; joined_at?: string; side?: string; user_id?: string };
+        Row: { paid: boolean; captain: boolean; check_in_distance_m: number | null; checked_in_at: string | null; game_id: string; joined_at: string; side: string; user_id: string };
+        Insert: { paid?: boolean; captain?: boolean; check_in_distance_m?: number | null; checked_in_at?: string | null; game_id: string; joined_at?: string; side: string; user_id: string };
+        Update: { paid?: boolean; captain?: boolean; check_in_distance_m?: number | null; checked_in_at?: string | null; game_id?: string; joined_at?: string; side?: string; user_id?: string };
         Relationships: [
           { foreignKeyName: "game_players_game_id_fkey"; columns: ["game_id"]; isOneToOne: false; referencedRelation: "games"; referencedColumns: ["id"] },
           { foreignKeyName: "game_players_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
@@ -105,12 +123,14 @@ export type Database = {
           first_report_at: string | null; home_crew: string | null; home_score: number | null; id: string; level_max: number; level_min: number;
           mode: string; notes: string | null; ranked: boolean; round: number | null; settled_at: string | null; slot: number | null;
           starts_at: string; status: string; tiebreak: string | null; tournament_id: string | null; stage: string | null; group_name: string | null;
+          cost_total: number | null; winner: string | null; teams_at: string | null; vote_asked_at: string | null;
         };
         Insert: {
           away_crew?: string | null; away_score?: number | null; court_id: string; created_at?: string; created_by: string; duration_min?: number;
           first_report_at?: string | null; home_crew?: string | null; home_score?: number | null; id?: string; level_max?: number; level_min?: number;
           mode: string; notes?: string | null; ranked?: boolean; round?: number | null; settled_at?: string | null; slot?: number | null;
           starts_at: string; status?: string; tiebreak?: string | null; tournament_id?: string | null; stage?: string | null; group_name?: string | null;
+          cost_total?: number | null; winner?: string | null; teams_at?: string | null; vote_asked_at?: string | null;
         };
         Update: Partial<Database["public"]["Tables"]["games"]["Insert"]>;
         Relationships: [
@@ -192,11 +212,11 @@ export type Database = {
       player_stats: {
         Row: {
           draws: number; fair_play: number; games: number; goals_done: number; level: number; losses: number; platinum: boolean;
-          points: number; updated_at: string; user_id: string; verified: boolean; wins: number;
+          points: number; updated_at: string; user_id: string; verified: boolean; wins: number; mvps: number; no_shows: number;
         };
         Insert: {
           draws?: number; fair_play?: number; games?: number; goals_done?: number; level?: number; losses?: number; platinum?: boolean;
-          points?: number; updated_at?: string; user_id: string; verified?: boolean; wins?: number;
+          points?: number; updated_at?: string; user_id: string; verified?: boolean; wins?: number; mvps?: number; no_shows?: number;
         };
         Update: Partial<Database["public"]["Tables"]["player_stats"]["Insert"]>;
         Relationships: [
@@ -215,11 +235,13 @@ export type Database = {
       posts: {
         Row: {
           caption: string | null; court_id: string | null; created_at: string; crew_only: boolean; game_id: string | null; hidden: boolean;
-          id: string; media_kind: string; media_path: string; user_id: string;
+          id: string; media_kind: string | null; media_path: string | null; user_id: string;
+          is_goal: boolean; embed_kind: string | null; embed_id: string | null; embed_author: string | null;
         };
         Insert: {
           caption?: string | null; court_id?: string | null; created_at?: string; crew_only?: boolean; game_id?: string | null; hidden?: boolean;
-          id?: string; media_kind: string; media_path: string; user_id: string;
+          id?: string; media_kind?: string | null; media_path?: string | null; user_id: string;
+          is_goal?: boolean; embed_kind?: string | null; embed_id?: string | null; embed_author?: string | null;
         };
         Update: Partial<Database["public"]["Tables"]["posts"]["Insert"]>;
         Relationships: [
@@ -333,6 +355,20 @@ export type Database = {
       };
     };
     Functions: {
+      crew_for_invite: { Args: { p_code: string }; Returns: Json };
+      crew_invite: { Args: Record<PropertyKey, never>; Returns: string };
+      join_crew_by_code: { Args: { p_code: string }; Returns: string };
+      make_teams: { Args: { p_game: string }; Returns: undefined };
+      set_paid: { Args: { p_game: string; p_paid: boolean; p_user: string }; Returns: undefined };
+      set_pay_to: { Args: { p_game: string; p_pay_to: string }; Returns: undefined };
+      vote_result: { Args: { p_game: string; p_mvp?: string; p_result: string }; Returns: string };
+      staff_save_court: {
+        Args: {
+          p_address: string; p_contact: string; p_district: string; p_id: string | null; p_kind: string; p_lat: number; p_lit: boolean; p_lng: number;
+          p_name: string; p_place_id: string | null; p_price: number | null; p_sizes: string[]; p_surface: string; p_verified: boolean;
+        };
+        Returns: string;
+      };
       draft_board: { Args: { p_slug: string }; Returns: Json };
       draft_pick: { Args: { p_t: string; p_user: string }; Returns: undefined };
       draft_tick: { Args: { p_t: string }; Returns: undefined };
@@ -369,7 +405,10 @@ export type Database = {
       start_event: { Args: { p_t: string }; Returns: undefined };
       withdraw_crew: { Args: { p_t: string }; Returns: undefined };
       accept_platinum: { Args: Record<PropertyKey, never>; Returns: undefined };
-      add_court: { Args: { p_lat: number; p_lit: boolean; p_lng: number; p_name: string; p_surface: string }; Returns: string };
+      add_court: {
+        Args: { p_lat: number; p_lit: boolean; p_lng: number; p_name: string; p_surface: string; p_district?: string; p_kind?: string; p_price?: number; p_contact?: string; p_address?: string; p_sizes?: string[] };
+        Returns: string;
+      };
       answer_crew_request: { Args: { p_accept: boolean; p_crew: string; p_user: string }; Returns: undefined };
       cancel_game: { Args: { p_game: string }; Returns: undefined };
       check_in: { Args: { p_game: string; p_lat: number; p_lng: number }; Returns: number };
@@ -381,7 +420,7 @@ export type Database = {
       create_game: {
         Args: {
           p_away_crew?: string; p_court: string; p_duration: number; p_home_crew?: string; p_level_max: number; p_level_min: number;
-          p_mode: string; p_notes?: string; p_ranked: boolean; p_starts_at: string;
+          p_mode: string; p_notes?: string; p_ranked: boolean; p_starts_at: string; p_cost?: number; p_pay_to?: string;
         };
         Returns: string;
       };

@@ -11,7 +11,7 @@ export type DraftBoard = {
   teams: DraftTeam[]; picks: DraftPick[]; pool: PoolPlayer[];
 };
 
-export const POSITIONS: Record<string, string> = { GK: "Keeper", DF: "Defender", MF: "Midfield", FW: "Forward" };
+export const POSITIONS: Record<string, string> = { GK: "Arquero", DF: "Defensa", MF: "Medio", FW: "Delantero" };
 
 /** Round and pick within the round, both 1-based, for a 0-based overall pick number. */
 export function roundPick(pickNo: number, size: number) {

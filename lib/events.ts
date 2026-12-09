@@ -14,8 +14,8 @@ export type PublicEvent = {
   entry: "crews" | "draft"; draft_at: string | null; draft_state: "pool" | "live" | "done"; pool: number;
 };
 
-export const STAGE_NAME: Record<string, string> = { group: "Group stage", round: "Knockouts", semi: "Semi-finals", final: "Final" };
-export const STATUS_NAME: Record<PublicEvent["status"], string> = { registration: "Registration open", bracket: "Live", finished: "Finished" };
+export const STAGE_NAME: Record<string, string> = { group: "Fase de grupos", round: "Eliminación", semi: "Semifinales", final: "Final" };
+export const STATUS_NAME: Record<PublicEvent["status"], string> = { registration: "Inscripciones abiertas", bracket: "En vivo", finished: "Terminado" };
 
 export function registrationOpen(e: Pick<PublicEvent, "status" | "closes_at">, now = Date.now()) {
   return e.status === "registration" && now < new Date(e.closes_at).getTime();
@@ -27,14 +27,14 @@ export function mapsLink(v: PublicEvent["venue"]) {
 
 /** Version is stored with every acceptance; change it whenever the text changes. Must match tournaments.waiver_version's default. */
 export const WAIVER_VERSION = "2026-12-v1";
-// Draft wording. Have a lawyer in the event's state/country review it before the first event.
+// Borrador. Que un abogado en Perú lo revise antes del primer evento.
 export const WAIVER: string[] = [
-  "Street football is a contact sport. I understand I can be injured, including seriously, and I take part voluntarily and at my own risk.",
-  "I confirm I am the minimum age for this event and fit to play. I will tell the organisers about any condition that puts me or others at risk.",
-  "I release Venze and the event organisers from claims for injury, loss or damage arising from taking part, except where caused by their gross negligence or wilful misconduct, to the extent the law allows.",
-  "I agree to follow the rules, the referees and the venue's instructions. Organisers can remove a player or crew for violent, abusive or unsafe behaviour, and the crew may lose its place and any prize.",
-  "I agree that photos and video of the event may be taken and used by Venze to show the event.",
-  "Prizes go to the winning crew's captain on behalf of the crew, only after the final result is confirmed. Prizes may be reportable income where you live.",
+  "El fútbol es un deporte de contacto. Entiendo que puedo lesionarme, incluso de gravedad, y participo de forma voluntaria y bajo mi propio riesgo.",
+  "Confirmo que tengo la edad mínima del evento y que estoy en condiciones de jugar. Avisaré a la organización de cualquier condición que me ponga en riesgo a mí o a otros.",
+  "Libero a Venze y a la organización del evento de reclamos por lesiones, pérdidas o daños derivados de mi participación, salvo los causados por su culpa grave o dolo, en la medida que la ley lo permita.",
+  "Acepto seguir las reglas, al árbitro y las indicaciones del lugar. La organización puede retirar a un jugador o equipo por conducta violenta, abusiva o peligrosa, y el equipo puede perder su cupo y cualquier premio.",
+  "Acepto que se tomen fotos y videos del evento y que Venze los use para mostrar el evento.",
+  "El premio se entrega al capitán del equipo ganador en nombre del equipo, solo cuando el resultado final esté confirmado. Los premios pueden estar sujetos a impuestos.",
 ];
 
 /** Events still worth showing: upcoming, or kicked off in the last 12 hours. */

@@ -14,31 +14,31 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
   const keep = next ? <input type="hidden" name="next" value={next} /> : null;
   return (
     <AuthShell>
-      <BT size={44}>SIGN IN</BT>
-      {q.expired && <p className="err mt12">That link has expired or was already used.</p>}
-      {next.startsWith("/e/") && <p className="mut t14 mt8">Sign in to check in at the event.</p>}
-      {q.failed && <p className="err mt12">Sign-in didn&apos;t finish. Try again, or use another way.</p>}
-      {others && <><div className="mt16"><AuthButtons providers={providers} next={next || undefined} /></div><div className="auth-or">or with email</div></>}
+      <BT size={44}>ENTRAR</BT>
+      {q.expired && <p className="err mt12">Ese enlace venció o ya se usó.</p>}
+      {next.startsWith("/e/") && <p className="mut t14 mt8">Entra para hacer check-in en el evento.</p>}
+      {q.failed && <p className="err mt12">No se completó el ingreso. Intenta de nuevo o usa otra forma.</p>}
+      {others && <><div className="mt16"><AuthButtons providers={providers} next={next || undefined} /></div><div className="auth-or">o con tu correo</div></>}
       {q.link ? (
         <Form action={sendLink} className="stack mt16">
           {keep}
-          <div className="field"><label htmlFor="email">Email</label><input className="input" id="email" name="email" type="email" autoComplete="email" required /></div>
-          <Submit pending="Sending…">Email me a link</Submit>
-          <Link href="/login" className="center mut t14">Use my password</Link>
+          <div className="field"><label htmlFor="email">Correo</label><input className="input" id="email" name="email" type="email" autoComplete="email" required /></div>
+          <Submit pending="Enviando…">Envíame un enlace</Submit>
+          <Link href="/login" className="center mut t14">Usar mi contraseña</Link>
         </Form>
       ) : (
         <Form action={signIn} className="stack mt16">
           {keep}
-          <div className="field"><label htmlFor="email">Email</label><input className="input" id="email" name="email" type="email" autoComplete="email" required /></div>
-          <div className="field"><label htmlFor="password">Password</label><input className="input" id="password" name="password" type="password" autoComplete="current-password" required /></div>
-          <Submit pending="Signing in…">Sign in</Submit>
+          <div className="field"><label htmlFor="email">Correo</label><input className="input" id="email" name="email" type="email" autoComplete="email" required /></div>
+          <div className="field"><label htmlFor="password">Contraseña</label><input className="input" id="password" name="password" type="password" autoComplete="current-password" required /></div>
+          <Submit pending="Entrando…">Entrar</Submit>
           <div className="row t14" style={{ justifyContent: "space-between" }}>
-            <Link href="/login?link=1" className="mut">Email me a link</Link>
-            <Link href="/reset" className="mut">Forgot password?</Link>
+            <Link href={`/login?link=1${next ? `&next=${encodeURIComponent(next)}` : ""}`} className="mut">Entrar con un enlace</Link>
+            <Link href="/reset" className="mut">¿Olvidaste tu contraseña?</Link>
           </div>
         </Form>
       )}
-      <p className="center t14 mt16 mut">New here? <Link href="/signup" className="acc b">Create account</Link></p>
+      <p className="center t14 mt16 mut">¿Eres nuevo? <Link href={`/signup${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="acc b">Crear cuenta</Link></p>
     </AuthShell>
   );
 }

@@ -91,47 +91,47 @@ export function DraftRoom({ initial, signedIn, eventHref }: { initial: DraftBoar
   return (
     <>
       <div className="dr-head">
-        <span className={`pill ${b.state === "live" ? "live" : "acc"}`}>{b.state === "live" ? <><i className="dr-dot" /> Live</> : b.state === "done" ? "Draft complete" : "Draft night"}</span>
+        <span className={`pill ${b.state === "live" ? "live" : "acc"}`}>{b.state === "live" ? <><i className="dr-dot" /> En vivo</> : b.state === "done" ? "Draft terminado" : "Noche del draft"}</span>
         <h1 className="dr-title">{b.name}</h1>
-        <div className="mono">{b.format} · {b.size} teams · {b.rounds} rounds · {b.prize ?? "Official event"}</div>
+        <div className="mono">{b.format} · {b.size} equipos · {b.rounds} rondas · {b.prize ?? "Evento oficial"}</div>
       </div>
 
       {b.state === "pool" && (
         <div className="card tier pad mt12 stack">
-          <div className="mono">The draft starts</div>
+          <div className="mono">El draft empieza</div>
           {b.draft_at && <div className="b t15"><LocalTime iso={b.draft_at} /></div>}
-          {b.draft_at && <Countdown to={b.draft_at} done="Any minute" />}
-          <p className="t13 mut">{b.pool.length} players in the pool. {b.teams.length}/{b.size} captains named. The draft order is drawn at random when it starts; picks snake (1→{b.size}, then {b.size}→1).</p>
-          {signedIn && !b.in_pool && !b.my_team && <Link href={eventHref} className="btn pri">Enter the draft</Link>}
-          {!signedIn && <Link href="/signup" className="btn pri">Join Venze to enter</Link>}
-          {b.in_pool && <span className="pill acc">You&apos;re in the pool</span>}
+          {b.draft_at && <Countdown to={b.draft_at} done="En cualquier momento" />}
+          <p className="t13 mut">{b.pool.length} jugadores inscritos. {b.teams.length}/{b.size} capitanes nombrados. El orden se sortea al empezar; las elecciones van en serpiente (1→{b.size}, luego {b.size}→1).</p>
+          {signedIn && !b.in_pool && !b.my_team && <Link href={eventHref} className="btn pri">Inscribirme al draft</Link>}
+          {!signedIn && <Link href="/signup" className="btn pri">Únete a Venze para inscribirte</Link>}
+          {b.in_pool && <span className="pill acc">Estás inscrito</span>}
         </div>
       )}
 
       {b.state === "live" && clock && (
         <div className={`dr-clock card mt12${mine ? " mine" : ""}${left <= 10 ? " hot" : ""}`} aria-live="polite">
           <div className="dr-clock-top">
-            <span className="mono">{mine ? "You're on the clock" : "On the clock"}</span>
-            <span className="mono">Round {rp.round} · Pick {rp.inRound} · #{b.pick_no + 1}</span>
+            <span className="mono">{mine ? "Es tu turno" : "En turno"}</span>
+            <span className="mono">Ronda {rp.round} · Elección {rp.inRound} · #{b.pick_no + 1}</span>
           </div>
           <div className="dr-clock-team">
             <Crest tag={clock.tag} size={58} />
             <div className="grow" style={{ minWidth: 0 }}>
               <div className="dr-team-name">{clock.name}</div>
-              {clock.captain && <div className="t13 mut">Captain {clock.captain.name}</div>}
+              {clock.captain && <div className="t13 mut">Capitán {clock.captain.name}</div>}
             </div>
-            <div className="dr-secs" aria-label={`${left} seconds left`}>{String(Math.floor(left / 60))}:{String(left % 60).padStart(2, "0")}</div>
+            <div className="dr-secs" aria-label={`Quedan ${left} segundos`}>{String(Math.floor(left / 60))}:{String(left % 60).padStart(2, "0")}</div>
           </div>
           <div className="dr-bar"><i style={{ width: `${Math.min(100, (left / b.pick_seconds) * 100)}%` }} /></div>
           {upNext(b.pick_no, b.size, total).length > 0 && (
             <div className="dr-next">
-              <span className="mono">Up next</span>
+              <span className="mono">Siguen</span>
               {upNext(b.pick_no, b.size, total).map((n) => { const t = bySeed(n.seed); return t ? <span key={n.pick} className="dr-next-t"><Crest tag={t.tag} size={22} /><small>#{n.pick}</small></span> : null; })}
             </div>
           )}
         </div>
       )}
-      {mine && <p className="okmsg mt8">Your pick. Choose a player below. If the clock runs out, the best available player by level is picked for you.</p>}
+      {mine && <p className="okmsg mt8">Te toca. Elige un jugador abajo. Si se acaba el tiempo, se elige por ti al de mejor nivel disponible.</p>}
       {err && <p className="err mt8" role="alert">{err}</p>}
 
       {b.picks.length > 0 && (
@@ -145,7 +145,7 @@ export function DraftRoom({ initial, signedIn, eventHref }: { initial: DraftBoar
       <div className="seg mt16" role="tablist">
         {(["available", "board", "teams"] as const).map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? "on" : ""} onClick={() => setTab(t)}>
-            {t === "available" ? `Available · ${b.pool.length}` : t === "board" ? `Board · ${b.picks.length}/${total}` : "Teams"}
+            {t === "available" ? `Disponibles · ${b.pool.length}` : t === "board" ? `Tablero · ${b.picks.length}/${total}` : "Equipos"}
           </button>
         ))}
       </div>
@@ -153,18 +153,18 @@ export function DraftRoom({ initial, signedIn, eventHref }: { initial: DraftBoar
       {tab === "available" && (
         <>
           <div className="dr-chips mt12">
-            {POS.map((p) => <button key={p} className={`chip${pos === p ? " on" : ""}`} onClick={() => setPos(p)}>{p === "All" ? "All" : POSITIONS[p]}</button>)}
+            {POS.map((p) => <button key={p} className={`chip${pos === p ? " on" : ""}`} onClick={() => setPos(p)}>{p === "All" ? "Todos" : POSITIONS[p]}</button>)}
           </div>
-          {pool.length === 0 ? <div className="empty card mt12">{b.pool.length === 0 ? "No one in the pool yet." : "No one left in this position."}</div> : (
+          {pool.length === 0 ? <div className="empty card mt12">{b.pool.length === 0 ? "Aún no hay inscritos." : "No queda nadie en esa posición."}</div> : (
             <div className="card list mt12">
               {pool.map((p, i) => (
                 <div key={p.id} className="li dr-player">
                   <span className="dr-rank mono">{i + 1}</span>
                   <div className="grow" style={{ minWidth: 0 }}>
                     <div className="b t15 ell">{p.name}</div>
-                    <div className="t12 mut ell">{p.position ? POSITIONS[p.position] : "Any position"} · LVL {p.level} · {p.games} games{p.pitch ? ` · “${p.pitch}”` : ""}</div>
+                    <div className="t12 mut ell">{p.position ? POSITIONS[p.position] : "Cualquier posición"} · Nivel {p.level} · {p.games} partidos{p.pitch ? ` · “${p.pitch}”` : ""}</div>
                   </div>
-                  {mine && <button className="btn pri sm inline" disabled={picking} onClick={() => setConfirm({ id: p.id, name: p.name })}>Draft</button>}
+                  {mine && <button className="btn pri sm inline" disabled={picking} onClick={() => setConfirm({ id: p.id, name: p.name })}>Elegir</button>}
                 </div>
               ))}
             </div>
@@ -173,10 +173,10 @@ export function DraftRoom({ initial, signedIn, eventHref }: { initial: DraftBoar
       )}
 
       {tab === "board" && (
-        b.picks.length === 0 ? <div className="empty card mt12">No picks yet.</div> : (
+        b.picks.length === 0 ? <div className="empty card mt12">Aún no hay elecciones.</div> : (
           Array.from({ length: Math.max(...b.picks.map((p) => p.round)) }, (_, r) => r + 1).map((r) => (
             <div key={r}>
-              <div className="sec">Round {r}</div>
+              <div className="sec">Ronda {r}</div>
               <div className="card list">
                 {b.picks.filter((p) => p.round === r).map((p) => (
                   <div key={p.pick} className="li">
@@ -184,7 +184,7 @@ export function DraftRoom({ initial, signedIn, eventHref }: { initial: DraftBoar
                     <Crest tag={team(p.team)?.tag ?? "?"} size={28} />
                     <div className="grow" style={{ minWidth: 0 }}>
                       <div className="b t14 ell">{p.player.name}</div>
-                      <div className="t12 mut ell">{team(p.team)?.name} · {p.player.position ? POSITIONS[p.player.position] : "Any"} · LVL {p.player.level}</div>
+                      <div className="t12 mut ell">{team(p.team)?.name} · {p.player.position ? POSITIONS[p.player.position] : "Cualquiera"} · Nivel {p.player.level}</div>
                     </div>
                     {p.auto && <span className="pill">Auto</span>}
                   </div>
@@ -197,21 +197,21 @@ export function DraftRoom({ initial, signedIn, eventHref }: { initial: DraftBoar
 
       {tab === "teams" && (
         <div className="stack mt12">
-          {b.teams.length === 0 && <div className="empty card">Captains haven&apos;t been named yet.</div>}
+          {b.teams.length === 0 && <div className="empty card">Aún no se nombran los capitanes.</div>}
           {b.teams.map((t) => <TeamCard key={t.id} t={t} picks={b.picks.filter((p) => p.team === t.id)} onClock={t.id === b.on_clock} />)}
         </div>
       )}
 
-      {b.state === "done" && b.status === "registration" && <p className="t13 mut mt16 center">Teams are set. Kick-off <LocalTime iso={b.kickoff_at} />.</p>}
-      <Link href={eventHref.startsWith("/championships") ? eventHref : `/e/${b.slug}`} className="btn sec mt16">Event page</Link>
+      {b.state === "done" && b.status === "registration" && <p className="t13 mut mt16 center">Equipos listos. Inicio: <LocalTime iso={b.kickoff_at} />.</p>}
+      <Link href={eventHref.startsWith("/championships") ? eventHref : `/e/${b.slug}`} className="btn sec mt16">Página del evento</Link>
 
       {confirm && (
-        <div className="dr-sheet" role="dialog" aria-modal aria-label="Confirm pick" onClick={() => !picking && setConfirm(null)}>
+        <div className="dr-sheet" role="dialog" aria-modal aria-label="Confirmar elección" onClick={() => !picking && setConfirm(null)}>
           <div className="card pad stack" onClick={(e) => e.stopPropagation()}>
-            <div className="mono">Round {rp.round} · Pick {rp.inRound}</div>
-            <div className="dr-team-name">Draft {confirm.name}?</div>
-            <button className="btn pri" disabled={picking} onClick={() => pick(confirm.id)}>{picking ? "Sending the pick…" : "Make the pick"}</button>
-            <button className="btn sec" disabled={picking} onClick={() => setConfirm(null)}>Not yet</button>
+            <div className="mono">Ronda {rp.round} · Elección {rp.inRound}</div>
+            <div className="dr-team-name">¿Elegir a {confirm.name}?</div>
+            <button className="btn pri" disabled={picking} onClick={() => pick(confirm.id)}>{picking ? "Enviando…" : "Confirmar elección"}</button>
+            <button className="btn sec" disabled={picking} onClick={() => setConfirm(null)}>Todavía no</button>
           </div>
         </div>
       )}
@@ -228,12 +228,12 @@ function TeamCard({ t, picks, onClock }: { t: DraftTeam; picks: DraftPick[]; onC
         <Crest tag={t.tag} size={40} />
         <div className="grow" style={{ minWidth: 0 }}>
           <div className="b t15 ell">{t.name}</div>
-          <div className="mono">{t.seed ? `Pick order #${t.seed}` : "Order drawn at the start"}{onClock ? " · on the clock" : ""}</div>
+          <div className="mono">{t.seed ? `Orden #${t.seed}` : "Orden por sortear"}{onClock ? " · en turno" : ""}</div>
         </div>
       </div>
       <div className="dr-roster mt12">
-        {t.captain && <span className="dr-slot cap">{t.captain.name}<small>Captain</small></span>}
-        {picks.map((p) => <span key={p.pick} className="dr-slot">{p.player.name}<small>#{p.pick} · {p.player.position ?? "Any"}</small></span>)}
+        {t.captain && <span className="dr-slot cap">{t.captain.name}<small>Capitán</small></span>}
+        {picks.map((p) => <span key={p.pick} className="dr-slot">{p.player.name}<small>#{p.pick} · {p.player.position ?? "—"}</small></span>)}
       </div>
     </div>
   );
@@ -245,14 +245,14 @@ function Reveal({ p, team, size, onDone }: { p: DraftPick; team: DraftTeam | nul
   return (
     <div className="dr-reveal" role="status" onClick={onDone}>
       <div className="dr-reveal-in">
-        <div className="dr-pickin">The pick is in</div>
+        <div className="dr-pickin">Ya eligieron</div>
         <div className="dr-card">
-          <div className="mono">Round {rp.round} · Pick {rp.inRound}{p.auto ? " · auto pick" : ""}</div>
+          <div className="mono">Ronda {rp.round} · Elección {rp.inRound}{p.auto ? " · automática" : ""}</div>
           {team && <div className="row g8 mt12" style={{ justifyContent: "center" }}><Crest tag={team.tag} size={34} /><span className="b t15">{team.name}</span></div>}
           <div className="dr-reveal-name">{p.player.name}</div>
-          <div className="mono">{p.player.position ? POSITIONS[p.player.position] : "Any position"} · LVL {p.player.level}</div>
+          <div className="mono">{p.player.position ? POSITIONS[p.player.position] : "Cualquier posición"} · Nivel {p.player.level}</div>
         </div>
-        <span className="mono dr-tap">Tap to close</span>
+        <span className="mono dr-tap">Toca para cerrar</span>
       </div>
     </div>
   );

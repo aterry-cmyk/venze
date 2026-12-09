@@ -14,13 +14,13 @@ export default async function Goal({ params }: { params: Promise<{ id: string }>
   if (!g) notFound();
   return (
     <Screen>
-      <Top title="GOAL" back="/goals" />
+      <Top title="RETO" back="/goals" />
       <div className="card tier pad">
         <div className="h fs30">{g.title}</div>
-        <div className="h gradtext mt8 fs22">{g.level_up ? "+1 level" : `+${g.points} points`}</div>
+        <div className="h gradtext mt8 fs22">{g.level_up ? "+1 nivel" : `+${g.points} puntos`}</div>
         <p className="t14 mut mt8">{g.details}</p>
         <ul className="t13 mt12" style={{ paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>One take, no cuts or edits.</li><li>Whole body in frame the whole time.</li><li>Three verified players review it. Two rejections and you can film it again.</li>
+          <li>Una sola toma, sin cortes ni edición.</li><li>Cuerpo entero en cuadro todo el tiempo.</li><li>Lo revisan tres jugadores verificados. Con dos rechazos puedes grabarlo de nuevo.</li>
         </ul>
       </div>
       <div className="mt16"><GoalUpload userId={me.id} goal={g.id} /></div>

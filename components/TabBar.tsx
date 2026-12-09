@@ -6,16 +6,16 @@ import { TAB } from "./motion/links";
 
 const TABS = [
   { href: "/feed", icon: "feed", label: "Feed" },
-  { href: "/nearby", icon: "map", label: "Nearby" },
-  { href: "/play", icon: "plus", label: "Play", main: true },
-  { href: "/crew", icon: "crew", label: "Crew" },
-  { href: "/me", icon: "me", label: "Me" },
+  { href: "/nearby", icon: "map", label: "Cerca" },
+  { href: "/games/new", icon: "plus", label: "Organizar", main: true },
+  { href: "/crew", icon: "crew", label: "Equipo" },
+  { href: "/me", icon: "me", label: "Perfil" },
 ];
 
 export function TabBar() {
   const path = usePathname();
   return (
-    <nav className="tabs" aria-label="Main">
+    <nav className="tabs" aria-label="Menú">
       {TABS.map((t) =>
         t.main ? (
           <Link key={t.href} href={t.href} transitionTypes={TAB} className="tabplay" aria-label={t.label}>

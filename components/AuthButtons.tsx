@@ -28,14 +28,14 @@ export function AuthButtons({ providers, next, email }: { providers: Providers; 
     <div className="stack auth-buttons">
       {providers.apple && (
         <Form action={oauth} className="stack">{keep}<input type="hidden" name="provider" value="apple" />
-          <button type="submit" className="abtn apple"><AppleLogo /> Continue with Apple</button></Form>
+          <button type="submit" className="abtn apple"><AppleLogo /> Continuar con Apple</button></Form>
       )}
       {providers.google && (
         <Form action={oauth} className="stack">{keep}<input type="hidden" name="provider" value="google" />
-          <button type="submit" className="abtn google"><GoogleLogo /> Continue with Google</button></Form>
+          <button type="submit" className="abtn google"><GoogleLogo /> Continuar con Google</button></Form>
       )}
-      {providers.phone && <Link href={`/login/phone${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="abtn"><PhoneIcon /> Continue with phone</Link>}
-      {email && providers.email && <Link href={email.href} className="abtn"><MailIcon /> {email.label ?? "Continue with email"}</Link>}
+      {providers.phone && <Link href={`/login/phone${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="abtn"><PhoneIcon /> Continuar con celular</Link>}
+      {email && providers.email && <Link href={email.href} className="abtn"><MailIcon /> {email.label ?? "Continuar con correo"}</Link>}
     </div>
   );
 }

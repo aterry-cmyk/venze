@@ -1,4 +1,5 @@
 import Link from "@/components/motion/Go";
+import { headers } from "next/headers";
 import { requireMe } from "@/lib/me";
 import { db } from "@/lib/supabase/server";
 import { Avatar, Crest, Empty, Lvl, Top } from "@/components/ui";
@@ -6,110 +7,133 @@ import { Icon } from "@/components/Icon";
 import { Form, Submit } from "@/components/Form";
 import { crewRecord } from "@/lib/crews";
 import { tierFor } from "@/lib/tiers";
+import { whatsappShare } from "@/lib/share";
 import { answerRequest, leaveCrew, requestCrew, setRole } from "@/app/actions/crew";
+import { follow } from "@/app/actions/social";
 import { Screen } from "@/components/motion/Screen";
 
-export default async function CrewHome({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+type Supa = Awaited<ReturnType<typeof db>>;
+type Me = Awaited<ReturnType<typeof requireMe>>;
+
+/** Equipo: your team (with an invite link that lets people straight in) and your friends. */
+export default async function Equipo({ searchParams }: { searchParams: Promise<{ q?: string; tab?: string; joined?: string }> }) {
   const me = await requireMe();
   const supabase = await db();
-  const { q } = await searchParams;
-
-  if (!me.crew) {
-    let query = supabase.from("crews").select("id,name,tag,area,open,youth").is("event_id", null).eq("youth", me.profile.is_minor).order("created_at", { ascending: false }).limit(30);
-    if (q) query = query.ilike("name", `%${q.replace(/[%_]/g, "")}%`);
-    const [{ data: crews }, { data: reqs }] = await Promise.all([query, supabase.from("crew_requests").select("crew_id").eq("user_id", me.id)]);
-    const asked = new Set((reqs ?? []).map((r) => r.crew_id));
-    return (
-      <Screen>
-        <Top title="CREW" />
-        <div className="card tier pad">
-          <div className="h fs28">Find your crew</div>
-          <p className="t14 mut mt8">Crews play together, hold zones on the map and enter championships.{me.profile.is_minor ? " You'll see youth crews (under 16) only." : ""}</p>
-          <Link href="/crews/new" className="btn pri mt12">Start your own crew</Link>
-        </div>
-        <form className="row g8 mt16"><input className="input" name="q" defaultValue={q} placeholder="Search crews" /><button className="btn sec inline">Search</button></form>
-        <div className="card list mt12">
-          {(crews ?? []).map((c) => (
-            <div key={c.id} className="li">
-              <Crest tag={c.tag} size={42} />
-              <Link href={`/crews/${c.id}`} className="grow"><div className="b t15 ell">{c.name}</div><div className="t12 mut">{c.area ?? "—"}{c.open ? "" : " · Invite only"}</div></Link>
-              {asked.has(c.id) ? <span className="pill acc">Sent</span> : c.open && (
-                <Form action={requestCrew} className=""><input type="hidden" name="crew" value={c.id} /><Submit small>Join</Submit></Form>
-              )}
-            </div>
-          ))}
-          {(crews ?? []).length === 0 && <div className="li t14 mut">No crews yet{q ? " with that name" : ""}. Start one.</div>}
-        </div>
-      </Screen>
-    );
-  }
-
-  const crew = me.crew;
-  const captain = crew.role === "captain";
-  const [members, requests, rec] = await Promise.all([
-    supabase.from("crew_members").select("user_id,role,profiles(display_name,handle,player_stats(level,platinum))").eq("crew_id", crew.id)
-      .order("role").limit(30),
-    captain ? supabase.from("crew_requests").select("user_id,profiles(display_name,handle)").eq("crew_id", crew.id) : Promise.resolve({ data: [] }),
-    crewRecord(supabase, crew.id),
-  ]);
+  const { q, tab: t, joined } = await searchParams;
+  const tab = t === "friends" ? "friends" : "team";
+  const body = tab === "friends" ? await Friends({ meId: me.id, q, supabase }) : me.crew ? await MyTeam({ me, supabase }) : await NoTeam({ me, q, supabase });
   return (
     <Screen>
-      <Top title="CREW" right={<Link href="/crew/chat" className="iconbtn glass dark" aria-label="Crew chat"><Icon name="chat" /></Link>} />
-      <div className="card tier pad row g12">
+      <Top title="EQUIPO" right={me.crew ? <Link href="/crew/chat" className="iconbtn glass dark" aria-label="Chat del equipo"><Icon name="chat" /></Link> : undefined} />
+      <nav className="tabs-seg two" aria-label="Ver">
+        <Link href="/crew" className={tab === "team" ? "on" : ""}>Mi equipo</Link>
+        <Link href="/crew?tab=friends" className={tab === "friends" ? "on" : ""}>Amigos</Link>
+      </nav>
+      {joined && <p className="okmsg mt12">¡Bienvenido al equipo!</p>}
+      {body}
+    </Screen>
+  );
+}
+
+async function NoTeam({ me, q, supabase }: { me: Me; q?: string; supabase: Supa }) {
+  let query = supabase.from("crews").select("id,name,tag,area,open,youth").is("event_id", null).eq("youth", me.profile.is_minor).order("created_at", { ascending: false }).limit(30);
+  if (q) query = query.ilike("name", `%${q.replace(/[%_]/g, "")}%`);
+  const [{ data: crews }, { data: reqs }] = await Promise.all([query, supabase.from("crew_requests").select("crew_id").eq("user_id", me.id)]);
+  const asked = new Set((reqs ?? []).map((r) => r.crew_id));
+  return (
+    <>
+      <div className="card tier pad mt12">
+        <div className="h fs28">Arma tu equipo</div>
+        <p className="t14 mut mt8">Crea el equipo de tu pichanga y comparte el enlace en el grupo de WhatsApp: el que lo abre, entra directo.{me.profile.is_minor ? " Tu equipo será juvenil (menores de 16)." : ""}</p>
+        <Link href="/crews/new" className="btn pri mt12">Crear equipo</Link>
+        <p className="t12 mut mt12">¿Te pasaron un enlace de invitación? Ábrelo y listo.</p>
+      </div>
+      <form className="row g8 mt16"><input className="input" name="q" defaultValue={q} placeholder="Buscar equipos" /><button className="btn sec inline">Buscar</button></form>
+      <div className="card list mt12">
+        {(crews ?? []).map((c) => (
+          <div key={c.id} className="li">
+            <Crest tag={c.tag} size={42} />
+            <Link href={`/crews/${c.id}`} className="grow"><div className="b t15 ell">{c.name}</div><div className="t12 mut">{c.area ?? "—"}{c.open ? "" : " · solo con invitación"}</div></Link>
+            {asked.has(c.id) ? <span className="pill acc">Enviada</span> : c.open && (
+              <Form action={requestCrew} className=""><input type="hidden" name="crew" value={c.id} /><Submit small>Pedir entrar</Submit></Form>
+            )}
+          </div>
+        ))}
+        {(crews ?? []).length === 0 && <div className="li t14 mut">Aún no hay equipos{q ? " con ese nombre" : ""}. Crea el primero.</div>}
+      </div>
+    </>
+  );
+}
+
+async function MyTeam({ me, supabase }: { me: Me; supabase: Supa }) {
+  const crew = me.crew!;
+  const captain = crew.role === "captain";
+  const [members, requests, rec, code] = await Promise.all([
+    supabase.from("crew_members").select("user_id,role,profiles(display_name,handle,player_stats(level,platinum))").eq("crew_id", crew.id).order("role").limit(30),
+    captain ? supabase.from("crew_requests").select("user_id,profiles(display_name,handle)").eq("crew_id", crew.id) : Promise.resolve({ data: [] }),
+    crewRecord(supabase, crew.id),
+    supabase.rpc("crew_invite"),
+  ]);
+  const h = await headers();
+  const link = code.data ? `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}/join/${code.data}` : null;
+  return (
+    <>
+      <div className="card tier pad row g12 mt12">
         <Crest tag={crew.tag} size={64} />
         <div className="grow">
           <div className="h ell fs30">{crew.name}</div>
-          <div className="t13 mut">{crew.area ?? ""}{crew.youth ? " · Youth crew" : ""} · {captain ? "Captain" : "Member"}</div>
+          <div className="t13 mut">{crew.area ?? ""}{crew.youth ? " · juvenil" : ""} · {captain ? "Capitán" : "Jugador"}</div>
         </div>
       </div>
+      {link && (
+        <div className="card pad stack mt12">
+          <div className="b t15">Invita a tu equipo</div>
+          <p className="t13 mut">Quien abra este enlace entra al equipo al instante.</p>
+          <a className="btn pri" href={whatsappShare(`⚽ Únete a ${crew.name} en Venze: ${link}`)} target="_blank" rel="noreferrer"><Icon name="share" size={16} /> Invitar por WhatsApp</a>
+          <code className="t12 mut ell">{link}</code>
+        </div>
+      )}
       <div className="grid3 mt12">
-        {[["Wins", rec.w], ["Draws", rec.d], ["Losses", rec.l]].map(([l, v]) => (
+        {[["Ganados", rec.w], ["Empates", rec.d], ["Perdidos", rec.l]].map(([l, v]) => (
           <div key={l} className="card pad center"><div className="num fs30">{v}</div><div className="t12 mut">{l}</div></div>
         ))}
       </div>
       <div className="grid2 mt12">
-        <Link href="/games/new?mode=5v5" className="btn pri">{captain ? "Challenge a crew" : "New game"}</Link>
-        <Link href="/zones" className="btn sec">Zones</Link>
+        <Link href="/games/new" className="btn sec">{captain ? "Retar a un equipo" : "Organizar"}</Link>
+        <Link href="/zones" className="btn sec">Zonas</Link>
       </div>
 
-      {rec.zones.length > 0 && (
-        <><div className="sec">Zones you hold</div>
-          <div className="card list">{rec.zones.map((z) => (
-            <div key={z.zone_id} className="li"><Icon name="flag" /><span className="b t15 grow">{z.name}</span><span className="h acc fs22">{z.share}%</span></div>
-          ))}</div></>
-      )}
-
       {captain && (requests.data ?? []).length > 0 && (
-        <><div className="sec">Requests</div>
+        <><div className="sec">Solicitudes</div>
           <div className="card list">{requests.data!.map((r) => (
             <div key={r.user_id} className="li">
-              <Avatar name={r.profiles?.display_name ?? "Player"} size={36} />
+              <Avatar name={r.profiles?.display_name ?? "Jugador"} size={36} />
               <span className="b t15 grow">{r.profiles?.display_name}</span>
-              <Form action={answerRequest} className=""><input type="hidden" name="crew" value={crew.id} /><input type="hidden" name="user" value={r.user_id} /><input type="hidden" name="accept" value="1" /><Submit small>Accept</Submit></Form>
+              <Form action={answerRequest} className=""><input type="hidden" name="crew" value={crew.id} /><input type="hidden" name="user" value={r.user_id} /><input type="hidden" name="accept" value="1" /><Submit small>Aceptar</Submit></Form>
               <Form action={answerRequest} className=""><input type="hidden" name="crew" value={crew.id} /><input type="hidden" name="user" value={r.user_id} /><input type="hidden" name="accept" value="0" /><Submit small kind="sec">No</Submit></Form>
             </div>
           ))}</div></>
       )}
 
-      <div className="sec">Members · {members.data?.length ?? 0}</div>
-      {(members.data ?? []).length === 0 ? <Empty>Just you so far.</Empty> : (
+      <div className="sec">Jugadores · {members.data?.length ?? 0}</div>
+      {(members.data ?? []).length === 0 ? <Empty>Solo tú por ahora. Comparte el enlace.</Empty> : (
         <div className="card list">
           {members.data!.map((m) => {
             const st = m.profiles?.player_stats;
             const t = tierFor(st?.level ?? 0, st?.platinum ?? false);
             return (
               <div key={m.user_id} className="li">
-                <Avatar name={m.profiles?.display_name ?? "Player"} size={38} />
+                <Avatar name={m.profiles?.display_name ?? "Jugador"} size={38} />
                 <Link href={m.profiles ? `/u/${m.profiles.handle}` : "#"} className="grow">
-                  <div className="b t15 ell">{m.profiles?.display_name ?? "Player"}{m.user_id === me.id ? " (you)" : ""}</div>
+                  <div className="b t15 ell">{m.profiles?.display_name ?? "Jugador"}{m.user_id === me.id ? " (tú)" : ""}</div>
                   <Lvl tier={t} level={st?.level ?? 0} />
                 </Link>
-                {m.role === "captain" && <span className="pill acc">Captain</span>}
+                {m.role === "captain" && <span className="pill acc">Capitán</span>}
                 {captain && m.user_id !== me.id && (
-                  <details className="rel"><summary className="iconbtn" aria-label="More"><Icon name="more" /></summary>
-                    <div className="card pad stack" style={{ position: "absolute", right: 0, zIndex: 5, width: 180 }}>
-                      <Form action={setRole} className=""><input type="hidden" name="user" value={m.user_id} /><input type="hidden" name="role" value={m.role === "captain" ? "member" : "captain"} /><Submit small kind="sec">{m.role === "captain" ? "Make member" : "Make captain"}</Submit></Form>
-                      <Form action={setRole} className=""><input type="hidden" name="user" value={m.user_id} /><input type="hidden" name="role" value="remove" /><Submit small kind="sec">Remove</Submit></Form>
+                  <details className="rel"><summary className="iconbtn" aria-label="Más"><Icon name="more" /></summary>
+                    <div className="card pad stack" style={{ position: "absolute", right: 0, zIndex: 5, width: 190 }}>
+                      <Form action={setRole} className=""><input type="hidden" name="user" value={m.user_id} /><input type="hidden" name="role" value={m.role === "captain" ? "member" : "captain"} /><Submit small kind="sec">{m.role === "captain" ? "Quitar capitán" : "Hacer capitán"}</Submit></Form>
+                      <Form action={setRole} className=""><input type="hidden" name="user" value={m.user_id} /><input type="hidden" name="role" value="remove" /><Submit small kind="sec">Sacar del equipo</Submit></Form>
                     </div>
                   </details>
                 )}
@@ -118,7 +142,54 @@ export default async function CrewHome({ searchParams }: { searchParams: Promise
           })}
         </div>
       )}
-      <Form action={leaveCrew} className="mt24"><Submit kind="sec" small>Leave crew</Submit></Form>
-    </Screen>
+      <Form action={leaveCrew} className="mt24"><Submit kind="sec" small>Salir del equipo</Submit></Form>
+    </>
+  );
+}
+
+/** Friends: who you follow, and the people you've actually played with lately. */
+async function Friends({ meId, q, supabase }: { meId: string; q?: string; supabase: Supa }) {
+  const [following, followers, recent] = await Promise.all([
+    supabase.from("follows").select("followee,profiles!follows_followee_fkey(display_name,handle,area)").eq("follower", meId).limit(200),
+    supabase.from("follows").select("follower").eq("followee", meId).limit(500),
+    supabase.from("game_players").select("game_id").eq("user_id", meId).not("checked_in_at", "is", null).order("joined_at", { ascending: false }).limit(10),
+  ]);
+  const followsMe = new Set((followers.data ?? []).map((f) => f.follower));
+  const iFollow = new Set((following.data ?? []).map((f) => f.followee));
+  const gameIds = (recent.data ?? []).map((r) => r.game_id);
+  const played = gameIds.length
+    ? await supabase.from("game_players").select("user_id,profiles(display_name,handle,area)").in("game_id", gameIds).not("checked_in_at", "is", null).neq("user_id", meId).limit(100)
+    : { data: [] as { user_id: string; profiles: { display_name: string; handle: string; area: string | null } | null }[] };
+  const seen = new Set<string>();
+  const suggest = (played.data ?? []).filter((p) => {
+    if (iFollow.has(p.user_id) || seen.has(p.user_id) || !p.profiles) return false;
+    seen.add(p.user_id); return true;
+  }).slice(0, 12);
+  const handle = q?.toLowerCase().replace(/^@/, "").replace(/[^a-z0-9_.]/g, "");
+  const found = handle ? (await supabase.from("profiles").select("id,display_name,handle,area").ilike("handle", `${handle}%`).neq("id", meId).limit(10)).data ?? [] : [];
+
+  const row = (id: string, name: string, h: string, sub: string, on: boolean) => (
+    <div key={id} className="li">
+      <Avatar name={name} size={38} />
+      <Link href={`/u/${h}`} className="grow" style={{ minWidth: 0 }}><div className="b t15 ell">{name}</div><div className="t12 mut ell">@{h}{sub ? ` · ${sub}` : ""}</div></Link>
+      <Form action={follow} className=""><input type="hidden" name="user" value={id} /><input type="hidden" name="handle" value={h} /><input type="hidden" name="on" value={on ? "0" : "1"} />
+        <Submit small kind={on ? "sec" : "pri"}>{on ? "Siguiendo" : "Seguir"}</Submit></Form>
+    </div>
+  );
+  return (
+    <>
+      <form className="row g8 mt12"><input type="hidden" name="tab" value="friends" /><input className="input" name="q" defaultValue={q} placeholder="Buscar por usuario" autoCapitalize="none" /><button className="btn sec inline">Buscar</button></form>
+      {handle && (found.length ? <div className="card list mt12">{found.map((p) => row(p.id, p.display_name, p.handle, p.area ?? "", iFollow.has(p.id)))}</div> : <p className="t13 mut mt12">Nadie con ese usuario.</p>)}
+      {suggest.length > 0 && (
+        <><div className="sec">Jugaste con</div>
+          <div className="card list">{suggest.map((p) => row(p.user_id, p.profiles!.display_name, p.profiles!.handle, p.profiles!.area ?? "", false))}</div></>
+      )}
+      <div className="sec">Amigos · {following.data?.length ?? 0}</div>
+      {(following.data ?? []).length === 0 ? <Empty>Sigue a la gente con la que juegas. Después de cada pichanga te sugerimos a quién.</Empty> : (
+        <div className="card list">
+          {following.data!.map((f) => f.profiles && row(f.followee, f.profiles.display_name, f.profiles.handle, followsMe.has(f.followee) ? "se siguen" : f.profiles.area ?? "", true))}
+        </div>
+      )}
+    </>
   );
 }

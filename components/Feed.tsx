@@ -6,6 +6,7 @@ import { compact } from "@/lib/format";
 import type { FeedPost } from "@/lib/feed";
 import { Icon } from "./Icon";
 import { Lvl } from "./ui";
+import { embedSrc } from "@/lib/embeds";
 
 /** Full-screen vertical clips: the one on screen plays, the rest pause. */
 export function Feed({ posts, me }: { posts: FeedPost[]; me: string }) {
@@ -53,7 +54,10 @@ function Post({ p: post, me }: { p: FeedPost; me: string }) {
   }
   return (
     <section className="post">
-      {post.kind === "video" ? (
+      {post.kind === "tiktok" || post.kind === "youtube" ? (
+        <iframe className="media embed" src={embedSrc({ kind: post.kind, id: post.embedId ?? "" })} title={post.caption ?? "Video"} loading="lazy"
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
+      ) : post.kind === "video" ? (
         <video src={post.url} loop muted={muted} playsInline preload="metadata" onClick={tap}
           onTimeUpdate={(e) => setProg(e.currentTarget.currentTime / (e.currentTarget.duration || 1))} />
       ) : <img className="media" src={post.url} alt={post.caption ?? ""} onClick={tap} />}
@@ -61,13 +65,15 @@ function Post({ p: post, me }: { p: FeedPost; me: string }) {
       {post.kind === "video" && <div className="progress"><i style={{ "--p": prog } as React.CSSProperties} /></div>}
       <div className="grad" />
       <div className="rail">
-        <Link href={`/u/${post.user.handle}`} className="av ring" style={{ width: 46, height: 46 }}>{post.user.name.slice(0, 2).toUpperCase()}</Link>
-        <button onClick={() => void toggle()} className={liked ? "liked" : ""} aria-label="Like"><Icon name="heart" />{compact(count)}</button>
-        <Link href={`/p/${post.id}`} aria-label="Comments"><Icon name="comment" />{compact(post.comments)}</Link>
-        {post.kind === "video" && <button onClick={() => setMuted((m) => !m)} aria-label={muted ? "Sound on" : "Sound off"}><Icon name="music" />{muted ? "Off" : "On"}</button>}
+        {post.kind !== "tiktok" && post.kind !== "youtube" && <Link href={`/u/${post.user.handle}`} className="av ring" style={{ width: 46, height: 46 }}>{post.user.name.slice(0, 2).toUpperCase()}</Link>}
+        <button onClick={() => void toggle()} className={liked ? "liked" : ""} aria-label="Me gusta"><Icon name="heart" />{compact(count)}</button>
+        <Link href={`/p/${post.id}`} aria-label="Comentarios"><Icon name="comment" />{compact(post.comments)}</Link>
+        {post.kind === "video" && <button onClick={() => setMuted((m) => !m)} aria-label={muted ? "Activar sonido" : "Silenciar"}><Icon name="music" />{muted ? "No" : "Sí"}</button>}
       </div>
       <div className="meta">
-        <div className="row g8"><Link href={`/u/${post.user.handle}`} className="b t16">@{post.user.handle}</Link><Lvl tier={post.user.tier} level={post.user.level} /></div>
+        {post.kind === "tiktok" || post.kind === "youtube"
+          ? <div className="row g8"><span className="b t16">{post.author ?? (post.kind === "tiktok" ? "TikTok" : "YouTube")}</span><span className="pill">{post.kind === "tiktok" ? "TikTok" : "YouTube"}</span></div>
+          : <div className="row g8"><Link href={`/u/${post.user.handle}`} className="b t16">@{post.user.handle}</Link><Lvl tier={post.user.tier} level={post.user.level} />{post.goal && <span className="pill acc">⚽ Gol</span>}</div>}
         {post.caption && <p className="t14 mt8 caption">{post.caption}</p>}
         {post.court && <span className="chip mt8"><Icon name="pin" size={14} />{post.court}</span>}
       </div>

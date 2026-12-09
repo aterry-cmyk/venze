@@ -3,14 +3,14 @@ export function when(iso: string) {
   const now = new Date();
   const day = 86400000;
   const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-  const t = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-  if (d.getTime() >= startToday && d.getTime() < startToday + day) return `Today ${t}`;
-  if (d.getTime() >= startToday + day && d.getTime() < startToday + 2 * day) return `Tomorrow ${t}`;
-  return `${d.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" })} ${t}`;
+  const t = d.toLocaleTimeString("es-PE", { hour: "numeric", minute: "2-digit" });
+  if (d.getTime() >= startToday && d.getTime() < startToday + day) return `Hoy ${t}`;
+  if (d.getTime() >= startToday + day && d.getTime() < startToday + 2 * day) return `Mañana ${t}`;
+  return `${d.toLocaleDateString("es-PE", { weekday: "short", day: "numeric", month: "short" })} ${t}`;
 }
 export function ago(iso: string) {
   const s = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
-  if (s < 60) return "now";
+  if (s < 60) return "ahora";
   if (s < 3600) return `${Math.floor(s / 60)}m`;
   if (s < 86400) return `${Math.floor(s / 3600)}h`;
   return `${Math.floor(s / 86400)}d`;

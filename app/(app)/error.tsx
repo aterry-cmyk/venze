@@ -8,12 +8,12 @@ export default function ScreenError({ error, reset }: { error: Error & { digest?
   useEffect(() => { console.error(error); }, [error]);
   return (
     <main className="page center errscreen">
-      <BT size={40}>OFFSIDE</BT>
-      <p className="t15 mut mt12">This screen didn&apos;t load. Check your connection and try again.</p>
+      <BT size={40}>FUERA DE JUEGO</BT>
+      <p className="t15 mut mt12">Esta pantalla no cargó. Revisa tu conexión e intenta de nuevo.</p>
       {error.digest && <p className="t12 mut2 mt8">Reference {error.digest}</p>}
       <div className="stack mt24">
-        <button className="btn pri" onClick={reset}>Try again</button>
-        <Link href="/play" className="btn sec">Back to Play</Link>
+        <button className="btn pri" onClick={reset}>Intentar de nuevo</button>
+        <Link href="/feed" className="btn sec">Volver al inicio</Link>
       </div>
     </main>
   );

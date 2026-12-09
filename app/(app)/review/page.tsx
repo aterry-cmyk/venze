@@ -18,9 +18,9 @@ export default async function Review() {
   const urls = await signed(supabase, todo.map((s) => s.video_path));
   return (
     <Screen>
-      <Top title="REVIEW" back="/me" />
-      <p className="t14 mut">Approve only if it&apos;s one take, whole body in frame, and the goal is really done. Three approvals award it.</p>
-      {todo.length === 0 ? <Empty>Nothing to review right now.</Empty> : (
+      <Top title="REVISAR" back="/me" />
+      <p className="t14 mut">Aprueba solo si es una sola toma, con el cuerpo entero en cuadro, y el reto está bien hecho. Con tres aprobaciones se otorga.</p>
+      {todo.length === 0 ? <Empty>Nada que revisar por ahora.</Empty> : (
         <div className="stack mt16">
           {todo.map((s) => (
             <div key={s.id} className="card clip">
@@ -28,8 +28,8 @@ export default async function Review() {
               <div className="pad">
                 <div className="b t16">{s.goals?.title}</div><div className="t13 mut">{s.goals?.details}</div>
                 <div className="grid2 mt12">
-                  <Form action={reviewGoal}><input type="hidden" name="sub" value={s.id} /><input type="hidden" name="approve" value="1" /><Submit>Approve</Submit></Form>
-                  <Form action={reviewGoal}><input type="hidden" name="sub" value={s.id} /><input type="hidden" name="approve" value="0" /><Submit kind="sec">Reject</Submit></Form>
+                  <Form action={reviewGoal}><input type="hidden" name="sub" value={s.id} /><input type="hidden" name="approve" value="1" /><Submit>Aprobar</Submit></Form>
+                  <Form action={reviewGoal}><input type="hidden" name="sub" value={s.id} /><input type="hidden" name="approve" value="0" /><Submit kind="sec">Rechazar</Submit></Form>
                 </div>
               </div>
             </div>

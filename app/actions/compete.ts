@@ -9,7 +9,7 @@ export async function reviewGoal(_: FormState, f: FormData): Promise<FormState> 
   const supabase = await db();
   const { data, error } = await supabase.rpc("review_goal", { p_sub: str(f, "sub"), p_approve: str(f, "approve") === "1", p_note: str(f, "note") || undefined });
   revalidatePath("/review");
-  return error ? result(error) : { ok: data === "approved" ? "Approved: points sent." : data === "rejected" ? "Not approved." : "Vote counted." };
+  return error ? result(error) : { ok: data === "approved" ? "Aprobado: puntos enviados." : data === "rejected" ? "No aprobado." : "Voto contado." };
 }
 export async function acceptPlatinum(): Promise<FormState> {
   const supabase = await db();
@@ -30,15 +30,15 @@ export async function enterTournament(_: FormState, f: FormData): Promise<FormSt
   const supabase = await db();
   const { error } = await supabase.rpc("enter_tournament", { p_t: str(f, "t") });
   revalidatePath(`/championships/${str(f, "t")}`);
-  return result(error, "Your crew is in.");
+  return result(error, "Tu equipo está inscrito.");
 }
 export async function startTournament(_: FormState, f: FormData): Promise<FormState> {
   const supabase = await db();
   const k = localToIso(f);
-  if (!k) return { error: "Pick the first day and kick-off." };
+  if (!k) return { error: "Elige el primer día y la hora." };
   const { error } = await supabase.rpc("start_tournament", { p_t: str(f, "t"), p_first_kickoff: k });
   revalidatePath(`/championships/${str(f, "t")}`);
-  return result(error, "Bracket drawn. Games are on the schedule.");
+  return result(error, "Llaves sorteadas. Los partidos están programados.");
 }
 export async function staffAction(_: FormState, f: FormData): Promise<FormState> {
   const supabase = await db();
@@ -50,5 +50,5 @@ export async function staffAction(_: FormState, f: FormData): Promise<FormState>
     a === "invite" ? await supabase.rpc("staff_invite_platinum", { u: str(f, "user") }) :
     { error: null };
   revalidatePath("/admin");
-  return result(error, "Done.");
+  return result(error, "Listo.");
 }

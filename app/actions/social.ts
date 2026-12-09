@@ -20,7 +20,7 @@ export async function deletePost(_: FormState, f: FormData): Promise<FormState> 
   const { data } = await supabase.from("posts").select("media_path").eq("id", str(f, "post")).maybeSingle();
   const { error } = await supabase.from("posts").delete().eq("id", str(f, "post"));
   if (error) return result(error);
-  if (data) await supabase.storage.from("media").remove([data.media_path]);
+  if (data?.media_path) await supabase.storage.from("media").remove([data.media_path]);
   redirect("/me");
 }
 export async function report(_: FormState, f: FormData): Promise<FormState> {

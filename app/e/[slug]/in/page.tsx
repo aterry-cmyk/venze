@@ -16,14 +16,14 @@ export default async function EventCheckIn({ params, searchParams }: { params: P
   if (!me) redirect("/onboarding");
   return (
     <AuthShell>
-      <BT size={44}>CHECK IN</BT>
-      <p className="mut t15 mt8 lh155">Hi {me.profile.display_name.split(" ")[0]}. Tap below and you&apos;re checked in for all your crew&apos;s games today.</p>
+      <BT size={44}>CHECK-IN</BT>
+      <p className="mut t15 mt8 lh155">Hola, {me.profile.display_name.split(" ")[0]}. Toca abajo y quedas con check-in para todos los partidos de tu equipo hoy.</p>
       <Form action={eventCheckIn} className="stack mt16">
         <input type="hidden" name="slug" value={slug} />
-        <div className="field"><label htmlFor="code">Venue code</label><input className="input" id="code" name="code" defaultValue={code} autoCapitalize="characters" maxLength={12} required /></div>
-        <Submit pending="Checking in…">Check me in</Submit>
+        <div className="field"><label htmlFor="code">Código de la cancha</label><input className="input" id="code" name="code" defaultValue={code} autoCapitalize="characters" maxLength={12} required /></div>
+        <Submit pending="Haciendo check-in…">Hacer check-in</Submit>
       </Form>
-      <Link href={`/e/${encodeURIComponent(slug)}`} className="btn sec mt12">See the schedule</Link>
+      <Link href={`/e/${encodeURIComponent(slug)}`} className="btn sec mt12">Ver el programa</Link>
     </AuthShell>
   );
 }

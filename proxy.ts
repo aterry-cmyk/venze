@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_KEY, SUPABASE_URL } from "./lib/supabase/env";
 
-const PUBLIC = ["/welcome", "/login", "/signup", "/auth", "/reset", "/privacy", "/terms", "/e", "/api/draft"];
+const PUBLIC = ["/welcome", "/login", "/signup", "/auth", "/reset", "/privacy", "/terms", "/e", "/api/draft", "/join"];
 
 /** Keeps the sign-in fresh and sends signed-out visitors to the welcome screen. */
 export async function proxy(request: NextRequest) {
@@ -22,8 +22,10 @@ export async function proxy(request: NextRequest) {
   const isPublic = path === "/" || PUBLIC.some((p) => path === p || path.startsWith(p + "/"));
   if (!data?.claims && !isPublic) {
     const url = request.nextUrl.clone();
+    // a shared link (a pichanga, an event) brings them back there after signing up
+    const keep = /^\/(games|championships|courts)\//.test(path) ? `?next=${encodeURIComponent(path)}` : "";
     url.pathname = "/welcome";
-    url.search = "";
+    url.search = keep;
     return NextResponse.redirect(url);
   }
   return response;

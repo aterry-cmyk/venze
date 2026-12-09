@@ -9,6 +9,7 @@ import { ago } from "@/lib/format";
 import { comment, deletePost, report } from "@/app/actions/social";
 import { Screen } from "@/components/motion/Screen";
 import { must } from "@/lib/must";
+import { embedSrc } from "@/lib/embeds";
 
 export default async function PostPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -19,34 +20,35 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
   const { data: comments } = must(await supabase.from("comments").select("id,body,created_at,user_id,profiles(display_name,handle)").eq("post_id", id).order("created_at").limit(200), "comments");
   return (
     <Screen>
-      <Top title="CLIP" back="/feed" />
+      <Top title="VIDEO" back="/feed" />
       <div className="card clip">
-        {p.kind === "video" ? <video src={p.url} controls playsInline loop style={{ width: "100%", maxHeight: "70dvh", background: "#000" }} /> : <img src={p.url} alt="" style={{ width: "100%" }} />}
+        {p.kind === "tiktok" || p.kind === "youtube" ? <iframe src={embedSrc({ kind: p.kind, id: p.embedId ?? "" })} title={p.caption ?? "Video"} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen style={{ width: "100%", aspectRatio: "9/16", maxHeight: "70dvh", border: 0, background: "#000" }} />
+          : p.kind === "video" ? <video src={p.url} controls playsInline loop style={{ width: "100%", maxHeight: "70dvh", background: "#000" }} /> : <img src={p.url} alt="" style={{ width: "100%" }} />}
         <div className="pad">
           <div className="row g8"><Link href={`/u/${p.user.handle}`} className="b">@{p.user.handle}</Link><Lvl tier={p.user.tier} level={p.user.level} /><span className="sp" /><span className="t12 mut2">{ago(p.created_at)}</span></div>
           {p.caption && <p className="t14 mt8">{p.caption}</p>}
-          <div className="t13 mut mt8">{p.likes} likes{p.court ? ` · ${p.court}` : ""}</div>
+          <div className="t13 mut mt8">{p.likes} me gusta{p.goal ? " · ⚽ gol en video" : ""}{p.court ? ` · ${p.court}` : ""}</div>
         </div>
       </div>
-      <div className="sec">Comments</div>
+      <div className="sec">Comentarios</div>
       <div className="card list">
         {(comments ?? []).map((c) => (
           <div key={c.id} className="li top-align">
-            <Avatar name={c.profiles?.display_name ?? "Player"} size={32} />
-            <div className="grow"><span className="b t14">{c.profiles?.display_name ?? "Player"}</span> <span className="t12 mut2">{ago(c.created_at)}</span><div className="t14">{c.body}</div></div>
+            <Avatar name={c.profiles?.display_name ?? "Jugador"} size={32} />
+            <div className="grow"><span className="b t14">{c.profiles?.display_name ?? "Jugador"}</span> <span className="t12 mut2">{ago(c.created_at)}</span><div className="t14">{c.body}</div></div>
           </div>
         ))}
-        {(comments ?? []).length === 0 && <div className="li t13 mut">No comments yet.</div>}
+        {(comments ?? []).length === 0 && <div className="li t13 mut">Aún no hay comentarios.</div>}
       </div>
-      <Form action={comment} className="row g8 mt12"><input type="hidden" name="post" value={id} /><input className="input" name="body" maxLength={300} placeholder="Add a comment" required /><Submit small>Send</Submit></Form>
+      <Form action={comment} className="row g8 mt12"><input type="hidden" name="post" value={id} /><input className="input" name="body" maxLength={300} placeholder="Escribe un comentario" required /><Submit small>Enviar</Submit></Form>
       <div className="mt24">
         {p.mine ? (
-          <Form action={deletePost}><input type="hidden" name="post" value={id} /><Submit kind="sec" small>Delete clip</Submit></Form>
+          <Form action={deletePost}><input type="hidden" name="post" value={id} /><Submit kind="sec" small>Borrar video</Submit></Form>
         ) : (
-          <details className="card pad"><summary className="t14 b">Report this clip</summary>
+          <details className="card pad"><summary className="t14 b">Reportar este video</summary>
             <Form action={report} className="stack mt12"><input type="hidden" name="post" value={id} />
-              <select className="input" name="reason" defaultValue="Inappropriate"><option>Inappropriate</option><option>Someone filmed without agreeing</option><option>Hate or harassment</option><option>Spam</option><option>Fake goal</option></select>
-              <Submit kind="sec">Send report</Submit></Form>
+              <select className="input" name="reason" defaultValue="Inapropiado"><option>Inapropiado</option><option>Grabaron a alguien sin permiso</option><option>Odio o acoso</option><option>Spam</option><option>Gol falso</option></select>
+              <Submit kind="sec">Enviar reporte</Submit></Form>
           </details>
         )}
       </div>
