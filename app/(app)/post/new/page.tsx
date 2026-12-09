@@ -5,7 +5,7 @@ import { NewPost } from "@/components/NewPost";
 import { Screen } from "@/components/motion/Screen";
 import { must } from "@/lib/must";
 import { modeName } from "@/lib/tiers";
-import { limaTime } from "@/lib/share";
+import { regionTime } from "@/lib/region";
 
 export default async function NewPostPage({ searchParams }: { searchParams: Promise<{ goal?: string }> }) {
   const me = await requireMe();
@@ -17,7 +17,7 @@ export default async function NewPostPage({ searchParams }: { searchParams: Prom
   ]);
   must(courts, "courts");
   const games = (played.data ?? []).filter((p) => p.games).map((p) => ({
-    id: p.games!.id, court_id: p.games!.court_id, label: `${modeName(p.games!.mode)} · ${p.games!.courts?.name ?? "cancha"} · ${limaTime(p.games!.starts_at)}`,
+    id: p.games!.id, court_id: p.games!.court_id, label: `${modeName(p.games!.mode)} · ${p.games!.courts?.name ?? "cancha"} · ${regionTime(p.games!.starts_at)}`,
   }));
   return (
     <Screen>

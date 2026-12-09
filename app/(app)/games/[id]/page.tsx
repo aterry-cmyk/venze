@@ -12,12 +12,15 @@ import { MatchdayIntro, ResultMoment } from "@/components/motion/Moments";
 import { CountUp } from "@/components/motion/CountUp";
 import { GAME_SELECT, STATUS_LABEL, capacity, scoreReportsOpen, voteOpen } from "@/lib/games";
 import { modeName, sideSize } from "@/lib/tiers";
-import { perPlayer, soles } from "@/lib/districts";
+import {perPlayer } from "@/lib/districts";
+import { money } from "@/lib/region";
 import { cancelGame, disputeGame, joinGame, leaveGame, makeTeams, reportScore, setPaid, setPayTo, voteResult } from "@/app/actions/game";
 import { Screen } from "@/components/motion/Screen";
 import { headers } from "next/headers";
-import { limaTime, whatsappShare } from "@/lib/share";
+import { whatsappShare } from "@/lib/share";
+import { regionTime } from "@/lib/region";
 import { must } from "@/lib/must";
+import { REGION } from "@/lib/region";
 
 const NONE = ["00000000-0000-0000-0000-000000000000"];
 
@@ -65,7 +68,7 @@ export default async function Game({ params }: { params: Promise<{ id: string }>
   const inGame = !!mine;
   const h = await headers();
   const link = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}/games/${id}`;
-  const share = whatsappShare(`⚽ Pichanga ${modeName(g.mode)} en ${g.courts?.name ?? "la cancha"}, ${limaTime(g.starts_at)}.${each ? ` ${soles(each)} c/u.` : ""}${cap ? ` Quedan ${Math.max(cap - joined, 0)} cupos.` : ""} Apúntate en Venze: ${link}`);
+  const share = whatsappShare(`⚽ Partido ${modeName(g.mode)} en ${g.courts?.name ?? "la cancha"}, ${regionTime(g.starts_at)}.${each ? ` ${money(each)} c/u.` : ""}${cap ? ` Quedan ${Math.max(cap - joined, 0)} cupos.` : ""} Apúntate en Venze: ${link}`);
 
   // tournaments keep the captains' score report
   const kicked = scoreReportsOpen(g.starts_at);
@@ -116,7 +119,7 @@ export default async function Game({ params }: { params: Promise<{ id: string }>
           <Link href={`/courts/${g.court_id}`} className="row g6 ul"><Icon name="pin" size={14} />{g.courts?.name}</Link>
         </div>
         {g.cost_total && (
-          <div className="mt12 b t15">Cancha {soles(g.cost_total)}{each ? <> · <span className="acc">{soles(each)} c/u</span></> : null}</div>
+          <div className="mt12 b t15">Cancha {money(g.cost_total)}{each ? <> · <span className="acc">{money(each)} c/u</span></> : null}</div>
         )}
         {!training && cap > 0 && open && <div className="t12 mut2 mt8">{joined}/{cap} jugadores · {cap - joined > 0 ? `quedan ${cap - joined} cupos` : "completo"}</div>}
         {g.notes && <div className="t12 mut2 mt8">{g.notes}</div>}
@@ -132,7 +135,7 @@ export default async function Game({ params }: { params: Promise<{ id: string }>
             : <p className="t13 mut center">Partido entre dos equipos. Juegan sus jugadores.</p>
         ) : (cap === 0 || joined < cap) && (
           <Form action={joinGame}><input type="hidden" name="game" value={id} /><input type="hidden" name="side" value="any" />
-            <Submit pending="Apuntándote…">{training ? "Me apunto al entrenamiento" : `Me apunto${each ? ` · ${soles(each)}` : ""}`}</Submit></Form>
+            <Submit pending="Apuntándote…">{training ? "Me apunto al entrenamiento" : `Me apunto${each ? ` · ${money(each)}` : ""}`}</Submit></Form>
         ))}
 
         {open && pickup && (mine || organizer) && (
@@ -144,8 +147,8 @@ export default async function Game({ params }: { params: Promise<{ id: string }>
           <div className="card pad row g12">
             <Icon name="wallet" />
             <div className="grow t14">
-              <div className="b">{each ? `Tu parte: ${soles(each)}` : `Cancha ${soles(g.cost_total)}`}</div>
-              <div className="mut t13">{pay.data?.pay_to ? <>Yape / Plin: <b className="tx">{pay.data.pay_to}</b></> : "Coordina el pago con quien organiza."}</div>
+              <div className="b">{each ? `Tu parte: ${money(each)}` : `Cancha ${money(g.cost_total)}`}</div>
+              <div className="mut t13">{pay.data?.pay_to ? <>Pagar a: <b className="tx">{pay.data.pay_to}</b></> : "Coordina el pago con quien organiza."}</div>
             </div>
             <span className={`pill ${mine.paid ? "acc" : ""}`}>{mine.paid ? "Pagado" : "Pendiente"}</span>
           </div>
@@ -250,8 +253,8 @@ export default async function Game({ params }: { params: Promise<{ id: string }>
             )}
             <Form action={setPayTo} className="card pad stack">
               <input type="hidden" name="game" value={id} />
-              <div className="field"><label htmlFor="pay_to">Tu Yape / Plin (solo lo ven los jugadores)</label>
-                <input className="input" id="pay_to" name="pay_to" maxLength={60} defaultValue={pay.data?.pay_to ?? ""} placeholder="999 888 777 · Matt E." /></div>
+              <div className="field"><label htmlFor="pay_to">Cómo te pagan (solo lo ven los jugadores)</label>
+                <input className="input" id="pay_to" name="pay_to" maxLength={60} defaultValue={pay.data?.pay_to ?? ""} placeholder={`Número o cuenta y tu nombre · ${REGION.payApps}`} /></div>
               <Submit small kind="sec">Guardar</Submit>
             </Form>
           </div>

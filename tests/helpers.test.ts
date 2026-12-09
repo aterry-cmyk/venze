@@ -70,7 +70,8 @@ describe("phone numbers", () => {
   });
 });
 
-import { DISTRICTS, nearestDistrict, perPlayer, soles } from "@/lib/districts";
+import {DISTRICTS, nearestDistrict, perPlayer } from "@/lib/districts";
+import { money } from "@/lib/region";
 describe("Lima districts and money", () => {
   it("has Lima's 43 districts and Callao's 7, no repeats", () => {
     expect(DISTRICTS.filter((d) => !d.callao)).toHaveLength(43);
@@ -85,8 +86,8 @@ describe("Lima districts and money", () => {
     expect(perPlayer(150, 10)).toBe(15);
     expect(perPlayer(130, 14)).toBe(9.5);
     expect(perPlayer(null, 10)).toBeNull();
-    expect(soles(120)).toBe("S/ 120");
-    expect(soles(9.5)).toBe("S/ 9.50");
+    expect(money(120)).toBe("S/ 120");
+    expect(money(9.5)).toBe("S/ 9.50");
   });
 });
 

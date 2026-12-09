@@ -42,7 +42,7 @@ export function PlayerCard({ stats, posts, profile, photo, crew, form }: {
       </div>
       <div className="grid2 mt12">
         <div className="card pad"><div className="mono">Confiabilidad</div><div className="num fs30 mt8">{rel == null ? "—" : `${rel}%`}</div>
-          <div className="t12 mut">{rel == null ? "Juega tu primera pichanga" : stats.no_shows ? `Faltó a ${stats.no_shows}` : "Nunca faltó"}</div></div>
+          <div className="t12 mut">{rel == null ? "Juega tu primer partido" : stats.no_shows ? `Faltó a ${stats.no_shows}` : "Nunca faltó"}</div></div>
         <div className="card pad"><div className="mono">Racha</div><div className="num fs30 mt8">{st ? st.n : "—"}</div>
           <div className="t12 mut">{st ? (st.kind === "W" ? "ganados seguidos" : st.kind === "D" ? "empates seguidos" : "perdidos seguidos") : "Sin resultados aún"}</div>
           {form && form.results.length > 0 && <div className="form-dots mt8">{form.results.slice(0, 8).map((r, i) => <i key={i} className={r} title={r === "W" ? "Ganó" : r === "D" ? "Empate" : "Perdió"} />)}</div>}</div>

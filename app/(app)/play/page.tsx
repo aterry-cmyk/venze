@@ -11,11 +11,12 @@ import { Screen } from "@/components/motion/Screen";
 import { myGames } from "@/lib/games";
 import { capacity, upcomingSince } from "@/lib/games";
 import { modeName, sideSize } from "@/lib/tiers";
-import { isDistrict, perPlayer, soles } from "@/lib/districts";
+import {isDistrict, perPlayer } from "@/lib/districts";
+import { money } from "@/lib/region";
 import { liveCutoff } from "@/lib/events";
 import { must } from "@/lib/must";
 
-/** Hoy: what matters to you today — your next pichanga, events, open games in your district, first steps. */
+/** Hoy: what matters to you today — your next game, events, open games in your district, first steps. */
 export default async function Hoy() {
   const me = await requireMe();
   const supabase = await db();
@@ -39,7 +40,7 @@ export default async function Hoy() {
 
   const slides: Slide[] = [];
   if (next) slides.push({ key: "next", href: `/games/${next.id}`, kicker: next.status === "scheduled" ? "Tu próximo partido" : "Falta votar el resultado",
-    title: next.courts?.name ?? "Pichanga", sub: modeName(next.mode), plate: "stadium", prop: "ball", ghost: "PICHANGA",
+    title: next.courts?.name ?? "Partido", sub: modeName(next.mode), plate: "stadium", prop: "ball", ghost: "PARTIDO",
     countdown: next.status === "scheduled" ? next.starts_at : undefined, cta: next.status === "scheduled" ? "Check-in" : "Votar", live: true });
   const ev = event.data;
   const drafting = ev?.entry === "draft" && ev.draft_state === "live";
@@ -49,20 +50,20 @@ export default async function Hoy() {
     plate: "stadium", prop: "trophy", ghost: ev.entry === "draft" ? "DRAFT" : "COPA",
     countdown: ev.status === "registration" && !drafting ? ev.kickoff_at : undefined,
     cta: drafting ? "Ver el draft" : ev.status === "registration" ? (ev.entry === "draft" ? "Inscribirme" : "Inscribir equipo") : "Seguirlo", live: ev.status === "bracket" || drafting });
-  if (openOne) slides.push({ key: "open", href: `/games/${openOne.id}`, kicker: "Pichanga abierta · apúntate", title: openOne.courts?.name ?? "Cancha",
-    sub: `${modeName(openOne.mode)}${perPlayer(openOne.cost_total, capacity(sideSize(openOne.mode), openOne.mode)) ? ` · ${soles(perPlayer(openOne.cost_total, capacity(sideSize(openOne.mode), openOne.mode)))} c/u` : " · gratis"}`,
+  if (openOne) slides.push({ key: "open", href: `/games/${openOne.id}`, kicker: "Partido abierto · apúntate", title: openOne.courts?.name ?? "Cancha",
+    sub: `${modeName(openOne.mode)}${perPlayer(openOne.cost_total, capacity(sideSize(openOne.mode), openOne.mode)) ? ` · ${money(perPlayer(openOne.cost_total, capacity(sideSize(openOne.mode), openOne.mode)))} c/u` : " · gratis"}`,
     plate: "tunnel", prop: "ball", ghost: "ABIERTA", countdown: openOne.starts_at, cta: "Me apunto" });
-  if (!next && !openOne) slides.push({ key: "create", href: "/games/new", kicker: d ? `No hay pichangas en ${d} todavía` : "Aún no hay pichangas", title: "Organiza la primera",
-    sub: "Elige la cancha, pon la hora y compártela por WhatsApp.", plate: "tunnel", prop: "ball", ghost: "A JUGAR", cta: "Organizar" });
+  if (!next && !openOne) slides.push({ key: "create", href: "/games/new", kicker: d ? `No hay partidos en ${d} todavía` : "Aún no hay partidos", title: "Organiza el primero",
+    sub: "Elige la cancha, pon la hora y compártelo por WhatsApp.", plate: "tunnel", prop: "ball", ghost: "A JUGAR", cta: "Organizar" });
 
   const steps = [
-    { key: "tour", label: "Mira cómo funciona Venze", why: "Dos minutos: pichangas, check-in, votos y puntos.", href: "/how", done: (await cookies()).get("venze_tour")?.value === "1" },
-    { key: "court", label: "Encuentra tu cancha", why: "Pagadas y gratis, en tu distrito.", href: "/nearby", done: !!next || me.stats.games > 0 },
-    { key: "game", label: "Juega tu primera pichanga", why: "Haz check-in en la cancha y vota al final.", href: openOne ? `/games/${openOne.id}` : "/games/new", done: me.stats.games > 0 },
+    { key: "tour", label: "Mira cómo funciona Venze", why: "Dos minutos: partidos, check-in, votos y puntos.", href: "/how", done: (await cookies()).get("venze_tour")?.value === "1" },
+    { key: "court", label: "Encuentra tu cancha", why: "Pagadas y gratis, cerca de ti.", href: "/nearby", done: !!next || me.stats.games > 0 },
+    { key: "game", label: "Juega tu primer partido", why: "Haz check-in en la cancha y vota al final.", href: openOne ? `/games/${openOne.id}` : "/games/new", done: me.stats.games > 0 },
     { key: "crew", label: "Arma o únete a un equipo", why: "Con un enlace de WhatsApp entran todos.", href: "/crew", done: !!me.crew },
     { key: "clip", label: "Sube tu primer video", why: "Un gol en video cuenta en tu perfil.", href: "/post/new", done: (clips.count ?? 0) > 0 },
   ];
-  const ticker = (results.data ?? []).map((r) => `${r.courts?.name ?? "Pichanga"} · ${r.winner === "draw" ? "empate" : `ganó ${r.winner === "home" ? "A" : "B"}`}`);
+  const ticker = (results.data ?? []).map((r) => `${r.courts?.name ?? "Partido"} · ${r.winner === "draw" ? "empate" : `ganó ${r.winner === "home" ? "A" : "B"}`}`);
 
   return (
     <Screen>
@@ -84,10 +85,10 @@ export default async function Hoy() {
       <FirstSteps steps={steps} />
 
       <div className="row sec-row">
-        <span className="sec">Pichangas abiertas{d ? ` en ${d}` : ""}</span><span className="sp" />
+        <span className="sec">Partidos abiertos{d ? ` en ${d}` : ""}</span><span className="sp" />
         <Link href="/games/new" className="t13 acc b">+ Organizar</Link>
       </div>
-      {(open.data ?? []).length === 0 ? <Empty>No hay pichangas abiertas por ahora. Organiza una y compártela en tu grupo.</Empty> : (
+      {(open.data ?? []).length === 0 ? <Empty>No hay partidos abiertos por ahora. Organiza uno y compártelo en tu grupo.</Empty> : (
         <div className="card list rise">
           {open.data!.map((g) => {
             const cap = capacity(sideSize(g.mode), g.mode), each = perPlayer(g.cost_total, cap);
@@ -96,7 +97,7 @@ export default async function Hoy() {
                 <span className="crest alt gamerow-mode">{modeName(g.mode).replace(" vs ", "v")}</span>
                 <div className="grow ell">
                   <div className="b t15 ell">{g.courts?.name}</div>
-                  <div className="t12 mut"><LocalTime iso={g.starts_at} />{each ? ` · ${soles(each)} c/u` : " · gratis"}</div>
+                  <div className="t12 mut"><LocalTime iso={g.starts_at} />{each ? ` · ${money(each)} c/u` : " · gratis"}</div>
                 </div>
                 <span className="t13 b">{cap ? `${g.game_players.length}/${cap}` : g.game_players.length}</span>
               </Link>

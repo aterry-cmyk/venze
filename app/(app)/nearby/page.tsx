@@ -7,7 +7,8 @@ import { CourtsMap } from "@/components/Map";
 import { DistrictPicker } from "@/components/DistrictPicker";
 import { LocalTime } from "@/components/LocalTime";
 import { Screen } from "@/components/motion/Screen";
-import { district, isDistrict, perPlayer, soles } from "@/lib/districts";
+import {district, isDistrict, perPlayer } from "@/lib/districts";
+import { money } from "@/lib/region";
 import { capacity, upcomingSince } from "@/lib/games";
 import { liveCutoff } from "@/lib/events";
 import { modeName, sideSize } from "@/lib/tiers";
@@ -15,7 +16,7 @@ import { must } from "@/lib/must";
 
 type Tab = "courts" | "games" | "events";
 
-/** Cerca: the courts in your district (paid and free), the pichangas being organized, and official events. */
+/** Cerca: the courts in your district (paid and free), the games being organized, and official events. */
 export default async function Nearby({ searchParams }: { searchParams: Promise<{ d?: string; tab?: string; kind?: string }> }) {
   const q = await searchParams;
   const me = await requireMe();
@@ -48,7 +49,7 @@ export default async function Nearby({ searchParams }: { searchParams: Promise<{
       <DistrictPicker value={d} base={href(tab)} />
       <nav className="tabs-seg mt12" aria-label="Ver">
         <Link href={href("courts")} className={tab === "courts" ? "on" : ""}>Canchas</Link>
-        <Link href={href("games")} className={tab === "games" ? "on" : ""}>Pichangas</Link>
+        <Link href={href("games")} className={tab === "games" ? "on" : ""}>Partidos</Link>
         <Link href={href("events")} className={tab === "events" ? "on" : ""}>Eventos</Link>
       </nav>
 
@@ -70,9 +71,9 @@ export default async function Nearby({ searchParams }: { searchParams: Promise<{
                   <span className={`pin ${c.kind === "paid" ? "paid" : "free"}`} style={{ flex: "none" }} aria-hidden>{(c.games?.[0]?.count ?? 0) || ""}</span>
                   <div className="grow" style={{ minWidth: 0 }}>
                     <div className="b t15 ell">{c.name}</div>
-                    <div className="t12 mut ell">{c.district ?? "Sin distrito"}{c.sizes?.length ? ` · ${c.sizes.map((s) => s.replace("v", " vs ")).join(", ")}` : ""}{c.verified ? " · confirmada" : ""}</div>
+                    <div className="t12 mut ell">{c.district ?? "Sin zona"}{c.sizes?.length ? ` · ${c.sizes.map((s) => s.replace("v", " vs ")).join(", ")}` : ""}{c.verified ? " · confirmada" : ""}</div>
                   </div>
-                  <span className={`kind ${c.kind}`}>{c.kind === "paid" ? (c.price_hour ? `${soles(c.price_hour)}/h` : "Pagada") : "Gratis"}</span>
+                  <span className={`kind ${c.kind}`}>{c.kind === "paid" ? (c.price_hour ? `${money(c.price_hour)}/h` : "Pagada") : "Gratis"}</span>
                 </Link>
               ))}
             </div>
@@ -82,9 +83,9 @@ export default async function Nearby({ searchParams }: { searchParams: Promise<{
 
       {tab === "games" && (
         <>
-          <Link href="/games/new" className="btn pri mt16">Organizar una pichanga</Link>
-          <div className="sec">Pichangas abiertas{d ? ` en ${d}` : ""}</div>
-          {(games.data ?? []).length === 0 ? <Empty>No hay pichangas abiertas{d ? ` en ${d}` : ""} por ahora. Organiza la primera y comparte el enlace por WhatsApp.</Empty> : (
+          <Link href="/games/new" className="btn pri mt16">Organizar un partido</Link>
+          <div className="sec">Partidos abiertos{d ? ` en ${d}` : ""}</div>
+          {(games.data ?? []).length === 0 ? <Empty>No hay partidos abiertos{d ? ` en ${d}` : ""} por ahora. Organiza el primero y comparte el enlace por WhatsApp.</Empty> : (
             <div className="card list">
               {games.data!.map((g) => {
                 const cap = capacity(sideSize(g.mode), g.mode), n = g.game_players.length, each = perPlayer(g.cost_total, cap);
@@ -95,7 +96,7 @@ export default async function Nearby({ searchParams }: { searchParams: Promise<{
                       <div className="b t15 ell">{g.courts?.name}</div>
                       <div className="t12 mut"><LocalTime iso={g.starts_at} />{cap ? ` · ${n}/${cap}` : ""}</div>
                     </div>
-                    {each ? <span className="kind paid">{soles(each)} c/u</span> : <span className="kind free">Gratis</span>}
+                    {each ? <span className="kind paid">{money(each)} c/u</span> : <span className="kind free">Gratis</span>}
                   </Link>
                 );
               })}

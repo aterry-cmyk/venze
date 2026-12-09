@@ -9,6 +9,7 @@ import { saveCourt } from "@/app/actions/staff";
 import { DISTRICTS, isDistrict } from "@/lib/districts";
 import { findCourts, type Lead } from "@/lib/places";
 import type { Row } from "@/lib/database.types";
+import { REGION } from "@/lib/region";
 
 const SIZES: [string, string][] = [["5v5", "5 vs 5"], ["7v7", "7 vs 7"], ["11v11", "11 vs 11"]];
 
@@ -36,7 +37,7 @@ export default async function StaffCourts({ searchParams }: { searchParams: Prom
       <Top title="CANCHAS" back="/admin" />
       {one.data && <><div className="sec">Editar</div><CourtForm c={one.data} /></>}
 
-      <div className="sec">Buscar canchas por distrito</div>
+      <div className="sec">Buscar canchas por zona</div>
       {!key ? (
         <p className="t13 mut">Para buscar en Google Maps falta la clave <code>GOOGLE_MAPS_API_KEY</code> en Vercel (Places API activada). Mientras tanto, agrega canchas a mano o confirma las que suben los jugadores.</p>
       ) : (
@@ -70,7 +71,7 @@ export default async function StaffCourts({ searchParams }: { searchParams: Prom
         <div className="card list">
           {pending.data!.map((c) => (
             <Link key={c.id} href={`/admin/courts?edit=${c.id}`} className="li">
-              <div className="grow" style={{ minWidth: 0 }}><div className="b t14 ell">{c.name}</div><div className="t12 mut ell">{c.district ?? "Sin distrito"} · {c.kind === "paid" ? "pagada" : "gratis"} · {c.source === "player" ? "subida por un jugador" : c.source}</div></div>
+              <div className="grow" style={{ minWidth: 0 }}><div className="b t14 ell">{c.name}</div><div className="t12 mut ell">{c.district ?? "Sin zona"} · {c.kind === "paid" ? "pagada" : "gratis"} · {c.source === "player" ? "subida por un jugador" : c.source}</div></div>
               <span className="t13 acc b">Revisar</span>
             </Link>
           ))}
@@ -89,7 +90,7 @@ function CourtForm({ c }: { c: Row<"courts"> }) {
       <div className="field"><label htmlFor="c-name">Nombre</label><input className="input" id="c-name" name="name" defaultValue={c.name} minLength={3} maxLength={50} required /></div>
       <div className="seg"><label><input type="radio" name="kind" value="paid" defaultChecked={c.kind === "paid"} /><span>Pagada</span></label><label><input type="radio" name="kind" value="free" defaultChecked={c.kind === "free"} /><span>Gratis</span></label></div>
       <div className="grid2">
-        <div className="field"><label htmlFor="c-d">Distrito</label><select className="input" id="c-d" name="district" defaultValue={c.district ?? ""}><option value="">—</option>{DISTRICTS.map((d) => <option key={d.name}>{d.name}</option>)}</select></div>
+        <div className="field"><label htmlFor="c-d">{REGION.areaLabel}</label><select className="input" id="c-d" name="district" defaultValue={c.district ?? ""}><option value="">—</option>{DISTRICTS.map((d) => <option key={d.name}>{d.name}</option>)}</select></div>
         <div className="field"><label htmlFor="c-p">S/ por hora</label><input className="input" id="c-p" name="price" inputMode="decimal" defaultValue={c.price_hour ?? ""} /></div>
       </div>
       <div className="field"><label htmlFor="c-c">WhatsApp / teléfono</label><input className="input" id="c-c" name="contact" defaultValue={c.contact ?? ""} maxLength={40} /></div>

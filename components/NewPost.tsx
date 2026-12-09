@@ -7,7 +7,7 @@ import { FilePick, useUpload } from "./Upload";
 
 type Game = { id: string; label: string; court_id: string };
 
-/** Upload a clip. A goal counts on your profile only with video from a pichanga you checked in to. */
+/** Upload a clip. A goal counts on your profile only with video from a game you checked in to. */
 export function NewPost({ userId, minor, courts, games, goal: startGoal }: { userId: string; minor: boolean; courts: { id: string; name: string }[]; games: Game[]; goal?: boolean }) {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState("");
@@ -46,14 +46,14 @@ export function NewPost({ userId, minor, courts, games, goal: startGoal }: { use
         </div>
       )}
       <label className="row g8 t15 b"><input type="checkbox" checked={goal} disabled={games.length === 0} onChange={(e) => setGoal(e.target.checked)} className="check" /> Es un gol mío</label>
-      {games.length === 0 && <p className="t12 mut">Para que un gol cuente en tu perfil, tiene que ser de una pichanga donde hiciste check-in.</p>}
+      {games.length === 0 && <p className="t12 mut">Para que un gol cuente en tu perfil, tiene que ser de un partido donde hiciste check-in.</p>}
       {goal && (
         <div className="field"><label htmlFor="game">¿En qué partido?</label>
           <select id="game" className="input" value={game} onChange={(e) => setGame(e.target.value)}>
             {games.map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}
           </select></div>
       )}
-      <div className="field"><label htmlFor="cap">Texto</label><textarea id="cap" className="input" maxLength={300} value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="Golazo de chalaca en la pichanga del viernes" /></div>
+      <div className="field"><label htmlFor="cap">Texto</label><textarea id="cap" className="input" maxLength={300} value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="Golazo de chalaca en el partido del viernes" /></div>
       {!goal && (
         <div className="field"><label htmlFor="court">Cancha (opcional)</label>
           <select id="court" className="input" value={court} onChange={(e) => setCourt(e.target.value)}>

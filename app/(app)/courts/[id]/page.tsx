@@ -7,11 +7,12 @@ import { Icon } from "@/components/Icon";
 import { LocalTime } from "@/components/LocalTime";
 import { GAME_SELECT, capacity } from "@/lib/games";
 import { modeName, sideSize } from "@/lib/tiers";
-import { perPlayer, soles } from "@/lib/districts";
+import {perPlayer } from "@/lib/districts";
+import { money } from "@/lib/region";
 import { Screen } from "@/components/motion/Screen";
 import { must } from "@/lib/must";
 
-const SURFACE: Record<string, string> = { turf: "Grass sintético", grass: "Grass natural", concrete: "Losa", futsal: "Futsal", sand: "Arena", indoor: "Techada" };
+const SURFACE: Record<string, string> = { turf: "Sintético", grass: "Pasto natural", concrete: "Cemento", futsal: "Futsal", sand: "Arena", indoor: "Techada" };
 
 /** A WhatsApp link for a Peruvian number (9 digits starting with 9), else a phone link. */
 function contactLink(contact: string) {
@@ -44,7 +45,7 @@ export default async function Court({ params }: { params: Promise<{ id: string }
         <div className="h fs30 mt12">{c.name}</div>
         <div className="t13 mut mt8">{[c.district, SURFACE[c.surface] ?? c.surface, c.lit ? "con luz" : null, c.sizes?.length ? c.sizes.map((s) => s.replace("v", " vs ")).join(", ") : null].filter(Boolean).join(" · ")}</div>
         {c.address && <div className="t13 mt8">{c.address}</div>}
-        {c.kind === "paid" && <div className="b t15 mt12">{c.price_hour ? `${soles(c.price_hour)} por hora${c.verified ? "" : " (precio por confirmar)"}` : "Precio por confirmar"}</div>}
+        {c.kind === "paid" && <div className="b t15 mt12">{c.price_hour ? `${money(c.price_hour)} por hora${c.verified ? "" : " (precio por confirmar)"}` : "Precio por confirmar"}</div>}
         <div className="grid2 mt12">
           <Link href={`/games/new?court=${id}`} className="btn pri">Organizar aquí</Link>
           <a className="btn sec" href={`https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}`} target="_blank" rel="noreferrer">Cómo llegar</a>
@@ -53,16 +54,16 @@ export default async function Court({ params }: { params: Promise<{ id: string }
         {c.kind === "paid" && !contact && <p className="t12 mut mt8">Aún no tenemos el contacto para reservar.</p>}
         {me.staff && <Link href={`/admin/courts?edit=${id}`} className="t13 acc b mt12" style={{ display: "block" }}>Editar o confirmar (equipo Venze)</Link>}
       </div>
-      <div className="sec">Pichangas aquí</div>
-      {(games.data ?? []).length === 0 ? <Empty>No hay pichangas programadas aquí. Organiza una.</Empty> : (
+      <div className="sec">Partidos aquí</div>
+      {(games.data ?? []).length === 0 ? <Empty>No hay partidos programados aquí. Organiza uno.</Empty> : (
         <div className="card list">
           {games.data!.map((g) => {
             const cap = capacity(sideSize(g.mode), g.mode), each = perPlayer(g.cost_total, cap);
             return (
               <Link key={g.id} href={`/games/${g.id}`} className="li">
                 <span className="crest alt" style={{ width: 44, height: 44, fontSize: 12 }}>{modeName(g.mode).replace(" vs ", "v")}</span>
-                <div className="grow"><div className="b t15">{g.home && g.away ? `${g.home.name} vs ${g.away.name}` : g.mode === "training" ? "Entrenamiento" : "Pichanga abierta"}</div>
-                  <div className="t12 mut"><LocalTime iso={g.starts_at} /> · {g.game_players.length}{cap ? `/${cap}` : ""} apuntados{each ? ` · ${soles(each)} c/u` : ""}</div></div>
+                <div className="grow"><div className="b t15">{g.home && g.away ? `${g.home.name} vs ${g.away.name}` : g.mode === "training" ? "Entrenamiento" : "Partido abierto"}</div>
+                  <div className="t12 mut"><LocalTime iso={g.starts_at} /> · {g.game_players.length}{cap ? `/${cap}` : ""} apuntados{each ? ` · ${money(each)} c/u` : ""}</div></div>
                 <Icon name="back" size={16} className="flip" />
               </Link>
             );

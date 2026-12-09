@@ -8,10 +8,11 @@ import { createGame } from "@/app/actions/game";
 import { Screen } from "@/components/motion/Screen";
 import { isDistrict } from "@/lib/districts";
 import { must } from "@/lib/must";
+import { REGION } from "@/lib/region";
 
 const PLAYERS: Record<string, number> = { "5v5": 10, "7v7": 14, "3v3": 6, "11v11": 22, "1v1": 2, training: 0 };
 
-/** Organizar: one screen to set up a pichanga and share it. */
+/** Organizar: one screen to set up a game and share it. */
 export default async function NewGame({ searchParams }: { searchParams: Promise<{ court?: string; away?: string }> }) {
   const q = await searchParams;
   const me = await requireMe();
@@ -24,13 +25,13 @@ export default async function NewGame({ searchParams }: { searchParams: Promise<
   return (
     <Screen>
       <Top title="ORGANIZAR" back="/nearby?tab=games" />
-      <p className="t14 mut">Arma la pichanga, comparte el enlace en tu grupo de WhatsApp y la gente se apunta sola.</p>
+      <p className="t14 mut">Arma el partido, comparte el enlace en tu grupo de WhatsApp y la gente se apunta sola.</p>
       <Form action={createGame} className="stack mt12">
         <OrganizeCourt courts={courts.data ?? []} selected={q.court} myDistrict={isDistrict(me.profile.area) ? me.profile.area : ""} players={PLAYERS} />
         <WhenFields dateLabel="Día" timeLabel="Hora" />
         <TzField />
-        <div className="field"><label htmlFor="pay_to">Tu Yape / Plin para que te paguen (opcional)</label>
-          <input className="input" id="pay_to" name="pay_to" maxLength={60} placeholder="999 888 777 · tu nombre" />
+        <div className="field"><label htmlFor="pay_to">Cómo te pagan (opcional)</label>
+          <input className="input" id="pay_to" name="pay_to" maxLength={60} placeholder={`Número o cuenta · ${REGION.payApps}`} />
           <span className="t12 mut2">Solo lo ven los jugadores apuntados. Venze no cobra ni toca el dinero.</span></div>
         <div className="field"><label htmlFor="notes">Notas</label><input className="input" id="notes" name="notes" maxLength={200} placeholder="Traer chaleco oscuro · llegar 10 min antes" /></div>
         {me.crew?.role === "captain" && (
@@ -47,7 +48,7 @@ export default async function NewGame({ searchParams }: { searchParams: Promise<
           </details>
         )}
         <p className="t12 mut">Al final, los que hicieron check-in votan quién ganó y el MVP. Cuenta lo que decide la mayoría.</p>
-        <Submit pending="Creando…">Crear pichanga</Submit>
+        <Submit pending="Creando…">Crear partido</Submit>
       </Form>
     </Screen>
   );

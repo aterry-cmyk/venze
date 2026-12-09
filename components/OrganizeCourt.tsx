@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import Link from "@/components/motion/Go";
-import { perPlayer, soles } from "@/lib/districts";
+import {perPlayer } from "@/lib/districts";
+import { money } from "@/lib/region";
 
 type Court = { id: string; name: string; district: string | null; kind: string; price_hour: number | null };
 
@@ -17,7 +18,7 @@ export function OrganizeCourt({ courts, selected, myDistrict, players }: { court
   const each = perPlayer(shown, players[mode] ?? 10);
   const groups = new Map<string, Court[]>();
   for (const c of courts) {
-    const k = c.district ?? "Sin distrito";
+    const k = c.district ?? "Sin zona";
     groups.set(k, [...(groups.get(k) ?? []), c]);
   }
   const order = [...groups.keys()].sort((a, b) => (a === myDistrict ? -1 : b === myDistrict ? 1 : a.localeCompare(b)));
@@ -40,7 +41,7 @@ export function OrganizeCourt({ courts, selected, myDistrict, players }: { court
           <option value="">Elige la cancha</option>
           {order.map((g) => (
             <optgroup key={g} label={g}>
-              {groups.get(g)!.map((c) => <option key={c.id} value={c.id}>{c.name}{c.kind === "paid" ? (c.price_hour ? ` · ${soles(c.price_hour)}/h` : " · pagada") : " · gratis"}</option>)}
+              {groups.get(g)!.map((c) => <option key={c.id} value={c.id}>{c.name}{c.kind === "paid" ? (c.price_hour ? ` · ${money(c.price_hour)}/h` : " · pagada") : " · gratis"}</option>)}
             </optgroup>
           ))}
         </select>
@@ -54,7 +55,7 @@ export function OrganizeCourt({ courts, selected, myDistrict, players }: { court
         <div className="field"><label htmlFor="cost">Costo de la cancha (S/)</label>
           <input className="input" id="cost" name="cost" inputMode="decimal" value={shown} onChange={(e) => setCost(e.target.value)} placeholder={picked?.kind === "free" ? "Gratis" : "0"} /></div>
       </div>
-      {mode !== "training" && <p className="t13 mut">{each ? <>Cada jugador paga <b className="acc">{soles(each)}</b> si son {players[mode]}.</> : "Si la cancha es gratis, deja el costo vacío."}{suggested != null && cost === "" ? " Calculado con el precio por hora." : ""}</p>}
+      {mode !== "training" && <p className="t13 mut">{each ? <>Cada jugador paga <b className="acc">{money(each)}</b> si son {players[mode]}.</> : "Si la cancha es gratis, deja el costo vacío."}{suggested != null && cost === "" ? " Calculado con el precio por hora." : ""}</p>}
     </>
   );
 }

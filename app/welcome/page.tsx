@@ -15,8 +15,8 @@ export default async function Welcome({ searchParams }: { searchParams: Promise<
         <BT size={66}>SUBE.</BT>
         <span className="bt gradtext" style={{ fontSize: 66 }}>QUE TE VEAN.</span>
       </div>
-      <p className="mono mt16">PICHANGAS · CANCHAS · TU EQUIPO</p>
-      <p className="mut t15 mt8 lh155">Encuentra canchas en tu distrito, arma la pichanga, divide la cancha y muestra tus goles.</p>
+      <p className="mono mt16">PARTIDOS · CANCHAS · TU EQUIPO</p>
+      <p className="mut t15 mt8 lh155">Encuentra canchas cerca, arma el partido, divide la cancha y muestra tus goles.</p>
       <div className="mt24"><AuthButtons providers={providers} email={{ href: `/signup${q}` }} next={next ? `/onboarding${q}` : undefined} /></div>
       <p className="center t14 mt16 mut">¿Ya tienes cuenta con correo? <Link href={`/login${q}`} className="acc b">Entrar</Link></p>
       <p className="mut2 t12 center mt16">Los menores de 16 tienen una cuenta protegida. <Link href="/privacy" className="ul">Privacidad</Link></p>

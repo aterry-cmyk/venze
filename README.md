@@ -45,8 +45,9 @@ An official event can form its teams by draft instead of crew registration (Staf
 - Phone: `/login/phone` texts a 6-digit code (`signInWithOtp`), the same screen for new and returning players. Numbers need a country code (`lib/phone.ts`).
 - Every new account, whatever the method, goes through onboarding (date of birth, under-16 protections).
 
-## Pichangas in Lima (0010–0011, Spanish UI)
-- Spanish only (es-PE). Older database messages are translated on display (`lib/db-messages.ts`).
+## Games in Lima first (0010–0012, neutral Spanish, region config)
+- Neutral Spanish (no local slang: "partido", not "pichanga"). Country specifics (currency, areas, payment apps, time zone) live in `lib/region.ts`; Peru is the first region.
+- Spanish only (es-PE) for now. Older database messages are translated on display (`lib/db-messages.ts`).
 - Tabs: **Feed · Cerca · Organizar (+) · Equipo · Perfil**. Home is the feed; "Hoy" (`/play`) has your next game, events and first steps.
 - **Cerca**: courts by Lima/Callao district (`lib/districts.ts`, approximate centres), paid (with S/ per hour) or free, "confirmada" once staff verify price and contact. Pichangas and events tabs.
 - **Organizar**: format, court (hourly price fills the cost), date/time, cost split per player, the organizer's Yape/Plin (only players see it). Venze never handles money; the organizer ticks who paid.

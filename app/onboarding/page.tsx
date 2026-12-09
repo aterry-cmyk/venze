@@ -3,8 +3,9 @@ import { BT, Bg } from "@/components/ui";
 import { Form, Submit } from "@/components/Form";
 import { onboard } from "@/app/actions/auth";
 import { getMe, getSession } from "@/lib/me";
-import { DISTRICTS } from "@/lib/districts";
 import { safeNext } from "@/lib/safe-next";
+import { REGION } from "@/lib/region";
+import { AreaOptions } from "@/components/AreaOptions";
 
 const seg = (name: string, options: [string, string][], def: string) => (
   <div className="seg">
@@ -27,7 +28,7 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
       <Bg plate="tunnel" />
       <main className="page bare">
         <BT size={44}>TU JUEGO</BT>
-        <p className="mut t14 mt8">Con esto armamos tu tarjeta de jugador y te mostramos pichangas cerca.</p>
+        <p className="mut t14 mt8">Con esto armamos tu tarjeta de jugador y te mostramos partidos cerca.</p>
         <Form action={onboard} className="stack mt16">
           {next && <input type="hidden" name="next" value={next} />}
           <div className="field"><label htmlFor="name">Nombre</label><input className="input" id="name" name="name" maxLength={40} autoComplete="name" defaultValue={name} required /></div>
@@ -36,11 +37,10 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
           <div className="field"><label>Pierna hábil</label>{seg("foot", [["left", "Zurdo"], ["right", "Derecho"], ["both", "Ambas"]], "right")}</div>
           <div className="field"><label htmlFor="area">¿Dónde juegas?</label>
             <select className="input" id="area" name="area" defaultValue="" required>
-              <option value="" disabled>Elige tu distrito</option>
-              <optgroup label="Lima">{DISTRICTS.filter((d) => !d.callao).map((d) => <option key={d.name}>{d.name}</option>)}</optgroup>
-              <optgroup label="Callao">{DISTRICTS.filter((d) => d.callao).map((d) => <option key={d.name}>{d.name}</option>)}</optgroup>
+              <option value="" disabled>Elige tu {REGION.areaLabel.toLowerCase()}</option>
+              <AreaOptions />
             </select>
-            <span className="t12 mut2">Solo tu distrito. Nunca compartimos tu ubicación exacta.</span></div>
+            <span className="t12 mut2">Solo tu zona. Nunca compartimos tu ubicación exacta.</span></div>
           <div className="field"><label htmlFor="birth">Fecha de nacimiento</label><input className="input" id="birth" name="birth" type="date" required />
             <span className="t12 mut2">Menores de 16: su perfil y videos solo los ve su equipo. Necesitas 13 años o más.</span></div>
           <Submit pending="Guardando…">A jugar</Submit>

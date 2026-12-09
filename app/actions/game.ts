@@ -5,7 +5,7 @@ import { db } from "@/lib/supabase/server";
 import type { FormState } from "@/components/Form";
 import { localToIso, num, result, str } from "./run";
 
-/** Organizar: a pichanga at a court, with what the court costs and where to send your share. */
+/** Organizar: a game at a court, with what the court costs and where to send your share. */
 export async function createGame(_: FormState, f: FormData): Promise<FormState> {
   const supabase = await db();
   const starts = localToIso(f);

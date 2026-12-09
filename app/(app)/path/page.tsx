@@ -15,7 +15,7 @@ export default async function Path() {
             <div key={l} className="center"><div className="num acc fs22">{v}</div><div className="t12 mut">{l}</div></div>
           ))}
         </div>
-        <p className="t12 mut mt12">*Por cada pichanga con check-in, ganes o pierdas. La victoria cuenta si la mayoría vota y fueron 6 o más (hasta 3 victorias pagadas al día). En eventos oficiales: +100 por victoria.</p>
+        <p className="t12 mut mt12">*Por cada partido con check-in, ganes o pierdas. La victoria cuenta si la mayoría vota y fueron 6 o más (hasta 3 victorias pagadas al día). En eventos oficiales: +100 por victoria.</p>
       </div>
       <div className="stack mt16">
         {[...TIER_ORDER].reverse().map((t) => {

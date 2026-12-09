@@ -17,7 +17,7 @@ export function streak(results: Result[]) {
   return { kind: first, n };
 }
 
-/** A player's last results in pichangas that had a majority result, newest first, plus goals proven by video. */
+/** A player's last results in games that had a majority result, newest first, plus goals proven by video. */
 export async function recentForm(supabase: SupabaseClient<Database>, userId: string) {
   const [played, goals] = await Promise.all([
     supabase.from("game_players").select("side,games!inner(winner,status,starts_at,tournament_id)").eq("user_id", userId)

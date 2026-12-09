@@ -8,18 +8,18 @@ import { TAB } from "./motion/links";
 const TIERS = [["graphite", "Graphite", "0–25"], ["neon", "Neon", "25–50"], ["blue", "Electric", "50–75"], ["fire", "Fire", "75–100"], ["chrome", "Platinum", "Liga"]];
 
 const SLIDES = [
-  { key: "courts", kicker: "01 · Canchas", title: "TU CANCHA, CERCA.", body: "En Cerca ves las canchas de tu distrito: las pagadas con su precio por hora y las losas gratis. ¿Falta una? Agrégala.",
+  { key: "courts", kicker: "01 · Canchas", title: "TU CANCHA, CERCA.", body: "En Cerca ves las canchas de tu zona: las pagadas con su precio por hora y las públicas gratis. ¿Falta una? Agrégala.",
     art: () => (
       <div className="tour-map">
         <span className="tour-radius" /><span className="tour-radius r2" />
         <span className="tour-pin"><Icon name="pin" size={34} /></span>
-        <span className="tour-toast">S/ 120 por hora · 7 vs 7</span>
+        <span className="tour-toast">Pagada · 7 vs 7 · con luz</span>
       </div>
     ) },
-  { key: "organize", kicker: "02 · Organiza", title: "ARMA LA PICHANGA.", body: "Elige cancha y hora. Venze divide el costo entre todos y muestra tu Yape. Compártela por WhatsApp y la gente se apunta sola.",
+  { key: "organize", kicker: "02 · Organiza", title: "ARMA EL PARTIDO.", body: "Elige cancha y hora. Venze divide el costo entre todos y muestra cómo pagarte. Compártelo por WhatsApp y la gente se apunta sola.",
     art: () => (
       <div className="tour-points">
-        {[["CANCHA", "S/ 150"], ["JUGADORES", "10"], ["C/U", "S/ 15"]].map(([l, v], i) => (
+        {[["CANCHA", "150"], ["JUGADORES", "10"], ["C/U", "15"]].map(([l, v], i) => (
           <div key={l} className="tour-chip" style={{ animationDelay: `${0.15 + i * 0.18}s` }}><span className="h gradtext">{v}</span><small>{l}</small></div>
         ))}
       </div>

@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { Map as MLMap, Marker } from "maplibre-gl";
-import { LIMA_CENTER } from "@/lib/districts";
+import { REGION } from "@/lib/region";
 
 const STYLE = "https://tiles.openfreemap.org/styles/dark";
 export type MapCourt = { id: string; name: string; lat: number; lng: number; kind: string; upcoming?: number };
@@ -17,7 +17,7 @@ export function CourtsMap({ courts, center, zoom = 13 }: { courts: MapCourt[]; c
     (async () => {
       const ml = await import("maplibre-gl");
       if (cancelled || !box.current) return;
-      const c = center ?? LIMA_CENTER;
+      const c = center ?? REGION.center;
       m = new ml.Map({ container: box.current, style: STYLE, center: [c.lng, c.lat], zoom: center ? zoom : 10.5, attributionControl: { compact: true } });
       // keep the (required) map credits collapsed to the small "i" button on phones
       m.once("load", () => box.current?.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show"));
@@ -50,7 +50,7 @@ export function PinMap({ center }: { center?: { lat: number; lng: number } }) {
     (async () => {
       const ml = await import("maplibre-gl");
       if (cancelled || !box.current) return;
-      const c = center ?? LIMA_CENTER;
+      const c = center ?? REGION.center;
       const mm = new ml.Map({ container: box.current, style: STYLE, center: [c.lng, c.lat], zoom: center ? 14 : 11 });
       m = mm;
       const marker = new ml.Marker({ draggable: true, color: "#3EE58A" });

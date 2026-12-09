@@ -44,7 +44,7 @@ async function NoTeam({ me, q, supabase }: { me: Me; q?: string; supabase: Supa 
     <>
       <div className="card tier pad mt12">
         <div className="h fs28">Arma tu equipo</div>
-        <p className="t14 mut mt8">Crea el equipo de tu pichanga y comparte el enlace en el grupo de WhatsApp: el que lo abre, entra directo.{me.profile.is_minor ? " Tu equipo será juvenil (menores de 16)." : ""}</p>
+        <p className="t14 mut mt8">Crea tu equipo y comparte el enlace en el grupo de WhatsApp: el que lo abre, entra directo.{me.profile.is_minor ? " Tu equipo será juvenil (menores de 16)." : ""}</p>
         <Link href="/crews/new" className="btn pri mt12">Crear equipo</Link>
         <p className="t12 mut mt12">¿Te pasaron un enlace de invitación? Ábrelo y listo.</p>
       </div>
@@ -185,7 +185,7 @@ async function Friends({ meId, q, supabase }: { meId: string; q?: string; supaba
           <div className="card list">{suggest.map((p) => row(p.user_id, p.profiles!.display_name, p.profiles!.handle, p.profiles!.area ?? "", false))}</div></>
       )}
       <div className="sec">Amigos · {following.data?.length ?? 0}</div>
-      {(following.data ?? []).length === 0 ? <Empty>Sigue a la gente con la que juegas. Después de cada pichanga te sugerimos a quién.</Empty> : (
+      {(following.data ?? []).length === 0 ? <Empty>Sigue a la gente con la que juegas. Después de cada partido te sugerimos a quién.</Empty> : (
         <div className="card list">
           {following.data!.map((f) => f.profiles && row(f.followee, f.profiles.display_name, f.profiles.handle, followsMe.has(f.followee) ? "se siguen" : f.profiles.area ?? "", true))}
         </div>

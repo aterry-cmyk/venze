@@ -50,14 +50,6 @@ export function nearestDistrict(lat: number, lng: number) {
   return best;
 }
 
-/** "S/ 120" / "S/ 12.50" */
-export function soles(n: number | string | null | undefined) {
-  if (n == null || n === "") return null;
-  const v = Number(n);
-  if (!Number.isFinite(v)) return null;
-  return `S/ ${Number.isInteger(v) ? v : v.toFixed(2)}`;
-}
-
 /** What each player pays when the court is split between everyone the game holds. */
 export function perPlayer(total: number | string | null | undefined, players: number) {
   const t = Number(total);

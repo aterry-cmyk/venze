@@ -52,8 +52,8 @@ export type ModeId =
 
 export const MODES: { id: ModeId; name: string; sub: string; min: number; pickup: boolean }[] = [
   { id: "1v1", name: "1 vs 1", sub: "Duelo", min: 0, pickup: true },
-  { id: "3v3", name: "3 vs 3", sub: "Fulbito", min: 0, pickup: true },
-  { id: "5v5", name: "5 vs 5", sub: "Fulbito", min: 0, pickup: true },
+  { id: "3v3", name: "3 vs 3", sub: "Fútbol 3", min: 0, pickup: true },
+  { id: "5v5", name: "5 vs 5", sub: "Fútbol 5", min: 0, pickup: true },
   { id: "7v7", name: "7 vs 7", sub: "Fútbol 7", min: 0, pickup: true },
   { id: "11v11", name: "11 vs 11", sub: "Cancha grande", min: 0, pickup: true },
   { id: "training", name: "Entrenamiento", sub: "+25 por hora", min: 0, pickup: true },
