@@ -33,3 +33,30 @@ export async function saveCourt(_: FormState, f: FormData): Promise<FormState> {
   revalidatePath("/admin/courts");
   return result(error, f.get("verified") === "1" ? "Cancha confirmada." : "Guardado.");
 }
+
+/** Staff: set a team's official YouTube channels (ids, @handles or links) and fetch its videos right away. */
+export async function saveTeam(_: FormState, f: FormData): Promise<FormState> {
+  const { parseChannel } = await import("@/lib/youtube");
+  const { refreshTeams, resolveChannels } = await import("@/lib/teams");
+  const key = process.env.YOUTUBE_API_KEY;
+  const inputs = str(f, "channels").split(/[\s,]+/).filter(Boolean);
+  const ids: string[] = [];
+  for (const raw of inputs) {
+    const parsed = parseChannel(raw);
+    if (!parsed) return { error: `No reconozco «${raw}». Usa @usuario, el enlace del canal o su ID (UC…).` };
+    if ("handle" in parsed && !key) return { error: "Para usar @usuario falta la clave de YouTube. Pega el enlace /channel/UC… o el ID." };
+    const id = await resolveChannels(parsed, key);
+    if (!id) return { error: `No encontré el canal ${raw} en YouTube.` };
+    ids.push(id);
+  }
+  const supabase = await db();
+  const id = str(f, "id").toLowerCase();
+  const { error } = await supabase.rpc("staff_save_team", {
+    p_id: id, p_name: str(f, "name"), p_kind: str(f, "kind") === "national" ? "national" : "club", p_country: str(f, "country").toUpperCase(),
+    p_league: str(f, "league"), p_color1: str(f, "color1"), p_color2: str(f, "color2"), p_channels: [...new Set(ids)], p_active: f.get("active") !== "0",
+  });
+  if (error) return result(error);
+  if (ids.length) await refreshTeams(supabase, [id]);
+  revalidatePath("/admin/teams");
+  return { ok: ids.length ? (key ? "Guardado. Videos actualizados." : "Guardado. Los videos llegan cuando agregues la clave de YouTube.") : "Guardado." };
+}

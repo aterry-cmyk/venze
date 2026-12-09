@@ -429,6 +429,24 @@ insert into public.posts (user_id, media_path, media_kind, game_id, is_goal) val
 select t.eq((select count(*)::int from public.posts where user_id = t.uid(3) and is_goal), 1, 'a goal with video from a game you played');
 select t.as_user(4), t.fails($$insert into public.posts (user_id, media_path, media_kind, game_id, is_goal) values (t.uid(4), t.uid(4)::text || '/gol.mp4', 'video', (select id from g1), true)$$, 'check-in', 'no goal from a game you didn''t play');
 
+
+-- ── favourite teams and their official videos ──
+select t.as_user(3), public.set_fav_teams('alianza-lima', 'sel-peru');
+select t.eq((select fav_club || '/' || fav_national from public.profiles where id = t.uid(3)), 'alianza-lima/sel-peru', 'a player picks a club and a national team');
+select t.fails($$select public.set_fav_teams('sel-peru', null)$$, 'club de la lista', 'a national team isn''t a club');
+select t.fails($$select public.set_fav_teams('no-such-team', null)$$, 'club de la lista', 'only teams on the list');
+select t.fails($$select public.staff_save_team('alianza-lima', 'Alianza Lima', 'club', 'PE', 'Perú', null, null, array['UCaaaaaaaaaaaaaaaaaaaaaa'], true)$$, 'equipo de Venze', 'only staff link YouTube channels');
+select t.as_user(20), public.staff_save_team('alianza-lima', 'Alianza Lima', 'club', 'PE', 'Perú', '#0B1F4B', '#FFFFFF', array['UCaaaaaaaaaaaaaaaaaaaaaa'], true);
+select t.fails($$select public.staff_save_team('alianza-lima', 'Alianza Lima', 'club', 'PE', 'Perú', null, null, array['not-a-channel'], true)$$, 'canales', 'channel ids are checked');
+select t.fails($$select public.claim_team_refresh('wrong', 'alianza-lima')$$, 'autorizado', 'refreshing needs the server key');
+reset role; insert into public.app_private (key, value) values ('ingest_key', 'test-key') on conflict (key) do update set value = excluded.value; set role authenticated;
+select t.as_user(3), t.eq((select count(*)::int from public.app_private), 0, 'nobody reads the server key');
+select t.eq(public.claim_team_refresh('test-key', 'alianza-lima'), array['UCaaaaaaaaaaaaaaaaaaaaaa'], 'a stale team is claimed for a refresh');
+select t.eq(public.claim_team_refresh('test-key', 'alianza-lima'), null::text[], 'a fresh team isn''t fetched again');
+select t.eq(public.ingest_team_videos('test-key', 'alianza-lima', '[{"id":"dQw4w9WgXcQ","title":"Resumen","channel":"Alianza Lima","published":"2026-12-01T20:00:00Z"},{"id":"bad","title":"x","published":"2026-12-01T20:00:00Z"}]'::jsonb), 1, 'valid videos are stored, bad ids dropped');
+select t.eq((select count(*)::int from public.team_videos where team_id = 'alianza-lima'), 1, 'players read team videos');
+select t.fails($$insert into public.team_videos (team_id, video_id, title, published_at) values ('alianza-lima', 'aaaaaaaaaaa', 'x', now())$$, 'row-level security', 'players can''t add team videos');
+
 -- ── signed-out visitors see nothing ──
 reset role; set role anon;
 select set_config('request.jwt.claim.sub', '', false);
@@ -441,5 +459,7 @@ select t.fails($$select public.event_code((select id from public.tournaments whe
 select t.fails($$select public.draft_pick((select id from public.tournaments where slug = 'draft-cup'), null)$$, 'permission denied', 'signed out: no picking');
 select t.eq((public.crew_for_invite((select code from inv))->>'name'), 'Night Shift', 'signed out: an invite link shows the team');
 select t.eq((select count(*)::int from public.game_private), 0, 'signed out: no Yape numbers');
+select t.eq((select count(*)::int from public.team_videos), 0, 'signed out: no team videos');
+select t.eq((select count(*) > 0 from public.teams), true, 'signed out: the team list is public (onboarding)');
 reset role;
 \echo 'ALL RULES TESTS PASSED'

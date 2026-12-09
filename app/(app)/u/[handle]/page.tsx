@@ -8,6 +8,7 @@ import { Avatar, Top } from "@/components/ui";
 import { Form, Submit } from "@/components/Form";
 import { block, follow, report } from "@/app/actions/social";
 import { Screen } from "@/components/motion/Screen";
+import { FanBadges } from "@/components/FanBadges";
 import { must } from "@/lib/must";
 import { recentForm } from "@/lib/progress";
 
@@ -41,6 +42,8 @@ export default async function Player({ params }: { params: Promise<{ handle: str
             <Submit small kind={f.data ? "sec" : "pri"}>{f.data ? "Siguiendo" : "Seguir"}</Submit></Form>
         )}
       </div>
+      <FanBadges ids={[p.fav_club, p.fav_national]} />
+      <div className="mt12" />
       <PlayerCard stats={p.player_stats} posts={posts} profile={p} photo={photo} crew={crew?.name} form={form} />
       <details className="card pad mt24"><summary className="t14 b">Bloquear o reportar</summary>
         <div className="stack mt12">

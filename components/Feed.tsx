@@ -64,15 +64,15 @@ function Post({ p: post, me }: { p: FeedPost; me: string }) {
       {heart > 0 && <span key={heart} className="bigheart" aria-hidden><svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z" /></svg></span>}
       {post.kind === "video" && <div className="progress"><i style={{ "--p": prog } as React.CSSProperties} /></div>}
       <div className="grad" />
-      <div className="rail">
+      {post.team ? <div className="rail" /> : <div className="rail">
         {post.kind !== "tiktok" && post.kind !== "youtube" && <Link href={`/u/${post.user.handle}`} className="av ring" style={{ width: 46, height: 46 }}>{post.user.name.slice(0, 2).toUpperCase()}</Link>}
         <button onClick={() => void toggle()} className={liked ? "liked" : ""} aria-label="Me gusta"><Icon name="heart" />{compact(count)}</button>
         <Link href={`/p/${post.id}`} aria-label="Comentarios"><Icon name="comment" />{compact(post.comments)}</Link>
         {post.kind === "video" && <button onClick={() => setMuted((m) => !m)} aria-label={muted ? "Activar sonido" : "Silenciar"}><Icon name="music" />{muted ? "No" : "Sí"}</button>}
-      </div>
+      </div>}
       <div className="meta">
         {post.kind === "tiktok" || post.kind === "youtube"
-          ? <div className="row g8"><span className="b t16">{post.author ?? (post.kind === "tiktok" ? "TikTok" : "YouTube")}</span><span className="pill">{post.kind === "tiktok" ? "TikTok" : "YouTube"}</span></div>
+          ? <div className="row g8"><span className="b t16">{post.author ?? (post.kind === "tiktok" ? "TikTok" : "YouTube")}</span><span className={`pill${post.team ? " acc" : ""}`}>{post.team ? "Tu equipo" : post.kind === "tiktok" ? "TikTok" : "YouTube"}</span></div>
           : <div className="row g8"><Link href={`/u/${post.user.handle}`} className="b t16">@{post.user.handle}</Link><Lvl tier={post.user.tier} level={post.user.level} />{post.goal && <span className="pill acc">⚽ Gol</span>}</div>}
         {post.caption && <p className="t14 mt8 caption">{post.caption}</p>}
         {post.court && <span className="chip mt8"><Icon name="pin" size={14} />{post.court}</span>}

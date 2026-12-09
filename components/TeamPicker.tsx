@@ -1,0 +1,19 @@
+import type { Team } from "@/lib/teams";
+
+/** "¿De qué equipo eres?": a club (grouped by league) and a national team. Both optional. */
+export function TeamPicker({ groups, club, national }: { groups: { clubs: { league: string; teams: Team[] }[]; national: Team[] }; club?: string | null; national?: string | null }) {
+  return (
+    <div className="grid2">
+      <div className="field"><label htmlFor="fav_club">Tu club</label>
+        <select className="input" id="fav_club" name="fav_club" defaultValue={club ?? ""}>
+          <option value="">Ninguno</option>
+          {groups.clubs.map((g) => <optgroup key={g.league} label={g.league}>{g.teams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</optgroup>)}
+        </select></div>
+      <div className="field"><label htmlFor="fav_national">Tu selección</label>
+        <select className="input" id="fav_national" name="fav_national" defaultValue={national ?? ""}>
+          <option value="">Ninguna</option>
+          {groups.national.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+        </select></div>
+    </div>
+  );
+}

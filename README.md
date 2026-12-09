@@ -56,3 +56,9 @@ An official event can form its teams by draft instead of crew registration (Staf
 - **Perfil · Progreso**: games, wins, MVPs, goals on video (only clips from a pichanga you checked into count), reliability and streak.
 - **Feed**: your district first; staff can post TikTok/YouTube videos (official embed players) from Equipo Venze.
 - **Staff courts** (`/admin/courts`): confirm courts players add, edit them, and search Google Maps by district (needs `GOOGLE_MAPS_API_KEY` in Vercel, Places API enabled). Results are leads, published "por confirmar".
+
+## Favourite teams (0013)
+- Onboarding and Ajustes ask "¿De qué equipo eres?": a club (Peru's clubs first, then other leagues) and a national team (defaults to the player's country). Shown as fan badges on the profile, in the team's colours. No crests (trademarks).
+- The feed mixes in the newest videos from those teams' **official YouTube channels**: one after every three local posts, played with YouTube's own player, only videos YouTube allows to be embedded.
+- Videos are fetched at most every 3 hours per team, after a feed page is sent (`after()`), so nobody waits. Needs `YOUTUBE_API_KEY` (YouTube Data API v3) and `INGEST_KEY` (set in Vercel; matches `app_private.ingest_key`).
+- Staff link each team to its channels at **Equipo Venze → Equipos** (`/admin/teams`): paste `@handle`, a channel link or a `UC…` id. Teams can be added or hidden there.

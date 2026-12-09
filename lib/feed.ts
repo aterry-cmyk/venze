@@ -5,7 +5,7 @@ import { tierFor } from "./tiers";
 
 export type FeedPost = {
   id: string; url: string; kind: "video" | "image" | "tiktok" | "youtube"; embedId: string | null; author: string | null;
-  goal: boolean; caption: string | null; created_at: string;
+  goal: boolean; caption: string | null; created_at: string; team?: boolean;
   user: { id: string; name: string; handle: string; tier: ReturnType<typeof tierFor>; level: number; area: string | null };
   court: string | null; likes: number; liked: boolean; comments: number; mine: boolean;
 };

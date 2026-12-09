@@ -1,0 +1,62 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database, Row } from "./database.types";
+import { channelIdFor, latestUploads } from "./youtube";
+import type { FeedPost } from "./feed";
+import { tierFor } from "./tiers";
+
+type DB = SupabaseClient<Database>;
+export type Team = Pick<Row<"teams">, "id" | "name" | "kind" | "country" | "league" | "color1" | "color2">;
+
+/** The team list for pickers, grouped: Peru's clubs first, then each other league, then national teams. */
+export async function teamGroups(supabase: DB) {
+  const { data, error } = await supabase.from("teams").select("id,name,kind,country,league,color1,color2,sort").eq("active", true).order("sort").order("name");
+  if (error) console.error("teams lookup failed:", error.code, error.message);
+  const clubs = new Map<string, Team[]>();
+  const national: Team[] = [];
+  for (const t of data ?? []) {
+    if (t.kind === "national") { national.push(t); continue; }
+    const k = t.league ?? "Otros";
+    clubs.set(k, [...(clubs.get(k) ?? []), t]);
+  }
+  return { clubs: [...clubs.entries()].map(([league, teams]) => ({ league, teams })), national };
+}
+
+/** The newest official videos of the player's teams, as feed items (no likes or comments: they're not posts). */
+export async function teamFeed(supabase: DB, teamIds: string[], limit = 12): Promise<FeedPost[]> {
+  if (!teamIds.length) return [];
+  const { data, error } = await supabase.from("team_videos").select("video_id,title,channel_title,published_at,teams(id,name)")
+    .in("team_id", teamIds).order("published_at", { ascending: false }).limit(limit);
+  if (error) console.error("team videos lookup failed:", error.code, error.message);
+  return (data ?? []).map((v): FeedPost => ({
+    id: `team:${v.video_id}`, url: "", kind: "youtube", embedId: v.video_id, author: v.teams?.name ?? v.channel_title ?? "YouTube", goal: false,
+    caption: v.title, created_at: v.published_at, team: true,
+    user: { id: "", name: v.teams?.name ?? "", handle: "", tier: tierFor(0, false), level: 0, area: null },
+    court: null, likes: 0, liked: false, comments: 0, mine: false,
+  }));
+}
+
+/**
+ * Fetch new videos for teams that are due (every 3 hours). Runs after the page is sent, so the feed never waits.
+ * Needs YOUTUBE_API_KEY and INGEST_KEY; without them it does nothing.
+ */
+export async function refreshTeams(supabase: DB, teamIds: string[]) {
+  const key = process.env.YOUTUBE_API_KEY, ingest = process.env.INGEST_KEY;
+  if (!key || !ingest) return;
+  for (const team of teamIds) {
+    try {
+      const { data: chans } = await supabase.rpc("claim_team_refresh", { p_key: ingest, p_team: team });
+      if (!chans?.length) continue;
+      const videos = await latestUploads(chans, key);
+      await supabase.rpc("ingest_team_videos", { p_key: ingest, p_team: team, p_videos: videos });
+    } catch (e) {
+      console.error("team refresh failed:", team, e);
+    }
+  }
+}
+
+/** Staff typed "@handle", a link or an id: turn each into a channel id (needs YOUTUBE_API_KEY for handles). */
+export async function resolveChannels(inputs: { id: string } | { handle: string } | null, key: string | undefined) {
+  if (!inputs) return null;
+  if ("id" in inputs) return inputs.id;
+  return key ? channelIdFor(inputs.handle, key) : null;
+}

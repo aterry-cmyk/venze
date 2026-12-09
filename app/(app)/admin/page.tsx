@@ -30,6 +30,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
         <Link href="/admin/courts" className="btn sec">Canchas</Link>
         <a href="#feed" className="btn sec">Videos del feed</a>
       </div>
+      <Link href="/admin/teams" className="btn sec mt8">Equipos y sus canales de YouTube</Link>
       <div className="sec">Eventos oficiales</div>
       {(events.data ?? []).length > 0 && (
         <div className="card list">{events.data!.map((t) => (

@@ -253,11 +253,11 @@ export type Database = {
       profiles: {
         Row: {
           area: string | null; avatar_path: string | null; bio: string | null; created_at: string; display_name: string; foot: string | null;
-          handle: string; id: string; is_minor: boolean; position: string | null;
+          handle: string; id: string; is_minor: boolean; position: string | null; fav_club: string | null; fav_national: string | null;
         };
         Insert: {
           area?: string | null; avatar_path?: string | null; bio?: string | null; created_at?: string; display_name: string; foot?: string | null;
-          handle: string; id: string; is_minor?: boolean; position?: string | null;
+          handle: string; id: string; is_minor?: boolean; position?: string | null; fav_club?: string | null; fav_national?: string | null;
         };
         Update: Partial<Database["public"]["Tables"]["profiles"]["Insert"]>;
         Relationships: [];
@@ -295,6 +295,20 @@ export type Database = {
         Insert: { user_id: string };
         Update: { user_id?: string };
         Relationships: [];
+      };
+      teams: {
+        Row: { active: boolean; color1: string | null; color2: string | null; country: string; fetched_at: string | null; id: string; kind: string; league: string | null; name: string; sort: number; youtube_channels: string[] };
+        Insert: { active?: boolean; color1?: string | null; color2?: string | null; country: string; fetched_at?: string | null; id: string; kind: string; league?: string | null; name: string; sort?: number; youtube_channels?: string[] };
+        Update: Partial<Database["public"]["Tables"]["teams"]["Insert"]>;
+        Relationships: [];
+      };
+      team_videos: {
+        Row: { added_at: string; channel_title: string | null; published_at: string; team_id: string; title: string; video_id: string };
+        Insert: { added_at?: string; channel_title?: string | null; published_at: string; team_id: string; title: string; video_id: string };
+        Update: Partial<Database["public"]["Tables"]["team_videos"]["Insert"]>;
+        Relationships: [
+          { foreignKeyName: "team_videos_team_id_fkey"; columns: ["team_id"]; isOneToOne: false; referencedRelation: "teams"; referencedColumns: ["id"] },
+        ];
       };
       tournament_entries: {
         Row: { created_at: string; crew_id: string; seed: number | null; tournament_id: string; group_name: string | null };
@@ -355,6 +369,13 @@ export type Database = {
       };
     };
     Functions: {
+      set_fav_teams: { Args: { p_club: string | null; p_national: string | null }; Returns: undefined };
+      staff_save_team: {
+        Args: { p_active: boolean; p_channels: string[]; p_color1: string; p_color2: string; p_country: string; p_id: string; p_kind: string; p_league: string; p_name: string };
+        Returns: undefined;
+      };
+      claim_team_refresh: { Args: { p_key: string; p_team: string }; Returns: string[] | null };
+      ingest_team_videos: { Args: { p_key: string; p_team: string; p_videos: Json }; Returns: number };
       crew_for_invite: { Args: { p_code: string }; Returns: Json };
       crew_invite: { Args: Record<PropertyKey, never>; Returns: string };
       join_crew_by_code: { Args: { p_code: string }; Returns: string };

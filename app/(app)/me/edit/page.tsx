@@ -4,11 +4,15 @@ import { Form, Submit } from "@/components/Form";
 import { updateProfile } from "@/app/actions/social";
 import { AvatarUpload } from "@/components/AvatarUpload";
 import { Screen } from "@/components/motion/Screen";
+import { TeamPicker } from "@/components/TeamPicker";
+import { teamGroups } from "@/lib/teams";
+import { db } from "@/lib/supabase/server";
 import { REGION } from "@/lib/region";
 import { AreaOptions } from "@/components/AreaOptions";
 
 export default async function EditMe() {
   const me = await requireMe();
+  const groups = await teamGroups(await db());
   const p = me.profile;
   return (
     <Screen>
@@ -20,6 +24,7 @@ export default async function EditMe() {
         <div className="field"><label htmlFor="position">Posición</label><select className="input" id="position" name="position" defaultValue={p.position ?? ""}><option value="GK">Arquero</option><option value="DF">Defensa</option><option value="MF">Medio</option><option value="FW">Delantero</option></select></div>
         <div className="field"><label htmlFor="foot">Pierna hábil</label><select className="input" id="foot" name="foot" defaultValue={p.foot ?? ""}><option value="left">Zurdo</option><option value="right">Derecho</option><option value="both">Ambas</option></select></div>
         <div className="field"><label htmlFor="area">Tu {REGION.areaLabel.toLowerCase()}</label><select className="input" id="area" name="area" defaultValue={p.area ?? ""}><option value="">Elige</option><AreaOptions /></select></div>
+        <TeamPicker groups={groups} club={p.fav_club} national={p.fav_national} />
         <div className="field"><label htmlFor="bio">Sobre ti</label><textarea className="input" id="bio" name="bio" defaultValue={p.bio ?? ""} maxLength={160} /></div>
         <Submit pending="Guardando…">Guardar</Submit>
       </Form>

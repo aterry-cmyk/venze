@@ -6,6 +6,9 @@ import { Feed } from "@/components/Feed";
 import { Icon } from "@/components/Icon";
 import { Screen } from "@/components/motion/Screen";
 import { isDistrict } from "@/lib/districts";
+import { after } from "next/server";
+import { refreshTeams, teamFeed } from "@/lib/teams";
+import { interleave } from "@/lib/youtube";
 
 /** The feed: players from your district first, then everyone, plus TikTok/YouTube picks from the Venze team. */
 export default async function FeedPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
@@ -16,7 +19,14 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
   let userIds: string[] | undefined;
   if (tab === "following") userIds = ((await supabase.from("follows").select("followee").eq("follower", me.id)).data ?? []).map((f) => f.followee);
   if (tab === "crew") userIds = me.crew ? ((await supabase.from("crew_members").select("user_id").eq("crew_id", me.crew.id)).data ?? []).map((m) => m.user_id) : [];
-  const posts = await loadFeed(supabase, me.id, { userIds, district: tab === "foryou" && isDistrict(me.profile.area) ? me.profile.area : undefined });
+  const teams = [me.profile.fav_club, me.profile.fav_national].filter((t): t is string => !!t);
+  const [local, team] = await Promise.all([
+    loadFeed(supabase, me.id, { userIds, district: tab === "foryou" && isDistrict(me.profile.area) ? me.profile.area : undefined }),
+    tab === "foryou" ? teamFeed(supabase, teams) : Promise.resolve([]),
+  ]);
+  // your district's players first; your team's official videos mixed in (1 after every 3)
+  const posts = interleave(local, team);
+  if (teams.length) after(() => refreshTeams(supabase, teams));
   return (
     <>
       <div className="feedtop">

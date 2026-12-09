@@ -135,3 +135,19 @@ describe("court finder", () => {
     expect(classify({ name: "Complejo Deportivo Los Pinos", types: [], phone: null }).kind).toBe("paid");
   });
 });
+
+import { interleave, parseChannel } from "@/lib/youtube";
+describe("team videos", () => {
+  it("reads channel ids, handles and links", () => {
+    expect(parseChannel("UCabcdefghijklmnopqrstuv")).toEqual({ id: "UCabcdefghijklmnopqrstuv" });
+    expect(parseChannel("@AlianzaLima")).toEqual({ handle: "@AlianzaLima" });
+    expect(parseChannel("https://www.youtube.com/@AlianzaLima/videos")).toEqual({ handle: "@AlianzaLima" });
+    expect(parseChannel("https://youtube.com/channel/UCabcdefghijklmnopqrstuv")).toEqual({ id: "UCabcdefghijklmnopqrstuv" });
+    expect(parseChannel("https://evil.example/@x")).toBeNull();
+  });
+  it("mixes one team video after every three local posts", () => {
+    expect(interleave([1, 2, 3, 4, 5, 6, 7], ["a", "b", "c"])).toEqual([1, 2, 3, "a", 4, 5, 6, "b", 7]);
+    expect(interleave([1, 2], ["a", "b"])).toEqual([1, 2, "a", "b"]);
+    expect(interleave([1, 2, 3], [])).toEqual([1, 2, 3]);
+  });
+});

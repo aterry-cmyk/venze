@@ -68,6 +68,10 @@ export async function onboard(_: FormState, f: FormData): Promise<FormState> {
     p_foot: str(f, "foot"), p_area: str(f, "area"), p_birth_date: str(f, "birth"),
   });
   if (error) return { error: friendly(error, "No se guardó. Inténtalo de nuevo.") };
+  if (str(f, "fav_club") || str(f, "fav_national")) {
+    const { error: e2 } = await supabase.rpc("set_fav_teams", { p_club: str(f, "fav_club") || null, p_national: str(f, "fav_national") || null });
+    if (e2) console.error("favourite teams not saved:", e2.code, e2.message);
+  }
   const next = safeNext(str(f, "next"), "");
   redirect(next || "/how?first=1");
 }

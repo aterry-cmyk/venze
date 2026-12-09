@@ -8,6 +8,7 @@ import { PlayerCard } from "@/components/Profile";
 import { Avatar } from "@/components/ui";
 import { Icon } from "@/components/Icon";
 import { Screen } from "@/components/motion/Screen";
+import { FanBadges } from "@/components/FanBadges";
 
 const POS: Record<string, string> = { GK: "Arquero", DF: "Defensa", MF: "Medio", FW: "Delantero" };
 
@@ -25,6 +26,8 @@ export default async function Me() {
         <span className="sp" />
         <Link href="/me/edit" className="iconbtn glass dark" aria-label="Ajustes"><Icon name="gear" /></Link>
       </div>
+      <FanBadges ids={[me.profile.fav_club, me.profile.fav_national]} />
+      <div className="mt12" />
       <PlayerCard stats={me.stats} posts={posts} profile={me.profile} photo={photo} crew={me.crew?.name} form={form} />
       <div className="grid2 mt16">
         <Link href="/post/new?goal=1" className="btn pri">Subir un gol</Link>

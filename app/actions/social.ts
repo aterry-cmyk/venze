@@ -52,5 +52,7 @@ export async function updateProfile(_: FormState, f: FormData): Promise<FormStat
     area: str(f, "area") || null, bio: str(f, "bio") || null,
   }).eq("id", id);
   if (error) return result(error);
+  const { error: e2 } = await supabase.rpc("set_fav_teams", { p_club: str(f, "fav_club") || null, p_national: str(f, "fav_national") || null });
+  if (e2) return result(e2);
   redirect("/me");
 }
