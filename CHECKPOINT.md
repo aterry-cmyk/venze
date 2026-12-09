@@ -23,3 +23,10 @@ Saved before simplifying the app. Branch `checkpoint/2026-12-09` points here; `m
 - Simplify for launch: crews can only be created at first (nobody to join), too many systems for an empty city.
 - Courts: find real courts near a district (Peru), paid canchas sintéticas and free losas.
 - Whether to track goals and wins at all, given honesty.
+
+## Update · after the Lima rebuild (main = Spanish pichanga version)
+The checkpoint branch `checkpoint/2026-12-09` still holds the English, crew-first version.
+Waiting on the owner now:
+- Launch districts (courts must be seeded and confirmed there). Court finder needs `GOOGLE_MAPS_API_KEY` in Vercel.
+- Lawyer review of the Spanish waiver and the privacy/terms drafts.
+- Everything from the list above (Supabase URLs, sign-in providers, staff access for the owner).
