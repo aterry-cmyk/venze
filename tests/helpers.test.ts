@@ -53,3 +53,17 @@ describe("score reporting window", () => {
     expect(scoreReportsOpen(kick.toISOString(), kick.getTime() + 10 * 60000)).toBe(true);
   });
 });
+
+import { normalizePhone } from "@/lib/phone";
+describe("phone numbers", () => {
+  it("accepts international formats", () => {
+    expect(normalizePhone("+1 (305) 555-0123")).toBe("+13055550123");
+    expect(normalizePhone("0044 7700 900123")).toBe("+447700900123");
+    expect(normalizePhone("+52 55 1234 5678")).toBe("+525512345678");
+  });
+  it("needs a country code and a real length", () => {
+    expect(normalizePhone("305 555 0123")).toBeNull();
+    expect(normalizePhone("+1 555")).toBeNull();
+    expect(normalizePhone("+0 305 555 0123")).toBeNull();
+  });
+});

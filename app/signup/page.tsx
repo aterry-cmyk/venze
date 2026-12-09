@@ -3,11 +3,16 @@ import { AuthShell } from "@/components/AuthShell";
 import { BT } from "@/components/ui";
 import { Form, Submit } from "@/components/Form";
 import { signUp } from "@/app/actions/auth";
+import { AuthButtons } from "@/components/AuthButtons";
+import { authProviders } from "@/lib/auth-providers";
 
-export default function Signup() {
+export default async function Signup() {
+  const providers = await authProviders();
+  const others = providers.google || providers.apple || providers.phone;
   return (
     <AuthShell>
       <BT size={44}>JOIN VENZE</BT>
+      {others && <><div className="mt16"><AuthButtons providers={providers} /></div><div className="auth-or">or with email</div></>}
       <Form action={signUp} className="stack mt16">
         <div className="field"><label htmlFor="email">Email</label><input className="input" id="email" name="email" type="email" autoComplete="email" required /></div>
         <div className="field"><label htmlFor="password">Password</label><input className="input" id="password" name="password" type="password" autoComplete="new-password" minLength={8} required />

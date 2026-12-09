@@ -5,6 +5,7 @@ import { db } from "@/lib/supabase/server";
 import type { FormState } from "@/components/Form";
 import { passwordProblem } from "@/lib/password";
 import { safeNext } from "@/lib/safe-next";
+import { normalizePhone } from "@/lib/phone";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 async function origin() {
@@ -65,4 +66,40 @@ export async function onboard(_: FormState, f: FormData): Promise<FormState> {
   });
   if (error) return { error: error.code === "P0001" ? error.message : "That didn't save. Try again." };
   redirect("/how?first=1");
+}
+
+/** Google or Apple: Supabase sends the player to the provider and back to /auth/callback. */
+export async function oauth(_: FormState, f: FormData): Promise<FormState> {
+  const provider = str(f, "provider");
+  if (provider !== "google" && provider !== "apple") return { error: "Pick a way to sign in." };
+  const supabase = await db();
+  const next = safeNext(str(f, "next"));
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider, options: { redirectTo: `${await origin()}/auth/callback?next=${encodeURIComponent(next)}` },
+  });
+  if (error || !data.url) return { error: `${provider === "google" ? "Google" : "Apple"} sign-in isn't available right now. Try another way.` };
+  redirect(data.url);
+}
+
+export type PhoneState = { error?: string; sent?: string } | undefined;
+
+/** Text a 6-digit code. Creates the account on first use; onboarding follows. */
+export async function sendPhoneCode(_: PhoneState, f: FormData): Promise<PhoneState> {
+  const phone = normalizePhone(str(f, "phone"));
+  if (!phone) return { error: "Enter your number with the country code, like +1 305 555 0123." };
+  const supabase = await db();
+  const { error } = await supabase.auth.signInWithOtp({ phone });
+  if (error) return { error: error.status === 429 ? "Too many codes. Wait a minute and try again." : "We couldn't text that number. Check it and try again." };
+  return { sent: phone };
+}
+
+export async function verifyPhoneCode(_: PhoneState, f: FormData): Promise<PhoneState> {
+  const phone = normalizePhone(str(f, "phone"));
+  const token = str(f, "code").replace(/\D/g, "");
+  if (!phone) return { error: "Start again with your number." };
+  if (token.length !== 6) return { sent: phone, error: "Enter the 6-digit code." };
+  const supabase = await db();
+  const { error } = await supabase.auth.verifyOtp({ phone, token, type: "sms" });
+  if (error) return { sent: phone, error: "That code is wrong or expired. Check it or send a new one." };
+  redirect(safeNext(str(f, "next")));
 }

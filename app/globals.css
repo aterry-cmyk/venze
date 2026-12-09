@@ -605,3 +605,57 @@ body::after{content:'';position:fixed;inset:0;z-index:300;pointer-events:none;ba
 .dr-sheet>.card{background:#141414;border-color:var(--line2)}
 .dr-reveal{background:radial-gradient(circle at 50% 40%,rgba(var(--rgb),.3),rgba(0,0,0,.95) 60%);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .dr-clock .dr-team-name{font-size:28px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}
+
+/* ═════════════════════════════════════════════════════════════════════
+   v4 · "pitch" tones: deep forest greens, mint accent, white for what's selected.
+   The tier colour stays on badges and cards (--tierc); the app accent is always pitch green.
+   ═════════════════════════════════════════════════════════════════════ */
+:root{
+  --bg:#03140F; --s1:#0A261E; --s2:#0E3127; --s3:#14402F;
+  --line:rgba(140,255,205,.10); --line2:rgba(140,255,205,.19);
+  --tx:#F1FAF5; --mut:#8DB4A5; --mut2:#5D8576;
+  --paper:#E3F2E9; --paper2:#D2E9DC; --ink:#05211A;
+  --pitch-top:#0C4D39; --pitch-mid:#06291F;
+}
+.app.t-graphite,.app.t-neon,.app.t-electric,.app.t-fire,.app.t-platinum{
+  --a:#3EE58A; --a2:#A6F7C9; --rgb:62,229,138; --on:#03140F; --hot:#3EE58A; --hotrgb:62,229,138;
+}
+html,body{background:var(--bg)}
+.app{background:linear-gradient(180deg,var(--pitch-top) 0,var(--pitch-mid) 300px,var(--bg) 640px)}
+.bgfx .glow{background:radial-gradient(50% 50% at 50% 50%,rgba(62,229,138,.12),transparent 70%)}
+.bgfx .grid{opacity:.5}
+body::after{opacity:.045}
+.card,.glass{background:var(--s1);border:1px solid var(--line)}
+.card.tier{background:linear-gradient(180deg,rgba(var(--rgb),.10),transparent 55%),var(--s1);border-color:rgba(var(--rgb),.32)}
+.paper .mut,.paper small,.paper .steps-text small{color:#4E7465}
+.input{background:rgba(4,26,20,.7);border-color:var(--line2)}
+.input:focus{border-color:var(--a)}
+/* secondary actions: outlined green pills */
+.btn.sec{background:rgba(6,41,31,.9);color:var(--tx);border:1.5px solid rgba(var(--rgb),.75)!important}
+.btn.pri{box-shadow:0 10px 30px -12px rgba(var(--rgb),.65)}
+/* chips and segmented controls: outlined, the chosen one is white */
+.chip{background:transparent;border:1.5px solid var(--line2);color:var(--a2)}
+.chip.on{background:#fff;color:var(--ink);border-color:#fff}
+.seg{background:rgba(4,26,20,.7);border-color:var(--line2)}
+.seg input:checked+span,.seg .on{background:#fff;color:var(--ink)}
+.pill.acc{background:rgba(var(--rgb),.12);color:var(--a);border-color:rgba(var(--rgb),.4)}
+/* leather panels take the pitch colour */
+.hero,.tile,.pcard .inner{background-color:#0A3125;background-blend-mode:luminosity}
+.hero::before{background:radial-gradient(70% 80% at 85% 20%,rgba(var(--rgb),.22),transparent 60%),linear-gradient(180deg,rgba(3,20,15,.1),rgba(3,20,15,.8))}
+.tile::before{background:linear-gradient(160deg,rgba(6,41,31,.35),rgba(3,20,15,.88))}
+.pcard .inner::before{background:linear-gradient(180deg,rgba(3,20,15,.1) 40%,rgba(3,20,15,.92))}
+.tabs{background:rgba(3,22,16,.88);border-color:var(--line2)}
+.auth-court::after{background:linear-gradient(180deg,rgba(3,20,15,.25),rgba(3,20,15,.4) 40%,var(--bg) 96%)}
+.dr-sheet>.card{background:#08231B}
+.ev-cta{background:linear-gradient(180deg,transparent,rgba(3,20,15,.9) 40%)}
+
+/* sign-in methods */
+.abtn{display:flex;align-items:center;justify-content:center;gap:10px;height:54px;border-radius:999px;font-weight:700;font-size:16px;background:rgba(6,41,31,.9);color:var(--tx);border:1.5px solid var(--line2);transition:transform .15s,border-color .15s;width:100%}
+.abtn:active{transform:scale(.98)}
+.abtn:hover{border-color:rgba(var(--rgb),.6)}
+.abtn.apple{background:#fff;color:#000;border-color:#fff}
+.abtn.google{background:#fff;color:#1F1F1F;border-color:#fff}
+.auth-or{display:flex;align-items:center;gap:12px;color:var(--mut2);font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin:18px 0 4px}
+.auth-or::before,.auth-or::after{content:'';flex:1;height:1px;background:var(--line)}
+.input.otp{font-size:28px;letter-spacing:.5em;text-align:center;font-variant-numeric:tabular-nums}
+.tx{color:var(--tx)}

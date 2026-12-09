@@ -13,7 +13,11 @@ const seg = (name: string, options: [string, string][], def: string) => (
 );
 
 export default async function Onboarding() {
-  if (!(await getSession())) redirect("/welcome");
+  const user = await getSession();
+  if (!user) redirect("/welcome");
+  // Google and Apple share the player's name; prefill it
+  const meta = user.user_metadata as { full_name?: string; name?: string } | undefined;
+  const name = (meta?.full_name ?? meta?.name ?? "").slice(0, 40);
   if (await getMe()) redirect("/play");
   return (
     <div className="app t-fire">
@@ -22,7 +26,7 @@ export default async function Onboarding() {
         <BT size={44}>YOUR GAME</BT>
         <p className="mut t14 mt8">This sets up your player card and the games we show you.</p>
         <Form action={onboard} className="stack mt16">
-          <div className="field"><label htmlFor="name">Name</label><input className="input" id="name" name="name" maxLength={40} autoComplete="name" required /></div>
+          <div className="field"><label htmlFor="name">Name</label><input className="input" id="name" name="name" maxLength={40} autoComplete="name" defaultValue={name} required /></div>
           <div className="field"><label htmlFor="handle">Username</label><input className="input" id="handle" name="handle" pattern="[a-zA-Z0-9_.]{3,20}" placeholder="e.g. kairo.10" autoCapitalize="none" required /></div>
           <div className="field"><label>Position</label>{seg("position", [["GK", "GK"], ["DF", "DF"], ["MF", "MF"], ["FW", "FW"]], "MF")}</div>
           <div className="field"><label>Strong foot</label>{seg("foot", [["left", "Left"], ["right", "Right"], ["both", "Both"]], "right")}</div>

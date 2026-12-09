@@ -37,3 +37,10 @@ An official event can form its teams by draft instead of crew registration (Staf
 - **Start the draft** draws the pick order at random. Picks snake (1→8, 8→1). Each pick has a clock (45–180s); when it runs out the best available player by level is picked automatically. The clock runs on the server (`draft_tick`, called by every board refresh and by the 5-minute job).
 - `/e/<slug>/draft` is the draft room, public so anyone can watch: on the clock, up next, a pick reveal, available players, the board by round and every team. The captain on the clock gets a Draft button. It refreshes every 2 seconds while live (`/api/draft/<slug>`).
 - When the draft is done the event runs like any other: Start the event, QR check-in, groups, semis, final.
+
+## Sign-in methods and look (v4)
+- **Pitch tones**: deep forest greens with a mint accent (`v4` layer at the end of `app/globals.css`). The tier colour stays on badges and player cards; the app accent is always green.
+- **Continue with Apple / Google / phone / email** on Welcome, Sign in and Join. Each button appears only when that provider is switched on in Supabase Auth (`lib/auth-providers.ts` reads `/auth/v1/settings`, re-checked every minute), so nothing shows that doesn't work.
+- Apple and Google go through `/auth/callback`; a cancelled sign-in lands on `/login?failed=1`. Their name prefills onboarding.
+- Phone: `/login/phone` texts a 6-digit code (`signInWithOtp`), the same screen for new and returning players. Numbers need a country code (`lib/phone.ts`).
+- Every new account, whatever the method, goes through onboarding (date of birth, under-16 protections).

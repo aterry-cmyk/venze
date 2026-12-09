@@ -4,9 +4,12 @@ import { BT } from "@/components/ui";
 import { Form, Submit } from "@/components/Form";
 import { sendLink, signIn } from "@/app/actions/auth";
 import { safeNext } from "@/lib/safe-next";
+import { AuthButtons } from "@/components/AuthButtons";
+import { authProviders } from "@/lib/auth-providers";
 
-export default async function Login({ searchParams }: { searchParams: Promise<{ expired?: string; link?: string; next?: string }> }) {
-  const q = await searchParams;
+export default async function Login({ searchParams }: { searchParams: Promise<{ expired?: string; link?: string; next?: string; failed?: string }> }) {
+  const [q, providers] = await Promise.all([searchParams, authProviders()]);
+  const others = providers.google || providers.apple || providers.phone;
   const next = safeNext(q.next, "");
   const keep = next ? <input type="hidden" name="next" value={next} /> : null;
   return (
@@ -14,6 +17,8 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
       <BT size={44}>SIGN IN</BT>
       {q.expired && <p className="err mt12">That link has expired or was already used.</p>}
       {next.startsWith("/e/") && <p className="mut t14 mt8">Sign in to check in at the event.</p>}
+      {q.failed && <p className="err mt12">Sign-in didn&apos;t finish. Try again, or use another way.</p>}
+      {others && <><div className="mt16"><AuthButtons providers={providers} next={next || undefined} /></div><div className="auth-or">or with email</div></>}
       {q.link ? (
         <Form action={sendLink} className="stack mt16">
           {keep}

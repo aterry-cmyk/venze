@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { AuthShell } from "@/components/AuthShell";
 import { BT } from "@/components/ui";
-export default function Welcome() {
+import { AuthButtons } from "@/components/AuthButtons";
+import { authProviders } from "@/lib/auth-providers";
+export default async function Welcome() {
+  const providers = await authProviders();
   return (
     <AuthShell>
       <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
@@ -11,10 +14,8 @@ export default function Welcome() {
       </div>
       <p className="mono mt16">STREET FOOTBALL · WORLDWIDE · REAL POINTS</p>
       <p className="mut t15 mt8 lh155">Street football, worldwide. Real games, real points, your crew on the map.</p>
-      <div className="stack mt24">
-        <Link href="/signup" className="btn pri">Create account</Link>
-        <Link href="/login" className="btn sec">Sign in</Link>
-      </div>
+      <div className="mt24"><AuthButtons providers={providers} email={{ href: "/signup" }} /></div>
+      <p className="center t14 mt16 mut">Already on Venze with email? <Link href="/login" className="acc b">Sign in</Link></p>
       <p className="mut2 t12 center mt16">Players under 16 get a protected account. <Link href="/privacy" className="ul">Privacy</Link></p>
     </AuthShell>
   );

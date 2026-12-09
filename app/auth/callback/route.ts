@@ -7,6 +7,11 @@ import { safeNext } from "@/lib/safe-next";
 export async function GET(request: NextRequest) {
   const url = request.nextUrl;
   const next = safeNext(url.searchParams.get("next"));
+  // Google/Apple send the player back with an error when they cancel or something fails
+  if (url.searchParams.get("error")) {
+    console.error("oauth callback error:", url.searchParams.get("error"), url.searchParams.get("error_description"));
+    return NextResponse.redirect(new URL("/login?failed=1", url.origin));
+  }
   const supabase = await db();
   const code = url.searchParams.get("code");
   const tokenHash = url.searchParams.get("token_hash");
