@@ -61,7 +61,7 @@ export function Chat({ crewId, gameId, me, initial, names, bar = true }: {
       </div>
       {err && <p className="err mt8">{err}</p>}
       <form onSubmit={send} className={bar ? "chatbar" : "row g8 mt12"}>
-        <input className="input" value={text} onChange={(e) => setText(e.target.value)} maxLength={500} placeholder="Message" aria-label="Message" />
+        <input className="input" value={text} onChange={(e) => setText(e.target.value)} maxLength={500} placeholder="Mensaje" aria-label="Mensaje" />
         <button className="iconbtn" style={{ background: "var(--grad)", color: "var(--on)", width: 50, height: 50 }} aria-label="Enviar"><Icon name="send" /></button>
       </form>
     </>

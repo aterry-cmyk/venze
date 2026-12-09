@@ -3,12 +3,13 @@ import { BT } from "@/components/ui";
 export default function Terms() {
   return (
     <AuthShell>
-      <BT size={40}>TERMS</BT>
+      <BT size={40}>TÉRMINOS</BT>
       <div className="stack mt16 t14 lh155">
-        <p>Play fair. Report real scores. Don&apos;t post anyone who didn&apos;t agree to be filmed. No hate, no harassment.</p>
-        <p>False score reports and no-shows lower your fair-play score, which can lock you out of ranked games.</p>
-        <p>You must be 13 or older. Players under 16 get a protected account.</p>
-        <p className="mut">Draft for the beta. Final terms come before public launch.</p>
+        <p>Juega limpio. Vota el resultado real. No subas a nadie que no aceptó ser grabado. Nada de odio ni acoso.</p>
+        <p>Si te apuntas y no vas, baja tu confiabilidad; con muy poca no podrás unirte a pichangas por un tiempo.</p>
+        <p>Venze no cobra por las pichangas. Lo que se paga por la cancha se arregla entre los jugadores y quien organiza.</p>
+        <p>Necesitas 13 años o más. Los menores de 16 tienen una cuenta protegida.</p>
+        <p className="mut">Borrador para la beta. Los términos finales llegan antes del lanzamiento público.</p>
       </div>
     </AuthShell>
   );

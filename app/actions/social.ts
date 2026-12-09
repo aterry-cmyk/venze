@@ -26,7 +26,7 @@ export async function deletePost(_: FormState, f: FormData): Promise<FormState> 
 export async function report(_: FormState, f: FormData): Promise<FormState> {
   const { supabase, id } = await uid();
   const { error } = await supabase.from("reports").insert({
-    reporter: id, post_id: str(f, "post") || null, user_id: str(f, "user") || null, reason: str(f, "reason") || "Reported from the app",
+    reporter: id, post_id: str(f, "post") || null, user_id: str(f, "user") || null, reason: str(f, "reason") || "Reportado desde la app",
   });
   return result(error, "Thanks. The Venze team will look at it.");
 }
@@ -43,7 +43,7 @@ export async function block(_: FormState, f: FormData): Promise<FormState> {
   const { supabase, id } = await uid();
   const { error } = await supabase.from("blocks").insert({ blocker: id, blocked: str(f, "user") });
   await supabase.from("follows").delete().eq("follower", id).eq("followee", str(f, "user"));
-  return result(error, "Blocked. You won't see each other's clips or games.");
+  return result(error, "Bloqueado. Ya no verán sus videos ni partidos.");
 }
 export async function updateProfile(_: FormState, f: FormData): Promise<FormState> {
   const { supabase, id } = await uid();

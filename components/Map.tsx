@@ -19,6 +19,8 @@ export function CourtsMap({ courts, center, zoom = 13 }: { courts: MapCourt[]; c
       if (cancelled || !box.current) return;
       const c = center ?? LIMA_CENTER;
       m = new ml.Map({ container: box.current, style: STYLE, center: [c.lng, c.lat], zoom: center ? zoom : 10.5, attributionControl: { compact: true } });
+      // keep the (required) map credits collapsed to the small "i" button on phones
+      m.once("load", () => box.current?.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show"));
       markers = courts.map((ct) => {
         const el = document.createElement("a");
         el.href = `/courts/${ct.id}`;

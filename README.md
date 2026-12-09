@@ -44,3 +44,14 @@ An official event can form its teams by draft instead of crew registration (Staf
 - Apple and Google go through `/auth/callback`; a cancelled sign-in lands on `/login?failed=1`. Their name prefills onboarding.
 - Phone: `/login/phone` texts a 6-digit code (`signInWithOtp`), the same screen for new and returning players. Numbers need a country code (`lib/phone.ts`).
 - Every new account, whatever the method, goes through onboarding (date of birth, under-16 protections).
+
+## Pichangas in Lima (0010–0011, Spanish UI)
+- Spanish only (es-PE). Older database messages are translated on display (`lib/db-messages.ts`).
+- Tabs: **Feed · Cerca · Organizar (+) · Equipo · Perfil**. Home is the feed; "Hoy" (`/play`) has your next game, events and first steps.
+- **Cerca**: courts by Lima/Callao district (`lib/districts.ts`, approximate centres), paid (with S/ per hour) or free, "confirmada" once staff verify price and contact. Pichangas and events tabs.
+- **Organizar**: format, court (hourly price fills the cost), date/time, cost split per player, the organizer's Yape/Plin (only players see it). Venze never handles money; the organizer ticks who paid.
+- **Game**: one "Me apunto" button, WhatsApp share, balanced teams by level, check-in at the court, then everyone checked in votes the winner and an MVP. Half of them agreeing decides it; 3 hours after the end the game pays out: +25 for playing, +25 for a win (6+ players, 3 paid wins a day), +50 MVP (2+ votes). No-shows lower reliability. Tournaments keep captains' score reports.
+- **Equipo**: your team with a WhatsApp invite link (`/join/<code>`, instant join) and friends (people you follow, plus "Jugaste con" suggestions).
+- **Perfil · Progreso**: games, wins, MVPs, goals on video (only clips from a pichanga you checked into count), reliability and streak.
+- **Feed**: your district first; staff can post TikTok/YouTube videos (official embed players) from Equipo Venze.
+- **Staff courts** (`/admin/courts`): confirm courts players add, edit them, and search Google Maps by district (needs `GOOGLE_MAPS_API_KEY` in Vercel, Places API enabled). Results are leads, published "por confirmar".

@@ -8,8 +8,8 @@ export async function GET(_: Request, { params }: { params: Promise<{ slug: stri
   const { data, error } = await supabase.rpc("draft_board", { p_slug: slug.slice(0, 40) });
   if (error) {
     console.error("draft_board failed:", error.code, error.message);
-    return NextResponse.json({ error: "Couldn't load the draft." }, { status: 500, headers: { "cache-control": "no-store" } });
+    return NextResponse.json({ error: "No se pudo cargar el draft." }, { status: 500, headers: { "cache-control": "no-store" } });
   }
-  if (!data) return NextResponse.json({ error: "No draft here." }, { status: 404 });
+  if (!data) return NextResponse.json({ error: "Aquí no hay draft." }, { status: 404 });
   return NextResponse.json(data, { headers: { "cache-control": "no-store" } });
 }

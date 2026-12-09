@@ -8,7 +8,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Venze",
-  description: "Street football. Real games, real points, your crew on the map.",
+  description: "Pichangas en Lima: canchas por distrito, divide la cancha, vota al MVP y muestra tus goles.",
   appleWebApp: { capable: true, title: "Venze", statusBarStyle: "black-translucent" },
   icons: { icon: "/brand/icon-48.png", apple: "/brand/apple-icon.png" },
 };
