@@ -5,6 +5,7 @@ import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
 import "@fontsource/ibm-plex-mono/600.css";
 import "./globals.css";
+import { LangRoot } from "@/components/LangRoot";
 
 export const metadata: Metadata = {
   title: "Venze",
@@ -18,7 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="es">
       <body className="go">
-        <Suspense fallback={<div className="app t-graphite" style={{ minHeight: "100dvh" }} />}>{children}</Suspense>
+        <Suspense fallback={<div className="app t-graphite" style={{ minHeight: "100dvh" }} />}><LangRoot>{children}</LangRoot></Suspense>
       </body>
     </html>
   );

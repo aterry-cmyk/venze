@@ -1,0 +1,25 @@
+import { describe, expect, it } from "vitest";
+import { langFromHeader, translator } from "@/lib/i18n";
+
+describe("i18n", () => {
+  it("translates exact text and fills placeholders", () => {
+    const t = translator("en");
+    expect(t("Partidos")).toBe("Games");
+    expect(t("No hay partidos en {d} todavía", { d: "Miraflores" })).toBe("No games in Miraflores yet");
+  });
+  it("matches text that already has its values filled in", () => {
+    expect(translator("en")("No hay partidos en Surco todavía")).toBe("No games in Surco yet");
+    expect(translator("pt")("ganó A")).toBe("A venceu");
+  });
+  it("falls back to Spanish, and Spanish is untouched", () => {
+    expect(translator("en")("Texto que nadie tradujo")).toBe("Texto que nadie tradujo");
+    expect(translator("es")("Partidos")).toBe("Partidos");
+    expect(translator("es")("Hola {n}", { n: "Ana" })).toBe("Hola Ana");
+  });
+  it("picks a language from the browser", () => {
+    expect(langFromHeader("pt-BR,pt;q=0.9")).toBe("pt");
+    expect(langFromHeader("en-US")).toBe("en");
+    expect(langFromHeader("fr-FR")).toBe("es");
+    expect(langFromHeader(null)).toBe("es");
+  });
+});

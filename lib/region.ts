@@ -1,3 +1,4 @@
+import { LOCALE, type Lang } from "./i18n";
 import { DISTRICTS, LIMA_CENTER, type District } from "./districts";
 
 /**
@@ -34,8 +35,8 @@ export function money(n: number | string | null | undefined, r: Region = REGION)
 }
 
 /** "mié 9 dic, 8:00 p. m." in the region's time zone (used where the server writes a time into text). */
-export function regionTime(iso: string, r: Region = REGION) {
-  return new Intl.DateTimeFormat(r.locale, { timeZone: r.timeZone, weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(new Date(iso));
+export function regionTime(iso: string, r: Region = REGION, lang?: Lang) {
+  return new Intl.DateTimeFormat(lang ? LOCALE[lang] : r.locale, { timeZone: r.timeZone, weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(new Date(iso));
 }
 
 /** The region's currency sign for labels: "S/" for Peru, "$" for most of the Americas. */

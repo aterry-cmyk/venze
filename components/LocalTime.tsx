@@ -1,10 +1,12 @@
 "use client";
 import { useSyncExternalStore } from "react";
 import { when } from "@/lib/format";
+import { useLang } from "./I18n";
 const noop = () => () => {};
 /** Times are stored in UTC and shown in the player's own time zone. */
 export function LocalTime({ iso }: { iso: string }) {
-  const text = useSyncExternalStore(noop, () => when(iso), () => "");
+  const lang = useLang();
+  const text = useSyncExternalStore(noop, () => when(iso, lang), () => "");
   return <span suppressHydrationWarning>{text}</span>;
 }
 export function TzField() {

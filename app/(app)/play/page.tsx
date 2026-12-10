@@ -18,11 +18,14 @@ import {isDistrict, perPlayer } from "@/lib/districts";
 import { money } from "@/lib/region";
 import { liveCutoff } from "@/lib/events";
 import { must } from "@/lib/must";
+import { getLang } from "@/lib/i18n/server";
+import { translator } from "@/lib/i18n";
 
 /** Inicio: what matters to you today — your next game, events, open games in your district, first steps. */
 export default async function Hoy() {
   const me = await requireMe();
   const supabase = await db();
+  const lang = await getLang(), t = translator(lang);
   const d = isDistrict(me.profile.area) ? me.profile.area : null;
   let openQ = supabase.from("games").select("id,mode,starts_at,cost_total,courts!inner(name,district),game_players(user_id)")
     .eq("status", "scheduled").is("tournament_id", null).is("home_crew", null).gte("starts_at", upcomingSince()).order("starts_at").limit(8);
@@ -44,63 +47,63 @@ export default async function Hoy() {
   const openOne = (open.data ?? []).find((g) => !g.game_players.some((p) => p.user_id === me.id));
 
   const slides: Slide[] = [];
-  if (next) slides.push({ key: "next", href: `/games/${next.id}`, kicker: next.status === "scheduled" ? "Tu próximo partido" : "Falta votar el resultado",
-    title: next.courts?.name ?? "Partido", sub: modeName(next.mode), plate: "stadium", prop: "ball", ghost: "PARTIDO",
-    countdown: next.status === "scheduled" ? next.starts_at : undefined, cta: next.status === "scheduled" ? "Check-in" : "Votar", live: true });
+  if (next) slides.push({ key: "next", href: `/games/${next.id}`, kicker: next.status === "scheduled" ? t("Tu próximo partido") : t("Falta votar el resultado"),
+    title: next.courts?.name ?? t("Partido"), sub: t(modeName(next.mode)), plate: "stadium", prop: "ball", ghost: "PARTIDO",
+    countdown: next.status === "scheduled" ? next.starts_at : undefined, cta: next.status === "scheduled" ? t("Check-in") : t("Votar"), live: true });
   const ev = event.data;
   const drafting = ev?.entry === "draft" && ev.draft_state === "live";
   if (ev?.kickoff_at) slides.push({ key: "event", href: drafting ? `/e/${ev.slug}/draft` : `/championships/${ev.id}`,
-    kicker: drafting ? "El draft está en vivo" : ev.status === "bracket" ? "Evento oficial · en vivo" : "Evento oficial de Venze",
-    title: ev.name, sub: `${ev.prize ?? "Entrada libre"} · ${ev.entry === "draft" ? "inscríbete solo, te eligen en el draft" : `${ev.tournament_entries?.[0]?.count ?? 0}/${ev.size} equipos`}`,
+    kicker: drafting ? t("El draft está en vivo") : ev.status === "bracket" ? t("Evento oficial · en vivo") : t("Evento oficial de Venze"),
+    title: ev.name, sub: `${ev.prize ?? t("Entrada libre")} · ${ev.entry === "draft" ? t("inscríbete solo, te eligen en el draft") : t("{n}/{size} equipos", { n: ev.tournament_entries?.[0]?.count ?? 0, size: ev.size })}`,
     plate: "stadium", prop: "trophy", ghost: ev.entry === "draft" ? "DRAFT" : "COPA",
     countdown: ev.status === "registration" && !drafting ? ev.kickoff_at : undefined,
-    cta: drafting ? "Ver el draft" : ev.status === "registration" ? (ev.entry === "draft" ? "Inscribirme" : "Inscribir equipo") : "Seguirlo", live: ev.status === "bracket" || drafting });
-  if (openOne) slides.push({ key: "open", href: `/games/${openOne.id}`, kicker: "Partido abierto · apúntate", title: openOne.courts?.name ?? "Cancha",
-    sub: `${modeName(openOne.mode)}${perPlayer(openOne.cost_total, capacity(sideSize(openOne.mode), openOne.mode)) ? ` · ${money(perPlayer(openOne.cost_total, capacity(sideSize(openOne.mode), openOne.mode)))} c/u` : " · gratis"}`,
-    plate: "tunnel", prop: "ball", ghost: "ABIERTA", countdown: openOne.starts_at, cta: "Me apunto" });
-  if (!next && !openOne) slides.push({ key: "create", href: "/games/new", kicker: d ? `No hay partidos en ${d} todavía` : "Aún no hay partidos", title: "Organiza el primero",
-    sub: "Elige la cancha, pon la hora y compártelo por WhatsApp.", plate: "tunnel", prop: "ball", ghost: "A JUGAR", cta: "Organizar" });
+    cta: drafting ? t("Ver el draft") : ev.status === "registration" ? (ev.entry === "draft" ? t("Inscribirme") : t("Inscribir equipo")) : t("Seguirlo"), live: ev.status === "bracket" || drafting });
+  if (openOne) slides.push({ key: "open", href: `/games/${openOne.id}`, kicker: t("Partido abierto · apúntate"), title: openOne.courts?.name ?? t("Cancha"),
+    sub: `${t(modeName(openOne.mode))}${perPlayer(openOne.cost_total, capacity(sideSize(openOne.mode), openOne.mode)) ? ` · ${t("{x} c/u", { x: money(perPlayer(openOne.cost_total, capacity(sideSize(openOne.mode), openOne.mode))) ?? "" })}` : ` · ${t("gratis")}`}`,
+    plate: "tunnel", prop: "ball", ghost: "ABIERTA", countdown: openOne.starts_at, cta: t("Me apunto") });
+  if (!next && !openOne) slides.push({ key: "create", href: "/games/new", kicker: d ? t("No hay partidos en {d} todavía", { d }) : t("Aún no hay partidos"), title: t("Organiza el primero"),
+    sub: t("Elige la cancha, pon la hora y compártelo por WhatsApp."), plate: "tunnel", prop: "ball", ghost: "A JUGAR", cta: t("Organizar") });
 
   const steps = [
-    { key: "tour", label: "Mira cómo funciona Venze", why: "Dos minutos: partidos, check-in, votos y puntos.", href: "/how", done: (await cookies()).get("venze_tour")?.value === "1" },
-    { key: "court", label: "Encuentra tu cancha", why: "Pagadas y gratis, cerca de ti.", href: "/nearby", done: !!next || me.stats.games > 0 },
-    { key: "game", label: "Juega tu primer partido", why: "Haz check-in en la cancha y vota al final.", href: openOne ? `/games/${openOne.id}` : "/games/new", done: me.stats.games > 0 },
-    { key: "crew", label: "Arma o únete a un equipo", why: "Con un enlace de WhatsApp entran todos.", href: "/crew", done: !!me.crew },
-    { key: "clip", label: "Sube tu primer video", why: "Un gol en video cuenta en tu perfil.", href: "/post/new", done: (clips.count ?? 0) > 0 },
+    { key: "tour", label: t("Mira cómo funciona Venze"), why: t("Dos minutos: partidos, check-in, votos y puntos."), href: "/how", done: (await cookies()).get("venze_tour")?.value === "1" },
+    { key: "court", label: t("Encuentra tu cancha"), why: t("Pagadas y gratis, cerca de ti."), href: "/nearby", done: !!next || me.stats.games > 0 },
+    { key: "game", label: t("Juega tu primer partido"), why: t("Haz check-in en la cancha y vota al final."), href: openOne ? `/games/${openOne.id}` : "/games/new", done: me.stats.games > 0 },
+    { key: "crew", label: t("Arma o únete a un equipo"), why: t("Con un enlace de WhatsApp entran todos."), href: "/crew", done: !!me.crew },
+    { key: "clip", label: t("Sube tu primer video"), why: t("Un gol en video cuenta en tu perfil."), href: "/post/new", done: (clips.count ?? 0) > 0 },
   ];
-  const ticker = (results.data ?? []).map((r) => `${r.courts?.name ?? "Partido"} · ${r.winner === "draw" ? "empate" : `ganó ${r.winner === "home" ? "A" : "B"}`}`);
+  const ticker = (results.data ?? []).map((r) => `${r.courts?.name ?? t("Partido")} · ${r.winner === "draw" ? t("empate") : t("ganó {x}", { x: r.winner === "home" ? "A" : "B" })}`);
 
   return (
     <Screen>
       <div className="top playtop">
         <Wordmark size={30} />
         <span className="sp" />
-        <Link href="/notifications" className="iconbtn" aria-label="Notificaciones">
+        <Link href="/notifications" className="iconbtn" aria-label={t("Notificaciones")}>
           <Icon name="bell" />{!!unread.count && <span className="badge pop">{unread.count}</span>}
         </Link>
-        <Link href="/me" aria-label="Tu perfil"><Avatar name={me.profile.display_name} size={42} ring /></Link>
+        <Link href="/me" aria-label={t("Tu perfil")}><Avatar name={me.profile.display_name} size={42} ring /></Link>
       </div>
       <Hero slides={slides} />
       <FirstSteps steps={steps} />
 
       <div className="row sec-row">
-        <span className="sec">Próximos partidos{d ? ` en ${d}` : ""}</span><span className="sp" />
-        <Link href="/nearby?tab=games" className="seeall">Ver todos <Icon name="arrow" /></Link>
+        <span className="sec">{d ? t("Próximos partidos en {d}", { d }) : t("Próximos partidos")}</span><span className="sp" />
+        <Link href="/nearby?tab=games" className="seeall">{t("Ver todos")} <Icon name="arrow" /></Link>
       </div>
-      {(open.data ?? []).length === 0 ? <Empty>No hay partidos abiertos por ahora. Organiza uno y compártelo en tu grupo.</Empty> : (
+      {(open.data ?? []).length === 0 ? <Empty>{t("No hay partidos abiertos por ahora. Organiza uno y compártelo en tu grupo.")}</Empty> : (
         <div className="stack rise">
           {open.data!.map((g, i) => {
             const cap = capacity(sideSize(g.mode), g.mode), each = perPlayer(g.cost_total, cap);
             const inIt = g.game_players.some((p) => p.user_id === me.id);
             return (
               <Link key={g.id} href={`/games/${g.id}`} className="card grow-row">
-                <span className={`thumb${i % 3 === 1 ? " alt" : i % 3 === 2 ? " alt2" : ""}`}><b>{modeName(g.mode)}</b></span>
+                <span className={`thumb${i % 3 === 1 ? " alt" : i % 3 === 2 ? " alt2" : ""}`}><b>{t(modeName(g.mode))}</b></span>
                 <div className="grow ell">
                   <div className="t12 mut"><LocalTime iso={g.starts_at} /></div>
                   <div className="b t15 ell" style={{ marginTop: 2 }}>{g.courts?.name}</div>
-                  <div className="t12 mut ell" style={{ marginTop: 2 }}>{each ? `${money(each)} c/u` : "Gratis"} · <Icon name="users" size={13} /> {cap ? `${g.game_players.length}/${cap}` : g.game_players.length}</div>
+                  <div className="t12 mut ell" style={{ marginTop: 2 }}>{each ? t("{x} c/u", { x: money(each) ?? "" }) : t("Gratis")} · <Icon name="users" size={13} /> {cap ? `${g.game_players.length}/${cap}` : g.game_players.length}</div>
                 </div>
-                <span className={`joinpill${inIt ? " ghost" : ""}`}>{inIt ? "Dentro" : "Unirme"}</span>
+                <span className={`joinpill${inIt ? " ghost" : ""}`}>{inIt ? t("Dentro") : t("Unirme")}</span>
               </Link>
             );
           })}
@@ -110,8 +113,8 @@ export default async function Hoy() {
       {clipsRail.length > 0 && (
         <>
           <div className="row sec-row">
-            <span className="sec">Clips del momento</span><span className="sp" />
-            <Link href="/feed" className="seeall">Ver todos <Icon name="arrow" /></Link>
+            <span className="sec">{t("Clips del momento")}</span><span className="sp" />
+            <Link href="/feed" className="seeall">{t("Ver todos")} <Icon name="arrow" /></Link>
           </div>
           <div className="rail-x">
             {clipsRail.map((p) => (
@@ -125,21 +128,21 @@ export default async function Hoy() {
         </>
       )}
 
-      <div className="sec">Competencias</div>
+      <div className="sec">{t("Competencias")}</div>
       <div className="stack">
         {ev ? (
           <Link href={drafting ? `/e/${ev.slug}/draft` : `/championships/${ev.id}`} className="card cup glow-edge">
             <img src="/brand/trophy.png" alt="" />
-            <div className="grow"><div className="ttl">{ev.name}</div><div className="prize">{ev.prize ?? "Entrada libre"}</div>
-              <div className="t12 mut" style={{ marginTop: 2 }}>{ev.status === "bracket" ? "En juego" : "Inscripciones abiertas"}</div></div>
+            <div className="grow"><div className="ttl">{ev.name}</div><div className="prize">{ev.prize ?? t("Entrada libre")}</div>
+              <div className="t12 mut" style={{ marginTop: 2 }}>{ev.status === "bracket" ? t("En juego") : t("Inscripciones abiertas")}</div></div>
             <Icon name="chev" />
           </Link>
         ) : (
-          <Tile href="/nearby?tab=events" title="Eventos" sub="Oficiales de Venze · con premio" prop="trophy" h={130} />
+          <Tile href="/nearby?tab=events" title={t("Eventos")} sub={t("Oficiales de Venze · con premio")} prop="trophy" h={130} />
         )}
         <div className="grid2">
-          <Tile href="/goals" title="Retos" sub="Grábalo · sube de nivel" prop="ball" h={140} />
-          <Tile href={me.stats.platinum ? "/league" : "/path"} title="La Liga" sub={me.stats.platinum ? "Tu temporada" : "Solo Platinum"} h={140}
+          <Tile href="/goals" title={t("Retos")} sub={t("Grábalo · sube de nivel")} prop="ball" h={140} />
+          <Tile href={me.stats.platinum ? "/league" : "/path"} title={t("La Liga")} sub={me.stats.platinum ? t("Tu temporada") : t("Solo Platinum")} h={140}
             locked={!me.stats.platinum} lockLabel="Platinum" />
         </div>
       </div>
