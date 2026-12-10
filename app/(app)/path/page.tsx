@@ -26,7 +26,7 @@ export default async function Path() {
           const here = me.tier === t;
           const unlocks = MODES.filter((m) => t === "platinum" ? m.min >= 1000 : m.min === info.from || (t === "electric" && m.min === 50)).map((m) => tr(m.name));
           return (
-            <div key={t} className={`card pad row g12 t-${t}${here ? " tier" : ""}`} style={{ opacity: here || TIER_ORDER.indexOf(t) < TIER_ORDER.indexOf(me.tier) ? 1 : 0.7 }}>
+            <div key={t} className={`card pad row g12 top-align t-${t}${here ? " tier" : ""}`} style={{ opacity: here || TIER_ORDER.indexOf(t) < TIER_ORDER.indexOf(me.tier) ? 1 : 0.7 }}>
               <img src={`/brand/tier-${info.file}.png`} alt="" style={{ width: 56, height: 56, borderRadius: 13 }} />
               <div className="grow">
                 <div className="row g8"><span className="h gradtext fs24">{info.name}</span><span className="t12 mut">{tr(info.range)}</span>{here && <span className="pill acc">{tr("Tú")}</span>}</div>

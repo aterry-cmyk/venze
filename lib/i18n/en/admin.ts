@@ -12,8 +12,7 @@ export const ADMIN: Record<string, string> = {
   "premio pagado": "prize paid",
   "premio sin pagar": "prize unpaid",
   "Crear un evento oficial": "Create an official event",
-  "8 equipos, dos grupos de cuatro, los dos primeros a semis y luego la final. Entrada libre; tú pones el premio. Los equipos se inscriben como equipo, o se arman en un draft en vivo con 8 capitanes y jugadores que se inscriben solos.":
-    "8 teams, two groups of four, the top two go to the semis and then the final. Free entry; you put up the prize. Teams enter as a team, or get built in a live draft with 8 captains and players who sign up solo.",
+  "8 equipos, dos grupos de cuatro, los dos primeros a semis y luego la final. Entrada libre; tú pones el premio. Los equipos se inscriben como equipo, o se arman en un draft en vivo con 8 capitanes y jugadores que se inscriben solos.": "8 teams, two groups of four, the top two go to the semis and then the final. Free entry; you put up the prize. Teams enter as a team, or get built in a live draft with 8 captains and players who sign up solo.",
   "Nombre": "Name",
   "Copa Venze · Surco": "Venze Cup · Surco",
   "Enlace público": "Public link",
@@ -47,8 +46,7 @@ export const ADMIN: Record<string, string> = {
   "Creando…": "Creating…",
   "Crear evento": "Create event",
   "Videos para el feed": "Videos for the feed",
-  "Pega el enlace de un video de TikTok o YouTube (de jugadores, creadores o canales oficiales de ligas). Se reproduce con el reproductor oficial; no se descarga nada.":
-    "Paste a link to a TikTok or YouTube video (from players, creators or official league channels). It plays in the official player; nothing is downloaded.",
+  "Pega el enlace de un video de TikTok o YouTube (de jugadores, creadores o canales oficiales de ligas). Se reproduce con el reproductor oficial; no se descarga nada.": "Paste a link to a TikTok or YouTube video (from players, creators or official league channels). It plays in the official player; nothing is downloaded.",
   "Enlace": "Link",
   "https://www.tiktok.com/@usuario/video/...": "https://www.tiktok.com/@user/video/...",
   "Autor (opcional)": "Author (optional)",
@@ -82,8 +80,7 @@ export const ADMIN: Record<string, string> = {
   "Buscar canchas por zona": "Find courts by area",
   "Para buscar en Google Maps falta la clave": "To search Google Maps you need the key",
   "en Vercel (Places API activada). Mientras tanto, agrega canchas a mano o confirma las que suben los jugadores.": "in Vercel (with the Places API on). Meanwhile, add courts by hand or confirm the ones players add.",
-  "{n} resultados nuevos en {d}. El tipo (pagada/gratis) es una sugerencia: revísalo. Se publican «por confirmar» hasta que verifiques precio y contacto.":
-    "{n} new results in {d}. The type (paid/free) is a suggestion: check it. They're published as \"to confirm\" until you verify price and contact.",
+  "{n} resultados nuevos en {d}. El tipo (pagada/gratis) es una sugerencia: revísalo. Se publican «por confirmar» hasta que verifiques precio y contacto.": "{n} new results in {d}. The type (paid/free) is a suggestion: check it. They're published as \"to confirm\" until you verify price and contact.",
   "sugerencia: {x}": "suggestion: {x}",
   "pagada": "paid",
   "gratis": "free",
@@ -109,8 +106,7 @@ export const ADMIN: Record<string, string> = {
 
   // teams
   "EQUIPOS": "TEAMS",
-  "Vincula cada equipo con su canal oficial de YouTube. Los hinchas ven sus videos en el feed con el reproductor de YouTube; no se descarga nada. Usa solo canales oficiales del club, la liga o la federación.":
-    "Link each team to its official YouTube channel. Fans see its videos in the feed with the YouTube player; nothing is downloaded. Use only official club, league or federation channels.",
+  "Vincula cada equipo con su canal oficial de YouTube. Los hinchas ven sus videos en el feed con el reproductor de YouTube; no se descarga nada. Usa solo canales oficiales del club, la liga o la federación.": "Link each team to its official YouTube channel. Fans see its videos in the feed with the YouTube player; nothing is downloaded. Use only official club, league or federation channels.",
   "Falta {k} en Vercel: los videos no se actualizan hasta agregarla.": "{k} is missing in Vercel: videos won't update until you add it.",
   "Agregar un equipo": "Add a team",
   "{n} equipos": "{n} teams",

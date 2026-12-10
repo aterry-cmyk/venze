@@ -7,7 +7,7 @@ import { TAB } from "./motion/links";
 import { useT } from "./I18n";
 import type { T } from "@/lib/i18n";
 
-const TIERS = [["graphite", "Graphite", "0–25"], ["neon", "Neon", "25–50"], ["blue", "Electric", "50–75"], ["fire", "Fire", "75–100"], ["chrome", "Platinum", "Liga"]];
+const TIERS = [["graphite", "Graphite", "0–24"], ["neon", "Neon", "25–49"], ["blue", "Electric", "50–74"], ["fire", "Fire", "75–100"], ["chrome", "Platinum", "Liga"]];
 
 const SLIDES = [
   { key: "courts", kicker: "01 · Canchas", title: "TU CANCHA, CERCA.", body: "En Partidos, el mapa te muestra las canchas de tu zona: las pagadas con su precio por hora y las públicas gratis. ¿Falta una? Agrégala.",

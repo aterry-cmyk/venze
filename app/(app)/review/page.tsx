@@ -26,7 +26,7 @@ export default async function Review() {
         <div className="stack mt16">
           {todo.map((s) => (
             <div key={s.id} className="card clip">
-              <video src={urls.get(s.video_path)} controls playsInline style={{ width: "100%", maxHeight: "60dvh", background: "#000" }} />
+              <video src={`${urls.get(s.video_path)}#t=0.5`} preload="metadata" controls playsInline style={{ width: "100%", maxHeight: "60dvh", background: "#000" }} />
               <div className="pad">
                 <div className="b t16">{s.goals ? t(s.goals.title) : ""}</div><div className="t13 mut">{s.goals?.details ? t(s.goals.details) : null}</div>
                 <div className="grid2 mt12">

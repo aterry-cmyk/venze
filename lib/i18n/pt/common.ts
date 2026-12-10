@@ -23,7 +23,7 @@ export const COMMON: Record<string, string> = {
   "Cancha grande": "Campo grande",
   "+25 por hora": "+25 por hora",
   "Tanda": "Disputa",
-  "Duelo 1v1": "Duelo 1x1",
+  "Duelo 1v1": "Duelo 1v1",
   "Llaves de equipos": "Chave de times",
   "Partido": "Jogo",
   "Cancha": "Quadra",

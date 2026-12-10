@@ -37,6 +37,7 @@ export function OrganizeCourt({ courts, selected, myDistrict, players, startMode
           ))}
         </div>
       </div>
+      <div className="card formcard">
       <div className="field">
         <label htmlFor="court">{t("Cancha")}</label>
         <select className="input" id="court" name="court" value={court} onChange={(e) => { setCourt(e.target.value); setCost(""); }} required>
@@ -56,6 +57,7 @@ export function OrganizeCourt({ courts, selected, myDistrict, players, startMode
           </select></div>
         <div className="field"><label htmlFor="cost">{t("Costo total")} ({currencySign()})</label>
           <input className="input" id="cost" name="cost" inputMode="decimal" value={shown} onChange={(e) => setCost(e.target.value)} placeholder={picked?.kind === "free" ? t("Gratis") : "0"} /></div>
+      </div>
       </div>
       {mode !== "training" && <p className="t13 mut">{each ? <>{t("Cada jugador paga")} <b className="acc">{money(each)}</b> {t("si son {n}.", { n: players[mode] })}</> : t("Si la cancha es gratis, deja el costo vacío.")}{suggested != null && cost === "" ? ` ${t("Calculado con el precio por hora.")}` : ""}</p>}
     </>

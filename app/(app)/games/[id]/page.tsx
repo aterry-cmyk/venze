@@ -1,4 +1,5 @@
 import Link from "@/components/motion/Go";
+import { siteUrl } from "@/lib/site";
 import { notFound } from "next/navigation";
 import { requireMe } from "@/lib/me";
 import { db } from "@/lib/supabase/server";
@@ -7,7 +8,7 @@ import { Icon } from "@/components/Icon";
 import { Form, Submit } from "@/components/Form";
 import { CheckIn } from "@/components/CheckIn";
 import { Chat } from "@/components/Chat";
-import { LocalTime } from "@/components/LocalTime";
+import { CheckinNote, LocalTime } from "@/components/LocalTime";
 import { MatchdayIntro, ResultMoment } from "@/components/motion/Moments";
 import { CountUp } from "@/components/motion/CountUp";
 import { GAME_SELECT, STATUS_LABEL, capacity, scoreReportsOpen, voteOpen } from "@/lib/games";
@@ -57,6 +58,8 @@ export default async function Game({ params }: { params: Promise<{ id: string }>
   const organizer = boss === me.id;
   const founder = g.created_by === me.id;
   const open = g.status === "scheduled";
+  // eslint-disable-next-line react-hooks/purity -- a server render: the time is read once per request
+  const checkinOpen = Date.now() >= new Date(g.starts_at).getTime() - 30 * 60000;
   const checkedIn = g.game_players.filter((p) => p.checked_in_at && p.side !== "scorekeeper");
   const voting = pickup && !training && !g.settled_at && ["scheduled", "awaiting", "confirmed"].includes(g.status) && voteOpen(g.starts_at, g.duration_min);
   const canVote = voting && !!mine?.checked_in_at && mine.side !== "scorekeeper";
@@ -72,7 +75,7 @@ export default async function Game({ params }: { params: Promise<{ id: string }>
   const scoreText = g.home_score != null && g.away_score != null ? `${g.home_score}–${g.away_score}` : winner === "draw" ? t("EMPATE") : winner ? t("GANA {x}", { x: winner === "home" ? homeTag : awayTag }) : "";
   const inGame = !!mine;
   const h = await headers();
-  const link = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}/games/${id}`;
+  const link = `${siteUrl(h)}/games/${id}`;
   const mode = t(modeName(g.mode));
   const share = whatsappShare(`${t("⚽ Partido {mode} en {court}, {time}.", { mode, court: g.courts?.name ?? t("la cancha"), time: regionTime(g.starts_at, REGION, lang) })}${each ? ` ${t("{x} c/u.", { x: money(each) ?? "" })}` : ""}${cap ? ` ${t("Quedan {n} cupos.", { n: Math.max(cap - joined, 0) })}` : ""} ${t("Apúntate en Venze: {link}", { link })}`);
 
@@ -144,10 +147,6 @@ export default async function Game({ params }: { params: Promise<{ id: string }>
             <Submit pending={t("Apuntándote…")}>{training ? t("Me apunto al entrenamiento") : `${t("Me apunto")}${each ? ` · ${money(each)}` : ""}`}</Submit></Form>
         ))}
 
-        {open && pickup && (mine || organizer) && (
-          <a className="btn sec" href={share} target="_blank" rel="noreferrer"><Icon name="share" size={16} /> {t("Compartir por WhatsApp")}</a>
-        )}
-
         {/* paying your share: the app shows the number, players pay however they like */}
         {mine && g.cost_total && !training && (
           <div className="card pad row g12">
@@ -160,8 +159,15 @@ export default async function Game({ params }: { params: Promise<{ id: string }>
           </div>
         )}
 
-        {mine && !mine.checked_in_at && (open || g.status === "awaiting") && <CheckIn game={id} />}
+        {/* check-in opens 30 minutes before kick-off (the database enforces it); before that, say when */}
+        {mine && !mine.checked_in_at && (open || g.status === "awaiting") && (checkinOpen ? <CheckIn game={id} />
+          : <CheckinNote startsAt={g.starts_at} />)}
         {mine?.checked_in_at && open && !voting && !training && <p className="okmsg center">{t("Check-in listo. Al final votan quién ganó y el MVP.")}</p>}
+
+        {/* share comes after the main action */}
+        {open && pickup && (mine || organizer) && (
+          <a className="btn sec" href={share} target="_blank" rel="noreferrer"><Icon name="share" size={16} /> {t("Compartir por WhatsApp")}</a>
+        )}
 
         {/* the vote */}
         {canVote && (
@@ -226,8 +232,8 @@ export default async function Game({ params }: { params: Promise<{ id: string }>
 
         {mine && open && !mine.checked_in_at && (
           <div className="grid2">
-            <Form action={leaveGame}><input type="hidden" name="game" value={id} /><Submit kind="sec" small>{t("Salirme")}</Submit></Form>
-            {organizer && pickup && <Form action={cancelGame}><input type="hidden" name="game" value={id} /><Submit kind="sec" small>{t("Cancelar partido")}</Submit></Form>}
+            <Form action={leaveGame} confirm="¿Salir del partido?"><input type="hidden" name="game" value={id} /><Submit kind="sec" small>{t("Salirme")}</Submit></Form>
+            {organizer && pickup && <Form action={cancelGame} confirm="¿Cancelar el partido? Avisamos a todos los jugadores."><input type="hidden" name="game" value={id} /><Submit kind="danger" small>{t("Cancelar partido")}</Submit></Form>}
           </div>
         )}
       </div>
@@ -260,7 +266,7 @@ export default async function Game({ params }: { params: Promise<{ id: string }>
             <Form action={setPayTo} className="card pad stack">
               <input type="hidden" name="game" value={id} />
               <div className="field"><label htmlFor="pay_to">{t("Cómo te pagan (solo lo ven los jugadores)")}</label>
-                <input className="input" id="pay_to" name="pay_to" maxLength={60} defaultValue={pay.data?.pay_to ?? ""} placeholder={t("Número o cuenta y tu nombre · {apps}", { apps: t(REGION.payApps) })} /></div>
+                <input className="input" id="pay_to" name="pay_to" maxLength={60} defaultValue={pay.data?.pay_to ?? ""} placeholder={t(REGION.payApps)} /></div>
               <Submit small kind="sec">{t("Guardar")}</Submit>
             </Form>
           </div>

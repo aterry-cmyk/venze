@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Form } from "@/components/Form";
 import { oauth } from "@/app/actions/auth";
-import type { Providers } from "@/lib/auth-providers";
+import { socialOrPhone, type Providers } from "@/lib/auth-providers";
 import { getT } from "@/lib/i18n/server";
 
 const AppleLogo = () => (
@@ -44,7 +44,7 @@ export async function AuthButtons({ providers, next, email }: { providers: Provi
           <button type="submit" className="abtn facebook"><FacebookLogo /> {t("Continuar con Facebook")}</button></Form>
       )}
       {providers.phone && <Link href={`/login/phone${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="abtn"><PhoneIcon /> {t("Continuar con celular")}</Link>}
-      {email && providers.email && <Link href={email.href} className="abtn"><MailIcon /> {t(email.label ?? "Continuar con correo")}</Link>}
+      {email && providers.email && <Link href={email.href} className={`abtn${socialOrPhone(providers) ? "" : " primary"}`}><MailIcon /> {t(email.label ?? "Continuar con correo")}</Link>}
     </div>
   );
 }

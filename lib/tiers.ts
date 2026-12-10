@@ -3,9 +3,9 @@
 export type TierId = "graphite" | "neon" | "electric" | "fire" | "platinum";
 
 export const TIERS: Record<TierId, { name: string; range: string; file: string; from: number; perLevel: number }> = {
-  graphite: { name: "Graphite", range: "Nivel 0–25", file: "graphite", from: 0, perLevel: 200 },
-  neon: { name: "Neon", range: "Nivel 25–50", file: "neon", from: 25, perLevel: 300 },
-  electric: { name: "Electric", range: "Nivel 50–75", file: "blue", from: 50, perLevel: 400 },
+  graphite: { name: "Graphite", range: "Nivel 0–24", file: "graphite", from: 0, perLevel: 200 },
+  neon: { name: "Neon", range: "Nivel 25–49", file: "neon", from: 25, perLevel: 300 },
+  electric: { name: "Electric", range: "Nivel 50–74", file: "blue", from: 50, perLevel: 400 },
   fire: { name: "Fire", range: "Nivel 75–100", file: "fire", from: 75, perLevel: 500 },
   platinum: { name: "Platinum", range: "La Liga", file: "chrome", from: 100, perLevel: 0 },
 };

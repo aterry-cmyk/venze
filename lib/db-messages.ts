@@ -162,6 +162,9 @@ const NOTE_EXACT: Record<string, string> = {
 };
 const NOTE_PATTERNS: [RegExp, (...m: string[]) => string][] = [
   [/^Level (\d+)!$/, (n) => `¡Nivel ${n}!`],
+  [/^(.+) liked your clip$/, (n) => `A ${n} le gustó tu clip`],
+  [/^(.+) commented$/, (n) => `${n} comentó tu clip`],
+  [/^(.+) follows you$/, (n) => `${n} empezó a seguirte`],
   [/^You reached the (\w+) tier\. New modes unlocked\.$/, (t) => `Llegaste a ${t}. Hay formatos nuevos.`],
   [/^Champions: (.+)$/, (n) => `Campeones: ${n}`],
   [/^Confirm the score: (.+)$/, (s) => `Confirma el marcador: ${s}`],

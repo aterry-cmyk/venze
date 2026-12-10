@@ -94,7 +94,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
       </Form>
 
       <div className="sec">{t("Partidos en revisión")}</div>
-      {(disputes.data ?? []).length === 0 ? <Empty>{t("No hay reclamos abiertos.")}</Empty> : disputes.data!.map((d) => (
+      {(disputes.data ?? []).length === 0 ? <Empty prop={false}>{t("No hay reclamos abiertos.")}</Empty> : disputes.data!.map((d) => (
         <div key={d.id} className="card pad mt8">
           <Link href={`/games/${d.game_id}`} className="b t15">{t("Partido")} · {d.games?.mode}</Link>
           <div className="t13 mut">{d.reason}</div>
@@ -105,7 +105,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
         </div>
       ))}
       <div className="sec">{t("Reportes")}</div>
-      {(reports.data ?? []).length === 0 ? <Empty>{t("No hay reportes abiertos.")}</Empty> : (
+      {(reports.data ?? []).length === 0 ? <Empty prop={false}>{t("No hay reportes abiertos.")}</Empty> : (
         <div className="card list">{reports.data!.map((r) => (
           <div key={r.id} className="li"><div className="grow"><div className="b t14">{r.reason}</div><div className="t12 mut">{r.post_id ? <Link href={`/p/${r.post_id}`}>{t("Video")}</Link> : t("Jugador")}</div></div>
             {r.post_id && <Form action={staffAction} className=""><input type="hidden" name="a" value="hide" /><input type="hidden" name="post" value={r.post_id} /><Submit small kind="sec">{t("Ocultar video")}</Submit></Form>}
@@ -124,7 +124,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
         </div>
       )}
       <div className="sec" id="promo">{t("Premios del primer partido")}</div>
-      {(rewards.data ?? []).length === 0 ? <Empty>{t("Nadie pidió su premio todavía.")}</Empty> : (
+      {(rewards.data ?? []).length === 0 ? <Empty prop={false}>{t("Nadie pidió su premio todavía.")}</Empty> : (
         <div className="card list">{rewards.data!.map((r) => (
           <div key={r.user_id} className="li">
             <div className="grow"><div className="b t14">{r.profiles?.display_name} · @{r.profiles?.handle}</div>
@@ -135,7 +135,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
         ))}</div>
       )}
       <div className="sec" id="scouting">{t("Pedidos de scouting")}</div>
-      {(scouts.data ?? []).length === 0 ? <Empty>{t("No hay pedidos de scouting.")}</Empty> : (
+      {(scouts.data ?? []).length === 0 ? <Empty prop={false}>{t("No hay pedidos de scouting.")}</Empty> : (
         <div className="card list">{scouts.data!.map((r) => (
           <div key={r.user_id} className="li">
             <Link href={`/u/${r.profiles?.handle}`} className="grow"><div className="b t14">{r.profiles?.display_name} · @{r.profiles?.handle}</div>

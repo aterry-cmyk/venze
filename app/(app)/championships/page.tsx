@@ -19,7 +19,7 @@ export default async function Championships() {
   return (
     <Screen>
       <Top title={tr("TORNEOS")} back="/play" right={me.crew?.role === "captain" ? <Link href="/championships/new" className="iconbtn glass dark" aria-label={tr("Nuevo")}><Icon name="plus" /></Link> : undefined} />
-      <p className="t14 mut">{tr("Torneos por llaves. El capitán inscribe al equipo; el que gana avanza hasta que uno levanta la copa.")}</p>
+      <p className="t14 mut mb16">{tr("Torneos por llaves. El capitán inscribe al equipo; el que gana avanza hasta que uno levanta la copa.")}</p>
       {official.length > 0 && <div className="sec">{tr("Eventos oficiales de Venze")}</div>}
       <div className="stack">
         {official.map((t) => (
@@ -27,7 +27,7 @@ export default async function Championships() {
             sub={`${t.prize ?? tr("Oficial")} · ${tr("{n}/{size} equipos", { n: t.tournament_entries?.[0]?.count ?? 0, size: t.size })} · ${statusName(t.status)}`} />
         ))}
       </div>
-      {rest.length === 0 ? official.length > 0 ? null : <Empty>{tr("Aún no hay torneos.")}{me.crew?.role === "captain" ? ` ${tr("Crea uno para tu zona.")}` : ` ${tr("Los capitanes pueden crear uno.")}`}</Empty> : (
+      {rest.length === 0 ? official.length > 0 ? null : <Empty prop="trophy">{tr("Aún no hay torneos.")}{me.crew?.role === "captain" ? ` ${tr("Crea uno para tu zona.")}` : ` ${tr("Los capitanes pueden crear uno.")}`}</Empty> : (
         <>{official.length > 0 && <div className="sec">{tr("Torneos de equipos")}</div>}<div className="card list mt16">
           {rest.map((t) => (
             <Link key={t.id} href={`/championships/${t.id}`} className="li">

@@ -7,10 +7,10 @@ import { useT } from "./I18n";
 
 const TABS = [
   { href: "/feed", icon: "feed", label: "Feed", also: ["/p/", "/post"] },
-  { href: "/play", icon: "games", label: "Partidos", also: ["/nearby", "/games/", "/courts", "/championships", "/e/"] },
+  { href: "/play", icon: "games", label: "Partidos", also: ["/nearby", "/games/", "/courts", "/championships", "/e/", "/notifications"] },
   { href: "/games/new", icon: "plus", label: "Organizar", main: true },
   { href: "/crew", icon: "crew", label: "Equipo", also: ["/zones"] },
-  { href: "/me", icon: "me", label: "Perfil", also: ["/u/", "/path", "/goals", "/review", "/notifications"] },
+  { href: "/me", icon: "me", label: "Perfil", also: ["/u/", "/path", "/goals", "/review"] },
 ];
 
 export function TabBar() {

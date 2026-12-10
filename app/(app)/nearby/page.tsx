@@ -87,7 +87,7 @@ export default async function Nearby({ searchParams }: { searchParams: Promise<{
         <>
           <Link href="/games/new" className="btn pri mt16">{t("Organizar un partido")}</Link>
           <div className="sec">{d ? t("Partidos abiertos en {d}", { d }) : t("Partidos abiertos")}</div>
-          {(games.data ?? []).length === 0 ? <Empty>{d ? t("No hay partidos abiertos en {d} por ahora. Organiza el primero y comparte el enlace por WhatsApp.", { d }) : t("No hay partidos abiertos por ahora. Organiza el primero y comparte el enlace por WhatsApp.")}</Empty> : (
+          {(games.data ?? []).length === 0 ? <Empty prop="cleat">{d ? t("No hay partidos abiertos en {d} por ahora. Organiza el primero y comparte el enlace por WhatsApp.", { d }) : t("No hay partidos abiertos por ahora. Organiza el primero y comparte el enlace por WhatsApp.")}</Empty> : (
             <div className="card list">
               {games.data!.map((g) => {
                 const cap = capacity(sideSize(g.mode), g.mode), n = g.game_players.length, each = perPlayer(g.cost_total, cap);
@@ -110,7 +110,7 @@ export default async function Nearby({ searchParams }: { searchParams: Promise<{
       {tab === "events" && (
         <>
           <div className="sec">{t("Eventos oficiales de Venze")}</div>
-          {(events.data ?? []).length === 0 ? <Empty>{t("No hay eventos próximos. Te avisamos cuando abra el siguiente.")}</Empty> : (
+          {(events.data ?? []).length === 0 ? <Empty prop="trophy">{t("No hay eventos próximos. Te avisamos cuando abra el siguiente.")}</Empty> : (
             <div className="stack">
               {events.data!.map((ev) => (
                 <Tile key={ev.id} href={`/championships/${ev.id}`} title={ev.name} prop="trophy" ghost="VENZE" h={150}

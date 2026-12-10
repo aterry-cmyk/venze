@@ -58,7 +58,7 @@ export default async function Court({ params }: { params: Promise<{ id: string }
         {me.staff && <Link href={`/admin/courts?edit=${id}`} className="t13 acc b mt12" style={{ display: "block" }}>{t("Editar o confirmar (equipo Venze)")}</Link>}
       </div>
       <div className="sec">{t("Partidos aquí")}</div>
-      {(games.data ?? []).length === 0 ? <Empty>{t("No hay partidos programados aquí. Organiza uno.")}</Empty> : (
+      {(games.data ?? []).length === 0 ? <Empty prop="cleat">{t("No hay partidos programados aquí. Organiza uno.")}</Empty> : (
         <div className="card list">
           {games.data!.map((g) => {
             const cap = capacity(sideSize(g.mode), g.mode), each = perPlayer(g.cost_total, cap);

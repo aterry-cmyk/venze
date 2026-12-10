@@ -64,7 +64,7 @@ export function NewPost({ userId, minor, courts, games, goal: startGoal }: { use
       )}
       <label className="row g8 t15 b"><input type="checkbox" checked={crewOnly} disabled={minor} onChange={(e) => setCrewOnly(e.target.checked)} className="check" />
         {t("Solo lo ve mi equipo")}{minor ? ` ${t("(siempre para menores de 16)")}` : ""}</label>
-      <p className="t12 mut">{t("Sube solo a personas que aceptaron ser grabadas.")}</p>
+      <p className="t12 mut">{t("Sube solo videos de personas que aceptaron ser grabadas.")}</p>
       {(error || err) && <p className="err">{t(error || err)}</p>}
       <button className="btn pri" onClick={post} disabled={!file || progress === "uploading"}>{progress === "uploading" ? t("Subiendo…") : t("Publicar")}</button>
     </div>

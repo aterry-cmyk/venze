@@ -70,7 +70,7 @@ export default async function StaffCourts({ searchParams }: { searchParams: Prom
       )}
 
       <div className="sec">{t("Por confirmar")} · {pending.data?.length ?? 0}</div>
-      {(pending.data ?? []).length === 0 ? <Empty>{t("Todo confirmado.")}</Empty> : (
+      {(pending.data ?? []).length === 0 ? <Empty prop={false}>{t("Todo confirmado.")}</Empty> : (
         <div className="card list">
           {pending.data!.map((c) => (
             <Link key={c.id} href={`/admin/courts?edit=${c.id}`} className="li">

@@ -30,8 +30,8 @@ export function Lvl({ tier, level }: { tier: TierId; level: number }) {
 function autoAvatar(name: string): React.CSSProperties {
   let h = 0;
   for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  const hue = [78, 160, 200, 25, 280, 340, 45, 120][h % 8];
-  return { background: `radial-gradient(120% 120% at 20% 10%, hsl(${hue} 85% 62%), hsl(${(hue + 30) % 360} 70% 28%) 70%, #0A0C08)`, color: "#fff", textShadow: "0 1px 6px rgba(0,0,0,.45)" };
+  const hue = [78, 95, 150, 170, 190, 205, 220, 60][h % 8];
+  return { background: `radial-gradient(120% 120% at 20% 10%, hsl(${hue} 60% 55%), hsl(${(hue + 25) % 360} 55% 24%) 70%, #0A0C08)`, color: "#fff", textShadow: "0 1px 6px rgba(0,0,0,.45)" };
 }
 
 export function Avatar({ name, url, size = 40, ring = false }: { name: string; url?: string | null; size?: number; ring?: boolean }) {
@@ -76,8 +76,15 @@ export function Prog({ pct }: { pct: number }) {
   );
 }
 
-export function Empty({ children }: { children: React.ReactNode }) {
-  return <div className="empty card">{children}</div>;
+/** An empty list: a prop, the message, and (optionally) the one thing to do next. */
+export function Empty({ children, prop = "ball", action }: { children: React.ReactNode; prop?: "ball" | "cleat" | "trophy" | false; action?: React.ReactNode }) {
+  return (
+    <div className="empty card">
+      {prop && <img src={`/brand/${prop}.png`} alt="" className="empty-prop" />}
+      <div>{children}</div>
+      {action && <div className="mt12">{action}</div>}
+    </div>
+  );
 }
 
 type Plate = "stadium" | "tunnel" | "bokeh";

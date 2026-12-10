@@ -1,4 +1,5 @@
 import Link from "@/components/motion/Go";
+import { siteUrl } from "@/lib/site";
 import { requireMe } from "@/lib/me";
 import { db } from "@/lib/supabase/server";
 import { loadFeed } from "@/lib/feed";
@@ -31,7 +32,7 @@ export default async function Me() {
     supabase.from("scouting_requests").select("handled_at").eq("user_id", me.id).maybeSingle(),
   ]);
   const h = await headers();
-  const link = inviteLink(`${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`, me.profile.handle);
+  const link = inviteLink(siteUrl(h), me.profile.handle);
   const friends = invites.data ?? 0, played = !!duel.data;
   const merch = !!process.env.MERCH_URL;
   const tier = tierFor(me.stats.level, me.stats.platinum), pr = progress(me.stats.points, me.stats.platinum);
@@ -73,17 +74,18 @@ export default async function Me() {
       )}
       <div className="sec">{t("Tu tarjeta")}</div>
       <PlayerCard stats={me.stats} posts={posts} profile={me.profile} photo={photo} crew={me.crew?.name} form={form} noLevel />
-      <div className="grid2 mt16">
-        <Link href="/post/new?goal=1" className="btn pri">{t("Subir un gol")}</Link>
-        <Link href="/post/new" className="btn sec">{t("Subir video")}</Link>
+      {/* quick actions as tiles, like the concept's profile */}
+      <div className="qa-grid mt16">
+        <Link href="/post/new?goal=1" className="qa-tile hot"><Icon name="ball" /><b>{t("Subir un gol")}</b><small>{t("Un gol en video cuenta en tu perfil.")}</small></Link>
+        <Link href="/post/new" className="qa-tile"><Icon name="camera" /><b>{t("Subir video")}</b><small>{t("Jugadas, entrenos, lo que quieras.")}</small></Link>
+        <Link href="/goals" className="qa-tile"><Icon name="flag" /><b>{t("Retos")}</b><small>{t("Grábalo · sube de nivel")}</small></Link>
+        <Link href="/championships" className="qa-tile"><Icon name="trophy" /><b>{t("Torneos")}</b><small>{t("Inscribe a tu equipo")}</small></Link>
       </div>
-      <div className="grid2 mt12">
-        <Link href="/goals" className="btn sec">{t("Retos")}</Link>
-        <Link href="/championships" className="btn sec">{t("Torneos")}</Link>
+      <div className="card list mt12">
+        {(me.stats.verified || me.stats.level >= 25 || me.stats.platinum) && <Link href="/review" className="li"><Icon name="check" /><span className="grow b t15">{t("Revisar retos")}</span><Icon name="chev" /></Link>}
+        <Link href="/how" className="li"><Icon name="play" /><span className="grow b t15">{t("Cómo funciona Venze")}</span><Icon name="chev" /></Link>
+        {me.staff && <Link href="/admin" className="li"><Icon name="shield" /><span className="grow b t15">{t("Equipo Venze")}</span><Icon name="chev" /></Link>}
       </div>
-      {(me.stats.verified || me.stats.level >= 25 || me.stats.platinum) && <Link href="/review" className="btn sec mt12">{t("Revisar retos")}</Link>}
-      <Link href="/how" className="btn sec mt12">{t("Cómo funciona Venze")}</Link>
-      {me.staff && <Link href="/admin" className="btn sec mt12">{t("Equipo Venze")}</Link>}
 
       {/* the first-game promo: a 1v1 you organized and played, plus friends who verified their phone */}
       <div className="sec">{t("Gana {amount}", { amount: PROMO.amount })}</div>
@@ -113,7 +115,7 @@ export default async function Me() {
           <div className="li" style={{ opacity: 0.7 }}><Icon name="lock" /><div className="grow"><div className="b t15">{t("Scouting")}</div><div className="t12 mut">{t("Se abre a los 50 partidos. Llevas {n}.", { n: me.stats.games })}</div></div></div>
         )}
         {merch && <Link href="/merch" className="li"><Icon name="flame" /><div className="grow"><div className="b t15">{t("Merch")}</div><div className="t12 mut">{t("La tienda de Venze")}</div></div><Icon name="chev" /></Link>}
-        <Link href="/me/delete" className="li"><Icon name="x" /><div className="grow"><div className="b t15">{t("Eliminar cuenta")}</div><div className="t12 mut">{t("Borra tu perfil y tus videos.")}</div></div><Icon name="chev" /></Link>
+        <Link href="/me/delete" className="li danger"><Icon name="x" /><div className="grow"><div className="b t15">{t("Eliminar cuenta")}</div><div className="t12 mut">{t("Borra tu perfil y tus videos.")}</div></div><Icon name="chev" /></Link>
       </div>
     </Screen>
   );

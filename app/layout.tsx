@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "Venze", statusBarStyle: "black-translucent" },
   icons: { icon: "/brand/icon-48.png", apple: "/brand/apple-icon.png" },
 };
-export const viewport: Viewport = { themeColor: "#4A080B", width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#050605", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

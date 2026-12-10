@@ -1,5 +1,7 @@
 // Venze icon set (line icons, 24×24, stroke = currentColor).
 const ICONS: Record<string, string> = {
+ "sound": "<svg viewBox=\"0 0 24 24\"><path d=\"M4 9.5h3.5L12 5.5v13l-4.5-4H4z\"/><path d=\"M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11\"/></svg>",
+ "mute": "<svg viewBox=\"0 0 24 24\"><path d=\"M4 9.5h3.5L12 5.5v13l-4.5-4H4z\"/><path d=\"M16 9.5l5 5M21 9.5l-5 5\"/></svg>",
  "home": "<svg viewBox=\"0 0 24 24\"><path d=\"M3.5 10.5 12 3.5l8.5 7V19a1.5 1.5 0 0 1-1.5 1.5h-4.5v-6h-5v6H5A1.5 1.5 0 0 1 3.5 19z\"/></svg>",
  "games": "<svg viewBox=\"0 0 24 24\"><path d=\"M7.5 7h9a4.5 4.5 0 0 1 4.4 5.4l-.9 4.6a2.4 2.4 0 0 1-4.2 1.1L14 16h-4l-1.8 2.1A2.4 2.4 0 0 1 4 17l-.9-4.6A4.5 4.5 0 0 1 7.5 7z\"/><path d=\"M8 10v4M6 12h4\"/><circle cx=\"15.5\" cy=\"11\" r=\".6\" fill=\"currentColor\"/><circle cx=\"17\" cy=\"13\" r=\".6\" fill=\"currentColor\"/></svg>",
  "arrow": "<svg viewBox=\"0 0 24 24\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg>",
@@ -30,7 +32,7 @@ const ICONS: Record<string, string> = {
  "trophy": "<svg viewBox=\"0 0 24 24\"><path d=\"M8 4h8v5a4 4 0 0 1-8 0z\"/><path d=\"M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7\"/></svg>",
  "flame": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 21c-3.6 0-6-2.6-6-6 0-4 3.5-5.5 3.5-9.5 2.5 1.5 3.5 3.5 3.5 5.5 1-1 1.5-2 1.5-3.2 2 1.8 3.5 4.2 3.5 7.2 0 3.4-2.4 6-6 6z\"/></svg>",
  "share": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 15V4M8 8l4-4 4 4\"/><path d=\"M5 12v6.5a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5V12\"/></svg>",
- "gear": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8\"/></svg>",
+ "gear": "<svg viewBox=\"0 0 24 24\"><path d=\"M10.3 3.4a1 1 0 0 1 1-.9h1.4a1 1 0 0 1 1 .9l.2 1.6a7 7 0 0 1 1.7 1l1.5-.6a1 1 0 0 1 1.2.4l.7 1.2a1 1 0 0 1-.2 1.3l-1.3 1a7 7 0 0 1 0 2l1.3 1a1 1 0 0 1 .2 1.3l-.7 1.2a1 1 0 0 1-1.2.4l-1.5-.6a7 7 0 0 1-1.7 1l-.2 1.6a1 1 0 0 1-1 .9h-1.4a1 1 0 0 1-1-.9l-.2-1.6a7 7 0 0 1-1.7-1l-1.5.6a1 1 0 0 1-1.2-.4l-.7-1.2a1 1 0 0 1 .2-1.3l1.3-1a7 7 0 0 1 0-2l-1.3-1a1 1 0 0 1-.2-1.3l.7-1.2a1 1 0 0 1 1.2-.4l1.5.6a7 7 0 0 1 1.7-1z\"/><circle cx=\"12\" cy=\"12\" r=\"2.8\"/></svg>",
  "check": "<svg viewBox=\"0 0 24 24\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg>",
  "live": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"3\" fill=\"currentColor\"/><path d=\"M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.6 4.6a10.5 10.5 0 0 0 0 14.8M19.4 4.6a10.5 10.5 0 0 1 0 14.8\"/></svg>",
  "lock": "<svg viewBox=\"0 0 24 24\"><rect x=\"5\" y=\"10.5\" width=\"14\" height=\"10\" rx=\"2.5\"/><path d=\"M8 10.5V8a4 4 0 0 1 8 0v2.5\"/></svg>",

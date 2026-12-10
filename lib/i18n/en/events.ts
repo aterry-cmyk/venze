@@ -251,7 +251,7 @@ export const EVENTS: Record<string, string> = {
   // database messages (events, draft, tournaments)
   "Solo el equipo de Venze crea eventos oficiales.": "Only Venze staff create official events.",
   "Grupos + eliminación necesita exactamente 8 equipos.": "Groups + knockout needs exactly 8 teams.",
-  "Elige una hora de inicio futura.": "Pick a kick-off time in the future.",
+  "Elige una hora de inicio futura.": "Pick a kickoff time in the future.",
   "Las inscripciones tienen que cerrar antes del inicio.": "Registration has to close before kickoff.",
   "Evento no encontrado.": "Event not found.",
   "Las inscripciones están cerradas.": "Registration is closed.",

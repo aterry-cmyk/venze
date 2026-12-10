@@ -70,7 +70,7 @@ function Post({ p: post, me }: { p: FeedPost; me: string }) {
         {post.kind !== "tiktok" && post.kind !== "youtube" && <Link href={`/u/${post.user.handle}`} className="av ring" style={{ width: 46, height: 46 }}>{post.user.name.slice(0, 2).toUpperCase()}</Link>}
         <button onClick={() => void toggle()} className={liked ? "liked" : ""} aria-label={t("Me gusta")}><Icon name="heart" />{compact(count)}</button>
         <Link href={`/p/${post.id}`} aria-label={t("Comentarios")}><Icon name="comment" />{compact(post.comments)}</Link>
-        {post.kind === "video" && <button onClick={() => setMuted((m) => !m)} aria-label={muted ? t("Activar sonido") : t("Silenciar")}><Icon name="music" />{muted ? t("No") : t("Sí")}</button>}
+        {post.kind === "video" && <button onClick={() => setMuted((m) => !m)} aria-label={muted ? t("Activar sonido") : t("Silenciar")}><Icon name={muted ? "mute" : "sound"} /></button>}
       </div>}
       <div className="meta">
         {post.kind === "tiktok" || post.kind === "youtube"

@@ -46,7 +46,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
       <Form action={comment} className="row g8 mt12"><input type="hidden" name="post" value={id} /><input className="input" name="body" maxLength={300} placeholder={t("Escribe un comentario")} required /><Submit small>{t("Enviar")}</Submit></Form>
       <div className="mt24">
         {p.mine ? (
-          <Form action={deletePost}><input type="hidden" name="post" value={id} /><Submit kind="sec" small>{t("Borrar video")}</Submit></Form>
+          <Form action={deletePost} confirm="¿Borrar este video?"><input type="hidden" name="post" value={id} /><Submit kind="danger" small>{t("Borrar video")}</Submit></Form>
         ) : (
           <details className="card pad"><summary className="t14 b">{t("Reportar este video")}</summary>
             <Form action={report} className="stack mt12"><input type="hidden" name="post" value={id} />

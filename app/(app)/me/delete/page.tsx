@@ -23,7 +23,7 @@ export default async function DeleteAccount() {
       </div>
       <Form action={deleteAccount} className="stack mt16">
         <label className="row g8 t14"><input type="checkbox" name="sure" value="1" className="check" required /> {t("Entiendo que esto no se puede deshacer.")}</label>
-        <Submit kind="sec" pending={t("Eliminando…")}>{t("Eliminar mi cuenta")}</Submit>
+        <Submit kind="danger" pending={t("Eliminando…")}>{t("Eliminar mi cuenta")}</Submit>
       </Form>
     </Screen>
   );

@@ -33,12 +33,14 @@ export default async function NewGame({ searchParams }: { searchParams: Promise<
       </div>
       <Form action={createGame} className="stack mt12">
         <OrganizeCourt courts={courts.data ?? []} selected={q.court} myDistrict={isDistrict(me.profile.area) ? me.profile.area : ""} players={PLAYERS} startMode={q.mode} />
-        <WhenFields dateLabel="Día" timeLabel="Hora" />
         <TzField />
+        <div className="card formcard">
+        <WhenFields dateLabel="Día" timeLabel="Hora" />
         <div className="field"><label htmlFor="pay_to">{t("Cómo te pagan (opcional)")}</label>
-          <input className="input" id="pay_to" name="pay_to" maxLength={60} placeholder={t("Número o cuenta · {apps}", { apps: t(REGION.payApps) })} />
+          <input className="input" id="pay_to" name="pay_to" maxLength={60} placeholder={t(REGION.payApps)} />
           <span className="t12 mut2">{t("Solo lo ven los jugadores apuntados. Venze no cobra ni toca el dinero.")}</span></div>
         <div className="field"><label htmlFor="notes">{t("Notas")}</label><input className="input" id="notes" name="notes" maxLength={200} placeholder={t("Traer chaleco oscuro · llegar 10 min antes")} /></div>
+        </div>
         {me.crew?.role === "captain" && (
           <details className="card pad">
             <summary className="b t14">{t("Jugar como {x} (opcional)", { x: me.crew.name })}</summary>

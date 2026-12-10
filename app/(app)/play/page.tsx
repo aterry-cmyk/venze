@@ -46,10 +46,14 @@ export default async function Hoy() {
   const next = mine.find((g) => ["scheduled", "awaiting"].includes(g.status));
   const openOne = (open.data ?? []).find((g) => !g.game_players.some((p) => p.user_id === me.id));
 
+  // the check-in button only once check-in is open (30 minutes before kick-off)
+  // eslint-disable-next-line react-hooks/purity -- a server render: the time is read once per request
+  const now = Date.now();
+  const soon = (iso: string) => now >= new Date(iso).getTime() - 30 * 60000;
   const slides: Slide[] = [];
   if (next) slides.push({ key: "next", href: `/games/${next.id}`, kicker: next.status === "scheduled" ? t("Tu próximo partido") : t("Falta votar el resultado"),
     title: next.courts?.name ?? t("Partido"), sub: t(modeName(next.mode)), plate: "stadium", prop: "ball", ghost: "PARTIDO",
-    countdown: next.status === "scheduled" ? next.starts_at : undefined, cta: next.status === "scheduled" ? t("Check-in") : t("Votar"), live: true });
+    countdown: next.status === "scheduled" ? next.starts_at : undefined, cta: next.status === "scheduled" ? (soon(next.starts_at) ? t("Check-in") : t("Ver partido")) : t("Votar"), live: true });
   const ev = event.data;
   const drafting = ev?.entry === "draft" && ev.draft_state === "live";
   if (ev?.kickoff_at) slides.push({ key: "event", href: drafting ? `/e/${ev.slug}/draft` : `/championships/${ev.id}`,
@@ -91,7 +95,7 @@ export default async function Hoy() {
         <span className="sec">{d ? t("Próximos partidos en {d}", { d }) : t("Próximos partidos")}</span><span className="sp" />
         <Link href="/nearby?tab=games" className="seeall">{t("Ver todos")} <Icon name="arrow" /></Link>
       </div>
-      {(open.data ?? []).length === 0 ? <Empty>{t("No hay partidos abiertos por ahora. Organiza uno y compártelo en tu grupo.")}</Empty> : (
+      {(open.data ?? []).length === 0 ? <Empty prop="cleat">{t("No hay partidos abiertos por ahora. Organiza uno y compártelo en tu grupo.")}</Empty> : (
         <div className="stack rise">
           {open.data!.map((g, i) => {
             const cap = capacity(sideSize(g.mode), g.mode), each = perPlayer(g.cost_total, cap);
@@ -119,7 +123,7 @@ export default async function Hoy() {
           </div>
           <div className="rail-x">
             {clipsRail.map((p) => (
-              <Link key={p.id} href={`/p/${p.id}`} className="clip">
+              <Link key={p.id} href={`/p/${p.id}`} className="cliptile">
                 {p.kind === "video" ? <video src={`${p.url}#t=0.5`} muted playsInline preload="metadata" /> : <img src={p.url} alt="" />}
                 <span className="p"><Icon name="feed" size={18} /></span>
                 <span className="n"><Icon name="heart" size={14} />{compact(p.likes)}</span>

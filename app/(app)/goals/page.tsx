@@ -23,7 +23,7 @@ export default async function Goals({ searchParams }: { searchParams: Promise<{ 
     return (
       <Link key={g.id} href={locked ? "#" : `/goals/${g.id}`} className="li" style={{ opacity: locked ? 0.5 : 1 }}>
         <span className="iconbtn glass dark" style={{ width: 40, height: 40 }}><Icon name={locked ? "lock" : st === "approved" ? "check" : "camera"} size={20} /></span>
-        <div className="grow"><div className="b t15 ell">{t(g.title)}</div><div className="t12 mut ell">{locked ? t("Se desbloquea en el nivel {n}", { n: g.tier_min }) : st === "pending" ? t("En revisión") : st === "approved" ? t("Hecho") : st === "rejected" ? t("No aprobado · inténtalo otra vez") : t(g.details)}</div></div>
+        <div className="grow"><div className="b t15 clamp2">{t(g.title)}</div><div className="t12 mut clamp2">{locked ? t("Se desbloquea en el nivel {n}", { n: g.tier_min }) : st === "pending" ? t("En revisión") : st === "approved" ? t("Hecho") : st === "rejected" ? t("No aprobado · inténtalo otra vez") : t(g.details)}</div></div>
         <span className="h acc fs18">{g.level_up ? t("+1 NIVEL") : `+${g.points}`}</span>
       </Link>
     );

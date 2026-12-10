@@ -13,7 +13,7 @@ export async function FanBadges({ ids }: { ids: (string | null)[] }) {
       {list.map((id) => data.find((t) => t.id === id)).filter((t): t is NonNullable<typeof t> => !!t).map((t) => (
         <span key={t.id} className="fan">
           <i style={{ background: `linear-gradient(90deg, ${t.color1 ?? "#B3171C"} 50%, ${t.color2 ?? t.color1 ?? "#B3171C"} 50%)` }} />
-          {t.kind === "national" ? tr("Selección") : tr("Hincha de")} {t.name}
+          {t.kind === "national" ? tr("Selección") : tr("Hincha de")} {t.kind === "national" ? tr(t.name) : t.name}
         </span>
       ))}
     </div>

@@ -17,7 +17,7 @@ export default async function League() {
     <Screen>
       <Top title={tr("LA LIGA")} back="/play" />
       <p className="t14 mut">{tr("Las temporadas de la Liga las organiza Venze con árbitros verificados. Tu equipo se inscribe aquí cuando abra una.")}</p>
-      {(data ?? []).length === 0 ? <Empty>{tr("La primera temporada aún no abre. Te avisaremos.")}</Empty> : (
+      {(data ?? []).length === 0 ? <Empty prop="trophy">{tr("La primera temporada aún no abre. Te avisaremos.")}</Empty> : (
         <div className="card list mt16">{data!.map((t) => <Link key={t.id} href={`/championships/${t.id}`} className="li"><span className="b t15 grow">{t.name}</span><span className="pill acc">{t.status}</span></Link>)}</div>
       )}
     </Screen>

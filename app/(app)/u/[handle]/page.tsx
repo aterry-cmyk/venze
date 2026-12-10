@@ -13,6 +13,8 @@ import { must } from "@/lib/must";
 import { recentForm } from "@/lib/progress";
 import { getT } from "@/lib/i18n/server";
 
+const POS_NAME: Record<string, string> = { GK: "Arquero", DF: "Defensa", MF: "Medio", FW: "Delantero" };
+
 export default async function Player({ params }: { params: Promise<{ handle: string }> }) {
   const { handle } = await params;
   const me = await requireMe();
@@ -36,7 +38,7 @@ export default async function Player({ params }: { params: Promise<{ handle: str
         <Avatar name={p.display_name} size={54} ring />
         <div className="grow">
           <div className="b t16 ell">{p.display_name}</div>
-          <div className="t12 mut">@{p.handle}{p.position ? ` · ${p.position}` : ""}{p.area ? ` · ${p.area}` : ""}{crew ? ` · ${crew.name}` : ""} · {t("{n} seguidores", { n: fc.count ?? 0 })}</div>
+          <div className="t12 mut">@{p.handle}{p.position ? ` · ${t(POS_NAME[p.position] ?? p.position)}` : ""}{p.area ? ` · ${p.area}` : ""}{crew ? ` · ${crew.name}` : ""} · {(fc.count ?? 0) === 1 ? t("1 seguidor") : t("{n} seguidores", { n: fc.count ?? 0 })}</div>
           {p.bio && <div className="t13 mt8">{p.bio}</div>}
         </div>
         {!p.is_minor && (

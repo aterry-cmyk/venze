@@ -2,6 +2,7 @@ import { Logo, Wordmark } from "@/components/Logo";
 import Link from "next/link";
 import { LangSwitch } from "@/components/LangSwitch";
 import { getT } from "@/lib/i18n/server";
+import { BackButton } from "@/components/BackButton";
 /** Sign-in / sign-up frame: night cage court, giant halftone wordmark, floating ball.
  *  `plain` is for long reading (privacy, terms): no photo behind the text.
  *  Both show the language switch at the top right, so visitors can change it before signing in. */
@@ -10,7 +11,7 @@ export async function AuthShell({ children, plain }: { children: React.ReactNode
     <div className="app t-graphite">
       <div className="auth-lang"><LangSwitch /></div>
       <main className="page bare doc">
-        <Link href="/welcome" className="block"><Logo size={56} className="auth-logo" /></Link>
+        <div className="row g12 mb16"><BackButton fallback="/welcome" /><Link href="/welcome" className="block"><Logo size={40} /></Link></div>
         {children}
       </main>
     </div>

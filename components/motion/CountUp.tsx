@@ -1,13 +1,14 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { useLang } from "../I18n";
+import { LOCALE } from "@/lib/i18n";
 
 /** A number that counts up to its value when it first appears (instant with reduced motion). */
 export function CountUp({ to, from = 0, ms = 900, prefix = "", className }: { to: number; from?: number; ms?: number; prefix?: string; className?: string }) {
   const [n, setN] = useState(from);
-  const done = useRef(false);
+  const lang = useLang();
+  // (no "already ran" guard: in development React runs effects twice, and a guard left the number at 0)
   useEffect(() => {
-    if (done.current) return;
-    done.current = true;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const t0 = performance.now();
     let raf = 0;
@@ -19,5 +20,5 @@ export function CountUp({ to, from = 0, ms = 900, prefix = "", className }: { to
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
   }, [to, from, ms]);
-  return <span className={className}>{prefix}{n.toLocaleString()}</span>;
+  return <span className={className}>{prefix}{n.toLocaleString(LOCALE[lang])}</span>;
 }

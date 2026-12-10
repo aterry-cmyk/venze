@@ -1,4 +1,5 @@
 import Link from "@/components/motion/Go";
+import { Icon } from "@/components/Icon";
 import { requireMe } from "@/lib/me";
 import { db } from "@/lib/supabase/server";
 import { Empty, Top } from "@/components/ui";
@@ -8,6 +9,9 @@ import { must } from "@/lib/must";
 import { noteToSpanish } from "@/lib/db-messages";
 import { getLang } from "@/lib/i18n/server";
 import { translator } from "@/lib/i18n";
+
+/** One icon per kind of notice, so the list scans at a glance. */
+const NOTE_ICON: Record<string, string> = { like: "heart", comment: "comment", follow: "users", game: "ball", level_up: "star", crew: "crew", promo: "trophy", staff: "shield", goal: "flag", event: "trophy" };
 
 export default async function Notifications() {
   const me = await requireMe();
@@ -21,8 +25,8 @@ export default async function Notifications() {
       {(data ?? []).length === 0 ? <Empty>{t("Nada todavía. Aquí verás resultados, invitaciones y subidas de nivel.")}</Empty> : (
         <div className="card list">
           {data!.map((n) => (
-            <Link key={n.id} href={n.link ?? "#"} className="li top-align">
-              <span style={{ width: 8, height: 8, borderRadius: 4, marginTop: 7, flex: "none", background: n.read_at ? "transparent" : "var(--a)" }} />
+            <Link key={n.id} href={n.link ?? "#"} className={`li top-align note${n.read_at ? "" : " unread"}`}>
+              <span className="note-ic"><Icon name={NOTE_ICON[n.kind] ?? "bell"} size={18} /></span>
               <div className="grow"><div className="b t15">{t(noteToSpanish(n.title) ?? "")}</div>{n.body && <div className="t13 mut">{t(noteToSpanish(n.body) ?? "")}</div>}</div>
               <span className="t12 mut2">{ago(n.created_at, lang)}</span>
             </Link>

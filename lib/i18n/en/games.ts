@@ -86,7 +86,7 @@ export const GAMES: Record<string, string> = {
   "Final": "Final",
   "Jugado": "Played",
   "En revisión": "Under review",
-  "Cancelado": "Cancelled",
+  "Cancelado": "Canceled",
   "No se jugó": "Not played",
 
   // set up a game
@@ -257,7 +257,7 @@ export const GAMES: Record<string, string> = {
   "Elige la cancha.": "Pick the court.",
   "¡Estás dentro!": "You're in!",
   "Te saliste del partido.": "You left the game.",
-  "Partido cancelado. Avisamos a todos.": "Game cancelled. We let everyone know.",
+  "Partido cancelado. Avisamos a todos.": "Game canceled. We let everyone know.",
   "Equipos armados por nivel.": "Teams made by level.",
   "Guardado.": "Saved.",
   "Listo: ahora lo lleva otro jugador.": "Done: another player runs it now.",
@@ -344,7 +344,7 @@ export const GAMES: Record<string, string> = {
   "Solo quien lleva el partido cambia esto.": "Only whoever runs the game can change this.",
   "Solo quien lleva el partido puede cancelarlo antes de jugarse.": "Only whoever runs the game can cancel it before it's played.",
   "Ya hay jugadores con check-in.": "Players have already checked in.",
-  "Se canceló un partido": "A game was cancelled",
+  "Se canceló un partido": "A game was canceled",
   "No puedes salir después del check-in.": "You can't leave after checking in.",
   "Quien lo llevaba salió del partido.": "Whoever was running it left the game.",
 };

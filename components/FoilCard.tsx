@@ -38,7 +38,7 @@ export function FoilCard({ name, handle, level, tierName, tierFile, photo, posit
         </div>
         <div className="bottom">
           <div className="name">{name}</div>
-          <div className="meta">@{handle}{position ? ` · ${t(({ GK: "ARQ", DF: "DEF", MF: "MED", FW: "DEL" } as Record<string, string>)[position] ?? position)}` : ""}{crew ? ` · ${crew}` : ""}</div>
+          <div className="meta">@{handle}{position ? ` · ${t(({ GK: "Arquero", DF: "Defensa", MF: "Medio", FW: "Delantero" } as Record<string, string>)[position] ?? position)}` : ""}{crew ? ` · ${crew}` : ""}</div>
           <div className="statline">
             <span><b>{games}</b>{t("PJ")}</span><span><b>{wins}</b>{t("G")}</span><span><b>{points.toLocaleString(LOCALE[lang])}</b>{t("PTS")}</span><span className="sp" /><span>{tierName.toUpperCase()}</span>
           </div>

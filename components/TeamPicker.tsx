@@ -14,7 +14,7 @@ export async function TeamPicker({ groups, club, national }: { groups: { clubs: 
       <div className="field"><label htmlFor="fav_national">{tr("Tu selección")}</label>
         <select className="input" id="fav_national" name="fav_national" defaultValue={national ?? ""}>
           <option value="">{tr("Ninguna")}</option>
-          {groups.national.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+          {groups.national.map((t) => <option key={t.id} value={t.id}>{tr(t.name)}</option>)}
         </select></div>
     </div>
   );

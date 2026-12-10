@@ -1,4 +1,5 @@
 import Link from "@/components/motion/Go";
+import { siteUrl } from "@/lib/site";
 import { headers } from "next/headers";
 import { Crest } from "@/components/ui";
 import { Icon } from "@/components/Icon";
@@ -42,7 +43,7 @@ export async function EventView({ t, me, supabase, staffCrewTag }: { t: Row<"tou
   const myTeam = draft && mine.data ? (teams?.data ?? []).find((x) => x.crew_id === mine.data!.crew_id)?.crews : null;
   const onRoster = new Set((roster?.data ?? []).map((r) => r.user_id));
   const h = await headers();
-  const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`;
+  const origin = siteUrl(h);
   const checkInUrl = code?.data ? `${origin}/e/${e.slug}/in?code=${code.data}` : null;
   const qr = checkInUrl ? await qrSvg(checkInUrl) : null;
 

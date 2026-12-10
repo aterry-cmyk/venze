@@ -27,3 +27,13 @@ describe("i18n", () => {
     expect(langFromHeader(null)).toBe("es");
   });
 });
+
+import { noteToSpanish } from "@/lib/db-messages";
+describe("notifications written in English by the database", () => {
+  it("come out in every language", () => {
+    expect(noteToSpanish("QA Bravo liked your clip")).toBe("A QA Bravo le gustó tu clip");
+    expect(translator("en")(noteToSpanish("QA Bravo liked your clip") ?? "")).toBe("QA Bravo liked your clip");
+    expect(translator("pt")(noteToSpanish("Ana follows you") ?? "")).toBe("Ana começou a seguir você");
+    expect(translator("en")(noteToSpanish("Ana commented") ?? "")).toBe("Ana commented on your clip");
+  });
+});

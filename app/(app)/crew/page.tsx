@@ -1,4 +1,5 @@
 import Link from "@/components/motion/Go";
+import { siteUrl } from "@/lib/site";
 import { headers } from "next/headers";
 import { requireMe } from "@/lib/me";
 import { db } from "@/lib/supabase/server";
@@ -78,14 +79,14 @@ async function MyTeam({ me, supabase, t }: { me: Me; supabase: Supa; t: T }) {
     supabase.rpc("crew_invite"),
   ]);
   const h = await headers();
-  const link = code.data ? `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}/join/${code.data}` : null;
+  const link = code.data ? `${siteUrl(h)}/join/${code.data}` : null;
   return (
     <>
       <div className="card tier pad row g12 mt12">
         <Crest tag={crew.tag} size={64} />
         <div className="grow">
           <div className="h ell fs30">{crew.name}</div>
-          <div className="t13 mut">{crew.area ?? ""}{crew.youth ? ` · ${t("juvenil")}` : ""} · {captain ? t("Capitán") : t("Jugador")}</div>
+          <div className="t13 mut">{[crew.area, crew.youth ? t("juvenil") : null, captain ? t("Capitán") : t("Jugador")].filter(Boolean).join(" · ")}</div>
         </div>
       </div>
       {link && (
@@ -145,7 +146,7 @@ async function MyTeam({ me, supabase, t }: { me: Me; supabase: Supa; t: T }) {
           })}
         </div>
       )}
-      <Form action={leaveCrew} className="mt24"><Submit kind="sec" small>{t("Salir del equipo")}</Submit></Form>
+      <Form action={leaveCrew} className="mt24" confirm="¿Salir del equipo?"><Submit kind="danger">{t("Salir del equipo")}</Submit></Form>
     </>
   );
 }

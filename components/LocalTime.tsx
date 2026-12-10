@@ -33,3 +33,12 @@ export function WhenFields({ dateLabel = "Día", timeLabel = "Hora", ahead = 60 
     </div>
   );
 }
+
+/** "Check-in opens …" in the player's own time zone, so it matches the game header. */
+export function CheckinNote({ startsAt }: { startsAt: string }) {
+  const t = useT();
+  const lang = useLang();
+  const iso = new Date(new Date(startsAt).getTime() - 30 * 60000).toISOString();
+  const time = useSyncExternalStore(noop, () => when(iso, lang), () => "");
+  return <p className="t13 mut center" suppressHydrationWarning>{time ? t("El check-in abre 30 minutos antes: {time}", { time }) : null}</p>;
+}
