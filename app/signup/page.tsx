@@ -4,14 +4,17 @@ import { BT } from "@/components/ui";
 import { Form, Submit } from "@/components/Form";
 import { signUp } from "@/app/actions/auth";
 import { AuthButtons } from "@/components/AuthButtons";
-import { authProviders } from "@/lib/auth-providers";
+import { authProviders, socialOrPhone } from "@/lib/auth-providers";
+import { redirect } from "next/navigation";
 import { safeNext } from "@/lib/safe-next";
 import { getT } from "@/lib/i18n/server";
 
 export default async function Signup({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const next = safeNext((await searchParams).next, "");
   const [providers, t] = await Promise.all([authProviders(), getT()]);
-  const others = providers.google || providers.apple || providers.phone;
+  // with Apple, Google, Facebook or phone switched on, new players use those (and verify their phone)
+  if (socialOrPhone(providers)) redirect(`/welcome${next ? `?next=${encodeURIComponent(next)}` : ""}`);
+  const others = false;
   const keep = next ? `?next=${encodeURIComponent(next)}` : "";
   return (
     <AuthShell>

@@ -12,6 +12,11 @@ import { FanBadges } from "@/components/FanBadges";
 import { TIERS, progress, tierFor } from "@/lib/tiers";
 import { getLang } from "@/lib/i18n/server";
 import { LOCALE, translator } from "@/lib/i18n";
+import { headers } from "next/headers";
+import { Form, Submit } from "@/components/Form";
+import { claimReward, requestScouting } from "@/app/actions/account";
+import { PROMO, inviteLink } from "@/lib/invite";
+import { whatsappShare } from "@/lib/share";
 
 const POS: Record<string, string> = { GK: "Arquero", DF: "Defensa", MF: "Medio", FW: "Delantero" };
 
@@ -19,7 +24,16 @@ export default async function Me() {
   const me = await requireMe();
   const supabase = await db();
   const lang = await getLang(), t = translator(lang);
-  const [posts, form] = await Promise.all([loadFeed(supabase, me.id, { userIds: [me.id], limit: 30 }), recentForm(supabase, me.id)]);
+  const [posts, form, invites, duel, reward, scout] = await Promise.all([
+    loadFeed(supabase, me.id, { userIds: [me.id], limit: 30 }), recentForm(supabase, me.id),
+    supabase.rpc("my_invites"), supabase.rpc("my_first_duel"),
+    supabase.from("promo_rewards").select("paid_at").eq("user_id", me.id).maybeSingle(),
+    supabase.from("scouting_requests").select("handled_at").eq("user_id", me.id).maybeSingle(),
+  ]);
+  const h = await headers();
+  const link = inviteLink(`${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`, me.profile.handle);
+  const friends = invites.data ?? 0, played = !!duel.data;
+  const merch = !!process.env.MERCH_URL;
   const tier = tierFor(me.stats.level, me.stats.platinum), pr = progress(me.stats.points, me.stats.platinum);
   const photo = me.profile.avatar_path ? (await signed(supabase, [me.profile.avatar_path])).get(me.profile.avatar_path) : null;
   return (
@@ -30,7 +44,7 @@ export default async function Me() {
       </div>
       <div className="phead">
         <div className="who">
-          <Avatar name={me.profile.display_name} size={78} ring />
+          <Avatar name={me.profile.display_name} url={photo} size={78} ring />
           <div style={{ minWidth: 0 }}>
             <div className="nm ell">{me.profile.display_name}{me.stats.verified && <span className="ver" title={t("Verificado")}><Icon name="check" /></span>}</div>
             <div className="t13 mut ell">@{me.profile.handle}{me.profile.position ? ` · ${POS[me.profile.position] ? t(POS[me.profile.position]) : me.profile.position}` : ""}{me.profile.area ? ` · ${me.profile.area}` : ""}</div>
@@ -70,6 +84,37 @@ export default async function Me() {
       {(me.stats.verified || me.stats.level >= 25 || me.stats.platinum) && <Link href="/review" className="btn sec mt12">{t("Revisar retos")}</Link>}
       <Link href="/how" className="btn sec mt12">{t("Cómo funciona Venze")}</Link>
       {me.staff && <Link href="/admin" className="btn sec mt12">{t("Equipo Venze")}</Link>}
+
+      {/* the first-game promo: a 1v1 you organized and played, plus friends who verified their phone */}
+      <div className="sec">{t("Gana {amount}", { amount: PROMO.amount })}</div>
+      <div className="card pad stack glow-edge">
+        {reward.data ? (
+          <p className="t15 b">{reward.data.paid_at ? t("Tu premio está pagado. ¡Gracias por traer a tu gente!") : t("Premio pedido. El equipo de Venze te contactará para pagarte.")}</p>
+        ) : (
+          <>
+            <div className="row g8"><Icon name={played ? "check" : "ball"} /><span className="t14 grow">{t("Organiza y juega tu primer 1v1")}</span>{!played && <Link href="/games/new?mode=1v1" className="joinpill">{t("Crear")}</Link>}</div>
+            <div className="row g8"><Icon name={friends >= PROMO.invites ? "check" : "users"} /><span className="t14 grow">{t("Invita a {n} amigos que verifiquen su número", { n: PROMO.invites })}</span><b className="t14">{Math.min(friends, PROMO.invites)}/{PROMO.invites}</b></div>
+            <div className="prog"><i style={{ width: `${Math.max(3, (Math.min(friends, PROMO.invites) / PROMO.invites) * 100)}%` }} /></div>
+            <a href={whatsappShare(t("Juega conmigo en Venze: canchas, partidos y tus goles. Entra con mi enlace: {link}", { link }))} className="btn sec" target="_blank" rel="noopener noreferrer">{t("Invitar por WhatsApp")}</a>
+            <p className="t12 mut2 ell">{link}</p>
+            {played && friends >= PROMO.invites && <Form action={claimReward}><Submit pending={t("Enviando…")}>{t("Pedir mi premio")}</Submit></Form>}
+            <p className="t12 mut2">{t("El equipo de Venze revisa cada premio y te contacta para pagarte.")}</p>
+          </>
+        )}
+      </div>
+
+      <div className="sec">{t("Cuenta")}</div>
+      <div className="card list">
+        {scout.data ? (
+          <div className="li"><Icon name="star" /><div className="grow"><div className="b t15">{t("Scouting")}</div><div className="t12 mut">{scout.data.handled_at ? t("El equipo de Venze ya revisó tu pedido.") : t("Pedido enviado. El equipo de Venze te contactará.")}</div></div></div>
+        ) : me.stats.games >= 50 ? (
+          <Form action={requestScouting} className="li"><Icon name="star" /><div className="grow"><div className="b t15">{t("Scouting")}</div><div className="t12 mut">{t("Muestra tu perfil a scouts y clubes.")}</div></div><Submit small pending="…">{t("Pedir")}</Submit></Form>
+        ) : (
+          <div className="li" style={{ opacity: 0.7 }}><Icon name="lock" /><div className="grow"><div className="b t15">{t("Scouting")}</div><div className="t12 mut">{t("Se abre a los 50 partidos. Llevas {n}.", { n: me.stats.games })}</div></div></div>
+        )}
+        {merch && <Link href="/merch" className="li"><Icon name="flame" /><div className="grow"><div className="b t15">{t("Merch")}</div><div className="t12 mut">{t("La tienda de Venze")}</div></div><Icon name="chev" /></Link>}
+        <Link href="/me/delete" className="li"><Icon name="x" /><div className="grow"><div className="b t15">{t("Eliminar cuenta")}</div><div className="t12 mut">{t("Borra tu perfil y tus videos.")}</div></div><Icon name="chev" /></Link>
+      </div>
     </Screen>
   );
 }

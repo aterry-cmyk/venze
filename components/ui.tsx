@@ -26,9 +26,17 @@ export function Lvl({ tier, level }: { tier: TierId; level: number }) {
   );
 }
 
+/** No photo: the app picks a look from the name, so every player has their own colours. */
+function autoAvatar(name: string): React.CSSProperties {
+  let h = 0;
+  for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const hue = [78, 160, 200, 25, 280, 340, 45, 120][h % 8];
+  return { background: `radial-gradient(120% 120% at 20% 10%, hsl(${hue} 85% 62%), hsl(${(hue + 30) % 360} 70% 28%) 70%, #0A0C08)`, color: "#fff", textShadow: "0 1px 6px rgba(0,0,0,.45)" };
+}
+
 export function Avatar({ name, url, size = 40, ring = false }: { name: string; url?: string | null; size?: number; ring?: boolean }) {
   return (
-    <span className={`av${ring ? " ring" : ""}`} style={{ width: size, height: size, fontSize: size * 0.34, overflow: "hidden" }}>
+    <span className={`av${ring ? " ring" : ""}${url ? "" : " auto"}`} style={{ width: size, height: size, fontSize: size * 0.34, overflow: "hidden", ...(url ? {} : autoAvatar(name)) }}>
       {url ? <img src={url} alt="" className="cover" /> : initials(name)}
     </span>
   );

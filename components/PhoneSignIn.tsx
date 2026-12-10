@@ -1,13 +1,13 @@
 "use client";
 import { useActionState } from "react";
-import { sendPhoneCode, verifyPhoneCode, type PhoneState } from "@/app/actions/auth";
+import { confirmVerifyCode, sendPhoneCode, sendVerifyCode, verifyPhoneCode, type PhoneState } from "@/app/actions/auth";
 import { Submit } from "@/components/Form";
 import { useT } from "@/components/I18n";
 
-/** Number → texted code → in. One screen, two steps. */
-export function PhoneSignIn({ next }: { next?: string }) {
-  const [sent, send] = useActionState(sendPhoneCode, undefined as PhoneState);
-  const [checked, verify] = useActionState(verifyPhoneCode, undefined as PhoneState);
+/** Number → texted code → in. One screen, two steps. `verify` adds a phone to an account that's already signed in. */
+export function PhoneSignIn({ next, verify: adding }: { next?: string; verify?: boolean }) {
+  const [sent, send] = useActionState(adding ? sendVerifyCode : sendPhoneCode, undefined as PhoneState);
+  const [checked, verify] = useActionState(adding ? confirmVerifyCode : verifyPhoneCode, undefined as PhoneState);
   const t = useT();
   const phone = checked?.sent ?? sent?.sent;
   if (!phone) {
@@ -29,8 +29,8 @@ export function PhoneSignIn({ next }: { next?: string }) {
       <div className="field"><label htmlFor="code">{t("Código")}</label>
         <input className="input otp" id="code" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} placeholder="••••••" autoFocus required /></div>
       {checked?.error && <p className="err" role="alert">{t(checked.error)}</p>}
-      <Submit pending={t("Verificando…")}>{t("Entrar")}</Submit>
-      <a href={`/login/phone${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="center t14 mut">{t("Usar otro número")}</a>
+      <Submit pending={t("Verificando…")}>{adding ? t("Verificar") : t("Entrar")}</Submit>
+      <a href={`${adding ? "/verify-phone" : "/login/phone"}${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="center t14 mut">{t("Usar otro número")}</a>
     </form>
   );
 }

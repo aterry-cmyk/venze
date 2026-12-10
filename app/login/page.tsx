@@ -10,7 +10,7 @@ import { getT } from "@/lib/i18n/server";
 
 export default async function Login({ searchParams }: { searchParams: Promise<{ expired?: string; link?: string; next?: string; failed?: string }> }) {
   const [q, providers, t] = await Promise.all([searchParams, authProviders(), getT()]);
-  const others = providers.google || providers.apple || providers.phone;
+  const others = providers.google || providers.apple || providers.facebook || providers.phone;
   const next = safeNext(q.next, "");
   const keep = next ? <input type="hidden" name="next" value={next} /> : null;
   return (

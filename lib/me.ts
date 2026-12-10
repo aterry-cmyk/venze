@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { db } from "./supabase/server";
 import { tierFor, type TierId } from "./tiers";
 import type { Row } from "./database.types";
+import { authProviders } from "./auth-providers";
 
 export type Me = {
   id: string;
@@ -50,6 +51,7 @@ export const getMe = cache(async (): Promise<Me | null> => {
 export async function requireMe(): Promise<Me> {
   const user = await getSession();
   if (!user) redirect("/welcome");
+  if (!user.phone_confirmed_at && (await authProviders()).phone) redirect("/verify-phone");
   const me = await getMe();
   if (!me) redirect("/onboarding");
   return me;

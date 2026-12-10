@@ -15,6 +15,9 @@ const GoogleLogo = () => (
     <path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.59 1.8l3.43-3.43A11.98 11.98 0 0 0 12 0 12 12 0 0 0 1.29 6.62l4 3.1C6.23 6.88 8.88 4.77 12 4.77z"/>
   </svg>
 );
+const FacebookLogo = () => (
+  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden><path fill="#1877F2" d="M24 12a12 12 0 1 0-13.88 11.85v-8.38H7.08V12h3.04V9.36c0-3 1.79-4.67 4.53-4.67 1.31 0 2.69.24 2.69.24v2.95h-1.52c-1.49 0-1.96.93-1.96 1.88V12h3.33l-.53 3.47h-2.8v8.38A12 12 0 0 0 24 12z"/><path fill="#fff" d="M16.67 15.47 17.2 12h-3.33V9.76c0-.95.47-1.88 1.96-1.88h1.52V4.93s-1.38-.24-2.69-.24c-2.74 0-4.53 1.66-4.53 4.67V12H7.08v3.47h3.05v8.38a12.1 12.1 0 0 0 3.75 0v-8.38z"/></svg>
+);
 const PhoneIcon = () => (
   <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>
 );
@@ -35,6 +38,10 @@ export async function AuthButtons({ providers, next, email }: { providers: Provi
       {providers.google && (
         <Form action={oauth} className="stack">{keep}<input type="hidden" name="provider" value="google" />
           <button type="submit" className="abtn google"><GoogleLogo /> {t("Continuar con Google")}</button></Form>
+      )}
+      {providers.facebook && (
+        <Form action={oauth} className="stack">{keep}<input type="hidden" name="provider" value="facebook" />
+          <button type="submit" className="abtn facebook"><FacebookLogo /> {t("Continuar con Facebook")}</button></Form>
       )}
       {providers.phone && <Link href={`/login/phone${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="abtn"><PhoneIcon /> {t("Continuar con celular")}</Link>}
       {email && providers.email && <Link href={email.href} className="abtn"><MailIcon /> {t(email.label ?? "Continuar con correo")}</Link>}

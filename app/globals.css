@@ -975,3 +975,44 @@ body::after{opacity:.025}
 .langsw button.on{background:var(--lime);color:#0A0C08;box-shadow:0 0 16px -2px rgba(212,255,58,.7)}
 .langsw.busy{opacity:.6}
 .hero-kicker{white-space:normal;height:auto;line-height:1.3;padding:5px 11px;max-width:74%;border-radius:12px}
+.merch-frame{width:100%;height:calc(100dvh - 230px);border:0;border-radius:20px;background:#fff}
+
+/* ── onboarding: one question per screen ── */
+.ob{min-height:calc(100dvh - 60px);display:flex;flex-direction:column}
+.ob-top{display:flex;align-items:center;gap:12px;padding-top:6px}
+.ob-bar{flex:1;height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
+.ob-bar i{display:block;height:100%;background:var(--a);border-radius:9px;box-shadow:0 0 12px rgba(var(--rgb),.8);transition:width .4s var(--ease-out)}
+.ob-title{font-size:40px;margin-top:34px;animation:rise .45s var(--ease-out) both}
+.ob-body{margin-top:24px;flex:1}
+.ob-body [hidden]{display:none!important}
+.ob-body>div:not([hidden]){animation:rise .4s var(--ease-out) both}
+.ob-foot{position:sticky;bottom:0;padding:16px 0 calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;background:linear-gradient(180deg,transparent,var(--bg) 30%)}
+.ob-skip{padding:6px}
+.ob-pick{display:block;cursor:pointer}
+.ob-pick input{position:absolute;opacity:0;pointer-events:none}
+.ob-pick span{display:flex;flex-direction:column;gap:3px;padding:16px 18px;border-radius:18px;border:1px solid transparent;
+  background:linear-gradient(rgba(20,23,19,.9),rgba(20,23,19,.9)) padding-box,linear-gradient(140deg,rgba(255,255,255,.45),rgba(255,255,255,.08) 40%,rgba(var(--rgb),.35)) border-box}
+.ob-pick b{font-size:17px}.ob-pick small{font-size:13px;color:var(--mut)}
+.ob-pick input:checked+span{background:linear-gradient(180deg,color-mix(in srgb,var(--a) 22%,#141712),#141712) padding-box,linear-gradient(140deg,var(--a),rgba(var(--rgb),.4)) border-box;box-shadow:0 0 24px -8px rgba(var(--rgb),.8)}
+.ob-pick input:checked+span b{color:var(--a)}
+.ob-pick input:focus-visible+span{outline:2px solid var(--a);outline-offset:2px}
+.ob-photo{display:flex;flex-direction:column;align-items:center;cursor:pointer;margin-top:8px}
+.ob-photo img,.ob-auto{width:150px;height:150px;border-radius:50%;object-fit:cover;border:3px solid var(--a);box-shadow:0 0 0 6px var(--bg),0 0 40px -6px rgba(var(--rgb),.7)}
+.ob-auto{display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:800;color:#fff;background:radial-gradient(120% 120% at 20% 10%,hsl(78 85% 62%),hsl(108 70% 28%) 70%,#0A0C08)}
+.ob-areas{display:flex;flex-wrap:wrap;gap:8px}
+.av.auto{border-color:rgba(255,255,255,.25)}
+
+/* ── the first-game pop-up ── */
+.fgp{position:fixed;inset:0;z-index:120;display:flex;align-items:flex-end;justify-content:center;padding:16px 14px calc(16px + env(safe-area-inset-bottom));
+  background:radial-gradient(70% 50% at 50% 30%,rgba(var(--rgb),.25),rgba(5,6,5,.88) 70%);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:fadein .25s both}
+.fgp-card{position:relative;width:100%;max-width:440px;padding:26px 22px 18px;border-radius:28px;border:1px solid transparent;overflow:hidden;
+  background:radial-gradient(90% 60% at 100% 0%,rgba(var(--rgb),.22),transparent 60%) padding-box,linear-gradient(#0E100D,#0E100D) padding-box,linear-gradient(140deg,rgba(255,255,255,.7),rgba(var(--rgb),.4) 35%,rgba(var(--rgb),.9)) border-box;
+  box-shadow:0 0 60px -10px rgba(var(--rgb),.6);animation:sheetup .4s var(--ease-out) both}
+.fgp-art{position:absolute;right:-10px;top:-6px;width:130px;filter:drop-shadow(0 16px 24px rgba(0,0,0,.7)) drop-shadow(0 0 20px rgba(var(--rgb),.3))}
+.fgp-title{font-size:44px;margin-top:14px;max-width:75%}
+.fgp-promo{display:flex;gap:14px;align-items:center;margin-top:18px;padding:14px;border-radius:18px;background:rgba(var(--rgb),.08);border:1px solid rgba(var(--rgb),.35)}
+.fgp-amount{font-family:var(--display);font-style:italic;font-weight:900;font-size:46px;color:var(--a);text-shadow:0 0 24px rgba(var(--rgb),.6);line-height:1}
+.ob-title,.fgp-title{white-space:normal;line-height:.95}
+.ob-title{font-size:38px}
+.fgp-title{font-size:40px;max-width:68%}
+.ob-top .langsw{flex:none}

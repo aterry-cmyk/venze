@@ -40,6 +40,18 @@ export type Database = {
         Update: { code?: string; created_at?: string; crew_id?: string };
         Relationships: [];
       };
+      promo_rewards: {
+        Row: { user_id: string; game_id: string | null; invites: number; claimed_at: string; paid_at: string | null; paid_by: string | null; note: string | null };
+        Insert: { user_id: string; game_id?: string | null; invites: number; claimed_at?: string; paid_at?: string | null; paid_by?: string | null; note?: string | null };
+        Update: { user_id?: string; game_id?: string | null; invites?: number; claimed_at?: string; paid_at?: string | null; paid_by?: string | null; note?: string | null };
+        Relationships: [{ foreignKeyName: "promo_rewards_user_id_fkey"; columns: ["user_id"]; isOneToOne: true; referencedRelation: "profiles"; referencedColumns: ["id"] }];
+      };
+      scouting_requests: {
+        Row: { user_id: string; created_at: string; handled_at: string | null; handled_by: string | null };
+        Insert: { user_id: string; created_at?: string; handled_at?: string | null; handled_by?: string | null };
+        Update: { user_id?: string; created_at?: string; handled_at?: string | null; handled_by?: string | null };
+        Relationships: [{ foreignKeyName: "scouting_requests_user_id_fkey"; columns: ["user_id"]; isOneToOne: true; referencedRelation: "profiles"; referencedColumns: ["id"] }];
+      };
       game_private: {
         Row: { game_id: string; pay_to: string | null };
         Insert: { game_id: string; pay_to?: string | null };
@@ -119,7 +131,7 @@ export type Database = {
       };
       games: {
         Row: {
-          away_crew: string | null; away_score: number | null; court_id: string; created_at: string; created_by: string; duration_min: number;
+          away_crew: string | null; away_score: number | null; court_id: string; created_at: string; created_by: string | null; duration_min: number;
           first_report_at: string | null; home_crew: string | null; home_score: number | null; id: string; level_max: number; level_min: number;
           mode: string; notes: string | null; ranked: boolean; round: number | null; settled_at: string | null; slot: number | null;
           starts_at: string; status: string; tiebreak: string | null; tournament_id: string | null; stage: string | null; group_name: string | null;
@@ -254,6 +266,7 @@ export type Database = {
         Row: {
           area: string | null; avatar_path: string | null; bio: string | null; created_at: string; display_name: string; foot: string | null;
           handle: string; id: string; is_minor: boolean; position: string | null; fav_club: string | null; fav_national: string | null;
+          category: string | null; school_team: string | null; fav_players: string[]; play_areas: string[]; invited_by: string | null; onboarded_at: string | null;
         };
         Insert: {
           area?: string | null; avatar_path?: string | null; bio?: string | null; created_at?: string; display_name: string; foot?: string | null;
@@ -369,6 +382,15 @@ export type Database = {
       };
     };
     Functions: {
+      set_player_details: { Args: { p_category: string | null; p_school_team: string | null; p_fav_players: string[]; p_play_areas: string[]; p_invited_by: string | null }; Returns: undefined };
+      my_invites: { Args: Record<PropertyKey, never>; Returns: number };
+      my_first_duel: { Args: Record<PropertyKey, never>; Returns: string | null };
+      claim_first_game_reward: { Args: Record<PropertyKey, never>; Returns: undefined };
+      staff_mark_reward_paid: { Args: { p_user: string; p_note: string }; Returns: undefined };
+      request_scouting: { Args: Record<PropertyKey, never>; Returns: undefined };
+      staff_handle_scouting: { Args: { p_user: string }; Returns: undefined };
+      delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
+      phone_verified: { Args: { p_user: string }; Returns: boolean };
       set_fav_teams: { Args: { p_club: string | null; p_national: string | null }; Returns: undefined };
       staff_save_team: {
         Args: { p_active: boolean; p_channels: string[]; p_color1: string; p_color2: string; p_country: string; p_id: string; p_kind: string; p_league: string; p_name: string };

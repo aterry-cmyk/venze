@@ -77,3 +77,12 @@ An official event can form its teams by draft instead of crew registration (Staf
 - Server actions return Spanish messages; `Form` translates them on screen. Messages the database writes with values in them ("Este partido es para nivel 5 a 20.") match `{placeholder}` keys; short keys only match numbers, so "{n} equipos" never half-translates other text.
 - Dates follow the language (`when(iso, lang)`, `ago(iso, lang)`, `regionTime(iso, REGION, lang)`); money keeps the region's currency.
 - `tests/i18n.test.ts` covers lookups, placeholders, pattern matching and browser-language detection.
+
+## New-player flow (0015)
+- **Sign up** with Apple, Google, Facebook or a phone number. Email sign-up only shows while none of those is switched on in Supabase Auth (existing email accounts can always sign in).
+- **Phone check:** once SMS is on (Supabase Auth → Phone, e.g. Twilio), every player confirms a phone before anything else (`/verify-phone`, `updateUser({ phone })` → `verifyOtp(type: "phone_change")`). Off until then.
+- **Onboarding** (`components/OnboardingFlow.tsx`): one question per screen — name or nickname, birth date, home district (or "use my location"), photo (else an automatic avatar), level (beginner/amateur/semi pro/pro), position, foot, team or school if under 20, club and national team, up to 3 favourite players, up to 3 areas where they play. Username is made from the name. Then the tutorial, then the feed with their team's videos first.
+- **Invites:** `/i/<handle>` remembers who invited you for 30 days; it's set once at onboarding (`set_player_details`) and can't be edited. A friend counts once they finished onboarding and verified their phone (`my_invites()`).
+- **First-game promo:** until a player organizes a game, the feed opens with "Arma tu primer 1v1" (1v1 preselected). The prize ($10, `PROMO` in `lib/invite.ts`) is claimed when they played the 1v1 they organized and have 10 verified friends (`claim_first_game_reward`). Venze doesn't move money: staff see claims in /admin and mark them paid. Needs written promo terms before launch.
+- **Profile → Cuenta:** scouting request (opens at 50 games; staff see it in /admin), Merch (opens `MERCH_URL` inside the app; hidden without it), delete account (`delete_my_account`: removes the player and their files; games they organized that nobody played are cancelled; played results stay without their name).
+- **Not possible on the web:** Apple Health / Health Connect need a native app.

@@ -8,11 +8,11 @@ import { useT } from "@/components/I18n";
 type Court = { id: string; name: string; district: string | null; kind: string; price_hour: number | null };
 
 /** Court, length and what it costs: the per-player share updates as you type. */
-export function OrganizeCourt({ courts, selected, myDistrict, players }: { courts: Court[]; selected?: string; myDistrict: string; players: Record<string, number> }) {
+export function OrganizeCourt({ courts, selected, myDistrict, players, startMode }: { courts: Court[]; selected?: string; myDistrict: string; players: Record<string, number>; startMode?: string }) {
   const t = useT();
   const [court, setCourt] = useState(selected ?? "");
   const [minutes, setMinutes] = useState(60);
-  const [mode, setMode] = useState("5v5");
+  const [mode, setMode] = useState(startMode && startMode in players ? startMode : "5v5");
   const picked = courts.find((c) => c.id === court);
   const suggested = picked?.kind === "paid" && picked.price_hour ? Math.round(Number(picked.price_hour) * (minutes / 60) * 100) / 100 : null;
   const [cost, setCost] = useState<string>("");

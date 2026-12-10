@@ -14,7 +14,7 @@ import { getT } from "@/lib/i18n/server";
 const PLAYERS: Record<string, number> = { "5v5": 10, "7v7": 14, "3v3": 6, "11v11": 22, "1v1": 2, training: 0 };
 
 /** Organizar: one screen to set up a game and share it. */
-export default async function NewGame({ searchParams }: { searchParams: Promise<{ court?: string; away?: string }> }) {
+export default async function NewGame({ searchParams }: { searchParams: Promise<{ court?: string; away?: string; mode?: string }> }) {
   const q = await searchParams;
   const me = await requireMe();
   const supabase = await db();
@@ -32,7 +32,7 @@ export default async function NewGame({ searchParams }: { searchParams: Promise<
         <p>{t("Elige la cancha y la hora. Comparte el enlace y la gente se apunta sola.")}</p>
       </div>
       <Form action={createGame} className="stack mt12">
-        <OrganizeCourt courts={courts.data ?? []} selected={q.court} myDistrict={isDistrict(me.profile.area) ? me.profile.area : ""} players={PLAYERS} />
+        <OrganizeCourt courts={courts.data ?? []} selected={q.court} myDistrict={isDistrict(me.profile.area) ? me.profile.area : ""} players={PLAYERS} startMode={q.mode} />
         <WhenFields dateLabel="Día" timeLabel="Hora" />
         <TzField />
         <div className="field"><label htmlFor="pay_to">{t("Cómo te pagan (opcional)")}</label>

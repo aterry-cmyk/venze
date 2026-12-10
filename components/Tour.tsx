@@ -68,7 +68,7 @@ export function Tour({ first, onDone }: { first: boolean; onDone: () => Promise<
     return () => el.removeEventListener("scroll", onScroll);
   }, []);
   const go = (k: number) => track.current?.scrollTo({ left: k * track.current.clientWidth, behavior: "smooth" });
-  const finish = async () => { await onDone(); router.push("/feed", { transitionTypes: TAB }); };
+  const finish = async () => { await onDone(); router.push(first ? "/feed?welcome=1" : "/feed", { transitionTypes: TAB }); };
   const last = i === SLIDES.length - 1;
   return (
     <div className="tour">

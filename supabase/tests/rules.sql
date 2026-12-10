@@ -473,6 +473,54 @@ select t.eq(public.ingest_team_videos('test-key', 'alianza-lima', '[{"id":"dQw4w
 select t.eq((select count(*)::int from public.team_videos where team_id = 'alianza-lima'), 1, 'players read team videos');
 select t.fails($$insert into public.team_videos (team_id, video_id, title, published_at) values ('alianza-lima', 'aaaaaaaaaaa', 'x', now())$$, 'row-level security', 'players can''t add team videos');
 
+-- ── the new-player flow: details, invites, the first-game promo, scouting, deleting your account ──
+select t.as_user(5), public.set_player_details('amateur', 'Colegio San Pedro', array['Messi', 'Guerrero', 'Cueto', 'Extra'], array['Surco', 'Surco', 'Barranco'], null);
+select t.eq((select category || '/' || cardinality(fav_players) || '/' || cardinality(play_areas) from public.profiles where id = t.uid(5)), 'amateur/3/2', 'details saved, at most 3 players, areas without repeats');
+select t.as_user(5), t.fails($$select public.set_player_details('crack', null, null, null, null)$$, 'categoría', 'only real categories');
+select t.as_user(5), t.fails($$update public.profiles set invited_by = t.uid(6) where id = t.uid(5)$$, 'changed', 'nobody sets who invited them by hand');
+select t.as_user(n), public.set_player_details('beginner', null, null, null, 'player5') from generate_series(7, 16) n;
+select t.as_user(7), public.set_player_details('beginner', null, null, null, 'player6');
+select t.eq((select invited_by from public.profiles where id = t.uid(7)), t.uid(5), 'an invite counts once and is never moved');
+select t.as_user(5), t.eq(public.my_invites(), 0, 'friends count only once their phone is verified');
+reset role; update auth.users set phone_confirmed_at = now() where id in (select t.uid(n) from generate_series(5, 15) n); set role authenticated;
+select t.as_user(5), t.eq(public.my_invites(), 9, 'verified friends count');
+select t.as_user(5), t.fails($$select public.claim_first_game_reward()$$, '1v1', 'no reward before your 1v1');
+select t.as_user(5);
+create temp table duel as select public.create_game('1v1', true, (select id from public.courts limit 1), now() + interval '5 min', 60, 0, 100) id;
+grant select on duel to authenticated;
+select t.as_user(6), public.join_game((select id from duel), 'any');
+select t.checkin((select id from duel), array[5, 6]);
+reset role; update public.games set starts_at = now() - interval '61 min' where id = (select id from duel); set role authenticated;
+select t.as_user(5), public.vote_result((select id from duel), 'home');
+select t.as_user(6), public.vote_result((select id from duel), 'home');
+reset role; update public.games set starts_at = now() - interval '5 hours' where id = (select id from duel); select public.finalize_due(); set role authenticated;
+select t.as_user(5), t.eq(public.my_first_duel(), (select id from duel), 'the 1v1 you organized and played counts');
+select t.as_user(5), t.fails($$select public.claim_first_game_reward()$$, 'Te faltan 1', 'ten verified friends needed');
+reset role; update auth.users set phone_confirmed_at = now() where id = t.uid(16); set role authenticated;
+select t.as_user(5), public.claim_first_game_reward();
+select t.as_user(5), t.fails($$select public.claim_first_game_reward()$$, 'Ya pediste', 'one reward per player');
+select t.as_user(6), t.eq((select count(*)::int from public.promo_rewards), 0, 'nobody sees other players'' rewards');
+select t.as_user(6), t.fails($$select public.staff_mark_reward_paid(t.uid(5), 'yape')$$, 'equipo de Venze', 'only staff mark a reward paid');
+select t.as_user(20), public.staff_mark_reward_paid(t.uid(5), 'Yape 10 dic');
+select t.as_user(5), t.eq((select paid_at is not null from public.promo_rewards where user_id = t.uid(5)), true, 'staff paid it');
+select t.as_user(5), t.fails($$insert into public.promo_rewards (user_id, invites) values (t.uid(5), 99)$$, '', 'nobody writes rewards directly');
+select t.as_user(8), t.fails($$select public.request_scouting()$$, '50 partidos', 'scouting opens at 50 games');
+reset role; update public.player_stats set games = 50 where user_id = t.uid(8); set role authenticated;
+select t.as_user(8), public.request_scouting();
+select t.as_user(8), t.fails($$select public.request_scouting()$$, 'Ya lo pediste', 'one scouting request');
+select t.as_user(9), t.fails($$select public.staff_handle_scouting(t.uid(8))$$, 'equipo de Venze', 'only staff handle scouting');
+select t.as_user(20), public.staff_handle_scouting(t.uid(8));
+select t.as_user(18);
+create temp table gone as select public.create_game('3v3', true, (select id from public.courts limit 1), now() + interval '3 hours', 60, 0, 100) id;
+grant select on gone to authenticated;
+select t.as_user(19), public.join_game((select id from gone), 'any');
+select t.as_user(18), public.delete_my_account();
+reset role;
+select t.eq((select count(*)::int from public.profiles where id = t.uid(18)) + (select count(*)::int from auth.users where id = t.uid(18)), 0, 'deleting your account removes you');
+select t.eq((select status || '/' || coalesce(created_by::text, 'nobody') from public.games where id = (select id from gone)), 'cancelled/nobody', 'your open games are cancelled, history keeps no name');
+select t.eq((select count(*)::int from public.notifications where user_id = t.uid(19) and title = 'Se canceló un partido'), 1, 'the players are told');
+set role authenticated;
+
 -- ── signed-out visitors see nothing ──
 reset role; set role anon;
 select set_config('request.jwt.claim.sub', '', false);

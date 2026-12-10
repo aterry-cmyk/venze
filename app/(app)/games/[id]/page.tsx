@@ -274,7 +274,7 @@ export default async function Game({ params }: { params: Promise<{ id: string }>
           <div className="b t15">{t("Quién lleva el partido")}</div>
           <p className="t13 mut">{t("Pásaselo a un jugador que esté en el partido: arma los equipos, dice dónde pagar y marca quién pagó.")}{founder ? ` ${t("Puedes recuperarlo cuando quieras.")}` : ""}</p>
           <select className="input" name="user" defaultValue={g.carrier ?? ""} aria-label={t("Quién lleva el partido")}>
-            <option value="">{founder ? t("Yo (quien organizó)") : t("{name} (organizó)", { name: names[g.created_by] ?? t("Quien organizó") })}</option>
+            <option value="">{founder ? t("Yo (quien organizó)") : t("{name} (organizó)", { name: (g.created_by && names[g.created_by]) || t("Quien organizó") })}</option>
             {g.game_players.filter((p) => p.user_id !== g.created_by && p.side !== "scorekeeper").map((p) => (
               <option key={p.user_id} value={p.user_id}>{names[p.user_id] ?? t("Jugador")}</option>
             ))}

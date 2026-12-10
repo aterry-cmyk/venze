@@ -60,3 +60,19 @@ export async function saveTeam(_: FormState, f: FormData): Promise<FormState> {
   revalidatePath("/admin/teams");
   return { ok: ids.length ? (key ? "Guardado. Videos actualizados." : "Guardado. Los videos llegan cuando agregues la clave de YouTube.") : "Guardado." };
 }
+
+/** Staff: the first-game prize was sent (note says how, e.g. "Yape 10 dic"). */
+export async function markRewardPaid(_: FormState, f: FormData): Promise<FormState> {
+  const supabase = await db();
+  const { error } = await supabase.rpc("staff_mark_reward_paid", { p_user: str(f, "user"), p_note: str(f, "note") });
+  revalidatePath("/admin");
+  return result(error, "Marcado como pagado.");
+}
+
+/** Staff: a scouting request was handled. */
+export async function handleScouting(_: FormState, f: FormData): Promise<FormState> {
+  const supabase = await db();
+  const { error } = await supabase.rpc("staff_handle_scouting", { p_user: str(f, "user") });
+  revalidatePath("/admin");
+  return result(error, "Listo.");
+}

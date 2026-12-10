@@ -1,6 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { REF_COOKIE } from "@/lib/invite";
 import { db } from "@/lib/supabase/server";
 import type { FormState } from "@/components/Form";
 import { passwordProblem } from "@/lib/password";
@@ -79,13 +80,13 @@ export async function onboard(_: FormState, f: FormData): Promise<FormState> {
 /** Google or Apple: Supabase sends the player to the provider and back to /auth/callback. */
 export async function oauth(_: FormState, f: FormData): Promise<FormState> {
   const provider = str(f, "provider");
-  if (provider !== "google" && provider !== "apple") return { error: "Elige cómo entrar." };
+  if (provider !== "google" && provider !== "apple" && provider !== "facebook") return { error: "Elige cómo entrar." };
   const supabase = await db();
   const next = safeNext(str(f, "next"));
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider, options: { redirectTo: `${await origin()}/auth/callback?next=${encodeURIComponent(next)}` },
   });
-  if (error || !data.url) return { error: `El inicio con ${provider === "google" ? "Google" : "Apple"} no está disponible ahora. Prueba otra forma.` };
+  if (error || !data.url) return { error: "Ese inicio de sesión no está disponible ahora. Prueba otra forma." };
   redirect(data.url);
 }
 
@@ -110,4 +111,74 @@ export async function verifyPhoneCode(_: PhoneState, f: FormData): Promise<Phone
   const { error } = await supabase.auth.verifyOtp({ phone, token, type: "sms" });
   if (error) return { sent: phone, error: "Ese código es incorrecto o venció. Revísalo o pide otro." };
   redirect(safeNext(str(f, "next")));
+}
+
+/** Players who joined with Apple, Google, Facebook or email add and confirm their phone once. */
+export async function sendVerifyCode(_: PhoneState, f: FormData): Promise<PhoneState> {
+  const phone = normalizePhone(str(f, "phone"));
+  if (!phone) return { error: "Escribe tu número con código de país, por ejemplo +51 999 888 777." };
+  const supabase = await db();
+  const { error } = await supabase.auth.updateUser({ phone });
+  if (error) {
+    if (error.status === 429) return { error: "Demasiados códigos. Espera un minuto e intenta de nuevo." };
+    if (/already|registered|exists/i.test(error.message)) return { error: "Ese número ya está en otra cuenta de Venze." };
+    return { error: "No pudimos enviar el SMS a ese número. Revísalo e intenta de nuevo." };
+  }
+  return { sent: phone };
+}
+
+export async function confirmVerifyCode(_: PhoneState, f: FormData): Promise<PhoneState> {
+  const phone = normalizePhone(str(f, "phone"));
+  const token = str(f, "code").replace(/\D/g, "");
+  if (!phone) return { error: "Empieza de nuevo con tu número." };
+  if (token.length !== 6) return { sent: phone, error: "Escribe el código de 6 dígitos." };
+  const supabase = await db();
+  const { error } = await supabase.auth.verifyOtp({ phone, token, type: "phone_change" });
+  if (error) return { sent: phone, error: "Ese código es incorrecto o venció. Revísalo o pide otro." };
+  redirect(safeNext(str(f, "next"), "/onboarding"));
+}
+
+/** A username from the name: "Diego Ramos" → "diegoramos", with numbers when it's taken. */
+function handleFrom(name: string) {
+  const base = name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 14);
+  return base.length >= 3 ? base : `jugador${base}`;
+}
+
+/** The new onboarding: every answer at once, then the tutorial. */
+export async function onboardFlow(_: FormState, f: FormData): Promise<FormState> {
+  const supabase = await db();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) redirect("/welcome");
+  const name = str(f, "name");
+  if (name.length < 2) return { error: "Escribe tu nombre o apodo." };
+  const base = handleFrom(name);
+  let saved = false;
+  for (let i = 0; i < 6 && !saved; i++) {
+    const handle = i === 0 ? base : `${base}${Math.floor(10 + Math.random() * (i < 3 ? 90 : 9990))}`;
+    const { error } = await supabase.rpc("complete_onboarding", {
+      p_handle: handle, p_display_name: name, p_position: str(f, "position"),
+      p_foot: str(f, "foot"), p_area: str(f, "area"), p_birth_date: str(f, "birth"),
+    });
+    if (!error) saved = true;
+    else if (!/taken/i.test(error.message)) return { error: friendly(error, "No se guardó. Inténtalo de nuevo.") };
+  }
+  if (!saved) return { error: "No se guardó. Inténtalo de nuevo." };
+  const avatar = str(f, "avatar");
+  if (avatar && avatar.startsWith(`${auth.user.id}/avatar/`)) {
+    const { error } = await supabase.from("profiles").update({ avatar_path: avatar }).eq("id", auth.user.id);
+    if (error) console.error("avatar not saved:", error.code, error.message);
+  }
+  if (str(f, "fav_club") || str(f, "fav_national")) {
+    const { error } = await supabase.rpc("set_fav_teams", { p_club: str(f, "fav_club") || null, p_national: str(f, "fav_national") || null });
+    if (error) console.error("favourite teams not saved:", error.code, error.message);
+  }
+  const list = (k: string) => f.getAll(k).map((v) => String(v).trim()).filter(Boolean);
+  const jar = await cookies();
+  const { error: e3 } = await supabase.rpc("set_player_details", {
+    p_category: str(f, "category") || null, p_school_team: str(f, "school_team") || null,
+    p_fav_players: list("fav_players"), p_play_areas: list("play_areas"), p_invited_by: jar.get(REF_COOKIE)?.value ?? null,
+  });
+  if (e3) return { error: friendly(e3, "No se guardó. Inténtalo de nuevo.") };
+  jar.delete(REF_COOKIE);
+  redirect("/how?first=1");
 }

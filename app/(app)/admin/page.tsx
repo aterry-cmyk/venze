@@ -6,7 +6,7 @@ import { Empty, Top } from "@/components/ui";
 import { Form, Submit } from "@/components/Form";
 import { staffAction } from "@/app/actions/compete";
 import { createEvent } from "@/app/actions/events";
-import { postEmbed } from "@/app/actions/staff";
+import { handleScouting, markRewardPaid, postEmbed } from "@/app/actions/staff";
 import { CourtPicker } from "@/components/CourtPicker";
 import { TzField, WhenFields } from "@/components/LocalTime";
 import { Screen } from "@/components/motion/Screen";
@@ -18,12 +18,14 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   const supabase = await db();
   const t = await getT();
   const q = (await searchParams).q?.toLowerCase().replace(/[^a-z0-9_.]/g, "");
-  const [disputes, reports, player, events, courts] = await Promise.all([
+  const [disputes, reports, player, events, courts, rewards, scouts] = await Promise.all([
     supabase.from("disputes").select("id,reason,game_id,games(id,home_score,away_score,mode,tournament_id,score_reports(role,home_score,away_score))").is("resolved_at", null).order("created_at").limit(30),
     supabase.from("reports").select("id,reason,post_id,user_id,created_at").is("handled_at", null).order("created_at").limit(50),
     q ? supabase.from("profiles").select("id,handle,display_name,player_stats(level,verified,platinum)").eq("handle", q).maybeSingle() : Promise.resolve({ data: null }),
     supabase.from("tournaments").select("id,name,status,kickoff_at,prize_paid_at,tournament_entries(count)").eq("official", true).order("kickoff_at", { ascending: false }).limit(20),
     supabase.from("courts").select("id,name").order("created_at", { ascending: false }).limit(60),
+    supabase.from("promo_rewards").select("user_id,invites,claimed_at,paid_at,note,profiles!promo_rewards_user_id_fkey(display_name,handle)").order("claimed_at", { ascending: false }).limit(50),
+    supabase.from("scouting_requests").select("user_id,created_at,handled_at,profiles!scouting_requests_user_id_fkey(display_name,handle,player_stats(games,level))").order("created_at", { ascending: false }).limit(50),
   ]);
   return (
     <Screen>
@@ -120,6 +122,27 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
             {!player.data.player_stats?.platinum && <Form action={staffAction}><input type="hidden" name="a" value="invite" /><input type="hidden" name="user" value={player.data.id} /><Submit small kind="sec">{t("Invitar a Platinum")}</Submit></Form>}
           </div>
         </div>
+      )}
+      <div className="sec" id="promo">{t("Premios del primer partido")}</div>
+      {(rewards.data ?? []).length === 0 ? <Empty>{t("Nadie pidió su premio todavía.")}</Empty> : (
+        <div className="card list">{rewards.data!.map((r) => (
+          <div key={r.user_id} className="li">
+            <div className="grow"><div className="b t14">{r.profiles?.display_name} · @{r.profiles?.handle}</div>
+              <div className="t12 mut">{t("{n} amigos verificados", { n: r.invites })}{r.paid_at ? ` · ${t("Pagado")}${r.note ? `: ${r.note}` : ""}` : ""}</div></div>
+            {!r.paid_at && <Form action={markRewardPaid} className="row g8"><input type="hidden" name="user" value={r.user_id} />
+              <input className="input" name="note" placeholder={t("Cómo se pagó")} maxLength={200} style={{ height: 38, width: 130 }} /><Submit small>{t("Pagado")}</Submit></Form>}
+          </div>
+        ))}</div>
+      )}
+      <div className="sec" id="scouting">{t("Pedidos de scouting")}</div>
+      {(scouts.data ?? []).length === 0 ? <Empty>{t("No hay pedidos de scouting.")}</Empty> : (
+        <div className="card list">{scouts.data!.map((r) => (
+          <div key={r.user_id} className="li">
+            <Link href={`/u/${r.profiles?.handle}`} className="grow"><div className="b t14">{r.profiles?.display_name} · @{r.profiles?.handle}</div>
+              <div className="t12 mut">{t("{n} partidos · nivel {l}", { n: r.profiles?.player_stats?.games ?? 0, l: r.profiles?.player_stats?.level ?? 0 })}{r.handled_at ? ` · ${t("Atendido")}` : ""}</div></Link>
+            {!r.handled_at && <Form action={handleScouting}><input type="hidden" name="user" value={r.user_id} /><Submit small kind="sec">{t("Atendido")}</Submit></Form>}
+          </div>
+        ))}</div>
       )}
     </Screen>
   );

@@ -6,4 +6,5 @@ import { EVENTS } from "./events";
 import { SOCIAL } from "./social";
 import { AUTH } from "./auth";
 import { ADMIN } from "./admin";
-export const PT: Record<string, string> = { ...COMMON, ...PLAY, ...GAMES, ...EVENTS, ...SOCIAL, ...AUTH, ...ADMIN };
+import { FLOW } from "./flow";
+export const PT: Record<string, string> = { ...COMMON, ...PLAY, ...GAMES, ...EVENTS, ...SOCIAL, ...AUTH, ...ADMIN, ...FLOW };
