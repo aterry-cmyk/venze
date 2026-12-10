@@ -681,3 +681,68 @@ body::after{opacity:.045}
 .maplibregl-ctrl-attrib{font-size:10px}
 .fan{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line2);font-size:12.5px;font-weight:700}
 .fan i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(255,255,255,.4);flex:none}
+
+/* ═════════════════════════════════════════════════════════════════════
+   v5 · "dark to colour": near-black, and a metallic gradient that goes from
+   dark into the player's tier colour. Everyone starts on red (Graphite);
+   the colour changes as they move up: Neon green, Electric blue, Fire
+   orange, Platinum lilac. Selected chips and tabs stay white.
+   ═════════════════════════════════════════════════════════════════════ */
+:root{
+  --bg:#0B0607; --s1:#160B0D; --s2:#1F1012; --s3:#2B1619;
+  --line:rgba(255,200,195,.09); --line2:rgba(255,200,195,.17);
+  --tx:#F8EFEA; --mut:#B39490; --mut2:#7C625F;
+  --paper:#F3E6DF; --paper2:#E8D6CC; --ink:#1A0A0B;
+  --good:#3DDC84; --bad:#FF6B6B;
+}
+/* per tier: g0 (darkest) → g1 → g2 (the colour) → g3 (the sheen) */
+.app.t-graphite,.t-graphite{--g0:#4A080B;--g1:#8E1216;--g2:#D12A30;--g3:#F08A85;--a:#E0383D;--a2:#F08A85;--rgb:224,56,61;--on:#FFFFFF;--hot:#E0383D;--hotrgb:224,56,61}
+.app.t-neon,.t-neon{--g0:#1E3500;--g1:#4E8A00;--g2:#8FE000;--g3:#D7FF7A;--a:#B6FF3B;--a2:#D7FF7A;--rgb:182,255,59;--on:#0B0607;--hot:#B6FF3B;--hotrgb:182,255,59}
+.app.t-electric,.t-electric{--g0:#0C1B52;--g1:#1D3D99;--g2:#4D8DFF;--g3:#A9CBFF;--a:#4D8DFF;--a2:#A9CBFF;--rgb:77,141,255;--on:#FFFFFF;--hot:#4D8DFF;--hotrgb:77,141,255}
+.app.t-fire,.t-fire{--g0:#4A1000;--g1:#9C2300;--g2:#FF5A1F;--g3:#FFD08A;--a:#FF5A1F;--a2:#FFB547;--rgb:255,90,31;--on:#FFFFFF;--hot:#FF5A1F;--hotrgb:255,90,31}
+.app.t-platinum,.t-platinum{--g0:#2C2166;--g1:#6D5BD0;--g2:#C7B5FF;--g3:#FFE3F5;--a:#C7B5FF;--a2:#8FB0FF;--rgb:199,181,255;--on:#0B0607;--hot:#FF6FC8;--hotrgb:255,111,200}
+.app,.t-graphite,.t-neon,.t-electric,.t-fire,.t-platinum{--grad:linear-gradient(115deg,var(--g0) 0%,var(--g1) 28%,var(--g2) 46%,var(--g3) 52%,var(--g2) 59%,var(--g1) 84%,var(--g0) 100%)}
+html,body{background:var(--bg)}
+.app{background:radial-gradient(120% 50% at 50% -8%,color-mix(in srgb,var(--g1) 75%,transparent),transparent 65%),linear-gradient(180deg,var(--g0) 0,var(--bg) 560px)}
+.bgfx .glow{background:radial-gradient(50% 50% at 50% 50%,rgba(var(--rgb),.14),transparent 70%)}
+::selection{background:rgba(var(--rgb),.35)}
+.okmsg{color:var(--good)}.err{color:var(--bad)}
+.form-dots i.W{background:var(--good)}.form-dots i.L{background:var(--bad)}
+
+/* the gradient: primary actions and the + button */
+.btn.pri{background:var(--grad);background-size:220% 100%;background-position:0 0;color:var(--on);box-shadow:0 12px 30px -14px rgba(var(--rgb),.8),inset 0 1px 0 rgba(255,255,255,.22);transition:background-position .7s var(--ease-out),transform .16s var(--ease-out)}
+@media (hover:hover){.btn.pri:hover{background-position:100% 0}}
+.tabplay{background:var(--grad);background-size:220% 100%;color:var(--on);box-shadow:0 8px 24px -6px rgba(var(--rgb),.75),inset 0 1px 0 rgba(255,255,255,.25)}
+.msg.me{background:var(--grad);background-size:220% 100%;color:var(--on)}
+.prog>i{background:var(--grad);background-size:220% 100%}
+.crest{background:var(--grad);background-size:220% 100%;color:var(--on)}
+.crest.alt{background:var(--s3);color:var(--tx)}
+
+/* surfaces: warm near-black instead of pitch green */
+.card,.glass{background:var(--s1);border:1px solid var(--line)}
+.glass.dark{background:rgba(22,11,13,.8)}
+.paper .mut,.paper small,.paper .steps-text small{color:#7C5A55}
+.input{background:rgba(22,11,13,.85);border-color:var(--line2)}
+.btn.sec{background:rgba(31,16,18,.9);color:var(--tx);border:1.5px solid rgba(var(--rgb),.7)!important}
+.seg,.tabs-seg{background:rgba(22,11,13,.85);border-color:var(--line2)}
+.tabs{background:rgba(18,9,10,.9);border-color:var(--line2)}
+.abtn{background:rgba(31,16,18,.9)}
+.dr-sheet>.card{background:var(--s1)}
+.ev-cta{background:linear-gradient(180deg,transparent,rgba(11,6,7,.92) 40%)}
+.pin.paid{background:var(--grad);background-size:220% 100%;color:var(--on);box-shadow:0 0 0 3px rgba(11,6,7,.7),0 0 14px rgba(var(--rgb),.6)}
+.pin.free{background:rgba(11,6,7,.85)}
+
+/* leather panels take the tier's darkest tone */
+.hero,.tile,.pcard .inner{background-color:var(--g0);background-blend-mode:luminosity}
+.hero::before{background:radial-gradient(70% 80% at 85% 20%,rgba(var(--rgb),.30),transparent 60%),linear-gradient(180deg,rgba(11,6,7,.05),rgba(11,6,7,.78))}
+.tile::before{background:linear-gradient(160deg,rgba(11,6,7,.25),rgba(11,6,7,.86))}
+.pcard .inner::before{background:linear-gradient(180deg,rgba(11,6,7,.1) 40%,rgba(11,6,7,.92))}
+.auth-court::after{background:linear-gradient(180deg,rgba(11,6,7,.15),color-mix(in srgb,var(--g0) 45%,transparent) 40%,var(--bg) 96%)}
+.moment{background:radial-gradient(90% 70% at 50% 40%,color-mix(in srgb,var(--g1) 70%,transparent),rgba(11,6,7,.97) 70%)}
+
+/* v5 fixes from the screen-by-screen pass */
+.doc{max-width:640px;margin:0 auto;padding-top:calc(env(safe-area-inset-top) + 28px)}
+.hero-prop{width:190px;right:-30px;top:30px}
+.hero-kicker{max-width:64%;line-height:1.45;white-space:normal;color:var(--g3)!important}
+.hero-title{font-size:52px;max-width:72%}
+.hero-sub{max-width:62%}

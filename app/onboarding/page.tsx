@@ -29,7 +29,7 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
   const groups = await teamGroups(await db());
   const home = groups.national.find((t) => t.country === REGION.code)?.id;
   return (
-    <div className="app t-fire">
+    <div className="app t-graphite">
       <Bg plate="tunnel" />
       <main className="page bare">
         <BT size={44}>TU JUEGO</BT>

@@ -2,7 +2,7 @@ import { AuthShell } from "@/components/AuthShell";
 import { BT } from "@/components/ui";
 export default function Terms() {
   return (
-    <AuthShell>
+    <AuthShell plain>
       <BT size={40}>TÉRMINOS</BT>
       <div className="stack mt16 t14 lh155">
         <p>Juega limpio. Vota el resultado real. No subas a nadie que no aceptó ser grabado. Nada de odio ni acoso.</p>

@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Link from "@/components/motion/Go";
 import {perPlayer } from "@/lib/districts";
-import { money } from "@/lib/region";
+import { currencySign, money } from "@/lib/region";
 
 type Court = { id: string; name: string; district: string | null; kind: string; price_hour: number | null };
 
@@ -52,7 +52,7 @@ export function OrganizeCourt({ courts, selected, myDistrict, players }: { court
           <select className="input" id="duration" name="duration" value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>
             {[60, 90, 120].map((m) => <option key={m} value={m}>{m}</option>)}
           </select></div>
-        <div className="field"><label htmlFor="cost">Costo de la cancha (S/)</label>
+        <div className="field"><label htmlFor="cost">Costo total ({currencySign()})</label>
           <input className="input" id="cost" name="cost" inputMode="decimal" value={shown} onChange={(e) => setCost(e.target.value)} placeholder={picked?.kind === "free" ? "Gratis" : "0"} /></div>
       </div>
       {mode !== "training" && <p className="t13 mut">{each ? <>Cada jugador paga <b className="acc">{money(each)}</b> si son {players[mode]}.</> : "Si la cancha es gratis, deja el costo vacío."}{suggested != null && cost === "" ? " Calculado con el precio por hora." : ""}</p>}

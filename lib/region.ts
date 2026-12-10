@@ -37,3 +37,8 @@ export function money(n: number | string | null | undefined, r: Region = REGION)
 export function regionTime(iso: string, r: Region = REGION) {
   return new Intl.DateTimeFormat(r.locale, { timeZone: r.timeZone, weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(new Date(iso));
 }
+
+/** The region's currency sign for labels: "S/" for Peru, "$" for most of the Americas. */
+export function currencySign(r: Region = REGION) {
+  return new Intl.NumberFormat(r.locale, { style: "currency", currency: r.currency }).formatToParts(0).find((p) => p.type === "currency")?.value ?? r.currency;
+}

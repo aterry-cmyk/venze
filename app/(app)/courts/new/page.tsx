@@ -5,7 +5,7 @@ import { PinMap } from "@/components/Map";
 import { addCourt } from "@/app/actions/crew";
 import { Screen } from "@/components/motion/Screen";
 import { district, isDistrict } from "@/lib/districts";
-import { REGION } from "@/lib/region";
+import { REGION, currencySign } from "@/lib/region";
 import { AreaOptions } from "@/components/AreaOptions";
 
 const SURFACES: [string, string][] = [["turf", "Sintético"], ["concrete", "Cemento"], ["grass", "Pasto natural"], ["futsal", "Futsal / parquet"], ["sand", "Arena"], ["indoor", "Techada"]];
@@ -23,15 +23,15 @@ export default async function NewCourt({ searchParams }: { searchParams: Promise
         <PinMap center={c ? { lat: c.lat, lng: c.lng } : undefined} />
         <div className="field"><label htmlFor="name">Nombre</label><input className="input" id="name" name="name" minLength={3} maxLength={50} placeholder="Complejo Deportivo Central" required /></div>
         <div className="field"><label>¿Pagada o gratis?</label><div className="seg">
-          <label><input type="radio" name="kind" value="paid" defaultChecked /><span>Pagada (se alquila)</span></label>
-          <label><input type="radio" name="kind" value="free" /><span>Gratis (pública / parque)</span></label>
-        </div></div>
+          <label><input type="radio" name="kind" value="paid" defaultChecked /><span>Pagada</span></label>
+          <label><input type="radio" name="kind" value="free" /><span>Gratis</span></label>
+        </div><span className="t12 mut2">Pagada: se alquila por hora. Gratis: pública o de parque.</span></div>
         <div className="grid2">
           <div className="field"><label htmlFor="district">{REGION.areaLabel}</label>
             <select className="input" id="district" name="district" defaultValue={d} required>
               <option value="">Elige</option><AreaOptions />
             </select></div>
-          <div className="field"><label htmlFor="price">Precio por hora (S/)</label><input className="input" id="price" name="price" inputMode="decimal" placeholder="Si es pagada" /></div>
+          <div className="field"><label htmlFor="price">Precio por hora ({currencySign()})</label><input className="input" id="price" name="price" inputMode="decimal" placeholder="Si es pagada" /></div>
         </div>
         <div className="field"><label>Tamaños</label><div className="chips">
           {[["5v5", "5 vs 5"], ["7v7", "7 vs 7"], ["11v11", "11 vs 11"]].map(([v, l]) => (

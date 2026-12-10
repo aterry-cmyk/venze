@@ -5,6 +5,13 @@ import type { Map as MLMap, Marker } from "maplibre-gl";
 import { REGION } from "@/lib/region";
 
 const STYLE = "https://tiles.openfreemap.org/styles/dark";
+const WORKER = "/vendor/maplibre-gl-worker.mjs"; // copied by scripts/copy-map-worker.mjs
+
+async function maplibre() {
+  const ml = await import("maplibre-gl");
+  ml.setWorkerUrl(WORKER);
+  return ml;
+}
 export type MapCourt = { id: string; name: string; lat: number; lng: number; kind: string; upcoming?: number };
 
 /** Courts on a dark map: filled pins are paid canchas, outlined pins are free courts. */
@@ -15,7 +22,7 @@ export function CourtsMap({ courts, center, zoom = 13 }: { courts: MapCourt[]; c
     let m: MLMap | undefined;
     let cancelled = false;
     (async () => {
-      const ml = await import("maplibre-gl");
+      const ml = await maplibre();
       if (cancelled || !box.current) return;
       const c = center ?? REGION.center;
       m = new ml.Map({ container: box.current, style: STYLE, center: [c.lng, c.lat], zoom: center ? zoom : 10.5, attributionControl: { compact: true } });
@@ -48,12 +55,12 @@ export function PinMap({ center }: { center?: { lat: number; lng: number } }) {
     let m: MLMap | undefined;
     let cancelled = false;
     (async () => {
-      const ml = await import("maplibre-gl");
+      const ml = await maplibre();
       if (cancelled || !box.current) return;
       const c = center ?? REGION.center;
       const mm = new ml.Map({ container: box.current, style: STYLE, center: [c.lng, c.lat], zoom: center ? 14 : 11 });
       m = mm;
-      const marker = new ml.Marker({ draggable: true, color: "#3EE58A" });
+      const marker = new ml.Marker({ draggable: true, color: "#B3171C" });
       const place = (lng: number, lat: number) => { marker.setLngLat([lng, lat]).addTo(mm); setPos({ lat, lng }); };
       marker.on("dragend", () => { const p = marker.getLngLat(); setPos({ lat: p.lat, lng: p.lng }); });
       mm.on("click", (e) => place(e.lngLat.lng, e.lngLat.lat));

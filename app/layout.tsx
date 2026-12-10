@@ -12,13 +12,13 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "Venze", statusBarStyle: "black-translucent" },
   icons: { icon: "/brand/icon-48.png", apple: "/brand/apple-icon.png" },
 };
-export const viewport: Viewport = { themeColor: "#0C4D39", width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#4A080B", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es">
       <body className="go">
-        <Suspense fallback={<div className="app t-fire" style={{ minHeight: "100dvh" }} />}>{children}</Suspense>
+        <Suspense fallback={<div className="app t-graphite" style={{ minHeight: "100dvh" }} />}>{children}</Suspense>
       </body>
     </html>
   );

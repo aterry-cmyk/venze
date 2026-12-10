@@ -25,7 +25,7 @@ export default async function DraftPage({ params }: { params: Promise<{ slug: st
   if (!b) notFound();
   const user = await getSession();
   return (
-    <div className="app t-fire ev-public">
+    <div className="app t-graphite ev-public">
       <Bg />
       <main className="page rise">
         <div className="top">

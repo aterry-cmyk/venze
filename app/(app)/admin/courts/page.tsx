@@ -9,7 +9,7 @@ import { saveCourt } from "@/app/actions/staff";
 import { DISTRICTS, isDistrict } from "@/lib/districts";
 import { findCourts, type Lead } from "@/lib/places";
 import type { Row } from "@/lib/database.types";
-import { REGION } from "@/lib/region";
+import { REGION, currencySign } from "@/lib/region";
 
 const SIZES: [string, string][] = [["5v5", "5 vs 5"], ["7v7", "7 vs 7"], ["11v11", "11 vs 11"]];
 
@@ -91,7 +91,7 @@ function CourtForm({ c }: { c: Row<"courts"> }) {
       <div className="seg"><label><input type="radio" name="kind" value="paid" defaultChecked={c.kind === "paid"} /><span>Pagada</span></label><label><input type="radio" name="kind" value="free" defaultChecked={c.kind === "free"} /><span>Gratis</span></label></div>
       <div className="grid2">
         <div className="field"><label htmlFor="c-d">{REGION.areaLabel}</label><select className="input" id="c-d" name="district" defaultValue={c.district ?? ""}><option value="">—</option>{DISTRICTS.map((d) => <option key={d.name}>{d.name}</option>)}</select></div>
-        <div className="field"><label htmlFor="c-p">S/ por hora</label><input className="input" id="c-p" name="price" inputMode="decimal" defaultValue={c.price_hour ?? ""} /></div>
+        <div className="field"><label htmlFor="c-p">{currencySign()} por hora</label><input className="input" id="c-p" name="price" inputMode="decimal" defaultValue={c.price_hour ?? ""} /></div>
       </div>
       <div className="field"><label htmlFor="c-c">WhatsApp / teléfono</label><input className="input" id="c-c" name="contact" defaultValue={c.contact ?? ""} maxLength={40} /></div>
       <div className="field"><label htmlFor="c-a">Dirección</label><input className="input" id="c-a" name="address" defaultValue={c.address ?? ""} maxLength={120} /></div>

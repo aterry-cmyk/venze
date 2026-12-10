@@ -53,7 +53,7 @@ function TeamForm({ t }: { t?: Row<"teams"> }) {
       </div>
       <div className="grid2">
         <div className="field"><label>Liga / grupo</label><input className="input" name="league" defaultValue={t?.league ?? ""} maxLength={40} placeholder="Perú" /></div>
-        <div className="row g8"><div className="field grow"><label>Color 1</label><input className="input" name="color1" type="color" defaultValue={t?.color1 ?? "#3EE58A"} /></div>
+        <div className="row g8"><div className="field grow"><label>Color 1</label><input className="input" name="color1" type="color" defaultValue={t?.color1 ?? "#B3171C"} /></div>
           <div className="field grow"><label>Color 2</label><input className="input" name="color2" type="color" defaultValue={t?.color2 ?? "#FFFFFF"} /></div></div>
       </div>
       <div className="field"><label>Canales oficiales de YouTube</label>

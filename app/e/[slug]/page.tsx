@@ -28,7 +28,7 @@ export default async function PublicEventPage({ params }: { params: Promise<{ sl
   const user = await getSession();
   const open = registrationOpen(e);
   return (
-    <div className="app t-fire ev-public">
+    <div className="app t-graphite ev-public">
       <Bg />
       <main className="page rise">
         <div className="top">
