@@ -684,19 +684,19 @@ body::after{opacity:.045}
 
 /* ═════════════════════════════════════════════════════════════════════
    v5 · "dark to colour": near-black, and a metallic gradient that goes from
-   dark into the player's tier colour. Everyone starts on red (Graphite);
+   dark into the player's tier colour. Everyone starts on teal (Graphite);
    the colour changes as they move up: Neon green, Electric blue, Fire
    orange, Platinum lilac. Selected chips and tabs stay white.
    ═════════════════════════════════════════════════════════════════════ */
 :root{
-  --bg:#0B0607; --s1:#160B0D; --s2:#1F1012; --s3:#2B1619;
-  --line:rgba(255,200,195,.09); --line2:rgba(255,200,195,.17);
-  --tx:#F8EFEA; --mut:#B39490; --mut2:#7C625F;
+  --bg:#020706; --s1:#08130F; --s2:#0D1C18; --s3:#132824;
+  --line:rgba(190,245,235,.09); --line2:rgba(190,245,235,.17);
+  --tx:#EEF8F6; --mut:#8FADA7; --mut2:#5E7974;
   --paper:#F3E6DF; --paper2:#E8D6CC; --ink:#1A0A0B;
   --good:#3DDC84; --bad:#FF6B6B;
 }
 /* per tier: g0 (darkest) → g1 → g2 (the colour) → g3 (the sheen) */
-.app.t-graphite,.t-graphite{--g0:#4A080B;--g1:#8E1216;--g2:#D12A30;--g3:#F08A85;--a:#E0383D;--a2:#F08A85;--rgb:224,56,61;--on:#FFFFFF;--hot:#E0383D;--hotrgb:224,56,61}
+.app.t-graphite,.t-graphite{--g0:#03231F;--g1:#1D5F57;--g2:#5DB5A9;--g3:#E8FFFB;--a:#6FD3C5;--a2:#BFEDE6;--rgb:111,211,197;--on:#FFFFFF;--hot:#6FD3C5;--hotrgb:111,211,197}
 .app.t-neon,.t-neon{--g0:#1E3500;--g1:#4E8A00;--g2:#8FE000;--g3:#D7FF7A;--a:#B6FF3B;--a2:#D7FF7A;--rgb:182,255,59;--on:#0B0607;--hot:#B6FF3B;--hotrgb:182,255,59}
 .app.t-electric,.t-electric{--g0:#0C1B52;--g1:#1D3D99;--g2:#4D8DFF;--g3:#A9CBFF;--a:#4D8DFF;--a2:#A9CBFF;--rgb:77,141,255;--on:#FFFFFF;--hot:#4D8DFF;--hotrgb:77,141,255}
 .app.t-fire,.t-fire{--g0:#4A1000;--g1:#9C2300;--g2:#FF5A1F;--g3:#FFD08A;--a:#FF5A1F;--a2:#FFB547;--rgb:255,90,31;--on:#FFFFFF;--hot:#FF5A1F;--hotrgb:255,90,31}
@@ -721,7 +721,7 @@ html,body{background:var(--bg)}
 /* surfaces: warm near-black instead of pitch green */
 .card,.glass{background:var(--s1);border:1px solid var(--line)}
 .glass.dark{background:rgba(22,11,13,.8)}
-.paper .mut,.paper small,.paper .steps-text small{color:#7C5A55}
+.paper .mut,.paper small,.paper .steps-text small{color:#4D6B65}
 .input{background:rgba(22,11,13,.85);border-color:var(--line2)}
 .btn.sec{background:rgba(31,16,18,.9);color:var(--tx);border:1.5px solid rgba(var(--rgb),.7)!important}
 .seg,.tabs-seg{background:rgba(22,11,13,.85);border-color:var(--line2)}
@@ -743,6 +743,39 @@ html,body{background:var(--bg)}
 /* v5 fixes from the screen-by-screen pass */
 .doc{max-width:640px;margin:0 auto;padding-top:calc(env(safe-area-inset-top) + 28px)}
 .hero-prop{width:190px;right:-30px;top:30px}
-.hero-kicker{max-width:64%;line-height:1.45;white-space:normal;color:var(--g3)!important}
-.hero-title{font-size:52px;max-width:72%}
+.hero-kicker{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;color:var(--g3)!important}
+.hero-title{font-size:48px;max-width:72%}
 .hero-sub{max-width:62%}
+
+/* ═════════════════════════════════════════════════════════════════════
+   v6 · "glass": the logo's material on the whole app. Surfaces are frosted
+   glass (blur, a bright top rim, a soft inner glow in the tier colour);
+   buttons are glass pills: white rim, colour body, dark core.
+   ═════════════════════════════════════════════════════════════════════ */
+:root{--paper:#E4F2EF;--paper2:#D3E8E3;--ink:#04201C;--glass:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.015) 40%,rgba(255,255,255,.03));--rimc:rgba(225,255,250,.16)}
+.app{background:radial-gradient(90% 45% at 50% -6%,color-mix(in srgb,var(--g1) 80%,transparent),transparent 70%),radial-gradient(60% 40% at 100% 40%,color-mix(in srgb,var(--g0) 70%,transparent),transparent 70%),var(--bg)}
+.card,.glass,.statbox,.cd>div,.modepick,.iconbtn,.seg,.tabs-seg,.input,.abtn,.btn.sec,.msg,.fan,.dr-slot{
+  background:var(--glass),rgba(12,30,26,.42);border:1px solid var(--rimc)!important;
+  backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -18px 32px -28px rgba(var(--rgb),.55),0 18px 40px -28px rgba(0,0,0,.9)}
+.input:focus{border-color:rgba(var(--rgb),.8)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 0 4px rgba(var(--rgb),.14)}
+.card.tier{background:radial-gradient(120% 80% at 50% 0%,rgba(var(--rgb),.16),transparent 60%),var(--glass),rgba(12,30,26,.42)}
+.btn.sec{color:var(--tx)}
+/* glass pills: the logo's recipe */
+.btn.pri,.tabplay,.chip.on,.seg input:checked+span,.seg .on,.tabs-seg a.on{
+  background:radial-gradient(120% 90% at 50% 110%,var(--g0) 20%,transparent 75%),linear-gradient(180deg,var(--g3) 0%,var(--g2) 26%,var(--g1) 70%,var(--g0) 100%);
+  color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.45);border:1px solid color-mix(in srgb,var(--g3) 60%,transparent)!important;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.75),inset 0 -10px 18px -8px rgba(0,0,0,.55),0 12px 30px -12px rgba(var(--rgb),.7)}
+.btn.pri:hover{filter:brightness(1.08)}
+.tabplay{border-radius:50%}
+.chip{background:rgba(12,30,26,.42);border:1px solid var(--rimc);color:var(--tx)}
+.msg.me{background:linear-gradient(180deg,var(--g2),var(--g1) 70%,var(--g0));color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.tabs{background:var(--glass),rgba(5,15,13,.95);border:1px solid var(--rimc);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 20px 40px -20px rgba(0,0,0,.9)}
+.tab.on{color:var(--g3)}
+.chatbar{background:rgba(4,12,10,.7);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+/* panels with photos and leather keep their texture under a glass sheen */
+.hero,.tile{box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 24px 50px -30px rgba(var(--rgb),.6)}
+.hero::after,.tile::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(170deg,rgba(255,255,255,.12),transparent 30%);z-index:4}
+.paper{box-shadow:inset 0 1px 0 #fff,0 20px 40px -26px rgba(0,0,0,.9)}
+.sec:not(.btn)::before{background:var(--g3)}
+.auth-logo{display:block;margin-bottom:14px;filter:drop-shadow(0 10px 30px rgba(var(--rgb),.45))}

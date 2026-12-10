@@ -101,7 +101,7 @@ select t.as_user(4), t.fails($$select public.join_crew_side((select id from g1))
 select t.as_user(19), t.fails($$select public.join_game((select id from g1), 'scorekeeper')$$, 'votan', 'no scorekeepers: players vote');
 select t.eq((select count(*)::int from public.game_private where game_id = (select id from g1)), 0, 'Yape number hidden from outsiders');
 select t.as_user(2), t.eq((select pay_to from public.game_private where game_id = (select id from g1)), 'Yape 999 111 222', 'players see the Yape number');
-select t.fails($$select public.set_paid((select id from g1), t.uid(3), true)$$, 'organiza', 'only the organizer marks payments');
+select t.fails($$select public.set_paid((select id from g1), t.uid(3), true)$$, 'lleva el partido', 'only the organizer marks payments');
 select t.as_user(1), public.set_paid((select id from g1), t.uid(2), true);
 select t.eq((select paid from public.game_players where game_id = (select id from g1) and user_id = t.uid(2)), true, 'organizer marks who paid');
 select t.as_user(2), t.fails($$select public.check_in((select id from g1), 40.71, -74.0)$$, 'from the court', 'check-in needs you at the court');
@@ -163,7 +163,7 @@ create temp table g2 as select public.create_game('3v3', true, (select id from p
 grant select on g2 to authenticated;
 select t.as_user(n), public.join_game((select id from g2), 'any') from unnest(array[13, 14, 16]) n;
 select t.eq((select count(*)::int from public.game_players where game_id = (select id from g2) and side = 'away'), 2, 'joining ''any'' fills the smaller side');
-select t.as_user(13), t.fails($$select public.make_teams((select id from g2))$$, 'organiza', 'only the organizer balances teams');
+select t.as_user(13), t.fails($$select public.make_teams((select id from g2))$$, 'lleva el partido', 'only the organizer balances teams');
 reset role; select public.award(t.uid(16), 2000, 'admin'); set role authenticated;
 select t.as_user(12), public.make_teams((select id from g2));
 select t.eq((select side from public.game_players where game_id = (select id from g2) and user_id = t.uid(16)), 'home', 'strongest player goes first to A');
@@ -176,6 +176,32 @@ reset role; update public.games set starts_at = now() - interval '5 hours' where
 select t.eq((select status || '/' || coalesce(winner, '-') from public.games where id = (select id from g2)), 'played/-', 'no majority: played, no result');
 select t.eq((select no_shows || '/' || fair_play from public.player_stats where user_id = t.uid(16)), '1/95', 'no-show costs reliability');
 select t.eq((select games || '/' || wins from public.player_stats where user_id = t.uid(13)), '1/0', 'no result: the game counts, no win');
+
+-- ── the game carrier: the organizer hands the match to a player, who runs it ──
+select t.as_user(12);
+create temp table g3 as select public.create_game('3v3', true, (select id from public.courts limit 1), now() + interval '2 hours', 60, 0, 100, null, null, null, 30, 'Yape 111') id;
+grant select on g3 to authenticated;
+select t.as_user(n), public.join_game((select id from g3), 'any') from unnest(array[13, 14]) n;
+select t.as_user(13), t.fails($$select public.set_game_carrier((select id from g3), t.uid(13))$$, 'quien lleva', 'a player can''t take the game for themselves');
+select t.as_user(12), t.fails($$select public.set_game_carrier((select id from g3), t.uid(19))$$, 'está en el partido', 'only to a player in the game');
+select t.as_user(12), public.set_game_carrier((select id from g3), t.uid(13));
+select t.eq(public.game_boss((select id from g3)), t.uid(13), 'the carrier is in charge');
+select t.as_user(13), public.set_pay_to((select id from g3), 'Plin 222');
+select t.as_user(13), public.set_paid((select id from g3), t.uid(14), true);
+select t.eq((select paid from public.game_players where game_id = (select id from g3) and user_id = t.uid(14)), true, 'the carrier marks who paid');
+select t.as_user(12), t.fails($$select public.set_paid((select id from g3), t.uid(14), false)$$, 'lleva el partido', 'the organizer handed it over: no more payment ticks');
+select t.as_user(12), t.eq((select pay_to from public.game_private where game_id = (select id from g3)), 'Plin 222', 'the organizer still sees where to pay');
+select t.as_user(13), public.set_game_carrier((select id from g3), t.uid(14));
+select t.eq(public.game_boss((select id from g3)), t.uid(14), 'the carrier can pass it on');
+select t.as_user(13), t.fails($$select public.set_game_carrier((select id from g3), t.uid(13))$$, 'quien lleva', 'once passed on, it''s not yours');
+select t.as_user(12), public.set_game_carrier((select id from g3), null);
+select t.eq(public.game_boss((select id from g3)), t.uid(12), 'the organizer takes it back');
+select t.as_user(12), public.set_game_carrier((select id from g3), t.uid(14));
+select t.as_user(14), public.leave_game((select id from g3));
+select t.eq(public.game_boss((select id from g3)), t.uid(12), 'when the carrier leaves, it goes back to the organizer');
+select t.as_user(13), t.fails($$select public.cancel_game((select id from g3))$$, 'lleva el partido', 'only whoever is in charge cancels');
+select t.as_user(13); update public.games set carrier = t.uid(13) where id = (select id from g3);
+select t.eq(public.game_boss((select id from g3)), t.uid(12), 'nobody sets the carrier by writing to games');
 
 -- ── training: 25 points an hour, needs a partner ──
 set role authenticated;

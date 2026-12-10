@@ -123,7 +123,7 @@ export type Database = {
           first_report_at: string | null; home_crew: string | null; home_score: number | null; id: string; level_max: number; level_min: number;
           mode: string; notes: string | null; ranked: boolean; round: number | null; settled_at: string | null; slot: number | null;
           starts_at: string; status: string; tiebreak: string | null; tournament_id: string | null; stage: string | null; group_name: string | null;
-          cost_total: number | null; winner: string | null; teams_at: string | null; vote_asked_at: string | null;
+          cost_total: number | null; winner: string | null; teams_at: string | null; vote_asked_at: string | null; carrier: string | null;
         };
         Insert: {
           away_crew?: string | null; away_score?: number | null; court_id: string; created_at?: string; created_by: string; duration_min?: number;
@@ -382,6 +382,8 @@ export type Database = {
       make_teams: { Args: { p_game: string }; Returns: undefined };
       set_paid: { Args: { p_game: string; p_paid: boolean; p_user: string }; Returns: undefined };
       set_pay_to: { Args: { p_game: string; p_pay_to: string }; Returns: undefined };
+      set_game_carrier: { Args: { p_game: string; p_user?: string | null }; Returns: undefined };
+      game_boss: { Args: { p_game: string }; Returns: string };
       vote_result: { Args: { p_game: string; p_mvp?: string; p_result: string }; Returns: string };
       staff_save_court: {
         Args: {

@@ -1,3 +1,4 @@
+import { Logo } from "@/components/Logo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -31,7 +32,7 @@ export default async function DraftPage({ params }: { params: Promise<{ slug: st
         <div className="top">
           <span className="mega" aria-hidden>DRAFT</span>
           <Link href={user ? "/feed" : "/welcome"} className="row g8" aria-label="Venze">
-            <img src="/brand/tier-fire.png" alt="" width={30} height={30} /><span className="bt" style={{ fontSize: 26 }}>VENZE</span>
+            <Logo size={34} /><span className="bt" style={{ fontSize: 26 }}>VENZE</span>
           </Link>
           <span className="sp" />
           <span className="mono">El Draft</span>

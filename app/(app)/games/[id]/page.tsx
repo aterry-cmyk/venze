@@ -14,7 +14,7 @@ import { GAME_SELECT, STATUS_LABEL, capacity, scoreReportsOpen, voteOpen } from 
 import { modeName, sideSize } from "@/lib/tiers";
 import {perPlayer } from "@/lib/districts";
 import { money } from "@/lib/region";
-import { cancelGame, disputeGame, joinGame, leaveGame, makeTeams, reportScore, setPaid, setPayTo, voteResult } from "@/app/actions/game";
+import { cancelGame, setCarrier, disputeGame, joinGame, leaveGame, makeTeams, reportScore, setPaid, setPayTo, voteResult } from "@/app/actions/game";
 import { Screen } from "@/components/motion/Screen";
 import { headers } from "next/headers";
 import { whatsappShare } from "@/lib/share";
@@ -50,7 +50,9 @@ export default async function Game({ params }: { params: Promise<{ id: string }>
   const cap = capacity(size, g.mode);
   const joined = side("home").length + side("away").length;
   const each = perPlayer(g.cost_total, cap);
-  const organizer = g.created_by === me.id;
+  const boss = g.carrier ?? g.created_by; // whoever is in charge: the carrier, else the organizer
+  const organizer = boss === me.id;
+  const founder = g.created_by === me.id;
   const open = g.status === "scheduled";
   const checkedIn = g.game_players.filter((p) => p.checked_in_at && p.side !== "scorekeeper");
   const voting = pickup && !training && !g.settled_at && ["scheduled", "awaiting", "confirmed"].includes(g.status) && voteOpen(g.starts_at, g.duration_min);
@@ -81,7 +83,7 @@ export default async function Game({ params }: { params: Promise<{ id: string }>
       {side(s).map((p) => (
         <Link key={p.user_id} href={handles[p.user_id] ? `/u/${handles[p.user_id]}` : "#"} className="li">
           <Avatar name={names[p.user_id] ?? "Jugador"} size={34} />
-          <span className="t14 b ell grow">{names[p.user_id] ?? "Jugador"}{p.user_id === g.created_by ? <span className="mut2 t12"> · organiza</span> : null}</span>
+          <span className="t14 b ell grow">{names[p.user_id] ?? "Jugador"}{p.user_id === boss ? <span className="mut2 t12"> · lleva el partido</span> : p.user_id === g.created_by ? <span className="mut2 t12"> · organizó</span> : null}</span>
           {inGame && g.cost_total && p.paid && <span className="pill acc">Pagó</span>}
           {p.checked_in_at && <span style={{ color: "var(--a)" }} title="Check-in"><Icon name="check" size={18} /></span>}
         </Link>
@@ -148,7 +150,7 @@ export default async function Game({ params }: { params: Promise<{ id: string }>
             <Icon name="wallet" />
             <div className="grow t14">
               <div className="b">{each ? `Tu parte: ${money(each)}` : `Cancha ${money(g.cost_total)}`}</div>
-              <div className="mut t13">{pay.data?.pay_to ? <>Pagar a: <b className="tx">{pay.data.pay_to}</b></> : "Coordina el pago con quien organiza."}</div>
+              <div className="mut t13">{pay.data?.pay_to ? <>Pagar a: <b className="tx">{pay.data.pay_to}</b></> : "Coordina el pago con quien lleva el partido."}</div>
             </div>
             <span className={`pill ${mine.paid ? "acc" : ""}`}>{mine.paid ? "Pagado" : "Pendiente"}</span>
           </div>
@@ -229,7 +231,7 @@ export default async function Game({ params }: { params: Promise<{ id: string }>
       {/* the organizer's tools */}
       {organizer && pickup && !training && open && (
         <>
-          <div className="sec">Organizas tú</div>
+          <div className="sec">{founder ? "Organizas tú" : "Llevas este partido"}</div>
           <div className="stack">
             {!crewGame && joined >= 2 && (
               <Form action={makeTeams} className="card pad stack">
@@ -259,6 +261,22 @@ export default async function Game({ params }: { params: Promise<{ id: string }>
             </Form>
           </div>
         </>
+      )}
+
+      {/* the game carrier: hand the match to a player who runs it */}
+      {pickup && !training && open && (organizer || (founder && g.carrier)) && (
+        <Form action={setCarrier} className="card pad stack mt12">
+          <input type="hidden" name="game" value={id} />
+          <div className="b t15">Quién lleva el partido</div>
+          <p className="t13 mut">Pásaselo a un jugador que esté en el partido: arma los equipos, dice dónde pagar y marca quién pagó.{founder ? " Puedes recuperarlo cuando quieras." : ""}</p>
+          <select className="input" name="user" defaultValue={g.carrier ?? ""} aria-label="Quién lleva el partido">
+            <option value="">{founder ? "Yo (quien organizó)" : `${names[g.created_by] ?? "Quien organizó"} (organizó)`}</option>
+            {g.game_players.filter((p) => p.user_id !== g.created_by && p.side !== "scorekeeper").map((p) => (
+              <option key={p.user_id} value={p.user_id}>{names[p.user_id] ?? "Jugador"}</option>
+            ))}
+          </select>
+          <Submit small kind="sec" pending="Guardando…">Guardar</Submit>
+        </Form>
       )}
 
       <div className="sec">{homeName} · {side("home").length}{training ? "" : `/${size}`}</div>

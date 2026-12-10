@@ -55,6 +55,11 @@ export async function setPayTo(_: FormState, f: FormData): Promise<FormState> {
   const supabase = await db(); const id = str(f, "game");
   return gameRpc(id, () => supabase.rpc("set_pay_to", { p_game: id, p_pay_to: str(f, "pay_to") }), "Guardado.");
 }
+/** Hand the game to another player (the carrier), or back to whoever organized it (empty user). */
+export async function setCarrier(_: FormState, f: FormData): Promise<FormState> {
+  const supabase = await db(); const id = str(f, "game"); const user = str(f, "user");
+  return gameRpc(id, () => supabase.rpc("set_game_carrier", { p_game: id, p_user: user || null }), user ? "Listo: ahora lo lleva otro jugador." : "Vuelves a llevar el partido.");
+}
 export async function voteResult(_: FormState, f: FormData): Promise<FormState> {
   const supabase = await db(); const id = str(f, "game");
   const { data, error } = await supabase.rpc("vote_result", { p_game: id, p_result: str(f, "result"), p_mvp: str(f, "mvp") || undefined });

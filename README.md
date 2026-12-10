@@ -62,3 +62,11 @@ An official event can form its teams by draft instead of crew registration (Staf
 - The feed mixes in the newest videos from those teams' **official YouTube channels**: one after every three local posts, played with YouTube's own player, only videos YouTube allows to be embedded.
 - Videos are fetched at most every 3 hours per team, after a feed page is sent (`after()`), so nobody waits. Needs `YOUTUBE_API_KEY` (YouTube Data API v3) and `INGEST_KEY` (set in Vercel; matches `app_private.ingest_key`).
 - Staff link each team to its channels at **Equipo Venze → Equipos** (`/admin/teams`): paste `@handle`, a channel link or a `UC…` id. Teams can be added or hidden there.
+
+## Game carrier (0014)
+- Whoever organizes a match starts in charge, and can hand it to any player who joined ("Quién lleva el partido" on the game page). The carrier makes the teams, sets where to pay, ticks who paid and can cancel. They can pass it on; the organizer can always take it back; if the carrier leaves the game it goes back to the organizer.
+- `games.carrier`, `game_boss(game)`, `set_game_carrier(game, user|null)`. Nobody can write `games` directly, so the carrier only changes through that function (tested).
+
+## Glass look (v6)
+- The Venze mark is two glass blades forming a V (`components/Logo.tsx`, `public/brand/logo/venze-glass.svg`): white rim, teal body, dark core.
+- The app uses the same material: frosted panels and glass pill buttons. Players start on teal; each tier keeps its own colour (Neon green, Electric blue, Fire orange, Platinum lilac).
