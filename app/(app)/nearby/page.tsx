@@ -45,7 +45,7 @@ export default async function Nearby({ searchParams }: { searchParams: Promise<{
 
   return (
     <Screen>
-      <Top title="CERCA" right={<Link href={`/courts/new${d ? `?d=${encodeURIComponent(d)}` : ""}`} className="iconbtn glass dark" aria-label="Agregar cancha"><Icon name="plus" /></Link>} />
+      <Top title="PARTIDOS" right={<Link href={`/courts/new${d ? `?d=${encodeURIComponent(d)}` : ""}`} className="iconbtn glass dark" aria-label="Agregar cancha"><Icon name="plus" /></Link>} />
       <DistrictPicker value={d} base={href(tab)} />
       <nav className="tabs-seg mt12" aria-label="Ver">
         <Link href={href("courts")} className={tab === "courts" ? "on" : ""}>Canchas</Link>

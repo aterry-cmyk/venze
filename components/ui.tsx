@@ -38,7 +38,8 @@ export function Crest({ tag, size = 48, alt = false }: { tag: string; size?: num
   );
 }
 
-export function Top({ title, back, right, mega }: { title: string; back?: string; right?: React.ReactNode; mega?: string | false }) {
+/** A screen's top bar. `plain` is a quiet title ("Organizar un partido") for screens that open on a banner. */
+export function Top({ title, back, right, mega, plain }: { title: string; back?: string; right?: React.ReactNode; mega?: string | false; plain?: boolean }) {
   return (
     <div className="top">
       {mega !== false && <span className="mega" aria-hidden>{mega ?? title}</span>}
@@ -47,7 +48,7 @@ export function Top({ title, back, right, mega }: { title: string; back?: string
           <Icon name="back" />
         </Link>
       )}
-      <BT size={back ? 30 : 38}>{title}</BT>
+      {plain ? <span className="toptitle">{title}</span> : <BT size={back ? 30 : 38}>{title}</BT>}
       <span className="sp" />
       {right}
     </div>

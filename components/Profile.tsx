@@ -8,9 +8,11 @@ import { compact } from "@/lib/format";
 import { reliability, streak, type Result } from "@/lib/progress";
 
 /** The player's page body: collectible card, yard-line level ruler, stats and clips as prints. */
-export function PlayerCard({ stats, posts, profile, photo, crew, form }: {
+export function PlayerCard({ stats, posts, profile, photo, crew, form, noLevel }: {
   stats: Row<"player_stats">; posts: FeedPost[]; profile: Pick<Row<"profiles">, "display_name" | "handle" | "position">; photo?: string | null; crew?: string | null;
   form?: { results: Result[]; goals: number };
+  /** the level bar is already shown above (your own profile) */
+  noLevel?: boolean;
 }) {
   const rel = reliability(stats.games, stats.no_shows);
   const st = streak(form?.results ?? []);
@@ -22,7 +24,7 @@ export function PlayerCard({ stats, posts, profile, photo, crew, form }: {
       <FoilCard name={profile.display_name} handle={profile.handle} level={stats.level} tierName={TIERS[tier].name} tierFile={TIERS[tier].file}
         photo={photo} position={profile.position} crew={crew} wins={stats.wins} games={stats.games} points={stats.points} platinum={stats.platinum} />
 
-      {!stats.platinum && (
+      {!stats.platinum && !noLevel && (
         <Link href="/path" className="card pad mt24 block">
           <div className="row"><span className="mono">{stats.level >= 100 ? "HACIA PLATINUM" : `NIVEL ${pr.level} → ${pr.level + 1}`}</span><span className="sp" />
             <span className="num fs24"><CountUp to={pr.into} /><span className="mut"> / {pr.need}</span></span></div>

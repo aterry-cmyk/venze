@@ -2,7 +2,10 @@ import Link from "@/components/motion/Go";
 import { cookies } from "next/headers";
 import { requireMe } from "@/lib/me";
 import { db } from "@/lib/supabase/server";
-import { BT, Empty, Lvl, Tile } from "@/components/ui";
+import { Avatar, Empty, Tile } from "@/components/ui";
+import { Wordmark } from "@/components/Logo";
+import { loadFeed } from "@/lib/feed";
+import { compact } from "@/lib/format";
 import { Icon } from "@/components/Icon";
 import { LocalTime } from "@/components/LocalTime";
 import { Hero, type Slide } from "@/components/motion/Hero";
@@ -16,7 +19,7 @@ import { money } from "@/lib/region";
 import { liveCutoff } from "@/lib/events";
 import { must } from "@/lib/must";
 
-/** Hoy: what matters to you today — your next game, events, open games in your district, first steps. */
+/** Inicio: what matters to you today — your next game, events, open games in your district, first steps. */
 export default async function Hoy() {
   const me = await requireMe();
   const supabase = await db();
@@ -24,7 +27,7 @@ export default async function Hoy() {
   let openQ = supabase.from("games").select("id,mode,starts_at,cost_total,courts!inner(name,district),game_players(user_id)")
     .eq("status", "scheduled").is("tournament_id", null).is("home_crew", null).gte("starts_at", upcomingSince()).order("starts_at").limit(8);
   if (d) openQ = openQ.eq("courts.district", d);
-  const [mine, open, unread, clips, event, results] = await Promise.all([
+  const [mine, open, unread, clips, event, results, trending] = await Promise.all([
     myGames(supabase, me.id),
     openQ,
     supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", me.id).is("read_at", null),
@@ -33,7 +36,9 @@ export default async function Hoy() {
       .gt("kickoff_at", liveCutoff()).order("kickoff_at").limit(1).maybeSingle(),
     supabase.from("games").select("winner,courts(name)").in("status", ["confirmed"]).is("tournament_id", null).not("winner", "is", null)
       .order("settled_at", { ascending: false }).limit(8),
+    loadFeed(supabase, me.id, { limit: 10, district: d ?? undefined }),
   ]);
+  const clipsRail = trending.filter((p) => p.kind === "video" || p.kind === "image").slice(0, 8);
   must(open, "open games"); must(event, "events");
   const next = mine.find((g) => ["scheduled", "awaiting"].includes(g.status));
   const openOne = (open.data ?? []).find((g) => !g.game_players.some((p) => p.user_id === me.id));
@@ -68,50 +73,73 @@ export default async function Hoy() {
   return (
     <Screen>
       <div className="top playtop">
-        <span className="mega" aria-hidden>HOY</span>
-        <BT>HOY</BT>
+        <Wordmark size={30} />
         <span className="sp" />
-        <Link href="/me"><Lvl tier={me.tier} level={me.stats.level} /></Link>
-        <Link href="/notifications" className="iconbtn glass dark" aria-label="Notificaciones">
+        <Link href="/notifications" className="iconbtn" aria-label="Notificaciones">
           <Icon name="bell" />{!!unread.count && <span className="badge pop">{unread.count}</span>}
         </Link>
+        <Link href="/me" aria-label="Tu perfil"><Avatar name={me.profile.display_name} size={42} ring /></Link>
       </div>
-      {ticker.length > 0 && (
-        <div className="ticker">
-          <div className="tk-track">{[...ticker, ...ticker].map((t, i) => <span key={i} className="tk-item"><b>FINAL</b>{t}</span>)}</div>
-        </div>
-      )}
       <Hero slides={slides} />
       <FirstSteps steps={steps} />
 
       <div className="row sec-row">
-        <span className="sec">Partidos abiertos{d ? ` en ${d}` : ""}</span><span className="sp" />
-        <Link href="/games/new" className="t13 acc b">+ Organizar</Link>
+        <span className="sec">Próximos partidos{d ? ` en ${d}` : ""}</span><span className="sp" />
+        <Link href="/nearby?tab=games" className="seeall">Ver todos <Icon name="arrow" /></Link>
       </div>
       {(open.data ?? []).length === 0 ? <Empty>No hay partidos abiertos por ahora. Organiza uno y compártelo en tu grupo.</Empty> : (
-        <div className="card list rise">
-          {open.data!.map((g) => {
+        <div className="stack rise">
+          {open.data!.map((g, i) => {
             const cap = capacity(sideSize(g.mode), g.mode), each = perPlayer(g.cost_total, cap);
+            const inIt = g.game_players.some((p) => p.user_id === me.id);
             return (
-              <Link key={g.id} href={`/games/${g.id}`} className="li">
-                <span className="crest alt gamerow-mode">{modeName(g.mode).replace(" vs ", "v")}</span>
+              <Link key={g.id} href={`/games/${g.id}`} className="card grow-row">
+                <span className={`thumb${i % 3 === 1 ? " alt" : i % 3 === 2 ? " alt2" : ""}`}><b>{modeName(g.mode)}</b></span>
                 <div className="grow ell">
-                  <div className="b t15 ell">{g.courts?.name}</div>
-                  <div className="t12 mut"><LocalTime iso={g.starts_at} />{each ? ` · ${money(each)} c/u` : " · gratis"}</div>
+                  <div className="t12 mut"><LocalTime iso={g.starts_at} /></div>
+                  <div className="b t15 ell" style={{ marginTop: 2 }}>{g.courts?.name}</div>
+                  <div className="t12 mut ell" style={{ marginTop: 2 }}>{each ? `${money(each)} c/u` : "Gratis"} · <Icon name="users" size={13} /> {cap ? `${g.game_players.length}/${cap}` : g.game_players.length}</div>
                 </div>
-                <span className="t13 b">{cap ? `${g.game_players.length}/${cap}` : g.game_players.length}</span>
+                <span className={`joinpill${inIt ? " ghost" : ""}`}>{inIt ? "Dentro" : "Unirme"}</span>
               </Link>
             );
           })}
         </div>
       )}
 
+      {clipsRail.length > 0 && (
+        <>
+          <div className="row sec-row">
+            <span className="sec">Clips del momento</span><span className="sp" />
+            <Link href="/feed" className="seeall">Ver todos <Icon name="arrow" /></Link>
+          </div>
+          <div className="rail-x">
+            {clipsRail.map((p) => (
+              <Link key={p.id} href={`/p/${p.id}`} className="clip">
+                {p.kind === "video" ? <video src={`${p.url}#t=0.5`} muted playsInline preload="metadata" /> : <img src={p.url} alt="" />}
+                <span className="p"><Icon name="feed" size={18} /></span>
+                <span className="n"><Icon name="heart" size={14} />{compact(p.likes)}</span>
+              </Link>
+            ))}
+          </div>
+        </>
+      )}
+
       <div className="sec">Competencias</div>
       <div className="stack">
-        <Tile href="/nearby?tab=events" title="Eventos" sub="Oficiales de Venze · premio en efectivo" prop="trophy" ghost="COPA" h={150} />
+        {ev ? (
+          <Link href={drafting ? `/e/${ev.slug}/draft` : `/championships/${ev.id}`} className="card cup glow-edge">
+            <img src="/brand/trophy.png" alt="" />
+            <div className="grow"><div className="ttl">{ev.name}</div><div className="prize">{ev.prize ?? "Entrada libre"}</div>
+              <div className="t12 mut" style={{ marginTop: 2 }}>{ev.status === "bracket" ? "En juego" : "Inscripciones abiertas"}</div></div>
+            <Icon name="chev" />
+          </Link>
+        ) : (
+          <Tile href="/nearby?tab=events" title="Eventos" sub="Oficiales de Venze · con premio" prop="trophy" h={130} />
+        )}
         <div className="grid2">
           <Tile href="/goals" title="Retos" sub="Grábalo · sube de nivel" prop="ball" h={140} />
-          <Tile href={me.stats.platinum ? "/league" : "/path"} title="La Liga" sub={me.stats.platinum ? "Tu temporada" : "Solo Platinum"} ghost="LIGA" h={140}
+          <Tile href={me.stats.platinum ? "/league" : "/path"} title="La Liga" sub={me.stats.platinum ? "Tu temporada" : "Solo Platinum"} h={140}
             locked={!me.stats.platinum} lockLabel="Platinum" />
         </div>
       </div>

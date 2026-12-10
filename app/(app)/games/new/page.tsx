@@ -24,8 +24,11 @@ export default async function NewGame({ searchParams }: { searchParams: Promise<
   must(courts, "courts");
   return (
     <Screen>
-      <Top title="ORGANIZAR" back="/nearby?tab=games" />
-      <p className="t14 mut">Arma el partido, comparte el enlace en tu grupo de WhatsApp y la gente se apunta sola.</p>
+      <Top title="Organizar un partido" back="/nearby?tab=games" plain />
+      <div className="banner">
+        <div className="banner-t">Crea tu<br />partido</div>
+        <p>Elige la cancha y la hora. Comparte el enlace y la gente se apunta sola.</p>
+      </div>
       <Form action={createGame} className="stack mt12">
         <OrganizeCourt courts={courts.data ?? []} selected={q.court} myDistrict={isDistrict(me.profile.area) ? me.profile.area : ""} players={PLAYERS} />
         <WhenFields dateLabel="Día" timeLabel="Hora" />

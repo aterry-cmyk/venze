@@ -1,5 +1,9 @@
 // Venze icon set (line icons, 24×24, stroke = currentColor).
 const ICONS: Record<string, string> = {
+ "home": "<svg viewBox=\"0 0 24 24\"><path d=\"M3.5 10.5 12 3.5l8.5 7V19a1.5 1.5 0 0 1-1.5 1.5h-4.5v-6h-5v6H5A1.5 1.5 0 0 1 3.5 19z\"/></svg>",
+ "games": "<svg viewBox=\"0 0 24 24\"><path d=\"M7.5 7h9a4.5 4.5 0 0 1 4.4 5.4l-.9 4.6a2.4 2.4 0 0 1-4.2 1.1L14 16h-4l-1.8 2.1A2.4 2.4 0 0 1 4 17l-.9-4.6A4.5 4.5 0 0 1 7.5 7z\"/><path d=\"M8 10v4M6 12h4\"/><circle cx=\"15.5\" cy=\"11\" r=\".6\" fill=\"currentColor\"/><circle cx=\"17\" cy=\"13\" r=\".6\" fill=\"currentColor\"/></svg>",
+ "arrow": "<svg viewBox=\"0 0 24 24\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg>",
+ "chev": "<svg viewBox=\"0 0 24 24\"><path d=\"M9 6l6 6-6 6\"/></svg>",
  "feed": "<svg viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"3\" width=\"16\" height=\"18\" rx=\"4\"/><path d=\"M10 9.5v5l4.5-2.5z\" fill=\"currentColor\" stroke=\"none\"/></svg>",
  "map": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z\"/><circle cx=\"12\" cy=\"10\" r=\"2.4\"/></svg>",
  "play": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4\"/><path d=\"M9.2 9.2l5.6 5.6M14.8 9.2l-5.6 5.6\" opacity=\".0\"/></svg>",

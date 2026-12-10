@@ -9,6 +9,7 @@ import { Avatar } from "@/components/ui";
 import { Icon } from "@/components/Icon";
 import { Screen } from "@/components/motion/Screen";
 import { FanBadges } from "@/components/FanBadges";
+import { TIERS, progress, tierFor } from "@/lib/tiers";
 
 const POS: Record<string, string> = { GK: "Arquero", DF: "Defensa", MF: "Medio", FW: "Delantero" };
 
@@ -16,19 +17,45 @@ export default async function Me() {
   const me = await requireMe();
   const supabase = await db();
   const [posts, form] = await Promise.all([loadFeed(supabase, me.id, { userIds: [me.id], limit: 30 }), recentForm(supabase, me.id)]);
+  const tier = tierFor(me.stats.level, me.stats.platinum), pr = progress(me.stats.points, me.stats.platinum);
   const photo = me.profile.avatar_path ? (await signed(supabase, [me.profile.avatar_path])).get(me.profile.avatar_path) : null;
   return (
     <Screen>
       <div className="top">
-        <Avatar name={me.profile.display_name} size={46} ring />
-        <div style={{ minWidth: 0 }}><div className="b t16 ell">{me.profile.display_name}</div>
-          <div className="t12 mut ell">@{me.profile.handle}{me.profile.position ? ` · ${POS[me.profile.position] ?? me.profile.position}` : ""}{me.profile.area ? ` · ${me.profile.area}` : ""}{me.crew ? ` · ${me.crew.name}` : ""}</div></div>
         <span className="sp" />
-        <Link href="/me/edit" className="iconbtn glass dark" aria-label="Ajustes"><Icon name="gear" /></Link>
+        <Link href="/me/edit" className="iconbtn" aria-label="Ajustes"><Icon name="gear" /></Link>
       </div>
-      <FanBadges ids={[me.profile.fav_club, me.profile.fav_national]} />
-      <div className="mt12" />
-      <PlayerCard stats={me.stats} posts={posts} profile={me.profile} photo={photo} crew={me.crew?.name} form={form} />
+      <div className="phead">
+        <div className="who">
+          <Avatar name={me.profile.display_name} size={78} ring />
+          <div style={{ minWidth: 0 }}>
+            <div className="nm ell">{me.profile.display_name}{me.stats.verified && <span className="ver" title="Verificado"><Icon name="check" /></span>}</div>
+            <div className="t13 mut ell">@{me.profile.handle}{me.profile.position ? ` · ${POS[me.profile.position] ?? me.profile.position}` : ""}{me.profile.area ? ` · ${me.profile.area}` : ""}</div>
+            <div className="t13 acc b" style={{ marginTop: 4 }}>{TIERS[tier].name} · Nivel {me.stats.level}</div>
+          </div>
+        </div>
+        <div className="pstats">
+          <div><b>{me.stats.games}</b><small>Partidos</small></div>
+          <div><b>{me.stats.wins}</b><small>Victorias</small></div>
+          <div><b>{me.stats.mvps}</b><small>MVP</small></div>
+        </div>
+        {!me.stats.platinum && (
+          <Link href="/path" className="plevel block">
+            <div className="row"><span>Nivel {pr.level}</span><span className="sp" /><span>{pr.into.toLocaleString("es-PE")} / {pr.need.toLocaleString("es-PE")} pts</span></div>
+            <div className="prog"><i style={{ width: `${Math.max(2, pr.pct)}%` }} /></div>
+          </Link>
+        )}
+      </div>
+      <div className="mt16"><FanBadges ids={[me.profile.fav_club, me.profile.fav_national]} /></div>
+      {me.crew && (
+        <Link href="/crew" className="card li mt12" style={{ borderRadius: 20 }}>
+          <span className="crest" style={{ width: 42, height: 42, fontSize: 14 }}>{me.crew.tag ?? me.crew.name.slice(0, 2).toUpperCase()}</span>
+          <div className="grow ell"><div className="b t15 ell">{me.crew.name}</div><div className="t12 mut">Tu equipo</div></div>
+          <Icon name="chev" />
+        </Link>
+      )}
+      <div className="sec">Tu tarjeta</div>
+      <PlayerCard stats={me.stats} posts={posts} profile={me.profile} photo={photo} crew={me.crew?.name} form={form} noLevel />
       <div className="grid2 mt16">
         <Link href="/post/new?goal=1" className="btn pri">Subir un gol</Link>
         <Link href="/post/new" className="btn sec">Subir video</Link>

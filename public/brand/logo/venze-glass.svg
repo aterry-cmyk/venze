@@ -4,10 +4,10 @@
     <path id="blade" d="M34 112 C78 92 138 90 176 106 C206 200 232 300 251 404 C250 422 238 430 228 420 C150 330 80 230 34 112 Z"/>
     <clipPath id="clip"><use href="#blade"/></clipPath>
     <radialGradient id="core" cx="62%" cy="62%" r="70%">
-      <stop offset="0" stop-color="#010706"/><stop offset=".55" stop-color="#05231F"/><stop offset="1" stop-color="#1D5F57"/>
+      <stop offset="0" stop-color="#020600"/><stop offset=".55" stop-color="#102600"/><stop offset="1" stop-color="#3F7A00"/>
     </radialGradient>
     <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#F4FFFD"/><stop offset=".35" stop-color="#BFEDE6"/><stop offset="1" stop-color="#4F9E95"/>
+      <stop offset="0" stop-color="#FBFFEA"/><stop offset=".35" stop-color="#DDFF9A"/><stop offset="1" stop-color="#6FB800"/>
     </linearGradient>
     <linearGradient id="spec" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFFFFF" stop-opacity=".95"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
@@ -16,10 +16,10 @@
     <filter id="hair" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2.2"/></filter>
     <filter id="halo" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="22"/></filter>
     <g id="glass">
-      <use href="#blade" fill="#2C8A7E" opacity=".35" filter="url(#halo)"/>
+      <use href="#blade" fill="#7BD000" opacity=".35" filter="url(#halo)"/>
       <use href="#blade" fill="url(#core)"/>
       <g clip-path="url(#clip)">
-        <use href="#blade" fill="none" stroke="#5DB5A9" stroke-width="64" filter="url(#soft)"/>
+        <use href="#blade" fill="none" stroke="#9BEA2A" stroke-width="64" filter="url(#soft)"/>
         <use href="#blade" fill="none" stroke="url(#rim)" stroke-width="13" filter="url(#hair)"/>
         <path d="M46 116 C88 100 136 99 170 110 C150 132 96 136 46 116 Z" fill="url(#spec)" filter="url(#hair)"/>
       </g>
