@@ -899,3 +899,79 @@ body::after{opacity:.025}
 .tabs{background:#0E100D}
 .hero-bars:has(button:only-child){display:none}
 .hero-kicker{display:inline-block!important;line-height:24px}
+
+/* ═════════════════════════════════════════════════════════════════════
+   v7.1 · intensity: big lime light beams through the black, chrome-bright
+   card edges (white top-left, lime bottom-right), glossy glowing buttons.
+   ═════════════════════════════════════════════════════════════════════ */
+.bgfx::before,.bgfx::after{content:'';position:absolute;pointer-events:none;left:-40%;right:-40%;transform:rotate(-28deg);border-radius:50%}
+/* the main beam: a hot white core inside lime glow, upper right */
+.bgfx::before{top:60px;height:120px;transform-origin:center;left:10%;right:-60%;
+  background:linear-gradient(180deg,transparent 0,rgba(var(--rgb),.0) 30%,rgba(var(--rgb),.55) 47%,rgba(255,255,255,.85) 50%,rgba(var(--rgb),.55) 53%,rgba(var(--rgb),0) 70%,transparent);
+  filter:blur(6px);opacity:.55;mask:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent);-webkit-mask:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent)}
+/* a second, softer beam lower left, plus a silver streak */
+.bgfx::after{top:520px;height:260px;left:-80%;right:20%;
+  background:linear-gradient(180deg,transparent 0,rgba(var(--rgb),.16) 42%,rgba(255,255,255,.35) 50%,rgba(var(--rgb),.16) 58%,transparent);
+  filter:blur(14px);opacity:.6}
+.bgfx .glow{background:radial-gradient(50% 50% at 70% 50%,rgba(var(--rgb),.18),transparent 70%)}
+
+/* chrome edges: a bright rim at the top-left fading to lime at the bottom-right */
+.card,.glass,.statbox,.cd>div,.modepick:not(:has(input:checked)),.tile,.msg:not(.me),.ev-crew,.paper,.dr-slot{
+  border:1px solid transparent!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.015) 50%,rgba(255,255,255,.03)) padding-box,
+    linear-gradient(var(--s1),var(--s1)) padding-box,
+    linear-gradient(140deg,rgba(255,255,255,.6),rgba(255,255,255,.1) 26%,rgba(255,255,255,.04) 60%,rgba(var(--rgb),.5)) border-box!important;
+  box-shadow:0 24px 50px -30px #000,0 0 30px -18px rgba(var(--rgb),.5)}
+.card.tier,.glow-edge{background:radial-gradient(120% 90% at 0% 0%,rgba(var(--rgb),.16),transparent 55%) padding-box,linear-gradient(var(--s1),var(--s1)) padding-box,
+  linear-gradient(140deg,rgba(255,255,255,.7),rgba(var(--rgb),.5) 30%,rgba(var(--rgb),.15) 60%,rgba(var(--rgb),.9)) border-box!important;
+  box-shadow:0 0 34px -10px rgba(var(--rgb),.55),0 24px 50px -30px #000!important}
+.iconbtn,.glass.dark,.lvl,.chip:not(.on),.btn.sec,.input,.seg,.tabs-seg,.joinpill.ghost{border:1px solid transparent!important;
+  background:linear-gradient(rgba(20,23,19,.9),rgba(20,23,19,.9)) padding-box,linear-gradient(140deg,rgba(255,255,255,.5),rgba(255,255,255,.08) 40%,rgba(var(--rgb),.35)) border-box!important}
+.input:focus{background:linear-gradient(rgba(20,23,19,.95),rgba(20,23,19,.95)) padding-box,linear-gradient(140deg,var(--a),rgba(var(--rgb),.4)) border-box!important}
+
+/* glossy lime buttons with a hot glow and an arrow */
+.btn.pri,.joinpill:not(.ghost),.chip.on,.seg input:checked+span,.seg .on,.tabs-seg a.on,.modepick:has(input:checked){
+  background:linear-gradient(180deg,color-mix(in srgb,var(--a) 55%,#fff) 0%,var(--a) 42%,color-mix(in srgb,var(--a) 82%,#000) 100%)!important;color:var(--on);
+  box-shadow:0 0 0 1px rgba(var(--rgb),.7),0 8px 30px -6px rgba(var(--rgb),.75),inset 0 1px 0 rgba(255,255,255,.85),inset 0 -6px 12px -6px rgba(0,0,0,.35)!important}
+.btn.pri{font-weight:800}
+.btn.pri:not(.sm)::after{content:'→';font-weight:800;margin-left:4px}
+.hero .btn.pri::after{content:'→'}
+
+/* bottom bar: chrome rim, the + glows */
+.tabs{background:linear-gradient(#0C0E0B,#0C0E0B) padding-box,linear-gradient(140deg,rgba(255,255,255,.45),rgba(255,255,255,.06) 40%,rgba(var(--rgb),.5)) border-box!important;border:1px solid transparent!important}
+.tab.on{text-shadow:0 0 14px rgba(var(--rgb),.8)}
+.tab.on .ic{filter:drop-shadow(0 0 8px rgba(var(--rgb),.8))}
+.tabplay{background:linear-gradient(180deg,color-mix(in srgb,var(--a) 50%,#fff),var(--a) 45%,color-mix(in srgb,var(--a) 80%,#000));
+  box-shadow:0 0 0 1px rgba(var(--rgb),.8),0 0 30px -2px rgba(var(--rgb),.8),inset 0 1px 0 rgba(255,255,255,.9)}
+
+/* titles glow a little */
+.bt,.hero-title,.banner-t,.cup .ttl{text-shadow:0 2px 18px rgba(0,0,0,.6),0 0 40px rgba(var(--rgb),.12)}
+.wordmark{text-shadow:0 0 18px rgba(212,255,58,.55),0 0 2px rgba(212,255,58,.9)}
+
+/* bigger, louder photo hero with a lime beam across it */
+.hero{height:330px;border:1px solid transparent;background:
+  linear-gradient(180deg,rgba(5,6,5,0) 22%,rgba(5,6,5,.92) 94%) padding-box,
+  linear-gradient(118deg,transparent 52%,rgba(var(--rgb),.0) 54%,rgba(var(--rgb),.35) 57%,rgba(255,255,255,.5) 57.6%,rgba(var(--rgb),.35) 58.3%,transparent 61%) padding-box,
+  url(/brand/court.jpg) 50% 45%/cover padding-box,
+  linear-gradient(140deg,rgba(255,255,255,.7),rgba(255,255,255,.08) 30%,rgba(var(--rgb),.7)) border-box;
+  box-shadow:0 0 40px -14px rgba(var(--rgb),.6),0 30px 60px -30px #000}
+.hero::before{display:none}
+.hero-prop{width:170px;right:-14px;top:26px;filter:drop-shadow(0 24px 30px rgba(0,0,0,.8)) drop-shadow(0 0 20px rgba(var(--rgb),.25))}
+.hero-title{font-size:46px}
+.hero-kicker .livedot{background:#FF3B30}
+.banner{border:1px solid transparent;background:linear-gradient(180deg,rgba(5,6,5,.05) 25%,rgba(5,6,5,.9)) padding-box,linear-gradient(118deg,transparent 55%,rgba(var(--rgb),.35) 59%,rgba(255,255,255,.45) 59.6%,rgba(var(--rgb),.3) 60.3%,transparent 64%) padding-box,url(/brand/court.jpg) 40% 45%/cover padding-box,linear-gradient(140deg,rgba(255,255,255,.7),rgba(255,255,255,.08) 30%,rgba(var(--rgb),.7)) border-box;box-shadow:0 0 40px -14px rgba(var(--rgb),.55)}
+.thumb{box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.clip{border:1px solid rgba(255,255,255,.22);box-shadow:0 0 24px -12px rgba(var(--rgb),.6)}
+.av.ring{box-shadow:0 0 0 3px var(--bg),0 0 22px -2px rgba(var(--rgb),.8)}
+.prog>i{background:linear-gradient(90deg,color-mix(in srgb,var(--a) 70%,#000),var(--a));box-shadow:0 0 14px rgba(var(--rgb),.85)}
+.pstats b{text-shadow:0 0 20px rgba(255,255,255,.12)}
+/* sign-in: stronger beam over the photo */
+.auth-court::after{background:linear-gradient(180deg,rgba(5,6,5,.1),rgba(5,6,5,.3) 45%,var(--bg) 96%),linear-gradient(118deg,transparent 50%,rgba(212,255,58,.35) 55%,rgba(255,255,255,.6) 55.7%,rgba(212,255,58,.35) 56.4%,transparent 62%)}
+.auth-logo{filter:drop-shadow(0 0 30px rgba(212,255,58,.7))}
+.auth-lang{position:fixed;top:calc(env(safe-area-inset-top) + 14px);right:calc(50% - 222px);z-index:20}
+@media (max-width:480px){.auth-lang{right:16px}}
+.langsw{display:inline-flex;gap:2px;padding:3px;border-radius:999px;border:1px solid transparent;background:linear-gradient(rgba(14,16,13,.85),rgba(14,16,13,.85)) padding-box,linear-gradient(140deg,rgba(255,255,255,.5),rgba(255,255,255,.08) 45%,rgba(212,255,58,.5)) border-box;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.langsw button{height:30px;min-width:40px;padding:0 10px;border-radius:999px;font-size:12.5px;font-weight:800;color:var(--mut)}
+.langsw button.on{background:var(--lime);color:#0A0C08;box-shadow:0 0 16px -2px rgba(212,255,58,.7)}
+.langsw.busy{opacity:.6}
+.hero-kicker{white-space:normal;height:auto;line-height:1.3;padding:5px 11px;max-width:74%;border-radius:12px}

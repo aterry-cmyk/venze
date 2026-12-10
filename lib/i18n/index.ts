@@ -38,11 +38,13 @@ const PATTERNS = new Map<Lang, Pattern[]>();
 function patterns(lang: Exclude<Lang, "es">) {
   let p = PATTERNS.get(lang);
   if (!p) {
+    // keys with little fixed text only match numbers: "¡Nivel 3!" yes, but "{n} equipos" must not turn "Mis equipos" into "Mis teams"
     p = Object.entries(DICT[lang]).filter(([k]) => /\{\w+\}/.test(k)).map(([k, out]) => {
+      const short = k.replace(/\{\w+\}/g, "").trim().length < 10;
       const names: string[] = [];
       const src = k.split(/(\{\w+\})/).map((part) => {
         const m = /^\{(\w+)\}$/.exec(part);
-        if (m) { names.push(m[1]); return "(.+?)"; }
+        if (m) { names.push(m[1]); return short ? "(\\d+(?:[.,]\\d+)?)" : "(.+?)"; }
         return part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       }).join("");
       return { re: new RegExp(`^${src}$`), names, out };

@@ -4,48 +4,50 @@ import { useRouter } from "next/navigation";
 import { BT } from "./ui";
 import { Icon } from "./Icon";
 import { TAB } from "./motion/links";
+import { useT } from "./I18n";
+import type { T } from "@/lib/i18n";
 
 const TIERS = [["graphite", "Graphite", "0–25"], ["neon", "Neon", "25–50"], ["blue", "Electric", "50–75"], ["fire", "Fire", "75–100"], ["chrome", "Platinum", "Liga"]];
 
 const SLIDES = [
-  { key: "courts", kicker: "01 · Canchas", title: "TU CANCHA, CERCA.", body: "En Cerca ves las canchas de tu zona: las pagadas con su precio por hora y las públicas gratis. ¿Falta una? Agrégala.",
-    art: () => (
+  { key: "courts", kicker: "01 · Canchas", title: "TU CANCHA, CERCA.", body: "En Partidos, el mapa te muestra las canchas de tu zona: las pagadas con su precio por hora y las públicas gratis. ¿Falta una? Agrégala.",
+    art: (t: T) => (
       <div className="tour-map">
         <span className="tour-radius" /><span className="tour-radius r2" />
         <span className="tour-pin"><Icon name="pin" size={34} /></span>
-        <span className="tour-toast">Pagada · 7 vs 7 · con luz</span>
+        <span className="tour-toast">{t("Pagada · 7 vs 7 · con luz")}</span>
       </div>
     ) },
   { key: "organize", kicker: "02 · Organiza", title: "ARMA EL PARTIDO.", body: "Elige cancha y hora. Venze divide el costo entre todos y muestra cómo pagarte. Compártelo por WhatsApp y la gente se apunta sola.",
-    art: () => (
+    art: (t: T) => (
       <div className="tour-points">
         {[["CANCHA", "150"], ["JUGADORES", "10"], ["C/U", "15"]].map(([l, v], i) => (
-          <div key={l} className="tour-chip" style={{ animationDelay: `${0.15 + i * 0.18}s` }}><span className="h gradtext">{v}</span><small>{l}</small></div>
+          <div key={l} className="tour-chip" style={{ animationDelay: `${0.15 + i * 0.18}s` }}><span className="h gradtext">{v}</span><small>{t(l)}</small></div>
         ))}
       </div>
     ) },
   { key: "checkin", kicker: "03 · Check-in", title: "DEMUESTRA QUE FUISTE.", body: "Haz check-in al llegar a la cancha. Tu celular mide la distancia una sola vez; nunca guardamos dónde estás. Si faltas, baja tu confiabilidad.",
-    art: () => (
+    art: (t: T) => (
       <div className="tour-map">
         <span className="tour-radius" /><span className="tour-radius r2" />
         <span className="tour-pin"><Icon name="check" size={34} /></span>
-        <span className="tour-toast">Check-in listo · a 12 m de la cancha</span>
+        <span className="tour-toast">{t("Check-in listo · a 12 m de la cancha")}</span>
       </div>
     ) },
   { key: "vote", kicker: "04 · Votación", title: "LA MAYORÍA DECIDE.", body: "Al final, los que estuvieron en la cancha votan quién ganó y el MVP. Cuenta lo que dice la mitad o más. Sin capitanes, sin peleas.",
-    art: () => (
+    art: (t: T) => (
       <div className="tour-confirm">
         <div className="row g12 tour-caps"><span className="crest" style={{ width: 56, height: 56, fontSize: 18 }}>A</span><span className="crest alt" style={{ width: 56, height: 56, fontSize: 18 }}>B</span></div>
         <div className="row g8 tour-reports"><span className="chip on">A ✓</span><span className="chip on">A ✓</span><span className="chip on">A ✓</span></div>
-        <div className="tour-stamp h">GANA A</div>
+        <div className="tour-stamp h">{t("GANA A")}</div>
       </div>
     ) },
   { key: "tiers", kicker: "05 · Sube de nivel", title: "SUMA Y SUBE.", body: "+25 por jugar, +25 si ganas, +50 si te votan MVP. Tus goles en video cuentan en tu perfil. Cada nivel cambia el color de tu tarjeta.",
-    art: () => (
+    art: (t: T) => (
       <div className="tour-tiers">
         {TIERS.map(([f, n, r], i) => (
           <div key={f} className="tour-tier" style={{ animationDelay: `${0.1 + i * 0.12}s` }}>
-            <img src={`/brand/tier-${f}.png`} alt="" /><b>{n}</b><small>{r}</small>
+            <img src={`/brand/tier-${f}.png`} alt="" /><b>{n}</b><small>{t(r)}</small>
           </div>
         ))}
       </div>
@@ -54,6 +56,7 @@ const SLIDES = [
 
 /** "How Venze works": five swipeable cards with live illustrations. */
 export function Tour({ first, onDone }: { first: boolean; onDone: () => Promise<void> }) {
+  const t = useT();
   const [i, setI] = useState(0);
   const track = useRef<HTMLDivElement>(null);
   const router = useRouter();
@@ -70,22 +73,22 @@ export function Tour({ first, onDone }: { first: boolean; onDone: () => Promise<
   return (
     <div className="tour">
       <div className="tour-top">
-        <span className="t12 b mut">{first ? "BIENVENIDO A VENZE" : "CÓMO FUNCIONA VENZE"}</span>
-        <button className="t14 b mut" onClick={finish}>Saltar</button>
+        <span className="t12 b mut">{t(first ? "BIENVENIDO A VENZE" : "CÓMO FUNCIONA VENZE")}</span>
+        <button className="t14 b mut" onClick={finish}>{t("Saltar")}</button>
       </div>
       <div className="tour-track" ref={track}>
         {SLIDES.map((s, k) => (
           <section key={s.key} className={`tour-slide${k === i ? " on" : ""}`} aria-hidden={k !== i}>
-            <div className="tour-art">{k === i && s.art()}</div>
-            <div className="t12 b acc tour-kicker">{s.kicker}</div>
-            <div className="tour-title"><BT size={36}>{s.title}</BT></div>
-            <p className="t15 mut tour-body">{s.body}</p>
+            <div className="tour-art">{k === i && s.art(t)}</div>
+            <div className="t12 b acc tour-kicker">{t(s.kicker)}</div>
+            <div className="tour-title"><BT size={36}>{t(s.title)}</BT></div>
+            <p className="t15 mut tour-body">{t(s.body)}</p>
           </section>
         ))}
       </div>
       <div className="tour-foot">
-        <div className="tour-dots">{SLIDES.map((s, k) => <button key={s.key} aria-label={`Tarjeta ${k + 1}`} className={k === i ? "on" : ""} onClick={() => go(k)} />)}</div>
-        <button className="btn pri" onClick={() => (last ? finish() : go(i + 1))}>{last ? "A jugar" : "Siguiente"}</button>
+        <div className="tour-dots">{SLIDES.map((s, k) => <button key={s.key} aria-label={t("Tarjeta {n}", { n: k + 1 })} className={k === i ? "on" : ""} onClick={() => go(k)} />)}</div>
+        <button className="btn pri" onClick={() => (last ? finish() : go(i + 1))}>{t(last ? "A jugar" : "Siguiente")}</button>
       </div>
     </div>
   );

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { browserDb } from "@/lib/supabase/browser";
 import { friendly } from "@/lib/errors";
 import { Icon } from "./Icon";
+import { useT } from "./I18n";
 
 type Msg = { id: number; user_id: string; body: string; created_at: string };
 
@@ -15,6 +16,7 @@ export function Chat({ crewId, gameId, me, initial, names, bar = true }: {
   const [text, setText] = useState("");
   const [err, setErr] = useState("");
   const end = useRef<HTMLDivElement>(null);
+  const t = useT();
 
   useEffect(() => {
     const db = browserDb();
@@ -42,7 +44,7 @@ export function Chat({ crewId, gameId, me, initial, names, bar = true }: {
     setText("");
     const { data, error } = await browserDb().from("messages")
       .insert({ crew_id: crewId ?? null, game_id: gameId ?? null, user_id: me, body }).select().single();
-    if (error) { setErr(friendly(error, "No se envió el mensaje.")); setText(body); return; }
+    if (error) { setErr(t(friendly(error, "No se envió el mensaje."))); setText(body); return; }
     setErr("");
     setMsgs((list) => (list.some((x) => x.id === data.id) ? list : [...list, data]));
   }
@@ -50,10 +52,10 @@ export function Chat({ crewId, gameId, me, initial, names, bar = true }: {
   return (
     <>
       <div className="chat">
-        {msgs.length === 0 && <p className="empty">Aún no hay mensajes. Avisa a qué hora llegas.</p>}
+        {msgs.length === 0 && <p className="empty">{t("Aún no hay mensajes. Avisa a qué hora llegas.")}</p>}
         {msgs.map((m) => (
           <div key={m.id} className={`msg${m.user_id === me ? " me" : ""}`}>
-            {m.user_id !== me && <div className="who">{who[m.user_id] ?? "Player"}</div>}
+            {m.user_id !== me && <div className="who">{who[m.user_id] ?? t("Jugador")}</div>}
             {m.body}
           </div>
         ))}
@@ -61,8 +63,8 @@ export function Chat({ crewId, gameId, me, initial, names, bar = true }: {
       </div>
       {err && <p className="err mt8">{err}</p>}
       <form onSubmit={send} className={bar ? "chatbar" : "row g8 mt12"}>
-        <input className="input" value={text} onChange={(e) => setText(e.target.value)} maxLength={500} placeholder="Mensaje" aria-label="Mensaje" />
-        <button className="iconbtn" style={{ background: "var(--grad)", color: "var(--on)", width: 50, height: 50 }} aria-label="Enviar"><Icon name="send" /></button>
+        <input className="input" value={text} onChange={(e) => setText(e.target.value)} maxLength={500} placeholder={t("Mensaje")} aria-label={t("Mensaje")} />
+        <button className="iconbtn" style={{ background: "var(--grad)", color: "var(--on)", width: 50, height: 50 }} aria-label={t("Enviar")}><Icon name="send" /></button>
       </form>
     </>
   );

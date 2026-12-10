@@ -1,7 +1,7 @@
 "use client";
 import { useSyncExternalStore } from "react";
 import { when } from "@/lib/format";
-import { useLang } from "./I18n";
+import { useLang, useT } from "./I18n";
 const noop = () => () => {};
 /** Times are stored in UTC and shown in the player's own time zone. */
 export function LocalTime({ iso }: { iso: string }) {
@@ -21,14 +21,15 @@ function localParts(minutesAhead: number) {
   return { date: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, time: `${pad(d.getHours())}:${pad(d.getMinutes())}` };
 }
 /** Day + kick-off in the player's own time zone (the server can't know it). */
-export function WhenFields({ dateLabel = "Day", timeLabel = "Kick-off", ahead = 60 }: { dateLabel?: string; timeLabel?: string; ahead?: number }) {
+export function WhenFields({ dateLabel = "Día", timeLabel = "Hora", ahead = 60 }: { dateLabel?: string; timeLabel?: string; ahead?: number }) {
+  const t = useT();
   const today = useSyncExternalStore(noop, () => localParts(0).date, () => "");
   const def = useSyncExternalStore(noop, () => JSON.stringify(localParts(ahead)), () => "");
   const d = def ? (JSON.parse(def) as { date: string; time: string }) : { date: "", time: "" };
   return (
     <div className="grid2">
-      <div className="field"><label htmlFor="date">{dateLabel}</label><input className="input" id="date" name="date" type="date" min={today || undefined} defaultValue={d.date} key={d.date} required /></div>
-      <div className="field"><label htmlFor="time">{timeLabel}</label><input className="input" id="time" name="time" type="time" defaultValue={d.time} key={d.time} required /></div>
+      <div className="field"><label htmlFor="date">{t(dateLabel)}</label><input className="input" id="date" name="date" type="date" min={today || undefined} defaultValue={d.date} key={d.date} required /></div>
+      <div className="field"><label htmlFor="time">{t(timeLabel)}</label><input className="input" id="time" name="time" type="time" defaultValue={d.time} key={d.time} required /></div>
     </div>
   );
 }

@@ -9,27 +9,31 @@ import { teamGroups } from "@/lib/teams";
 import { db } from "@/lib/supabase/server";
 import { REGION } from "@/lib/region";
 import { AreaOptions } from "@/components/AreaOptions";
+import { LangSwitch } from "@/components/LangSwitch";
+import { getT } from "@/lib/i18n/server";
 
 export default async function EditMe() {
   const me = await requireMe();
   const groups = await teamGroups(await db());
   const p = me.profile;
+  const t = await getT();
   return (
     <Screen>
-      <Top title="AJUSTES" back="/me" />
+      <Top title={t("AJUSTES")} back="/me" />
       <AvatarUpload userId={me.id} has={!!p.avatar_path} />
       <div className="mt16" />
       <Form action={updateProfile}>
-        <div className="field"><label htmlFor="name">Nombre</label><input className="input" id="name" name="name" defaultValue={p.display_name} maxLength={40} required /></div>
-        <div className="field"><label htmlFor="position">Posición</label><select className="input" id="position" name="position" defaultValue={p.position ?? ""}><option value="GK">Arquero</option><option value="DF">Defensa</option><option value="MF">Medio</option><option value="FW">Delantero</option></select></div>
-        <div className="field"><label htmlFor="foot">Pierna hábil</label><select className="input" id="foot" name="foot" defaultValue={p.foot ?? ""}><option value="left">Zurdo</option><option value="right">Derecho</option><option value="both">Ambas</option></select></div>
-        <div className="field"><label htmlFor="area">Tu {REGION.areaLabel.toLowerCase()}</label><select className="input" id="area" name="area" defaultValue={p.area ?? ""}><option value="">Elige</option><AreaOptions /></select></div>
+        <div className="field"><label htmlFor="name">{t("Nombre")}</label><input className="input" id="name" name="name" defaultValue={p.display_name} maxLength={40} required /></div>
+        <div className="field"><label htmlFor="position">{t("Posición")}</label><select className="input" id="position" name="position" defaultValue={p.position ?? ""}><option value="GK">{t("Arquero")}</option><option value="DF">{t("Defensa")}</option><option value="MF">{t("Medio")}</option><option value="FW">{t("Delantero")}</option></select></div>
+        <div className="field"><label htmlFor="foot">{t("Pierna hábil")}</label><select className="input" id="foot" name="foot" defaultValue={p.foot ?? ""}><option value="left">{t("Zurdo")}</option><option value="right">{t("Derecho")}</option><option value="both">{t("Ambas")}</option></select></div>
+        <div className="field"><label htmlFor="area">{t(`Tu ${REGION.areaLabel.toLowerCase()}`)}</label><select className="input" id="area" name="area" defaultValue={p.area ?? ""}><option value="">{t("Elige")}</option><AreaOptions /></select></div>
         <TeamPicker groups={groups} club={p.fav_club} national={p.fav_national} />
-        <div className="field"><label htmlFor="bio">Sobre ti</label><textarea className="input" id="bio" name="bio" defaultValue={p.bio ?? ""} maxLength={160} /></div>
-        <Submit pending="Guardando…">Guardar</Submit>
+        <div className="field"><label htmlFor="bio">{t("Sobre ti")}</label><textarea className="input" id="bio" name="bio" defaultValue={p.bio ?? ""} maxLength={160} /></div>
+        <Submit pending={t("Guardando…")}>{t("Guardar")}</Submit>
       </Form>
-      <p className="t12 mut mt16">Usuario @{p.handle}{me.email ? ` · ${me.email}` : ""}</p>
-      <form action="/auth/signout" method="post" className="mt16"><button className="btn sec">Cerrar sesión</button></form>
+      <div className="field mt16"><label>{t("Idioma")}</label><LangSwitch full /></div>
+      <p className="t12 mut mt16">{t("Usuario")} @{p.handle}{me.email ? ` · ${me.email}` : ""}</p>
+      <form action="/auth/signout" method="post" className="mt16"><button className="btn sec">{t("Cerrar sesión")}</button></form>
     </Screen>
   );
 }

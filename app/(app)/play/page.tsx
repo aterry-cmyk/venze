@@ -78,6 +78,7 @@ export default async function Hoy() {
       <div className="top playtop">
         <Wordmark size={30} />
         <span className="sp" />
+        <Link href="/nearby" className="iconbtn" aria-label={t("Mapa")}><Icon name="map" /></Link>
         <Link href="/notifications" className="iconbtn" aria-label={t("Notificaciones")}>
           <Icon name="bell" />{!!unread.count && <span className="badge pop">{unread.count}</span>}
         </Link>

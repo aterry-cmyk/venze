@@ -28,7 +28,7 @@ export async function report(_: FormState, f: FormData): Promise<FormState> {
   const { error } = await supabase.from("reports").insert({
     reporter: id, post_id: str(f, "post") || null, user_id: str(f, "user") || null, reason: str(f, "reason") || "Reportado desde la app",
   });
-  return result(error, "Thanks. The Venze team will look at it.");
+  return result(error, "Gracias. El equipo de Venze lo revisará.");
 }
 export async function follow(_: FormState, f: FormData): Promise<FormState> {
   const { supabase, id } = await uid();

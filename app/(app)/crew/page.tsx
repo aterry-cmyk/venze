@@ -11,6 +11,8 @@ import { whatsappShare } from "@/lib/share";
 import { answerRequest, leaveCrew, requestCrew, setRole } from "@/app/actions/crew";
 import { follow } from "@/app/actions/social";
 import { Screen } from "@/components/motion/Screen";
+import { getT } from "@/lib/i18n/server";
+import type { T } from "@/lib/i18n";
 
 type Supa = Awaited<ReturnType<typeof db>>;
 type Me = Awaited<ReturnType<typeof requireMe>>;
@@ -19,23 +21,24 @@ type Me = Awaited<ReturnType<typeof requireMe>>;
 export default async function Equipo({ searchParams }: { searchParams: Promise<{ q?: string; tab?: string; joined?: string }> }) {
   const me = await requireMe();
   const supabase = await db();
-  const { q, tab: t, joined } = await searchParams;
-  const tab = t === "friends" ? "friends" : "team";
-  const body = tab === "friends" ? await Friends({ meId: me.id, q, supabase }) : me.crew ? await MyTeam({ me, supabase }) : await NoTeam({ me, q, supabase });
+  const t = await getT();
+  const { q, tab: tb, joined } = await searchParams;
+  const tab = tb === "friends" ? "friends" : "team";
+  const body = tab === "friends" ? await Friends({ meId: me.id, q, supabase, t }) : me.crew ? await MyTeam({ me, supabase, t }) : await NoTeam({ me, q, supabase, t });
   return (
     <Screen>
-      <Top title="EQUIPO" right={me.crew ? <Link href="/crew/chat" className="iconbtn glass dark" aria-label="Chat del equipo"><Icon name="chat" /></Link> : undefined} />
-      <nav className="tabs-seg two" aria-label="Ver">
-        <Link href="/crew" className={tab === "team" ? "on" : ""}>Mi equipo</Link>
-        <Link href="/crew?tab=friends" className={tab === "friends" ? "on" : ""}>Amigos</Link>
+      <Top title={t("EQUIPO")} right={me.crew ? <Link href="/crew/chat" className="iconbtn glass dark" aria-label={t("Chat del equipo")}><Icon name="chat" /></Link> : undefined} />
+      <nav className="tabs-seg two" aria-label={t("Ver")}>
+        <Link href="/crew" className={tab === "team" ? "on" : ""}>{t("Mi equipo")}</Link>
+        <Link href="/crew?tab=friends" className={tab === "friends" ? "on" : ""}>{t("Amigos")}</Link>
       </nav>
-      {joined && <p className="okmsg mt12">¡Bienvenido al equipo!</p>}
+      {joined && <p className="okmsg mt12">{t("¡Bienvenido al equipo!")}</p>}
       {body}
     </Screen>
   );
 }
 
-async function NoTeam({ me, q, supabase }: { me: Me; q?: string; supabase: Supa }) {
+async function NoTeam({ me, q, supabase, t }: { me: Me; q?: string; supabase: Supa; t: T }) {
   let query = supabase.from("crews").select("id,name,tag,area,open,youth").is("event_id", null).eq("youth", me.profile.is_minor).order("created_at", { ascending: false }).limit(30);
   if (q) query = query.ilike("name", `%${q.replace(/[%_]/g, "")}%`);
   const [{ data: crews }, { data: reqs }] = await Promise.all([query, supabase.from("crew_requests").select("crew_id").eq("user_id", me.id)]);
@@ -43,29 +46,29 @@ async function NoTeam({ me, q, supabase }: { me: Me; q?: string; supabase: Supa 
   return (
     <>
       <div className="card tier pad mt12">
-        <div className="h fs28">Arma tu equipo</div>
-        <p className="t14 mut mt8">Crea tu equipo y comparte el enlace en el grupo de WhatsApp: el que lo abre, entra directo.{me.profile.is_minor ? " Tu equipo será juvenil (menores de 16)." : ""}</p>
-        <Link href="/crews/new" className="btn pri mt12">Crear equipo</Link>
-        <p className="t12 mut mt12">¿Te pasaron un enlace de invitación? Ábrelo y listo.</p>
+        <div className="h fs28">{t("Arma tu equipo")}</div>
+        <p className="t14 mut mt8">{t("Crea tu equipo y comparte el enlace en el grupo de WhatsApp: el que lo abre, entra directo.")}{me.profile.is_minor ? ` ${t("Tu equipo será juvenil (menores de 16).")}` : ""}</p>
+        <Link href="/crews/new" className="btn pri mt12">{t("Crear equipo")}</Link>
+        <p className="t12 mut mt12">{t("¿Te pasaron un enlace de invitación? Ábrelo y listo.")}</p>
       </div>
-      <form className="row g8 mt16"><input className="input" name="q" defaultValue={q} placeholder="Buscar equipos" /><button className="btn sec inline">Buscar</button></form>
+      <form className="row g8 mt16"><input className="input" name="q" defaultValue={q} placeholder={t("Buscar equipos")} /><button className="btn sec inline">{t("Buscar")}</button></form>
       <div className="card list mt12">
         {(crews ?? []).map((c) => (
           <div key={c.id} className="li">
             <Crest tag={c.tag} size={42} />
-            <Link href={`/crews/${c.id}`} className="grow"><div className="b t15 ell">{c.name}</div><div className="t12 mut">{c.area ?? "—"}{c.open ? "" : " · solo con invitación"}</div></Link>
-            {asked.has(c.id) ? <span className="pill acc">Enviada</span> : c.open && (
-              <Form action={requestCrew} className=""><input type="hidden" name="crew" value={c.id} /><Submit small>Pedir entrar</Submit></Form>
+            <Link href={`/crews/${c.id}`} className="grow"><div className="b t15 ell">{c.name}</div><div className="t12 mut">{c.area ?? "—"}{c.open ? "" : ` · ${t("solo con invitación")}`}</div></Link>
+            {asked.has(c.id) ? <span className="pill acc">{t("Enviada")}</span> : c.open && (
+              <Form action={requestCrew} className=""><input type="hidden" name="crew" value={c.id} /><Submit small>{t("Pedir entrar")}</Submit></Form>
             )}
           </div>
         ))}
-        {(crews ?? []).length === 0 && <div className="li t14 mut">Aún no hay equipos{q ? " con ese nombre" : ""}. Crea el primero.</div>}
+        {(crews ?? []).length === 0 && <div className="li t14 mut">{q ? t("Aún no hay equipos con ese nombre. Crea el primero.") : t("Aún no hay equipos. Crea el primero.")}</div>}
       </div>
     </>
   );
 }
 
-async function MyTeam({ me, supabase }: { me: Me; supabase: Supa }) {
+async function MyTeam({ me, supabase, t }: { me: Me; supabase: Supa; t: T }) {
   const crew = me.crew!;
   const captain = crew.role === "captain";
   const [members, requests, rec, code] = await Promise.all([
@@ -82,58 +85,58 @@ async function MyTeam({ me, supabase }: { me: Me; supabase: Supa }) {
         <Crest tag={crew.tag} size={64} />
         <div className="grow">
           <div className="h ell fs30">{crew.name}</div>
-          <div className="t13 mut">{crew.area ?? ""}{crew.youth ? " · juvenil" : ""} · {captain ? "Capitán" : "Jugador"}</div>
+          <div className="t13 mut">{crew.area ?? ""}{crew.youth ? ` · ${t("juvenil")}` : ""} · {captain ? t("Capitán") : t("Jugador")}</div>
         </div>
       </div>
       {link && (
         <div className="card pad stack mt12">
-          <div className="b t15">Invita a tu equipo</div>
-          <p className="t13 mut">Quien abra este enlace entra al equipo al instante.</p>
-          <a className="btn pri" href={whatsappShare(`⚽ Únete a ${crew.name} en Venze: ${link}`)} target="_blank" rel="noreferrer"><Icon name="share" size={16} /> Invitar por WhatsApp</a>
+          <div className="b t15">{t("Invita a tu equipo")}</div>
+          <p className="t13 mut">{t("Quien abra este enlace entra al equipo al instante.")}</p>
+          <a className="btn pri" href={whatsappShare(`⚽ ${t("Únete a {name} en Venze: {link}", { name: crew.name, link })}`)} target="_blank" rel="noreferrer"><Icon name="share" size={16} /> {t("Invitar por WhatsApp")}</a>
           <code className="t12 mut ell">{link}</code>
         </div>
       )}
       <div className="grid3 mt12">
-        {[["Ganados", rec.w], ["Empates", rec.d], ["Perdidos", rec.l]].map(([l, v]) => (
+        {[[t("Ganados"), rec.w], [t("Empates"), rec.d], [t("Perdidos"), rec.l]].map(([l, v]) => (
           <div key={l} className="card pad center"><div className="num fs30">{v}</div><div className="t12 mut">{l}</div></div>
         ))}
       </div>
       <div className="grid2 mt12">
-        <Link href="/games/new" className="btn sec">{captain ? "Retar a un equipo" : "Organizar"}</Link>
-        <Link href="/zones" className="btn sec">Zonas</Link>
+        <Link href="/games/new" className="btn sec">{captain ? t("Retar a un equipo") : t("Organizar")}</Link>
+        <Link href="/zones" className="btn sec">{t("Zonas")}</Link>
       </div>
 
       {captain && (requests.data ?? []).length > 0 && (
-        <><div className="sec">Solicitudes</div>
+        <><div className="sec">{t("Solicitudes")}</div>
           <div className="card list">{requests.data!.map((r) => (
             <div key={r.user_id} className="li">
-              <Avatar name={r.profiles?.display_name ?? "Jugador"} size={36} />
+              <Avatar name={r.profiles?.display_name ?? t("Jugador")} size={36} />
               <span className="b t15 grow">{r.profiles?.display_name}</span>
-              <Form action={answerRequest} className=""><input type="hidden" name="crew" value={crew.id} /><input type="hidden" name="user" value={r.user_id} /><input type="hidden" name="accept" value="1" /><Submit small>Aceptar</Submit></Form>
-              <Form action={answerRequest} className=""><input type="hidden" name="crew" value={crew.id} /><input type="hidden" name="user" value={r.user_id} /><input type="hidden" name="accept" value="0" /><Submit small kind="sec">No</Submit></Form>
+              <Form action={answerRequest} className=""><input type="hidden" name="crew" value={crew.id} /><input type="hidden" name="user" value={r.user_id} /><input type="hidden" name="accept" value="1" /><Submit small>{t("Aceptar")}</Submit></Form>
+              <Form action={answerRequest} className=""><input type="hidden" name="crew" value={crew.id} /><input type="hidden" name="user" value={r.user_id} /><input type="hidden" name="accept" value="0" /><Submit small kind="sec">{t("No")}</Submit></Form>
             </div>
           ))}</div></>
       )}
 
-      <div className="sec">Jugadores · {members.data?.length ?? 0}</div>
-      {(members.data ?? []).length === 0 ? <Empty>Solo tú por ahora. Comparte el enlace.</Empty> : (
+      <div className="sec">{t("Jugadores")} · {members.data?.length ?? 0}</div>
+      {(members.data ?? []).length === 0 ? <Empty>{t("Solo tú por ahora. Comparte el enlace.")}</Empty> : (
         <div className="card list">
           {members.data!.map((m) => {
             const st = m.profiles?.player_stats;
-            const t = tierFor(st?.level ?? 0, st?.platinum ?? false);
+            const tier = tierFor(st?.level ?? 0, st?.platinum ?? false);
             return (
               <div key={m.user_id} className="li">
-                <Avatar name={m.profiles?.display_name ?? "Jugador"} size={38} />
+                <Avatar name={m.profiles?.display_name ?? t("Jugador")} size={38} />
                 <Link href={m.profiles ? `/u/${m.profiles.handle}` : "#"} className="grow">
-                  <div className="b t15 ell">{m.profiles?.display_name ?? "Jugador"}{m.user_id === me.id ? " (tú)" : ""}</div>
-                  <Lvl tier={t} level={st?.level ?? 0} />
+                  <div className="b t15 ell">{m.profiles?.display_name ?? t("Jugador")}{m.user_id === me.id ? ` ${t("(tú)")}` : ""}</div>
+                  <Lvl tier={tier} level={st?.level ?? 0} />
                 </Link>
-                {m.role === "captain" && <span className="pill acc">Capitán</span>}
+                {m.role === "captain" && <span className="pill acc">{t("Capitán")}</span>}
                 {captain && m.user_id !== me.id && (
-                  <details className="rel"><summary className="iconbtn" aria-label="Más"><Icon name="more" /></summary>
+                  <details className="rel"><summary className="iconbtn" aria-label={t("Más")}><Icon name="more" /></summary>
                     <div className="card pad stack" style={{ position: "absolute", right: 0, zIndex: 5, width: 190 }}>
-                      <Form action={setRole} className=""><input type="hidden" name="user" value={m.user_id} /><input type="hidden" name="role" value={m.role === "captain" ? "member" : "captain"} /><Submit small kind="sec">{m.role === "captain" ? "Quitar capitán" : "Hacer capitán"}</Submit></Form>
-                      <Form action={setRole} className=""><input type="hidden" name="user" value={m.user_id} /><input type="hidden" name="role" value="remove" /><Submit small kind="sec">Sacar del equipo</Submit></Form>
+                      <Form action={setRole} className=""><input type="hidden" name="user" value={m.user_id} /><input type="hidden" name="role" value={m.role === "captain" ? "member" : "captain"} /><Submit small kind="sec">{m.role === "captain" ? t("Quitar capitán") : t("Hacer capitán")}</Submit></Form>
+                      <Form action={setRole} className=""><input type="hidden" name="user" value={m.user_id} /><input type="hidden" name="role" value="remove" /><Submit small kind="sec">{t("Sacar del equipo")}</Submit></Form>
                     </div>
                   </details>
                 )}
@@ -142,13 +145,13 @@ async function MyTeam({ me, supabase }: { me: Me; supabase: Supa }) {
           })}
         </div>
       )}
-      <Form action={leaveCrew} className="mt24"><Submit kind="sec" small>Salir del equipo</Submit></Form>
+      <Form action={leaveCrew} className="mt24"><Submit kind="sec" small>{t("Salir del equipo")}</Submit></Form>
     </>
   );
 }
 
 /** Friends: who you follow, and the people you've actually played with lately. */
-async function Friends({ meId, q, supabase }: { meId: string; q?: string; supabase: Supa }) {
+async function Friends({ meId, q, supabase, t }: { meId: string; q?: string; supabase: Supa; t: T }) {
   const [following, followers, recent] = await Promise.all([
     supabase.from("follows").select("followee,profiles!follows_followee_fkey(display_name,handle,area)").eq("follower", meId).limit(200),
     supabase.from("follows").select("follower").eq("followee", meId).limit(500),
@@ -173,21 +176,21 @@ async function Friends({ meId, q, supabase }: { meId: string; q?: string; supaba
       <Avatar name={name} size={38} />
       <Link href={`/u/${h}`} className="grow" style={{ minWidth: 0 }}><div className="b t15 ell">{name}</div><div className="t12 mut ell">@{h}{sub ? ` · ${sub}` : ""}</div></Link>
       <Form action={follow} className=""><input type="hidden" name="user" value={id} /><input type="hidden" name="handle" value={h} /><input type="hidden" name="on" value={on ? "0" : "1"} />
-        <Submit small kind={on ? "sec" : "pri"}>{on ? "Siguiendo" : "Seguir"}</Submit></Form>
+        <Submit small kind={on ? "sec" : "pri"}>{on ? t("Siguiendo") : t("Seguir")}</Submit></Form>
     </div>
   );
   return (
     <>
-      <form className="row g8 mt12"><input type="hidden" name="tab" value="friends" /><input className="input" name="q" defaultValue={q} placeholder="Buscar por usuario" autoCapitalize="none" /><button className="btn sec inline">Buscar</button></form>
-      {handle && (found.length ? <div className="card list mt12">{found.map((p) => row(p.id, p.display_name, p.handle, p.area ?? "", iFollow.has(p.id)))}</div> : <p className="t13 mut mt12">Nadie con ese usuario.</p>)}
+      <form className="row g8 mt12"><input type="hidden" name="tab" value="friends" /><input className="input" name="q" defaultValue={q} placeholder={t("Buscar por usuario")} autoCapitalize="none" /><button className="btn sec inline">{t("Buscar")}</button></form>
+      {handle && (found.length ? <div className="card list mt12">{found.map((p) => row(p.id, p.display_name, p.handle, p.area ?? "", iFollow.has(p.id)))}</div> : <p className="t13 mut mt12">{t("Nadie con ese usuario.")}</p>)}
       {suggest.length > 0 && (
-        <><div className="sec">Jugaste con</div>
+        <><div className="sec">{t("Jugaste con")}</div>
           <div className="card list">{suggest.map((p) => row(p.user_id, p.profiles!.display_name, p.profiles!.handle, p.profiles!.area ?? "", false))}</div></>
       )}
-      <div className="sec">Amigos · {following.data?.length ?? 0}</div>
-      {(following.data ?? []).length === 0 ? <Empty>Sigue a la gente con la que juegas. Después de cada partido te sugerimos a quién.</Empty> : (
+      <div className="sec">{t("Amigos")} · {following.data?.length ?? 0}</div>
+      {(following.data ?? []).length === 0 ? <Empty>{t("Sigue a la gente con la que juegas. Después de cada partido te sugerimos a quién.")}</Empty> : (
         <div className="card list">
-          {following.data!.map((f) => f.profiles && row(f.followee, f.profiles.display_name, f.profiles.handle, followsMe.has(f.followee) ? "se siguen" : f.profiles.area ?? "", true))}
+          {following.data!.map((f) => f.profiles && row(f.followee, f.profiles.display_name, f.profiles.handle, followsMe.has(f.followee) ? t("se siguen") : f.profiles.area ?? "", true))}
         </div>
       )}
     </>

@@ -1,25 +1,31 @@
 import { Logo, Wordmark } from "@/components/Logo";
 import Link from "next/link";
+import { LangSwitch } from "@/components/LangSwitch";
+import { getT } from "@/lib/i18n/server";
 /** Sign-in / sign-up frame: night cage court, giant halftone wordmark, floating ball.
- *  `plain` is for long reading (privacy, terms): no photo behind the text. */
-export function AuthShell({ children, plain }: { children: React.ReactNode; plain?: boolean }) {
+ *  `plain` is for long reading (privacy, terms): no photo behind the text.
+ *  Both show the language switch at the top right, so visitors can change it before signing in. */
+export async function AuthShell({ children, plain }: { children: React.ReactNode; plain?: boolean }) {
   if (plain) return (
     <div className="app t-graphite">
+      <div className="auth-lang"><LangSwitch /></div>
       <main className="page bare doc">
         <Link href="/welcome" className="block"><Logo size={56} className="auth-logo" /></Link>
         {children}
       </main>
     </div>
   );
+  const t = await getT();
   return (
     <div className="app t-graphite auth">
       <div className="auth-court" aria-hidden />
       <span className="auth-mega" aria-hidden>VENZE</span>
       <img className="auth-ball" src="/brand/ball.png" alt="" />
+      <div className="auth-lang"><LangSwitch /></div>
       <main className="page bare auth-main">
         <Logo size={64} className="auth-logo" />
         <Wordmark size={54} />
-        <div className="auth-tag">Juega. Graba. Compite.</div>
+        <div className="auth-tag">{t("Juega. Graba. Compite.")}</div>
         <div className="mt24">{children}</div>
       </main>
     </div>

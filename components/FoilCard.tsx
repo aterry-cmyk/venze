@@ -1,5 +1,7 @@
 "use client";
 import { useRef } from "react";
+import { LOCALE } from "@/lib/i18n";
+import { useLang, useT } from "./I18n";
 
 /**
  * The collectible player card: tier-coloured foil frame, holographic sheen that follows
@@ -10,6 +12,7 @@ export function FoilCard({ name, handle, level, tierName, tierFile, photo, posit
   position?: string | null; crew?: string | null; wins: number; games: number; points: number; platinum: boolean;
 }) {
   const card = useRef<HTMLDivElement>(null);
+  const t = useT(), lang = useLang();
   function move(e: React.PointerEvent) {
     const el = card.current; if (!el) return;
     const r = el.getBoundingClientRect();
@@ -25,19 +28,19 @@ export function FoilCard({ name, handle, level, tierName, tierFile, photo, posit
   }
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
   return (
-    <div className="pcard" ref={card} onPointerMove={move} onPointerLeave={leave} role="img" aria-label={`${name}, ${tierName} tier, level ${level}`}>
+    <div className="pcard" ref={card} onPointerMove={move} onPointerLeave={leave} role="img" aria-label={t("{name}, categoría {tier}, nivel {level}", { name, tier: tierName, level })}>
       <div className="foil" />
       <div className="inner">
         {photo ? <img className="photo" src={photo} alt="" /> : <span className="initials" aria-hidden>{initials || "?"}</span>}
         <div className="top">
-          <div className="lvlnum">{platinum ? "∞" : level}<small>{platinum ? "PLATINUM" : "NIVEL"}</small></div>
+          <div className="lvlnum">{platinum ? "∞" : level}<small>{platinum ? "PLATINUM" : t("NIVEL")}</small></div>
           <img className="tierimg" src={`/brand/tier-${tierFile}.png`} alt="" />
         </div>
         <div className="bottom">
           <div className="name">{name}</div>
-          <div className="meta">@{handle}{position ? ` · ${({ GK: "ARQ", DF: "DEF", MF: "MED", FW: "DEL" } as Record<string, string>)[position] ?? position}` : ""}{crew ? ` · ${crew}` : ""}</div>
+          <div className="meta">@{handle}{position ? ` · ${t(({ GK: "ARQ", DF: "DEF", MF: "MED", FW: "DEL" } as Record<string, string>)[position] ?? position)}` : ""}{crew ? ` · ${crew}` : ""}</div>
           <div className="statline">
-            <span><b>{games}</b>PJ</span><span><b>{wins}</b>G</span><span><b>{points.toLocaleString("es-PE")}</b>PTS</span><span className="sp" /><span>{tierName.toUpperCase()}</span>
+            <span><b>{games}</b>{t("PJ")}</span><span><b>{wins}</b>{t("G")}</span><span><b>{points.toLocaleString(LOCALE[lang])}</b>{t("PTS")}</span><span className="sp" /><span>{tierName.toUpperCase()}</span>
           </div>
         </div>
       </div>

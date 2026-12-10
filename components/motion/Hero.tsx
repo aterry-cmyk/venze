@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "./Go";
+import { useT } from "../I18n";
 
 export type Slide = {
   key: string; href: string; kicker: string; title: string; sub?: string;
@@ -18,9 +19,9 @@ function useClock(ms = 1000) {
   }, [ms]);
   return now;
 }
-function left(iso: string, now: number) {
+function left(iso: string, now: number, live: string) {
   const s = Math.max(0, Math.floor((new Date(iso).getTime() - now) / 1000));
-  if (s === 0) return "LIVE";
+  if (s === 0) return live;
   const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
   return d > 0 ? `${d}D ${String(h).padStart(2, "0")}H ${String(m).padStart(2, "0")}M` : `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(x).padStart(2, "0")}`;
 }
@@ -30,6 +31,7 @@ export function Hero({ slides, every = 4500 }: { slides: Slide[]; every?: number
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const now = useClock();
+  const t = useT();
   useEffect(() => {
     if (paused || slides.length < 2) return;
     const t = setTimeout(() => setI((x) => (x + 1) % slides.length), every);
@@ -39,7 +41,7 @@ export function Hero({ slides, every = 4500 }: { slides: Slide[]; every?: number
   return (
     <div className="hero" onPointerDown={() => setPaused(true)} onPointerUp={() => setPaused(false)} onPointerLeave={() => setPaused(false)}>
       <div className="hero-bars">
-        {slides.map((x, k) => <button key={x.key} aria-label={`Tarjeta ${k + 1}`} onClick={() => setI(k)}><i className={k < i ? "full" : k === i ? (paused ? "run paused" : "run") : ""} style={{ animationDuration: `${every}ms` }} /></button>)}
+        {slides.map((x, k) => <button key={x.key} aria-label={t("Tarjeta {n}", { n: k + 1 })} onClick={() => setI(k)}><i className={k < i ? "full" : k === i ? (paused ? "run paused" : "run") : ""} style={{ animationDuration: `${every}ms` }} /></button>)}
       </div>
       <Link href={s.href} className="hero-slide" key={s.key}>
         <span className="hero-ghost" aria-hidden>{s.ghost ?? s.title.split(" ")[0]}</span>
@@ -50,7 +52,7 @@ export function Hero({ slides, every = 4500 }: { slides: Slide[]; every?: number
           <div className="hero-title">{s.title}</div>
           {s.sub && <div className="hero-sub">{s.sub}</div>}
           <div className="hero-foot">
-            {s.countdown && now != null && <span className="hero-count">{left(s.countdown, now)}</span>}
+            {s.countdown && now != null && <span className="hero-count">{left(s.countdown, now, t("LIVE"))}</span>}
             <span className="sp" />
             {s.cta && <span className="btn pri sm inline">{s.cta}</span>}
           </div>

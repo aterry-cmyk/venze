@@ -9,17 +9,19 @@ import { isDistrict } from "@/lib/districts";
 import { after } from "next/server";
 import { refreshTeams, teamFeed } from "@/lib/teams";
 import { interleave } from "@/lib/youtube";
+import { getT } from "@/lib/i18n/server";
 
 /** The feed: players from your district first, then everyone, plus TikTok/YouTube picks from the Venze team. */
 export default async function FeedPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const me = await requireMe();
   const supabase = await db();
-  const t = (await searchParams).tab;
-  const tab = t === "following" ? "following" : t === "crew" ? "crew" : "foryou";
+  const t = await getT();
+  const tb = (await searchParams).tab;
+  const tab = tb === "following" ? "following" : tb === "crew" ? "crew" : "foryou";
   let userIds: string[] | undefined;
   if (tab === "following") userIds = ((await supabase.from("follows").select("followee").eq("follower", me.id)).data ?? []).map((f) => f.followee);
   if (tab === "crew") userIds = me.crew ? ((await supabase.from("crew_members").select("user_id").eq("crew_id", me.crew.id)).data ?? []).map((m) => m.user_id) : [];
-  const teams = [me.profile.fav_club, me.profile.fav_national].filter((t): t is string => !!t);
+  const teams = [me.profile.fav_club, me.profile.fav_national].filter((x): x is string => !!x);
   const [local, team] = await Promise.all([
     loadFeed(supabase, me.id, { userIds, district: tab === "foryou" && isDistrict(me.profile.area) ? me.profile.area : undefined }),
     tab === "foryou" ? teamFeed(supabase, teams) : Promise.resolve([]),
@@ -30,17 +32,17 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
   return (
     <>
       <div className="feedtop">
-        <Link href="/play" aria-label="Hoy" style={{ position: "absolute", left: 16, color: "#fff" }}><Icon name="bell" /></Link>
-        <Link href="/feed?tab=following" className={tab === "following" ? "on" : ""}>Siguiendo</Link>
-        <Link href="/feed" className={tab === "foryou" ? "on" : ""}>Para ti</Link>
-        <Link href="/feed?tab=crew" className={tab === "crew" ? "on" : ""}>Equipo</Link>
-        <Link href="/post/new" aria-label="Subir video" style={{ position: "absolute", right: 16, color: "#fff" }}><Icon name="camera" /></Link>
+        <Link href="/play" aria-label={t("Hoy")} style={{ position: "absolute", left: 16, color: "#fff" }}><Icon name="bell" /></Link>
+        <Link href="/feed?tab=following" className={tab === "following" ? "on" : ""}>{t("Siguiendo")}</Link>
+        <Link href="/feed" className={tab === "foryou" ? "on" : ""}>{t("Para ti")}</Link>
+        <Link href="/feed?tab=crew" className={tab === "crew" ? "on" : ""}>{t("Equipo")}</Link>
+        <Link href="/post/new" aria-label={t("Subir video")} style={{ position: "absolute", right: 16, color: "#fff" }}><Icon name="camera" /></Link>
       </div>
       {posts.length ? <Feed posts={posts} me={me.id} /> : (
         <Screen className="page feedempty">
           <div className="empty card">
-            {tab === "following" ? "Sigue a jugadores para ver sus videos aquí." : tab === "crew" ? (me.crew ? "Tu equipo aún no sube videos." : "Únete a un equipo para ver sus videos.") : "Aún no hay videos. Sube el primero."}
-            <Link href="/post/new" className="btn pri mt16">Subir un video</Link>
+            {tab === "following" ? t("Sigue a jugadores para ver sus videos aquí.") : tab === "crew" ? (me.crew ? t("Tu equipo aún no sube videos.") : t("Únete a un equipo para ver sus videos.")) : t("Aún no hay videos. Sube el primero.")}
+            <Link href="/post/new" className="btn pri mt16">{t("Subir un video")}</Link>
           </div>
         </Screen>
       )}

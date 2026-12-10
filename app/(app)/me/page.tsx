@@ -10,12 +10,15 @@ import { Icon } from "@/components/Icon";
 import { Screen } from "@/components/motion/Screen";
 import { FanBadges } from "@/components/FanBadges";
 import { TIERS, progress, tierFor } from "@/lib/tiers";
+import { getLang } from "@/lib/i18n/server";
+import { LOCALE, translator } from "@/lib/i18n";
 
 const POS: Record<string, string> = { GK: "Arquero", DF: "Defensa", MF: "Medio", FW: "Delantero" };
 
 export default async function Me() {
   const me = await requireMe();
   const supabase = await db();
+  const lang = await getLang(), t = translator(lang);
   const [posts, form] = await Promise.all([loadFeed(supabase, me.id, { userIds: [me.id], limit: 30 }), recentForm(supabase, me.id)]);
   const tier = tierFor(me.stats.level, me.stats.platinum), pr = progress(me.stats.points, me.stats.platinum);
   const photo = me.profile.avatar_path ? (await signed(supabase, [me.profile.avatar_path])).get(me.profile.avatar_path) : null;
@@ -23,25 +26,25 @@ export default async function Me() {
     <Screen>
       <div className="top">
         <span className="sp" />
-        <Link href="/me/edit" className="iconbtn" aria-label="Ajustes"><Icon name="gear" /></Link>
+        <Link href="/me/edit" className="iconbtn" aria-label={t("Ajustes")}><Icon name="gear" /></Link>
       </div>
       <div className="phead">
         <div className="who">
           <Avatar name={me.profile.display_name} size={78} ring />
           <div style={{ minWidth: 0 }}>
-            <div className="nm ell">{me.profile.display_name}{me.stats.verified && <span className="ver" title="Verificado"><Icon name="check" /></span>}</div>
-            <div className="t13 mut ell">@{me.profile.handle}{me.profile.position ? ` · ${POS[me.profile.position] ?? me.profile.position}` : ""}{me.profile.area ? ` · ${me.profile.area}` : ""}</div>
-            <div className="t13 acc b" style={{ marginTop: 4 }}>{TIERS[tier].name} · Nivel {me.stats.level}</div>
+            <div className="nm ell">{me.profile.display_name}{me.stats.verified && <span className="ver" title={t("Verificado")}><Icon name="check" /></span>}</div>
+            <div className="t13 mut ell">@{me.profile.handle}{me.profile.position ? ` · ${POS[me.profile.position] ? t(POS[me.profile.position]) : me.profile.position}` : ""}{me.profile.area ? ` · ${me.profile.area}` : ""}</div>
+            <div className="t13 acc b" style={{ marginTop: 4 }}>{TIERS[tier].name} · {t("Nivel {n}", { n: me.stats.level })}</div>
           </div>
         </div>
         <div className="pstats">
-          <div><b>{me.stats.games}</b><small>Partidos</small></div>
-          <div><b>{me.stats.wins}</b><small>Victorias</small></div>
-          <div><b>{me.stats.mvps}</b><small>MVP</small></div>
+          <div><b>{me.stats.games}</b><small>{t("Partidos")}</small></div>
+          <div><b>{me.stats.wins}</b><small>{t("Victorias")}</small></div>
+          <div><b>{me.stats.mvps}</b><small>{t("MVP")}</small></div>
         </div>
         {!me.stats.platinum && (
           <Link href="/path" className="plevel block">
-            <div className="row"><span>Nivel {pr.level}</span><span className="sp" /><span>{pr.into.toLocaleString("es-PE")} / {pr.need.toLocaleString("es-PE")} pts</span></div>
+            <div className="row"><span>{t("Nivel {n}", { n: pr.level })}</span><span className="sp" /><span>{pr.into.toLocaleString(LOCALE[lang])} / {pr.need.toLocaleString(LOCALE[lang])} {t("pts")}</span></div>
             <div className="prog"><i style={{ width: `${Math.max(2, pr.pct)}%` }} /></div>
           </Link>
         )}
@@ -50,23 +53,23 @@ export default async function Me() {
       {me.crew && (
         <Link href="/crew" className="card li mt12" style={{ borderRadius: 20 }}>
           <span className="crest" style={{ width: 42, height: 42, fontSize: 14 }}>{me.crew.tag ?? me.crew.name.slice(0, 2).toUpperCase()}</span>
-          <div className="grow ell"><div className="b t15 ell">{me.crew.name}</div><div className="t12 mut">Tu equipo</div></div>
+          <div className="grow ell"><div className="b t15 ell">{me.crew.name}</div><div className="t12 mut">{t("Tu equipo")}</div></div>
           <Icon name="chev" />
         </Link>
       )}
-      <div className="sec">Tu tarjeta</div>
+      <div className="sec">{t("Tu tarjeta")}</div>
       <PlayerCard stats={me.stats} posts={posts} profile={me.profile} photo={photo} crew={me.crew?.name} form={form} noLevel />
       <div className="grid2 mt16">
-        <Link href="/post/new?goal=1" className="btn pri">Subir un gol</Link>
-        <Link href="/post/new" className="btn sec">Subir video</Link>
+        <Link href="/post/new?goal=1" className="btn pri">{t("Subir un gol")}</Link>
+        <Link href="/post/new" className="btn sec">{t("Subir video")}</Link>
       </div>
       <div className="grid2 mt12">
-        <Link href="/goals" className="btn sec">Retos</Link>
-        <Link href="/championships" className="btn sec">Torneos</Link>
+        <Link href="/goals" className="btn sec">{t("Retos")}</Link>
+        <Link href="/championships" className="btn sec">{t("Torneos")}</Link>
       </div>
-      {(me.stats.verified || me.stats.level >= 25 || me.stats.platinum) && <Link href="/review" className="btn sec mt12">Revisar retos</Link>}
-      <Link href="/how" className="btn sec mt12">Cómo funciona Venze</Link>
-      {me.staff && <Link href="/admin" className="btn sec mt12">Equipo Venze</Link>}
+      {(me.stats.verified || me.stats.level >= 25 || me.stats.platinum) && <Link href="/review" className="btn sec mt12">{t("Revisar retos")}</Link>}
+      <Link href="/how" className="btn sec mt12">{t("Cómo funciona Venze")}</Link>
+      {me.staff && <Link href="/admin" className="btn sec mt12">{t("Equipo Venze")}</Link>}
     </Screen>
   );
 }

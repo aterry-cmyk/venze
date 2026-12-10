@@ -70,3 +70,10 @@ An official event can form its teams by draft instead of crew registration (Staf
 ## Glass look (v6)
 - The Venze mark is two glass blades forming a V (`components/Logo.tsx`, `public/brand/logo/venze-glass.svg`): white rim, teal body, dark core.
 - The app uses the same material: frosted panels and glass pill buttons. Players start on teal; each tier keeps its own colour (Neon green, Electric blue, Fire orange, Platinum lilac).
+
+## Languages (es · en · pt)
+- Spanish is the source text. Every string is written in Spanish and wrapped: `const t = await getT()` in server components and actions (`lib/i18n/server.ts`), `const t = useT()` in client components (`components/I18n.tsx`). English and Portuguese (Brazil) live in `lib/i18n/{en,pt}/<area>.ts`, keyed by the exact Spanish text; anything missing shows in Spanish.
+- The language comes from the `venze_lang` cookie (ES · EN · PT switch on the sign-in screens, onboarding and Ajustes), otherwise the browser's language, otherwise Spanish.
+- Server actions return Spanish messages; `Form` translates them on screen. Messages the database writes with values in them ("Este partido es para nivel 5 a 20.") match `{placeholder}` keys; short keys only match numbers, so "{n} equipos" never half-translates other text.
+- Dates follow the language (`when(iso, lang)`, `ago(iso, lang)`, `regionTime(iso, REGION, lang)`); money keeps the region's currency.
+- `tests/i18n.test.ts` covers lookups, placeholders, pattern matching and browser-language detection.

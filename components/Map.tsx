@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { Map as MLMap, Marker } from "maplibre-gl";
 import { REGION } from "@/lib/region";
+import { useT } from "@/components/I18n";
 
 const STYLE = "https://tiles.openfreemap.org/styles/dark";
 const WORKER = "/vendor/maplibre-gl-worker.mjs"; // copied by scripts/copy-map-worker.mjs
@@ -50,6 +51,7 @@ export function CourtsMap({ courts, center, zoom = 13 }: { courts: MapCourt[]; c
 /** Drop a pin for a new court (starts at the phone's position, or the district). */
 export function PinMap({ center }: { center?: { lat: number; lng: number } }) {
   const box = useRef<HTMLDivElement>(null);
+  const t = useT();
   const [pos, setPos] = useState<{ lat: number; lng: number } | null>(null);
   useEffect(() => {
     let m: MLMap | undefined;
@@ -73,7 +75,7 @@ export function PinMap({ center }: { center?: { lat: number; lng: number } }) {
       <div className="map card tier" ref={box} style={{ height: 300 }} />
       <input type="hidden" name="lat" value={pos?.lat ?? ""} />
       <input type="hidden" name="lng" value={pos?.lng ?? ""} />
-      <p className="t12 mut">{pos ? "Arrastra el pin hasta la cancha." : "Toca el mapa donde está la cancha."}</p>
+      <p className="t12 mut">{pos ? t("Arrastra el pin hasta la cancha.") : t("Toca el mapa donde está la cancha.")}</p>
     </>
   );
 }

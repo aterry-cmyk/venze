@@ -1,8 +1,11 @@
+"use client";
+// Client module so the few words here (back button, level tag) follow the player's language; every prop is plain data.
 import Link from "@/components/motion/Go";
 import { BACK } from "./motion/links";
 import { Icon } from "./Icon";
 import { TIERS, type TierId } from "@/lib/tiers";
 import { initials } from "@/lib/format";
+import { useT } from "./I18n";
 
 /** Display title: tall condensed caps, flat and sharp. */
 export function BT({ children, size = 40, italic = false }: { children: string; size?: number; italic?: boolean }) {
@@ -14,10 +17,11 @@ export function V({ tier, h = 16 }: { tier: TierId; h?: number }) {
 }
 
 export function Lvl({ tier, level }: { tier: TierId; level: number }) {
+  const t = useT();
   return (
     <span className={`lvl t-${tier}`}>
       <V tier={tier} h={12} />
-      {tier === "platinum" ? "PLATINUM" : `${TIERS[tier].name.toUpperCase()} · NIV ${level}`}
+      {tier === "platinum" ? "PLATINUM" : `${TIERS[tier].name.toUpperCase()} · ${t("NIV")} ${level}`}
     </span>
   );
 }
@@ -40,11 +44,12 @@ export function Crest({ tag, size = 48, alt = false }: { tag: string; size?: num
 
 /** A screen's top bar. `plain` is a quiet title ("Organizar un partido") for screens that open on a banner. */
 export function Top({ title, back, right, mega, plain }: { title: string; back?: string; right?: React.ReactNode; mega?: string | false; plain?: boolean }) {
+  const t = useT();
   return (
     <div className="top">
       {mega !== false && <span className="mega" aria-hidden>{mega ?? title}</span>}
       {back && (
-        <Link href={back} transitionTypes={BACK} className="iconbtn glass dark" aria-label="Volver">
+        <Link href={back} transitionTypes={BACK} className="iconbtn glass dark" aria-label={t("Volver")}>
           <Icon name="back" />
         </Link>
       )}

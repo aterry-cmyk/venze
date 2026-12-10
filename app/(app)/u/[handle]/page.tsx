@@ -11,12 +11,14 @@ import { Screen } from "@/components/motion/Screen";
 import { FanBadges } from "@/components/FanBadges";
 import { must } from "@/lib/must";
 import { recentForm } from "@/lib/progress";
+import { getT } from "@/lib/i18n/server";
 
 export default async function Player({ params }: { params: Promise<{ handle: string }> }) {
   const { handle } = await params;
   const me = await requireMe();
   if (handle === me.profile.handle) redirect("/me");
   const supabase = await db();
+  const t = await getT();
   const { data: p } = must(await supabase.from("profiles").select("*, player_stats(*), crew_members(crews(id,name))").eq("handle", handle).maybeSingle(), "profiles");
   if (!p || !p.player_stats) notFound();
   const [posts, f, fc, form] = await Promise.all([
@@ -29,28 +31,28 @@ export default async function Player({ params }: { params: Promise<{ handle: str
   const photo = p.avatar_path ? (await signed(supabase, [p.avatar_path])).get(p.avatar_path) : null;
   return (
     <Screen>
-      <Top title="JUGADOR" back="/feed" />
+      <Top title={t("JUGADOR")} back="/feed" />
       <div className="row g12" style={{ marginBottom: 16 }}>
         <Avatar name={p.display_name} size={54} ring />
         <div className="grow">
           <div className="b t16 ell">{p.display_name}</div>
-          <div className="t12 mut">@{p.handle}{p.position ? ` · ${p.position}` : ""}{p.area ? ` · ${p.area}` : ""}{crew ? ` · ${crew.name}` : ""} · {fc.count ?? 0} seguidores</div>
+          <div className="t12 mut">@{p.handle}{p.position ? ` · ${p.position}` : ""}{p.area ? ` · ${p.area}` : ""}{crew ? ` · ${crew.name}` : ""} · {t("{n} seguidores", { n: fc.count ?? 0 })}</div>
           {p.bio && <div className="t13 mt8">{p.bio}</div>}
         </div>
         {!p.is_minor && (
           <Form action={follow} className=""><input type="hidden" name="user" value={p.id} /><input type="hidden" name="handle" value={handle} /><input type="hidden" name="on" value={f.data ? "0" : "1"} />
-            <Submit small kind={f.data ? "sec" : "pri"}>{f.data ? "Siguiendo" : "Seguir"}</Submit></Form>
+            <Submit small kind={f.data ? "sec" : "pri"}>{f.data ? t("Siguiendo") : t("Seguir")}</Submit></Form>
         )}
       </div>
       <FanBadges ids={[p.fav_club, p.fav_national]} />
       <div className="mt12" />
       <PlayerCard stats={p.player_stats} posts={posts} profile={p} photo={photo} crew={crew?.name} form={form} />
-      <details className="card pad mt24"><summary className="t14 b">Bloquear o reportar</summary>
+      <details className="card pad mt24"><summary className="t14 b">{t("Bloquear o reportar")}</summary>
         <div className="stack mt12">
-          <Form action={block}><input type="hidden" name="user" value={p.id} /><Submit kind="sec">Bloquear a @{p.handle}</Submit></Form>
+          <Form action={block}><input type="hidden" name="user" value={p.id} /><Submit kind="sec">{t("Bloquear a @{handle}", { handle: p.handle })}</Submit></Form>
           <Form action={report}><input type="hidden" name="user" value={p.id} />
-            <select className="input" name="reason" defaultValue="Acoso"><option>Acoso</option><option>Votos o resultados falsos</option><option>Se hace pasar por otro</option><option>Contenido inapropiado</option></select>
-            <Submit kind="sec">Reportar</Submit></Form>
+            <select className="input" name="reason" defaultValue="Acoso">{["Acoso", "Votos o resultados falsos", "Se hace pasar por otro", "Contenido inapropiado"].map((r) => <option key={r} value={r}>{t(r)}</option>)}</select>
+            <Submit kind="sec">{t("Reportar")}</Submit></Form>
         </div>
       </details>
     </Screen>

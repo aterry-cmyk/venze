@@ -2,12 +2,14 @@ import Link from "@/components/motion/Go";
 import { requireMe } from "@/lib/me";
 import { BT } from "@/components/ui";
 import { TIERS } from "@/lib/tiers";
+import { getT } from "@/lib/i18n/server";
 
 const SHIELD: Record<string, [string, number]> = { fire: ["fire", 0], neon: ["fire", 62], electric: ["fire", 195], graphite: ["graphite", 0], platinum: ["chrome", 0] };
 
 export default async function LevelUp() {
   const me = await requireMe();
   const [file, hue] = SHIELD[me.tier];
+  const t = await getT();
   return (
     <main className="page center fullcenter">
       <style>{`@keyframes pop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}@keyframes rays{to{transform:rotate(360deg)}}
@@ -17,14 +19,14 @@ export default async function LevelUp() {
       <div className="lu-shield rel">
         <img src={`/brand/shield-${file}.png`} alt="" style={{ width: 300, filter: `hue-rotate(${hue}deg) drop-shadow(0 0 40px rgba(var(--rgb),.6))` }} />
         <div style={{ position: "absolute", left: 0, right: 0, top: "44%", textAlign: "center" }}>
-          <BT size={44}>SUBISTE</BT>
+          <BT size={44}>{t("SUBISTE")}</BT>
           <div className="num gradtext" style={{ fontSize: 78, lineHeight: 1 }}>{me.stats.platinum ? "∞" : me.stats.level}</div>
         </div>
       </div>
-      <div className="h mt16 fs30">Nivel {TIERS[me.tier].name}</div>
-      <p className="t14 mut mt8" style={{ maxWidth: 300 }}>Tu tarjeta toma los colores de tu nivel. Se abren formatos nuevos mientras subes.</p>
-      <Link href="/feed" className="btn pri mt24 mw320">Seguir jugando</Link>
-      <Link href="/path" className="mut t14 mt16">Ver tu camino</Link>
+      <div className="h mt16 fs30">{t("Nivel {n}", { n: TIERS[me.tier].name })}</div>
+      <p className="t14 mut mt8" style={{ maxWidth: 300 }}>{t("Tu tarjeta toma los colores de tu nivel. Se abren formatos nuevos mientras subes.")}</p>
+      <Link href="/feed" className="btn pri mt24 mw320">{t("Seguir jugando")}</Link>
+      <Link href="/path" className="mut t14 mt16">{t("Ver tu camino")}</Link>
     </main>
   );
 }

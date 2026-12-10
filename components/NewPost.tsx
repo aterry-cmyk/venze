@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { browserDb } from "@/lib/supabase/browser";
 import { friendly } from "@/lib/errors";
 import { FilePick, useUpload } from "./Upload";
+import { useT } from "./I18n";
 
 type Game = { id: string; label: string; court_id: string };
 
@@ -19,11 +20,12 @@ export function NewPost({ userId, minor, courts, games, goal: startGoal }: { use
   const [err, setErr] = useState("");
   const { upload, progress, error } = useUpload(userId);
   const router = useRouter();
+  const t = useT();
   const isVideo = !!file?.type.startsWith("video");
 
   async function post() {
     if (!file) return;
-    if (goal && (!isVideo || !game)) { setErr("Un gol necesita video y el partido donde lo hiciste."); return; }
+    if (goal && (!isVideo || !game)) { setErr(t("Un gol necesita video y el partido donde lo hiciste.")); return; }
     const path = await upload(file, "posts");
     if (!path) return;
     const g = games.find((x) => x.id === game);
@@ -32,39 +34,39 @@ export function NewPost({ userId, minor, courts, games, goal: startGoal }: { use
       caption: caption.trim() || null, court_id: goal ? g?.court_id ?? null : court || null, crew_only: crewOnly,
       game_id: goal ? game : null, is_goal: goal,
     });
-    if (error) { setErr(friendly(error, "No se pudo publicar. Inténtalo de nuevo.")); return; }
+    if (error) { setErr(t(friendly(error, "No se pudo publicar. Inténtalo de nuevo."))); return; }
     router.push("/feed");
     router.refresh();
   }
 
   return (
     <div className="stack">
-      {!file ? <FilePick accept="video/*,image/*" label="Elige un video o foto" onFile={(f) => { setFile(f); setPreview(URL.createObjectURL(f)); }} /> : (
+      {!file ? <FilePick accept="video/*,image/*" label={t("Elige un video o foto")} onFile={(f) => { setFile(f); setPreview(URL.createObjectURL(f)); }} /> : (
         <div className="card" style={{ overflow: "hidden", aspectRatio: "9/12", position: "relative" }}>
           {isVideo ? <video src={preview} controls playsInline className="cover" /> : <img src={preview} alt="" className="cover" />}
-          <button className="chip" style={{ position: "absolute", top: 10, right: 10 }} onClick={() => { setFile(null); setPreview(""); }}>Cambiar</button>
+          <button className="chip" style={{ position: "absolute", top: 10, right: 10 }} onClick={() => { setFile(null); setPreview(""); }}>{t("Cambiar")}</button>
         </div>
       )}
-      <label className="row g8 t15 b"><input type="checkbox" checked={goal} disabled={games.length === 0} onChange={(e) => setGoal(e.target.checked)} className="check" /> Es un gol mío</label>
-      {games.length === 0 && <p className="t12 mut">Para que un gol cuente en tu perfil, tiene que ser de un partido donde hiciste check-in.</p>}
+      <label className="row g8 t15 b"><input type="checkbox" checked={goal} disabled={games.length === 0} onChange={(e) => setGoal(e.target.checked)} className="check" /> {t("Es un gol mío")}</label>
+      {games.length === 0 && <p className="t12 mut">{t("Para que un gol cuente en tu perfil, tiene que ser de un partido donde hiciste check-in.")}</p>}
       {goal && (
-        <div className="field"><label htmlFor="game">¿En qué partido?</label>
+        <div className="field"><label htmlFor="game">{t("¿En qué partido?")}</label>
           <select id="game" className="input" value={game} onChange={(e) => setGame(e.target.value)}>
             {games.map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}
           </select></div>
       )}
-      <div className="field"><label htmlFor="cap">Texto</label><textarea id="cap" className="input" maxLength={300} value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="Golazo de chalaca en el partido del viernes" /></div>
+      <div className="field"><label htmlFor="cap">{t("Texto")}</label><textarea id="cap" className="input" maxLength={300} value={caption} onChange={(e) => setCaption(e.target.value)} placeholder={t("Golazo de chalaca en el partido del viernes")} /></div>
       {!goal && (
-        <div className="field"><label htmlFor="court">Cancha (opcional)</label>
+        <div className="field"><label htmlFor="court">{t("Cancha (opcional)")}</label>
           <select id="court" className="input" value={court} onChange={(e) => setCourt(e.target.value)}>
-            <option value="">Ninguna</option>{courts.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            <option value="">{t("Ninguna")}</option>{courts.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select></div>
       )}
       <label className="row g8 t15 b"><input type="checkbox" checked={crewOnly} disabled={minor} onChange={(e) => setCrewOnly(e.target.checked)} className="check" />
-        Solo lo ve mi equipo{minor ? " (siempre para menores de 16)" : ""}</label>
-      <p className="t12 mut">Sube solo a personas que aceptaron ser grabadas.</p>
-      {(error || err) && <p className="err">{error || err}</p>}
-      <button className="btn pri" onClick={post} disabled={!file || progress === "uploading"}>{progress === "uploading" ? "Subiendo…" : "Publicar"}</button>
+        {t("Solo lo ve mi equipo")}{minor ? ` ${t("(siempre para menores de 16)")}` : ""}</label>
+      <p className="t12 mut">{t("Sube solo a personas que aceptaron ser grabadas.")}</p>
+      {(error || err) && <p className="err">{t(error || err)}</p>}
+      <button className="btn pri" onClick={post} disabled={!file || progress === "uploading"}>{progress === "uploading" ? t("Subiendo…") : t("Publicar")}</button>
     </div>
   );
 }

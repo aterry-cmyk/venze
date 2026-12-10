@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { BT } from "../ui";
 import { Burst } from "./Burst";
 import { CountUp } from "./CountUp";
+import { useT } from "../I18n";
 
 const SHIELD: Record<string, [string, number]> = { fire: ["fire", 0], neon: ["fire", 62], electric: ["fire", 195], graphite: ["graphite", 0], platinum: ["chrome", 0] };
 
@@ -19,6 +20,7 @@ function useOnce(key: string, enabled = true) {
 }
 
 function Overlay({ onClose, ms, children, label }: { onClose: () => void; ms: number; children: React.ReactNode; label: string }) {
+  const t = useT();
   const [out, setOut] = useState(false);
   useEffect(() => {
     const a = setTimeout(() => setOut(true), ms), b = setTimeout(onClose, ms + 350);
@@ -27,7 +29,7 @@ function Overlay({ onClose, ms, children, label }: { onClose: () => void; ms: nu
   return (
     <div className={`moment${out ? " out" : ""}`} role="dialog" aria-label={label} onClick={() => { setOut(true); setTimeout(onClose, 300); }}>
       {children}
-      <span className="tap">Toca para seguir</span>
+      <span className="tap">{t("Toca para seguir")}</span>
     </div>
   );
 }
@@ -36,19 +38,20 @@ function Overlay({ onClose, ms, children, label }: { onClose: () => void; ms: nu
 export function MatchdayIntro({ game, home, away, homeTag, awayTag, mode, court, play }: {
   game: string; home: string; away: string; homeTag: string; awayTag: string; mode: string; court: string; play: boolean;
 }) {
+  const t = useT();
   const [show, setShow] = useOnce(`venze:intro:${game}`, play);
   if (!show) return null;
   return (
-    <Overlay onClose={() => setShow(false)} ms={3200} label="Día de partido">
+    <Overlay onClose={() => setShow(false)} ms={3200} label={t("Día de partido")}>
       <div className="lines" />
       <div className="t12 b acc slam" style={{ letterSpacing: 4, animationDelay: "0.1s" }}>CHECK-IN · {mode.toUpperCase()}</div>
-      <div className="slam" style={{ animationDelay: "0.25s", marginTop: 10 }}><BT size={64}>A JUGAR</BT></div>
+      <div className="slam" style={{ animationDelay: "0.25s", marginTop: 10 }}><BT size={64}>{t("A JUGAR")}</BT></div>
       <div className="row g12 mt24" style={{ justifyContent: "center", alignItems: "center" }}>
         <div className="stack from-left" style={{ alignItems: "center", gap: 8, animationDelay: "0.6s" }}><span className="crest" style={{ width: 84, height: 84, fontSize: 30 }}>{homeTag}</span><span className="b t14">{home}</span></div>
         <span className="h gradtext slam" style={{ fontSize: 44, animationDelay: "0.9s" }}>VS</span>
         <div className="stack from-right" style={{ alignItems: "center", gap: 8, animationDelay: "0.6s" }}><span className="crest alt" style={{ width: 84, height: 84, fontSize: 30 }}>{awayTag}</span><span className="b t14">{away}</span></div>
       </div>
-      <div className="t13 mut mt24 slam" style={{ animationDelay: "1.2s" }}>{court} · juego limpio, voto honesto</div>
+      <div className="t13 mut mt24 slam" style={{ animationDelay: "1.2s" }}>{court} · {t("juego limpio, voto honesto")}</div>
     </Overlay>
   );
 }
@@ -57,12 +60,13 @@ export function MatchdayIntro({ game, home, away, homeTag, awayTag, mode, court,
 export function ResultMoment({ game, home, away, score, points, won, play }: {
   game: string; home: string; away: string; score: string; points: number; won: boolean | null; play: boolean;
 }) {
+  const t = useT();
   const [show, setShow] = useOnce(`venze:result:${game}`, play);
   if (!show) return null;
   return (
-    <Overlay onClose={() => setShow(false)} ms={3600} label="Resultado">
+    <Overlay onClose={() => setShow(false)} ms={3600} label={t("Resultado")}>
       <div className="rays" />
-      <div className="t12 b acc slam" style={{ letterSpacing: 4 }}>{won === null ? "EMPATE" : won ? "VICTORIA" : "FINAL"}</div>
+      <div className="t12 b acc slam" style={{ letterSpacing: 4 }}>{won === null ? t("EMPATE") : won ? t("VICTORIA") : t("FINAL")}</div>
       <div className="row g12 mt12 ai-center">
         <span className="b t15 from-left" style={{ animationDelay: ".2s" }}>{home}</span>
         <span className="score gradtext slam" style={{ fontSize: score.length > 5 ? 56 : 96, animationDelay: ".35s" }}>{score}</span>
@@ -72,7 +76,7 @@ export function ResultMoment({ game, home, away, score, points, won, play }: {
         <Burst count={20} />
         <span className="h gradtext" style={{ fontSize: 46 }}><CountUp to={points} prefix="+" ms={1100} /> PTS</span>
       </div>
-      <p className="t13 mut mt8 slam" style={{ animationDelay: "1.3s" }}>{points > 0 ? "Tus puntos ya están" : "Este partido no sumó puntos"}</p>
+      <p className="t13 mut mt8 slam" style={{ animationDelay: "1.3s" }}>{points > 0 ? t("Tus puntos ya están") : t("Este partido no sumó puntos")}</p>
     </Overlay>
   );
 }
@@ -81,22 +85,23 @@ export function ResultMoment({ game, home, away, score, points, won, play }: {
 export function LevelUpMoment({ id, level, tier, tierName, newTier, onSeen }: {
   id: number; level: number; tier: string; tierName: string; newTier: boolean; onSeen: (id: number) => Promise<void>;
 }) {
+  const t = useT();
   const [show, setShow] = useOnce(`venze:levelup:${id}`);
   const [file, hue] = SHIELD[tier] ?? SHIELD.fire;
   if (!show) return null;
   return (
-    <Overlay onClose={() => { setShow(false); void onSeen(id); }} ms={4200} label="Subiste de nivel">
+    <Overlay onClose={() => { setShow(false); void onSeen(id); }} ms={4200} label={t("Subiste de nivel")}>
       <div className="rays" />
       <div className="pop rel">
         <Burst count={26} />
         <img src={`/brand/shield-${file}.png`} alt="" style={{ width: 260, filter: `hue-rotate(${hue}deg) drop-shadow(0 0 40px rgba(var(--rgb),.6))` }} />
         <div style={{ position: "absolute", left: 0, right: 0, top: "42%" }}>
-          <BT size={36}>NIVEL</BT>
+          <BT size={36}>{t("NIVEL")}</BT>
           <div className="num gradtext" style={{ fontSize: 76, lineHeight: 1 }}><CountUp to={level} from={Math.max(0, level - 1)} ms={700} /></div>
         </div>
       </div>
-      <div className="h mt12 slam" style={{ fontSize: 28, animationDelay: ".8s" }}>{newTier ? `Desbloqueaste ${tierName}` : `Nivel ${level}`}</div>
-      {newTier && <p className="t14 mut mt8 slam" style={{ animationDelay: "1s" }}>Tu tarjeta cambia de color. Hay formatos nuevos.</p>}
+      <div className="h mt12 slam" style={{ fontSize: 28, animationDelay: ".8s" }}>{newTier ? t("Desbloqueaste {x}", { x: tierName }) : t("Nivel {n}", { n: level })}</div>
+      {newTier && <p className="t14 mut mt8 slam" style={{ animationDelay: "1s" }}>{t("Tu tarjeta cambia de color. Hay formatos nuevos.")}</p>}
     </Overlay>
   );
 }

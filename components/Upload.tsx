@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { browserDb } from "@/lib/supabase/browser";
 import { Icon } from "./Icon";
+import { useT } from "./I18n";
 
 const MAX = 50 * 1024 * 1024;
 /** Uploads one clip or photo to the player's own folder. Returns the storage path. */
@@ -24,11 +25,12 @@ export function useUpload(userId: string) {
 }
 
 export function FilePick({ accept, onFile, label, capture }: { accept: string; onFile: (f: File) => void; label: string; capture?: boolean }) {
+  const t = useT();
   return (
     <label className="card tier pad center" style={{ display: "block", cursor: "pointer", padding: "34px 16px" }}>
       <Icon name="camera" size={36} />
       <div className="b t15 mt8">{label}</div>
-      <div className="t12 mut">Hasta 50 MB</div>
+      <div className="t12 mut">{t("Hasta 50 MB")}</div>
       <input type="file" accept={accept} capture={capture ? "environment" : undefined} style={{ display: "none" }}
         onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f); }} />
     </label>

@@ -9,7 +9,11 @@ describe("i18n", () => {
   });
   it("matches text that already has its values filled in", () => {
     expect(translator("en")("No hay partidos en Surco todavía")).toBe("No games in Surco yet");
-    expect(translator("pt")("ganó A")).toBe("A venceu");
+    expect(translator("pt")("ganó {x}", { x: "A" })).toBe("A venceu");
+  });
+  it("never half-translates text from a short pattern", () => {
+    expect(translator("en")("Mis equipos")).toBe("Mis equipos");
+    expect(translator("en")("¡Nivel 3!")).toBe("Level 3!");
   });
   it("falls back to Spanish, and Spanish is untouched", () => {
     expect(translator("en")("Texto que nadie tradujo")).toBe("Texto que nadie tradujo");
