@@ -1190,53 +1190,51 @@ input[type=date]::-webkit-datetime-edit-fields-wrapper:focus-within,input::-webk
 @keyframes riseMx{0%{opacity:0;transform:translateY(16px) scale(.985)}100%{opacity:1;transform:none}}
 
 
-/* ---------- Intro: a video game title screen ---------- */
+/* ---------- Intro: a video game title screen over a cinematic clip ---------- */
 .intro{display:none}
 html[data-intro="1"] body::after{content:'';position:fixed;inset:0;background:#050605;z-index:9998}
 html[data-intro="1"] .intro{display:block;position:fixed;inset:0;z-index:9999;background:#050605;overflow:hidden;cursor:pointer;-webkit-user-select:none;user-select:none}
-.intro canvas{position:absolute;inset:0;width:100%;height:100%}
-.intro::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(110% 75% at 50% 46%,transparent 50%,rgba(0,0,0,.8))}
+.ix-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#050605}
+.ix-shade{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 80% at 50% 45%,transparent 45%,rgba(0,0,0,.7)),linear-gradient(180deg,rgba(0,0,0,.35),transparent 25%,transparent 60%,rgba(0,0,0,.7));transition:background .6s}
+.intro.ph-title .ix-shade{background:radial-gradient(120% 80% at 50% 45%,rgba(0,0,0,.25) 30%,rgba(0,0,0,.8)),linear-gradient(180deg,rgba(0,0,0,.4),transparent 30%,transparent 55%,rgba(0,0,0,.85))}
 /* cinematic bars that open when the title lands */
-.ix-bars::before,.ix-bars::after{content:'';position:absolute;left:0;right:0;height:9vh;background:#000;z-index:3;transition:transform .5s cubic-bezier(.7,0,.2,1)}
+.ix-bars::before,.ix-bars::after{content:'';position:absolute;left:0;right:0;height:8vh;background:#000;z-index:3;transition:transform .55s cubic-bezier(.7,0,.2,1)}
 .ix-bars::before{top:0}.ix-bars::after{bottom:0}
 .intro.ph-title .ix-bars::before,.intro.ph-out .ix-bars::before{transform:translateY(-100%)}
 .intro.ph-title .ix-bars::after,.intro.ph-out .ix-bars::after{transform:translateY(100%)}
-.ix-title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:8vh;z-index:2;transform:translate(var(--shake,0,0));opacity:0;pointer-events:none}
+/* the impact flash when the title lands */
+.ix-flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 44%,#F6FFD8,rgba(212,255,58,.6) 40%,transparent 75%);opacity:0;pointer-events:none;z-index:4}
+.intro.ph-title .ix-flash{animation:ixFlash .55s ease-out both}
+@keyframes ixFlash{0%{opacity:.95}100%{opacity:0}}
+.ix-title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:24vh;z-index:2;opacity:0;pointer-events:none}
 .intro.ph-title .ix-title,.intro.ph-out .ix-title{opacity:1}
-.ix-mark{filter:drop-shadow(0 0 28px rgba(212,255,58,.8)) drop-shadow(0 0 70px rgba(212,255,58,.45));opacity:0}
-.intro.ph-title .ix-mark{animation:ixMark .7s cubic-bezier(.2,1.5,.35,1) .05s both}
-@keyframes ixMark{0%{opacity:0;transform:scale(3.4) rotate(-18deg)}60%{opacity:1}100%{opacity:1;transform:none}}
-.ix-word{position:relative;margin-top:-8px;font:italic 900 clamp(76px,23vw,160px)/.82 var(--display);letter-spacing:-.02em;text-transform:uppercase}
-.ix-word span{display:block;background:linear-gradient(180deg,#FFFFFF 0%,#F4FFD0 30%,#D4FF3A 52%,#6E8F00 53%,#B8F000 70%,#F2FF9E 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
-  -webkit-text-stroke:1.5px rgba(255,255,255,.55);filter:drop-shadow(0 6px 0 #1C2400) drop-shadow(0 0 30px rgba(212,255,58,.55))}
-/* RGB split that settles */
+.ix-mark{opacity:0;filter:drop-shadow(0 0 24px rgba(212,255,58,.85)) drop-shadow(0 8px 30px rgba(0,0,0,.8))}
+.intro.ph-title .ix-mark{animation:ixMark .6s cubic-bezier(.2,1.5,.35,1) both}
+@keyframes ixMark{0%{opacity:0;transform:scale(3) translateY(-20px)}60%{opacity:1}100%{opacity:1;transform:none}}
+.ix-word{position:relative;margin-top:2px;font:italic 900 clamp(72px,22vw,150px)/.84 var(--display);letter-spacing:-.02em;text-transform:uppercase}
+.ix-word span{display:block;color:#fff;text-shadow:0 0 2px #fff,0 0 26px rgba(212,255,58,.75),0 0 60px rgba(212,255,58,.35),0 8px 24px rgba(0,0,0,.9)}
 .ix-word::before,.ix-word::after{content:attr(data-text);position:absolute;inset:0;mix-blend-mode:screen;opacity:0}
 .ix-word::before{color:#FF1A6B}.ix-word::after{color:#21E6FF}
-.intro.ph-title .ix-word span{animation:ixSlam .55s cubic-bezier(.15,1.4,.3,1) .12s both}
-.intro.ph-title .ix-word::before{animation:ixSplitR .7s ease-out .12s both}
-.intro.ph-title .ix-word::after{animation:ixSplitB .7s ease-out .12s both}
-@keyframes ixSlam{0%{opacity:0;transform:scale(4) skewX(-18deg);filter:blur(16px)}55%{opacity:1;transform:scale(.94) skewX(-4deg);filter:blur(0) drop-shadow(0 6px 0 #1C2400) drop-shadow(0 0 30px rgba(212,255,58,.55))}100%{opacity:1;transform:none}}
-@keyframes ixSplitR{0%,10%{opacity:.9;transform:translate(-16px,3px)}35%{opacity:.7;transform:translate(9px,-2px)}55%{transform:translate(-4px,1px)}100%{opacity:0;transform:none}}
-@keyframes ixSplitB{0%,10%{opacity:.9;transform:translate(16px,-3px)}35%{opacity:.7;transform:translate(-9px,2px)}55%{transform:translate(4px,-1px)}100%{opacity:0;transform:none}}
-/* a chrome sheen runs across the word */
-.ix-word span{position:relative;overflow:hidden}
-.intro.ph-title .ix-word{-webkit-mask:linear-gradient(100deg,#000 0 40%,rgba(0,0,0,.55) 48%,#000 56%) 0 0/300% 100%;mask:linear-gradient(100deg,#000 0 40%,rgba(0,0,0,.55) 48%,#000 56%) 0 0/300% 100%;animation:ixSheen 1.6s ease-in-out .7s both}
-@keyframes ixSheen{from{-webkit-mask-position:100% 0;mask-position:100% 0}to{-webkit-mask-position:0 0;mask-position:0 0}}
-.ix-tag{margin-top:18px;font:700 13px/1 Inter,sans-serif;letter-spacing:.42em;text-transform:uppercase;color:#fff;opacity:0;text-shadow:0 0 14px rgba(212,255,58,.7)}
-.intro.ph-title .ix-tag{animation:ixUp .5s ease-out .55s both}
-@keyframes ixUp{from{opacity:0;transform:translateY(12px);letter-spacing:.9em}to{opacity:.92;transform:none}}
+.intro.ph-title .ix-word span{animation:ixSlam .5s cubic-bezier(.15,1.35,.3,1) .08s both}
+.intro.ph-title .ix-word::before{animation:ixSplitR .55s ease-out .08s both}
+.intro.ph-title .ix-word::after{animation:ixSplitB .55s ease-out .08s both}
+@keyframes ixSlam{0%{opacity:0;transform:scale(2.6) skewX(-14deg);filter:blur(12px)}55%{opacity:1;transform:scale(.96);filter:none}100%{opacity:1;transform:none}}
+@keyframes ixSplitR{0%{opacity:.85;transform:translate(-12px,2px)}40%{opacity:.6;transform:translate(6px,-1px)}100%{opacity:0;transform:none}}
+@keyframes ixSplitB{0%{opacity:.85;transform:translate(12px,-2px)}40%{opacity:.6;transform:translate(-6px,1px)}100%{opacity:0;transform:none}}
+.ix-tag{margin-top:16px;font:700 12.5px/1 Inter,sans-serif;letter-spacing:.42em;text-transform:uppercase;color:#D4FF3A;opacity:0;text-shadow:0 0 14px rgba(0,0,0,.9)}
+.intro.ph-title .ix-tag{animation:ixUp .5s ease-out .45s both}
+@keyframes ixUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 /* press start */
-.ix-start{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 13vh);text-align:center;z-index:4;opacity:0}
-.ix-start span{display:inline-block;padding:12px 26px;border:1.5px solid rgba(212,255,58,.7);border-radius:999px;background:rgba(212,255,58,.08);
-  font:800 14px/1 Inter,sans-serif;letter-spacing:.28em;text-transform:uppercase;color:#D4FF3A;box-shadow:0 0 30px rgba(212,255,58,.35),inset 0 0 18px rgba(212,255,58,.15)}
-.intro.ph-title .ix-start{animation:ixUp .4s ease-out 1.1s both}
-.intro.ph-title .ix-start span{animation:ixBlink 1.1s steps(2,jump-none) 1.5s infinite}
-@keyframes ixBlink{0%{opacity:1}50%{opacity:.25}}
-/* press start → punch through into the app */
-.intro.ph-out{animation:ixOut .62s cubic-bezier(.6,0,.4,1) forwards}
-.intro.ph-out .ix-title{animation:ixPunch .62s cubic-bezier(.7,0,.3,1) forwards}
+.ix-start{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 12vh);text-align:center;z-index:4;opacity:0}
+.ix-start span{display:inline-block;padding:13px 28px;border-radius:999px;background:rgba(5,6,5,.55);border:1.5px solid rgba(212,255,58,.8);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  font:800 13.5px/1 Inter,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#D4FF3A;box-shadow:0 0 30px rgba(212,255,58,.35)}
+.intro.ph-title .ix-start{animation:ixUp .4s ease-out .8s both}
+.intro.ph-title .ix-start span{animation:ixPulse 1.2s ease-in-out 1.2s infinite}
+@keyframes ixPulse{0%,100%{opacity:1;box-shadow:0 0 30px rgba(212,255,58,.35)}50%{opacity:.45;box-shadow:0 0 8px rgba(212,255,58,.15)}}
+/* tap → punch through into the app */
+.intro.ph-out{animation:ixOut .65s cubic-bezier(.6,0,.4,1) forwards}
+.intro.ph-out .ix-title{animation:ixPunch .65s cubic-bezier(.7,0,.3,1) forwards}
 .intro.ph-out .ix-start{opacity:0;transition:opacity .15s}
-@keyframes ixPunch{to{transform:scale(7);opacity:0;filter:blur(6px)}}
-@keyframes ixOut{0%{background:#050605}35%{opacity:1}100%{opacity:0}}
-.intro.ph-out canvas{animation:ixFade .5s ease-in forwards}
-@keyframes ixFade{to{opacity:0;transform:scale(1.4)}}
+.intro.ph-out .ix-video{transition:transform .65s cubic-bezier(.7,0,.3,1),filter .65s;transform:scale(1.25);filter:blur(4px)}
+@keyframes ixPunch{to{transform:scale(6);opacity:0;filter:blur(6px)}}
+@keyframes ixOut{0%,40%{opacity:1}100%{opacity:0}}
