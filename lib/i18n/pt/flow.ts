@@ -136,4 +136,5 @@ export const FLOW: Record<string, string> = {
   "Un jugador con 50 partidos pidió scouting.": "Um jogador com 50 jogos pediu scouting.",
   "No hay un pedido pendiente de ese jugador.": "Não há pedido pendente desse jogador.",
   "Quien lo organizó eliminó su cuenta.": "Quem organizou excluiu a conta.",
+  "Toca para jugar": "Toque para jogar",
 };

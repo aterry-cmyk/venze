@@ -4,40 +4,24 @@ import { Logo } from "@/components/Logo";
 import { useT } from "@/components/I18n";
 
 /**
- * The opening sequence, once per browser session, on whatever page the app opens on.
- * A stadium LED board: glyphs rain down the dot matrix, then the cells that spell VENZE
- * light up one by one, the mark slams in, the tagline decodes, and a lime bar wipes it away.
- * An inline script (lib/intro.ts) decides before the first paint, so returning visitors
- * never see a black frame. Tap to skip. Off for reduced motion.
+ * The opening sequence, like a video game's title screen. Once per browser session.
+ *  1. Warp: the camera rushes down a stadium tunnel of lime light rings, floodlights streaking past.
+ *  2. The ball flies out of the dark straight at the screen — impact: white flash, shake, shockwave, sparks.
+ *  3. Title: chrome VENZE slams in with an RGB split that settles, light rays turn behind the mark,
+ *     a sheen runs across, embers float up, and "Toca para jugar" blinks.
+ *  4. Tap (or a few seconds) and the title punches through the screen into the app.
+ * An inline script (lib/intro.ts) decides before the first paint. Off for reduced motion.
  */
+const WARP_MS = 1150, BALL_MS = 420, AUTO_MS = 5200;
 
-const GLYPHS = "0123456789VENZE+×/<>#%5V511V1GOLMVP".split("");
-const LIME = [212, 255, 58];
-const TOTAL = 3000;
-
-function wordCells(cols: number, rows: number, font: string) {
-  // draw VENZE into a tiny canvas the size of the board, fitted to 86% of its width, and read which cells are lit
-  const c = document.createElement("canvas");
-  c.width = cols; c.height = rows;
-  const g = c.getContext("2d", { willReadFrequently: true });
-  if (!g) return { on: [] as number[], size: 0 };
-  g.font = `italic 900 100px ${font}`;
-  const w = g.measureText("VENZE").width || 300;
-  const size = Math.floor(Math.min((cols * 0.86 * 100) / w, rows / 3.4));
-  g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle";
-  g.font = `italic 900 ${size}px ${font}`;
-  g.fillText("VENZE", cols / 2, rows * 0.44);
-  const data = g.getImageData(0, 0, cols, rows).data;
-  const on: number[] = [];
-  for (let i = 0; i < cols * rows; i++) if (data[i * 4 + 3] > 110) on.push(i);
-  return { on, size };
-}
+type Spark = { x: number; y: number; vx: number; vy: number; life: number; size: number };
+type Ring = { z: number };
+type Streak = { a: number; r: number; z: number; pz: number };
 
 export function Intro() {
   const [done, setDone] = useState(false);
-  const [phase, setPhase] = useState(0);
+  const [phase, setPhase] = useState<"warp" | "title" | "out">("warp");
   const cv = useRef<HTMLCanvasElement>(null);
-  const box = useRef<HTMLDivElement>(null);
   const t = useT();
 
   useEffect(() => {
@@ -46,110 +30,187 @@ export function Intro() {
     const canvas = cv.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
-    let raf = 0, stopped = false;
+    let raf = 0, stopped = false, leaving = false;
     const timers: number[] = [];
-    const finish = () => {
-      if (stopped) return;
-      stopped = true; cancelAnimationFrame(raf); timers.forEach(clearTimeout);
-      root.removeAttribute("data-intro"); setDone(true);
-    };
     const W = window.innerWidth, H = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = W * dpr; canvas.height = H * dpr; ctx.scale(dpr, dpr);
-    const cell = W < 520 ? 7 : 10;
-    const cols = Math.ceil(W / cell), rows = Math.ceil(H / cell);
-    const heads = Array.from({ length: cols }, () => ({ y: -Math.random() * rows, v: 0.6 + Math.random() * 1.4 }));
-    const glyph = new Uint8Array(cols * rows).map(() => Math.floor(Math.random() * GLYPHS.length));
-    const heat = new Float32Array(cols * rows);
-    let word: number[] = [], lit = new Float32Array(0), delay = new Float32Array(0);
-    const setup = (font: string) => {
-      const w = wordCells(cols, rows, font);
-      word = w.on;
-      // where the word sits, so the mark goes above it and the tagline below
-      const wordH = w.size * cell * 0.72;
-      box.current?.style.setProperty("--wt", `${H * 0.44 - wordH / 2}px`);
-      box.current?.style.setProperty("--wb", `${H * 0.44 + wordH / 2}px`);
-      lit = new Float32Array(word.length);
-      delay = new Float32Array(word.map((i) => 650 + ((i % cols) / cols) * 500 + Math.random() * 260));
+    const cx = W / 2, cy = H * 0.46, F = Math.min(W, H) * 0.9;
+    const ball = new Image(); ball.src = "/brand/ball.png";
+
+    const rings: Ring[] = Array.from({ length: 22 }, (_, i) => ({ z: 1 + i * 1.6 }));
+    const streaks: Streak[] = Array.from({ length: 160 }, () => {
+      const z = 1 + Math.random() * 34;
+      return { a: Math.random() * Math.PI * 2, r: 0.6 + Math.random() * 2.2, z, pz: z };
+    });
+    let sparks: Spark[] = [];
+    const embers: Spark[] = Array.from({ length: 60 }, () => ({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * 0.3, vy: -0.3 - Math.random() * 0.9, life: Math.random(), size: 0.6 + Math.random() * 2 }));
+    let shake = 0, flash = 0, shock = -1;
+
+    const leave = () => {
+      if (leaving || stopped) return;
+      leaving = true; setPhase("out");
+      timers.push(window.setTimeout(() => { stopped = true; cancelAnimationFrame(raf); root.removeAttribute("data-intro"); setDone(true); }, 620));
     };
-    setup("'DisplayI','Arial Black',sans-serif");
-    document.fonts?.load("italic 900 80px DisplayI").then(() => { if (!stopped) setup("'DisplayI','Arial Black',sans-serif"); }).catch(() => {});
 
     const start = performance.now();
     let last = start;
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    const proj = (x: number, y: number, z: number) => ({ x: cx + (x * F) / z, y: cy + (y * F) / z });
+
     const frame = (now: number) => {
-      const el = now - start, dt = Math.min(48, now - last) / 16.7; last = now;
-      ctx.fillStyle = "#050605"; ctx.fillRect(0, 0, W, H);
-      // rain: fades out as the word forms
-      const rain = el < 1500 ? 1 : Math.max(0, 1 - (el - 1500) / 700);
-      ctx.font = `600 ${cell - 1}px 'IBM Plex Mono',ui-monospace,monospace`;
-      for (let x = 0; x < cols; x++) {
-        const h = heads[x]; h.y += h.v * dt * 0.9;
-        if (h.y > rows + 12) { h.y = -Math.random() * 8; h.v = 0.6 + Math.random() * 1.4; }
-        const hy = Math.floor(h.y);
-        if (hy >= 0 && hy < rows) { heat[hy * cols + x] = 1; if (Math.random() < 0.3) glyph[hy * cols + x] = Math.floor(Math.random() * GLYPHS.length); }
+      if (stopped) return;
+      const el = now - start, dt = Math.min(50, now - last) / 16.7; last = now;
+      // the camera speeds up through the tunnel, then the ball arrives
+      const speed = el < WARP_MS ? 0.08 + Math.pow(el / WARP_MS, 2.2) * 0.9 : el < WARP_MS + BALL_MS ? 0.25 : 0.015;
+      const sx = shake ? (Math.random() - 0.5) * shake : 0, sy = shake ? (Math.random() - 0.5) * shake : 0;
+      shake *= Math.pow(0.86, dt);
+      if (shake < 0.3) shake = 0;
+      ctx.setTransform(dpr, 0, 0, dpr, sx * dpr, sy * dpr);
+      // motion blur: don't clear fully
+      ctx.fillStyle = el < WARP_MS ? "rgba(5,6,5,.35)" : "rgba(5,6,5,.55)";
+      ctx.fillRect(-20, -20, W + 40, H + 40);
+
+      // centre glow at the end of the tunnel
+      const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H) * 0.6);
+      const gk = el < WARP_MS ? 0.25 + (el / WARP_MS) * 0.5 : 0.35;
+      glow.addColorStop(0, `rgba(212,255,58,${gk * 0.55})`); glow.addColorStop(0.15, `rgba(212,255,58,${gk * 0.15})`); glow.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+
+      // tunnel rings (stadium tunnel arches with floodlights on them)
+      const tunnel = el < WARP_MS + BALL_MS ? 1 : Math.max(0, 1 - (el - WARP_MS - BALL_MS) / 500);
+      if (tunnel > 0) for (const r of rings) {
+        r.z -= speed * dt;
+        if (r.z < 0.35) r.z += 22 * 1.6;
+        const a = Math.min(1, (1 - r.z / 36) * 1.3) * tunnel;
+        const w = 1.25, h = 0.9;
+        const p1 = proj(-w, -h, r.z), p2 = proj(w, h, r.z);
+        ctx.strokeStyle = `rgba(212,255,58,${a * 0.55})`;
+        ctx.lineWidth = Math.max(0.5, 6 / r.z);
+        ctx.shadowColor = "rgba(212,255,58,.9)"; ctx.shadowBlur = 14 / r.z + 2;
+        const rad = Math.min(40, 120 / r.z);
+        ctx.beginPath(); ctx.roundRect(p1.x, p1.y, p2.x - p1.x, p2.y - p1.y, rad); ctx.stroke();
+        // floodlights in the corners
+        ctx.fillStyle = `rgba(245,255,220,${a})`;
+        for (const [lx, ly] of [[-w, -h], [w, -h], [-w * 0.35, -h], [w * 0.35, -h]]) {
+          const p = proj(lx, ly, r.z);
+          ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(0.8, 7 / r.z), 0, 6.3); ctx.fill();
+        }
+        ctx.shadowBlur = 0;
       }
-      for (let i = 0; i < heat.length; i++) {
-        const v = heat[i];
-        const x = (i % cols) * cell + cell / 2, y = Math.floor(i / cols) * cell + cell / 2;
-        // the dark LED: every cell is a dim dot
-        ctx.fillStyle = "rgba(212,255,58,.07)";
-        ctx.fillRect(x - 0.75, y - 0.75, 1.5, 1.5);
-        if (v > 0.02 && rain > 0) {
-          const a = v * rain;
-          ctx.fillStyle = v > 0.96 ? `rgba(240,255,200,${a})` : `rgba(${LIME[0]},${LIME[1]},${LIME[2]},${a * 0.75})`;
-          ctx.fillText(GLYPHS[glyph[i]], x, y);
-          heat[i] = v * (1 - 0.06 * dt);
+
+      // warp streaks: long lines when the camera is fast
+      if (tunnel > 0) {
+        ctx.lineCap = "round";
+        for (const s of streaks) {
+          s.pz = s.z; s.z -= speed * dt * 1.6;
+          if (s.z < 0.3) { s.z = 30 + Math.random() * 6; s.pz = s.z; s.a = Math.random() * Math.PI * 2; s.r = 0.6 + Math.random() * 2.2; }
+          const x = Math.cos(s.a) * s.r, y = Math.sin(s.a) * s.r * 0.8;
+          const a = proj(x, y, s.pz + speed * 6), b = proj(x, y, s.z);
+          const al = Math.min(1, (1 - s.z / 36)) * tunnel;
+          ctx.strokeStyle = `rgba(${s.r > 1.8 ? "255,255,255" : "212,255,58"},${al * 0.8})`;
+          ctx.lineWidth = Math.max(0.6, 3 / s.z);
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
         }
       }
-      // the word: cells light up left to right, as LEDs (round dots with a glow)
-      ctx.shadowColor = "rgba(212,255,58,.9)";
-      for (let k = 0; k < word.length; k++) {
-        if (el < delay[k]) continue;
-        lit[k] = Math.min(1, lit[k] + 0.12 * dt);
-        const i = word[k], x = (i % cols) * cell + cell / 2, y = Math.floor(i / cols) * cell + cell / 2;
-        const flick = el < delay[k] + 120 ? (Math.random() > 0.5 ? 1 : 0.3) : 1;
-        // a light sweep runs across the board once the word is up
-        const sweep = el > 1700 ? Math.max(0, 1 - Math.abs(x / W - (el - 1700) / 900) * 6) : 0;
-        ctx.shadowBlur = 6 + sweep * 10;
-        ctx.fillStyle = `rgba(${212 + sweep * 40},255,${58 + sweep * 170},${lit[k] * flick})`;
-        ctx.beginPath(); ctx.arc(x, y, cell * 0.36, 0, Math.PI * 2); ctx.fill();
+
+      // the ball flies at the screen, spinning
+      const bt = (el - WARP_MS) / BALL_MS;
+      if (bt > 0 && bt < 1 && ball.complete) {
+        const s = Math.pow(bt, 3.2) * Math.max(W, H) * 2.4 + 20;
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(bt * 5);
+        ctx.shadowColor = "rgba(212,255,58,.8)"; ctx.shadowBlur = 40;
+        ctx.drawImage(ball, -s / 2, -s / 2, s, s);
+        ctx.restore();
       }
-      ctx.shadowBlur = 0;
-      // scan line
-      const sy = ((el / 1100) % 1) * H;
-      const grad = ctx.createLinearGradient(0, sy - 40, 0, sy + 2);
-      grad.addColorStop(0, "rgba(212,255,58,0)"); grad.addColorStop(1, "rgba(212,255,58,.16)");
-      ctx.fillStyle = grad; ctx.fillRect(0, sy - 40, W, 42);
-      if (!stopped) raf = requestAnimationFrame(frame);
+      if (bt >= 1 && shock < 0) {
+        // impact
+        shock = now; flash = 1; shake = 26;
+        try { navigator.vibrate?.([30, 40, 60]); } catch { /* not allowed before a tap on some phones */ }
+        timers.push(window.setTimeout(() => setPhase("title"), 40));
+        for (let i = 0; i < 140; i++) {
+          const a = Math.random() * Math.PI * 2, v = 3 + Math.random() * 14;
+          sparks.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, life: 1, size: 1 + Math.random() * 2.5 });
+        }
+      }
+
+      // light rays turning behind the title
+      if (shock > 0) {
+        const k = Math.min(1, (now - shock) / 600);
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate((now - shock) / 4000);
+        for (let i = 0; i < 14; i++) {
+          ctx.rotate((Math.PI * 2) / 14);
+          const g = ctx.createLinearGradient(0, 0, 0, -Math.max(W, H));
+          g.addColorStop(0, `rgba(212,255,58,${0.16 * k})`); g.addColorStop(1, "rgba(212,255,58,0)");
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-40, -Math.max(W, H)); ctx.lineTo(40, -Math.max(W, H)); ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+        // shockwave rings
+        for (const d of [0, 140]) {
+          const st = (now - shock - d) / 700;
+          if (st > 0 && st < 1) {
+            ctx.strokeStyle = `rgba(230,255,160,${1 - st})`; ctx.lineWidth = 14 * (1 - st) + 1;
+            ctx.beginPath(); ctx.ellipse(cx, cy, st * W * 1.1, st * W * 0.95, 0, 0, 6.3); ctx.stroke();
+          }
+        }
+      }
+
+      // sparks with gravity
+      sparks = sparks.filter((p) => p.life > 0);
+      for (const p of sparks) {
+        p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 0.35 * dt; p.vx *= 0.985; p.life -= 0.018 * dt;
+        ctx.strokeStyle = `rgba(${p.life > 0.6 ? "255,255,230" : "212,255,58"},${p.life})`; ctx.lineWidth = p.size;
+        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 2, p.y - p.vy * 2); ctx.stroke();
+      }
+      // embers drifting up once the title is up
+      if (shock > 0) for (const e of embers) {
+        e.x += e.vx * dt; e.y += e.vy * dt; e.life += 0.01 * dt;
+        if (e.y < -10) { e.y = H + 10; e.x = Math.random() * W; }
+        ctx.fillStyle = `rgba(212,255,58,${0.35 + Math.sin(e.life * 6) * 0.25})`;
+        ctx.beginPath(); ctx.arc(e.x, e.y, e.size, 0, 6.3); ctx.fill();
+      }
+      // white flash
+      if (flash > 0) {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.fillStyle = `rgba(245,255,225,${flash})`; ctx.fillRect(0, 0, W, H);
+        flash -= 0.07 * dt;
+      }
+      if (canvas.parentElement) canvas.parentElement.style.setProperty("--shake", `${sx}px, ${sy}px`);
+      raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
-    timers.push(window.setTimeout(() => setPhase(1), 1350));
-    timers.push(window.setTimeout(() => setPhase(2), TOTAL - 520));
-    timers.push(window.setTimeout(finish, TOTAL));
-    const skip = () => finish();
-    window.addEventListener("pointerdown", skip, { once: true });
-    window.addEventListener("keydown", skip, { once: true });
-    // cleanup only stops this run; the attribute stays so a re-run (React dev double effects) plays it again
-    return () => { stopped = true; cancelAnimationFrame(raf); timers.forEach(clearTimeout); window.removeEventListener("pointerdown", skip); window.removeEventListener("keydown", skip); };
+    timers.push(window.setTimeout(leave, AUTO_MS));
+    // taps during the warp jump to the title; a tap on the title starts the game
+    const tap = () => {
+      if (performance.now() - start < WARP_MS + BALL_MS) return;
+      leave();
+    };
+    window.addEventListener("pointerdown", tap);
+    window.addEventListener("keydown", tap);
+    // cleanup stops this run only; the attribute stays, so a re-run (React dev double effects) plays it again
+    return () => {
+      stopped = true; cancelAnimationFrame(raf); timers.forEach(clearTimeout);
+      window.removeEventListener("pointerdown", tap); window.removeEventListener("keydown", tap);
+    };
   }, []);
 
   if (done) return null;
   return (
-    <div ref={box} className={`intro p${phase}`} aria-hidden>
+    <div className={`intro ph-${phase}`} aria-hidden>
       <canvas ref={cv} />
-      <div className="intro-front">
-        <Logo size={74} className="intro-mark" />
-        <Decode text={t("Juega. Graba. Compite.")} on={phase >= 1} />
+      <div className="ix-title">
+        <Logo size={120} className="ix-mark" />
+        <div className="ix-word" data-text="VENZE"><span>VENZE</span></div>
+        <div className="ix-tag">{t("Juega. Graba. Compite.")}</div>
       </div>
-      <div className="intro-meta"><span>VENZE // FÚTBOL</span><span className="intro-pct" /></div>
-      <div className="intro-wipe" />
+      <div className="ix-start"><span>{t("Toca para jugar")}</span></div>
+      <div className="ix-bars" />
     </div>
   );
 }
 
+const GLYPHS = "0123456789VENZE+×/<>#%".split("");
 /** Text that decodes from random glyphs into the real words, left to right. */
-export function Decode({ text, on = true, ms = 650, className = "intro-tag" }: { text: string; on?: boolean; ms?: number; className?: string }) {
+export function Decode({ text, on = true, ms = 650, className = "dec" }: { text: string; on?: boolean; ms?: number; className?: string }) {
   const [shown, setShown] = useState("");
   useEffect(() => {
     if (!on) return;
