@@ -111,15 +111,13 @@ export function Tile({
   return href && !locked ? <Link href={href}>{body}</Link> : body;
 }
 
-/** Page backdrop, like a sports game menu: soft light in the tier colour drifting slowly,
- *  a few light streaks gliding across, and bokeh floating up. Transforms only, so it stays smooth. */
+/** Page backdrop, like a sports game menu: soft gradients in the tier colour drifting slowly.
+ *  Transforms only, so it stays smooth. */
 export function Bg({ plate }: { plate?: string }) {
   return (
     <div className="bgfx" aria-hidden data-plate={plate}>
       <div className="glow" />
       <div className="aura"><i /><i /><i /></div>
-      <div className="streaks"><i /><i /><i /></div>
-      <div className="bokeh">{Array.from({ length: 14 }, (_, k) => <i key={k} />)}</div>
     </div>
   );
 }

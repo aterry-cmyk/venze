@@ -35,7 +35,13 @@ export function Chat({ crewId, gameId, me, initial, names, bar = true }: {
     return () => { db.removeChannel(ch); };
   }, [crewId, gameId]);
 
-  useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [msgs.length]);
+  // the crew chat opens at the latest message; inside a game page only a new message scrolls, so the page opens at its top
+  const seen = useRef(msgs.length);
+  useEffect(() => {
+    const added = msgs.length > seen.current;
+    seen.current = msgs.length;
+    if (bar || added) end.current?.scrollIntoView({ block: "end", behavior: added ? "smooth" : "auto" });
+  }, [msgs.length, bar]);
 
   async function send(e: React.FormEvent) {
     e.preventDefault();

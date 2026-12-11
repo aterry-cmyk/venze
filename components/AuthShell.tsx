@@ -20,7 +20,7 @@ export async function AuthShell({ children, plain }: { children: React.ReactNode
   return (
     <div className="app t-graphite auth">
       <div className="auth-court" aria-hidden />
-      <div className="bgfx auth-bg"><div className="aura"><i /><i /><i /></div><div className="streaks"><i /><i /><i /></div><div className="bokeh">{Array.from({ length: 14 }, (_, k) => <i key={k} />)}</div></div>
+      <div className="bgfx auth-bg"><div className="aura"><i /><i /><i /></div></div>
       <span className="auth-mega" aria-hidden>VENZE</span>
       <img className="auth-ball" src="/brand/ball.png" alt="" />
       <div className="auth-lang"><LangSwitch /></div>

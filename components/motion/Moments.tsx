@@ -73,7 +73,7 @@ export function ResultMoment({ game, home, away, score, points, won, play }: {
         <span className="b t15 from-right" style={{ animationDelay: ".2s" }}>{away}</span>
       </div>
       <div className="pop" style={{ position: "relative", marginTop: 18, animationDelay: ".9s" }}>
-        <Burst count={20} />
+        <Burst delay={0.9} />
         <span className="h gradtext" style={{ fontSize: 46 }}><CountUp to={points} prefix="+" ms={1100} /> PTS</span>
       </div>
       <p className="t13 mut mt8 slam" style={{ animationDelay: "1.3s" }}>{points > 0 ? t("Tus puntos ya están") : t("Este partido no sumó puntos")}</p>
@@ -81,7 +81,7 @@ export function ResultMoment({ game, home, away, score, points, won, play }: {
   );
 }
 
-/** Level up: the tier shield pops in, rays spin, the new level counts up. Fires by itself after a level-up. */
+/** Level up: the tier shield pops in with a shockwave, the new level counts up. Fires by itself after a level-up. */
 export function LevelUpMoment({ id, level, tier, tierName, newTier, onSeen }: {
   id: number; level: number; tier: string; tierName: string; newTier: boolean; onSeen: (id: number) => Promise<void>;
 }) {
@@ -93,7 +93,7 @@ export function LevelUpMoment({ id, level, tier, tierName, newTier, onSeen }: {
     <Overlay onClose={() => { setShow(false); void onSeen(id); }} ms={4200} label={t("Subiste de nivel")}>
       <div className="rays" />
       <div className="pop rel">
-        <Burst count={26} />
+        <Burst />
         <img src={`/brand/shield-${file}.png`} alt="" style={{ width: 260, filter: `hue-rotate(${hue}deg) drop-shadow(0 0 40px rgba(var(--rgb),.6))` }} />
         <div style={{ position: "absolute", left: 0, right: 0, top: "42%" }}>
           <BT size={36}>{t("NIVEL")}</BT>
