@@ -1649,6 +1649,19 @@ select.rv-in:disabled{opacity:.5}
 .post .rail button:first-child svg path{fill:currentColor}
 .post .rail button:first-child:not(.liked){color:#fff}
 
+/* neon light slashes, like the reference board: thick diagonal lime bars with a glow, kept to the edges */
+.bgfx .flares{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.bgfx .flares i{position:absolute;display:block;height:16px;border-radius:999px;transform:rotate(-38deg);will-change:transform,opacity;
+  background:linear-gradient(90deg,rgba(var(--rgb),0) 0%,rgba(var(--rgb),.75) 22%,color-mix(in srgb,var(--a) 45%,#fff) 50%,rgba(var(--rgb),.75) 78%,rgba(var(--rgb),0) 100%);
+  box-shadow:0 0 24px 4px rgba(var(--rgb),.45),0 0 70px 18px rgba(var(--rgb),.18);opacity:.55;animation:flare 11s ease-in-out infinite}
+.bgfx .flares i:nth-child(1){top:4%;right:-38%;width:78%;animation-delay:-1s}
+.bgfx .flares i:nth-child(2){top:16%;right:-52%;width:70%;height:7px;opacity:.4;animation-delay:-4s;animation-duration:13s}
+.bgfx .flares i:nth-child(3){top:44%;left:-48%;width:72%;animation-delay:-6s}
+.bgfx .flares i:nth-child(4){top:74%;right:-44%;width:76%;height:11px;animation-delay:-2.5s;animation-duration:12s}
+.bgfx .flares i:nth-child(5){top:92%;left:-40%;width:70%;height:8px;opacity:.4;animation-delay:-8s}
+@keyframes flare{0%,100%{transform:rotate(-38deg) translateX(-14px);opacity:.5}50%{transform:rotate(-38deg) translateX(14px);opacity:.95}}
+.auth-bg .flares i{opacity:.7}
+
 /* ---------- Intro: a video game title screen over a cinematic clip ---------- */
 .intro{display:none}
 html[data-intro="1"] body::after{content:'';position:fixed;inset:0;background:#050605;z-index:9998}
