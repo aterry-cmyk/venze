@@ -1170,3 +1170,45 @@ code{font-family:Inter,sans-serif}
 .formcard .input::placeholder{font-weight:500;color:var(--mut2)}
 input[type=date]:focus,input[type=time]:focus{outline:none}
 input[type=date]::-webkit-datetime-edit-fields-wrapper:focus-within,input::-webkit-datetime-edit-day-field:focus,input::-webkit-datetime-edit-month-field:focus,input::-webkit-datetime-edit-year-field:focus,input::-webkit-datetime-edit-hour-field:focus,input::-webkit-datetime-edit-minute-field:focus,input::-webkit-datetime-edit-ampm-field:focus{background:rgba(var(--rgb),.25);color:var(--tx)}
+
+/* ---------- Motion pass: LED matrix intro, living backdrop, kinetic titles ---------- */
+.intro{display:none}
+html[data-intro="1"] body::after{content:'';position:fixed;inset:0;background:#050605;z-index:9998}
+html[data-intro="1"] .intro{display:block;position:fixed;inset:0;z-index:9999;background:#050605;overflow:hidden;cursor:pointer}
+.intro canvas{position:absolute;inset:0;width:100%;height:100%}
+.intro::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(180deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px),radial-gradient(120% 80% at 50% 45%,transparent 55%,rgba(0,0,0,.75))}
+.intro-front{position:absolute;inset:0;pointer-events:none}
+.intro-mark{position:absolute;left:50%;top:calc(var(--wt,30%) - 104px);transform:translateX(-50%) scale(2.4);opacity:0;filter:blur(10px) drop-shadow(0 0 30px rgba(212,255,58,.7))}
+.intro.p1 .intro-mark,.intro.p2 .intro-mark{animation:introSlam .42s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes introSlam{0%{opacity:0;transform:translateX(-50%) scale(2.4) rotate(-6deg);filter:blur(10px) drop-shadow(0 0 30px rgba(212,255,58,.7))}
+  70%{opacity:1;filter:blur(0) drop-shadow(0 0 40px rgba(212,255,58,.9))}100%{opacity:1;transform:translateX(-50%) scale(1);filter:blur(0) drop-shadow(0 0 22px rgba(212,255,58,.55))}}
+.intro-tag{position:absolute;left:0;right:0;top:calc(var(--wb,60%) + 22px);text-align:center;font:600 13px/1 'IBM Plex Mono',ui-monospace,monospace;letter-spacing:.32em;text-transform:uppercase;color:#D4FF3A;text-shadow:0 0 12px rgba(212,255,58,.6)}
+.intro-wipe{position:absolute;top:-20%;bottom:-20%;left:-60%;width:46%;background:linear-gradient(90deg,transparent,#D4FF3A 30%,#F2FF9E 50%,#D4FF3A 70%,transparent);transform:skewX(-18deg);opacity:0}
+.intro.p2 .intro-wipe{animation:introWipe .52s cubic-bezier(.6,0,.3,1) forwards}
+.intro.p2{animation:introOut .52s cubic-bezier(.6,0,.3,1) forwards}
+@keyframes introWipe{0%{opacity:1;left:-60%}100%{opacity:1;left:130%}}
+@keyframes introOut{0%{clip-path:inset(0 0 0 0)}25%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 0 100%)}}
+
+/* the living backdrop (replaces the static grid) */
+.bgfx .matrix{position:absolute;inset:0;width:100%;height:100%;
+  mask:linear-gradient(180deg,#000 0,rgba(0,0,0,.55) 22%,rgba(0,0,0,.12) 48%,rgba(0,0,0,.12) 70%,rgba(0,0,0,.6) 100%);
+  -webkit-mask:linear-gradient(180deg,#000 0,rgba(0,0,0,.55) 22%,rgba(0,0,0,.12) 48%,rgba(0,0,0,.12) 70%,rgba(0,0,0,.6) 100%)}
+.auth-matrix{position:fixed;inset:0;max-width:480px;margin:0 auto;pointer-events:none;mix-blend-mode:screen;opacity:.85}
+.auth-matrix .matrix{position:absolute;inset:0;width:100%;height:100%;mask:linear-gradient(180deg,#000 0,rgba(0,0,0,.6) 45%,transparent 75%);-webkit-mask:linear-gradient(180deg,#000 0,rgba(0,0,0,.6) 45%,transparent 75%)}
+.auth .page{position:relative}
+
+/* kinetic titles: they wipe in from the left with a slight lean, like a board changing */
+.top .bt,.hero-title,.ob-title,.auth .wordmark{animation:kinIn .6s cubic-bezier(.2,.9,.25,1) both}
+@keyframes kinIn{0%{clip-path:inset(-20% 100% -20% -10%);transform:translateX(-14px) skewX(-10deg);filter:brightness(2)}
+  60%{filter:brightness(1.4)}100%{clip-path:inset(-20% -10% -20% -10%);transform:none;filter:none}}
+.hero-kicker .dec{font-variant-numeric:tabular-nums}
+/* cards land from below one after another (already .rise); give the landing a little more weight */
+.rise>*{animation-name:riseMx}
+@keyframes riseMx{0%{opacity:0;transform:translateY(16px) scale(.985)}100%{opacity:1;transform:none}}
+@property --pct{syntax:'<integer>';initial-value:0;inherits:false}
+.intro-meta{position:absolute;left:22px;right:22px;bottom:calc(env(safe-area-inset-bottom) + 34px);display:flex;justify-content:space-between;align-items:flex-end;
+  font:600 11px/1 'IBM Plex Mono',ui-monospace,monospace;letter-spacing:.24em;color:rgba(212,255,58,.75);border-top:1px solid rgba(212,255,58,.25);padding-top:12px}
+.intro-pct{font-size:44px;letter-spacing:-.02em;color:#D4FF3A;text-shadow:0 0 16px rgba(212,255,58,.6);counter-reset:pct var(--pct);animation:introPct 2.3s cubic-bezier(.3,.1,.2,1) forwards}
+.intro-pct::after{content:counter(pct) "%"}
+@keyframes introPct{to{--pct:100}}

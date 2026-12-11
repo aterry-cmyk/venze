@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "./Go";
 import { useT } from "../I18n";
+import { Decode } from "./Intro";
 
 export type Slide = {
   key: string; href: string; kicker: string; title: string; sub?: string;
@@ -48,7 +49,7 @@ export function Hero({ slides, every = 4500 }: { slides: Slide[]; every?: number
         {s.prop && <img className="hero-prop" src={`/brand/${s.prop}.png`} alt="" />}
         <div className="hero-sweep" />
         <div className="hero-body">
-          <div className="hero-kicker">{s.live && <span className="livedot" />}{s.kicker}</div>
+          <div className="hero-kicker">{s.live && <span className="livedot" />}<Decode text={s.kicker} ms={520} className="dec" /></div>
           <div className="hero-title">{s.title}</div>
           {s.sub && <div className="hero-sub">{s.sub}</div>}
           <div className="hero-foot">

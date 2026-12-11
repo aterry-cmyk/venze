@@ -1,5 +1,6 @@
 "use client";
 // Client module so the few words here (back button, level tag) follow the player's language; every prop is plain data.
+import { MatrixField } from "./motion/MatrixField";
 import Link from "@/components/motion/Go";
 import { BACK } from "./motion/links";
 import { Icon } from "./Icon";
@@ -111,12 +112,12 @@ export function Tile({
   return href && !locked ? <Link href={href}>{body}</Link> : body;
 }
 
-/** Page backdrop: a faint grid and a soft glow in the tier colour. */
+/** Page backdrop: a living LED dot matrix and a soft glow in the tier colour. */
 export function Bg({ plate }: { plate?: string }) {
   return (
     <div className="bgfx" aria-hidden data-plate={plate}>
       <div className="glow" />
-      <div className="grid" />
+      <MatrixField />
     </div>
   );
 }

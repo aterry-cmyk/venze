@@ -6,6 +6,8 @@ import "@fontsource/ibm-plex-mono/500.css";
 import "@fontsource/ibm-plex-mono/600.css";
 import "./globals.css";
 import { LangRoot } from "@/components/LangRoot";
+import { Intro } from "@/components/motion/Intro";
+import { INTRO_SCRIPT } from "@/lib/intro";
 
 export const metadata: Metadata = {
   title: "Venze",
@@ -17,9 +19,10 @@ export const viewport: Viewport = { themeColor: "#050605", width: "device-width"
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es">
+    <html lang="es" suppressHydrationWarning>
       <body className="go">
-        <Suspense fallback={<div className="app t-graphite" style={{ minHeight: "100dvh" }} />}><LangRoot>{children}</LangRoot></Suspense>
+        <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
+        <Suspense fallback={<div className="app t-graphite" style={{ minHeight: "100dvh" }} />}><LangRoot><Intro />{children}</LangRoot></Suspense>
       </body>
     </html>
   );
