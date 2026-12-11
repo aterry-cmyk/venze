@@ -7,6 +7,9 @@ const ASSETS = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  // keep each screen in the browser for 30 s so hopping between tabs is instant
+  // (any save revalidates, so fresh data still shows straight after an action)
+  experimental: { staleTimes: { dynamic: 30 } },
   async rewrites() {
     return {
       beforeFiles: [

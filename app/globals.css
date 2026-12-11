@@ -1171,24 +1171,91 @@ code{font-family:Inter,sans-serif}
 input[type=date]:focus,input[type=time]:focus{outline:none}
 input[type=date]::-webkit-datetime-edit-fields-wrapper:focus-within,input::-webkit-datetime-edit-day-field:focus,input::-webkit-datetime-edit-month-field:focus,input::-webkit-datetime-edit-year-field:focus,input::-webkit-datetime-edit-hour-field:focus,input::-webkit-datetime-edit-minute-field:focus,input::-webkit-datetime-edit-ampm-field:focus{background:rgba(var(--rgb),.25);color:var(--tx)}
 
-/* ---------- Motion pass: LED matrix intro, living backdrop, kinetic titles ---------- */
-/* the living backdrop (replaces the static grid) */
-.bgfx .matrix{position:absolute;inset:0;width:100%;height:100%;
-  mask:linear-gradient(180deg,#000 0,rgba(0,0,0,.55) 22%,rgba(0,0,0,.12) 48%,rgba(0,0,0,.12) 70%,rgba(0,0,0,.6) 100%);
-  -webkit-mask:linear-gradient(180deg,#000 0,rgba(0,0,0,.55) 22%,rgba(0,0,0,.12) 48%,rgba(0,0,0,.12) 70%,rgba(0,0,0,.6) 100%)}
-.auth-matrix{position:fixed;inset:0;max-width:480px;margin:0 auto;pointer-events:none;mix-blend-mode:screen;opacity:.85}
-.auth-matrix .matrix{position:absolute;inset:0;width:100%;height:100%;mask:linear-gradient(180deg,#000 0,rgba(0,0,0,.6) 45%,transparent 75%);-webkit-mask:linear-gradient(180deg,#000 0,rgba(0,0,0,.6) 45%,transparent 75%)}
-.auth .page{position:relative}
+/* ---------- Motion v2: smooth, like a sports game menu ----------
+   One easing for everything (fast start, long soft landing), transforms and opacity only. */
+:root{--ease-out:cubic-bezier(.16,1,.3,1);--ease-soft:cubic-bezier(.22,1,.36,1);--d-exit:180ms;--d-enter:340ms;--d-move:560ms}
 
-/* kinetic titles: they wipe in from the left with a slight lean, like a board changing */
-.top .bt,.hero-title,.ob-title,.auth .wordmark{animation:kinIn .6s cubic-bezier(.2,.9,.25,1) both}
-@keyframes kinIn{0%{clip-path:inset(-20% 100% -20% -10%);transform:translateX(-14px) skewX(-10deg);filter:brightness(2)}
-  60%{filter:brightness(1.4)}100%{clip-path:inset(-20% -10% -20% -10%);transform:none;filter:none}}
-.hero-kicker .dec{font-variant-numeric:tabular-nums}
-/* cards land from below one after another (already .rise); give the landing a little more weight */
-.rise>*{animation-name:riseMx}
-@keyframes riseMx{0%{opacity:0;transform:translateY(16px) scale(.985)}100%{opacity:1;transform:none}}
+/* backdrop: drifting light in the tier colour, gliding streaks, floating bokeh */
+.bgfx .grid{display:none}
+.bgfx .aura{position:absolute;inset:-20%;opacity:.6}
+.bgfx .aura i{position:absolute;border-radius:50%;will-change:transform}
+.bgfx .aura i:nth-child(1){width:70%;height:45%;left:40%;top:0;background:radial-gradient(closest-side,rgba(var(--rgb),.55),transparent);animation:auraA 22s ease-in-out infinite alternate}
+.bgfx .aura i:nth-child(2){width:60%;height:40%;left:-10%;top:45%;background:radial-gradient(closest-side,rgba(var(--rgb),.32),transparent);animation:auraB 28s ease-in-out infinite alternate}
+.bgfx .aura i:nth-child(3){width:50%;height:35%;left:50%;top:70%;background:radial-gradient(closest-side,rgba(120,160,255,.14),transparent);animation:auraC 34s ease-in-out infinite alternate}
+@keyframes auraA{to{transform:translate(-30%,12%) scale(1.25)}}
+@keyframes auraB{to{transform:translate(35%,-18%) scale(1.15)}}
+@keyframes auraC{to{transform:translate(-40%,-25%) scale(1.3)}}
+.bgfx .streaks{position:absolute;inset:0;overflow:hidden}
+.bgfx .streaks i{position:absolute;left:-60%;width:220%;height:1px;transform-origin:center;will-change:transform,opacity;opacity:0;
+  background:linear-gradient(90deg,transparent 0,rgba(var(--rgb),.0) 30%,rgba(var(--rgb),.55) 48%,rgba(255,255,255,.7) 50%,rgba(var(--rgb),.55) 52%,transparent 70%)}
+.bgfx .streaks i:nth-child(1){top:14%;animation:streak 9s var(--ease-soft) 1s infinite}
+.bgfx .streaks i:nth-child(2){top:38%;height:2px;filter:blur(1px);animation:streak 12s var(--ease-soft) 4.5s infinite}
+.bgfx .streaks i:nth-child(3){top:78%;animation:streak 10s var(--ease-soft) 7.5s infinite}
+@keyframes streak{0%{opacity:0;transform:rotate(-24deg) translateX(-45%)}12%{opacity:1}38%{opacity:0;transform:rotate(-24deg) translateX(35%)}100%{opacity:0;transform:rotate(-24deg) translateX(35%)}}
+.bgfx .bokeh{position:absolute;inset:0}
+.bgfx .bokeh i{position:absolute;bottom:-20px;border-radius:50%;background:radial-gradient(circle,rgba(var(--rgb),.9),rgba(var(--rgb),0) 70%);opacity:0;will-change:transform,opacity;animation:bokeh linear infinite}
+.bgfx .bokeh i:nth-child(1){left:6%;width:10px;height:10px;animation-duration:19s;animation-delay:-2s}
+.bgfx .bokeh i:nth-child(2){left:18%;width:5px;height:5px;animation-duration:15s;animation-delay:-9s}
+.bgfx .bokeh i:nth-child(3){left:27%;width:16px;height:16px;animation-duration:24s;animation-delay:-14s;filter:blur(2px)}
+.bgfx .bokeh i:nth-child(4){left:36%;width:6px;height:6px;animation-duration:17s;animation-delay:-4s}
+.bgfx .bokeh i:nth-child(5){left:44%;width:9px;height:9px;animation-duration:21s;animation-delay:-18s}
+.bgfx .bokeh i:nth-child(6){left:52%;width:4px;height:4px;animation-duration:14s;animation-delay:-7s}
+.bgfx .bokeh i:nth-child(7){left:60%;width:20px;height:20px;animation-duration:27s;animation-delay:-3s;filter:blur(3px)}
+.bgfx .bokeh i:nth-child(8){left:68%;width:7px;height:7px;animation-duration:18s;animation-delay:-11s}
+.bgfx .bokeh i:nth-child(9){left:75%;width:5px;height:5px;animation-duration:16s;animation-delay:-1s}
+.bgfx .bokeh i:nth-child(10){left:82%;width:12px;height:12px;animation-duration:23s;animation-delay:-16s;filter:blur(1px)}
+.bgfx .bokeh i:nth-child(11){left:90%;width:6px;height:6px;animation-duration:19s;animation-delay:-6s}
+.bgfx .bokeh i:nth-child(12){left:12%;width:7px;height:7px;animation-duration:22s;animation-delay:-20s}
+.bgfx .bokeh i:nth-child(13){left:48%;width:14px;height:14px;animation-duration:26s;animation-delay:-23s;filter:blur(2px)}
+.bgfx .bokeh i:nth-child(14){left:95%;width:4px;height:4px;animation-duration:15s;animation-delay:-12s}
+@keyframes bokeh{0%{opacity:0;transform:translate3d(0,0,0)}12%{opacity:.55}80%{opacity:.35}100%{opacity:0;transform:translate3d(30px,-105vh,0)}}
+/* the hard light beam from the glass pass is replaced by the soft streaks */
+.bgfx::before,.bgfx::after{display:none}
+.auth-bg{z-index:0;mix-blend-mode:screen}
+.auth-bg .aura{opacity:.4}
 
+/* titles and hero text: a soft lift out of a blur, no wipes */
+.top .bt,.hero-title,.ob-title,.auth .wordmark{animation:softIn .7s var(--ease-out) both}
+.hero-kicker,.hero-sub,.hero-foot{animation-name:softIn}
+@keyframes softIn{from{opacity:0;transform:translateY(14px);filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}
+
+/* lists: cards land one after another */
+.rise>*{animation:riseV2 .65s var(--ease-out) both;animation-delay:calc(var(--i,0) * 60ms + 30ms)}
+@keyframes riseV2{from{opacity:0;transform:translate3d(0,22px,0)}to{opacity:1;transform:none}}
+
+/* a light sheen sweeps across tiles and the banner once they arrive */
+.tile::after,.hero-slide::after{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.16) 48%,rgba(var(--rgb),.14) 52%,transparent 65%) no-repeat;background-size:250% 100%;background-position:130% 0;
+  animation:sheen 1.4s var(--ease-soft) .35s both}
+.rise>*:nth-child(n) .tile::after,.rise>.tile::after{animation-delay:calc(var(--i,0) * 60ms + .4s)}
+@keyframes sheen{to{background-position:-60% 0}}
+.hero-slide{position:relative}
+
+/* press: everything you can tap gives under the finger and springs back */
+.btn,.tile,a.card,.li,.chip,.modepick,.iconbtn,.tabplay,.qa-tile,.abtn{transition:transform .45s var(--ease-spring),background .25s,border-color .25s,box-shadow .3s,opacity .25s}
+.btn:active,.tile:active,a.card:active,.li:active,.chip:active,.modepick:active,.iconbtn:active,.tabplay:active,.qa-tile:active,.abtn:active{transform:scale(.965);transition-duration:.12s}
+@media (hover:hover){.tile:hover,a.card:hover,.qa-tile:hover{transform:translateY(-3px)}.btn.pri:hover{box-shadow:0 0 0 4px rgba(var(--rgb),.16),0 14px 34px -8px rgba(var(--rgb),.8)}}
+
+/* tab bar: one highlight glides to the active tab */
+.tabs .glider{position:absolute;left:0;top:7px;width:58px;height:50px;border-radius:16px;pointer-events:none;opacity:0;
+  background:radial-gradient(80% 70% at 50% 30%,rgba(var(--rgb),.22),rgba(var(--rgb),.04) 70%);box-shadow:inset 0 0 0 1px rgba(var(--rgb),.25),0 0 24px -6px rgba(var(--rgb),.55);
+  transition:transform .55s var(--ease-out),opacity .3s}
+.tab{z-index:1;transition:color .3s}
+.tab.on .ic{animation:tabPop .5s var(--ease-spring)}
+@keyframes tabPop{0%{transform:scale(.8)}60%{transform:scale(1.14)}100%{transform:none}}
+
+/* loading: nothing for the first 0.2 s (quick loads never flash), then dark glass with a soft light sweep */
+main[aria-busy="true"]{animation:skelIn .35s ease .2s both}
+@keyframes skelIn{from{opacity:0}to{opacity:1}}
+.skel{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012))!important;border:1px solid rgba(255,255,255,.06)!important;box-shadow:none!important}
+.skel::after{background:linear-gradient(100deg,transparent 20%,rgba(var(--rgb),.07) 45%,rgba(255,255,255,.08) 50%,rgba(var(--rgb),.07) 55%,transparent 80%)!important;animation:shimmer 1.6s var(--ease-soft) infinite!important}
+
+/* page changes: slower, softer, with a touch of depth */
+@keyframes vt-slide{from{translate:var(--slide);opacity:.6}to{translate:0;opacity:1}}
+@keyframes vt-rise{from{transform:translateY(16px) scale(.985);filter:blur(4px)}to{transform:none;filter:none}}
+::view-transition-old(.tab){animation:var(--d-exit) ease-in both vtOut}
+::view-transition-old(.nav-forward),::view-transition-old(.nav-back){animation:var(--d-exit) ease-in both vtOut}
+@keyframes vtOut{to{opacity:0;transform:scale(.985);filter:blur(3px)}}
 
 /* ---------- Intro: a video game title screen over a cinematic clip ---------- */
 .intro{display:none}
