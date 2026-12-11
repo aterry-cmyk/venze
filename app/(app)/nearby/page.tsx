@@ -7,6 +7,7 @@ import { CourtsMap } from "@/components/Map";
 import { DistrictPicker } from "@/components/DistrictPicker";
 import { LocalTime } from "@/components/LocalTime";
 import { Screen } from "@/components/motion/Screen";
+import { SegNav } from "@/components/SegNav";
 import {district, isDistrict, perPlayer } from "@/lib/districts";
 import { money } from "@/lib/region";
 import { capacity, upcomingSince } from "@/lib/games";
@@ -49,11 +50,11 @@ export default async function Nearby({ searchParams }: { searchParams: Promise<{
     <Screen>
       <Top title={t("PARTIDOS")} right={<Link href={`/courts/new${d ? `?d=${encodeURIComponent(d)}` : ""}`} className="iconbtn glass dark" aria-label={t("Agregar cancha")}><Icon name="plus" /></Link>} />
       <DistrictPicker value={d} base={href(tab)} />
-      <nav className="tabs-seg mt12" aria-label={t("Ver")}>
-        <Link href={href("courts")} className={tab === "courts" ? "on" : ""}>{t("Canchas")}</Link>
-        <Link href={href("games")} className={tab === "games" ? "on" : ""}>{t("Partidos")}</Link>
-        <Link href={href("events")} className={tab === "events" ? "on" : ""}>{t("Eventos")}</Link>
-      </nav>
+      <SegNav className="mt12" label={t("Ver")} items={[
+        { href: href("courts"), label: t("Canchas"), on: tab === "courts" },
+        { href: href("games"), label: t("Partidos"), on: tab === "games" },
+        { href: href("events"), label: t("Eventos"), on: tab === "events" },
+      ]} />
 
       {tab === "courts" && (
         <>

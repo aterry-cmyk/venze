@@ -35,7 +35,8 @@ body{min-height:100dvh;background:var(--bg);color:var(--tx);font-family:'Inter',
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 input,select,textarea{font:inherit;color:var(--tx)}
-:focus-visible{outline:2px solid var(--a);outline-offset:2px;border-radius:6px}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+:where(a,p,span):focus-visible{border-radius:6px}
 ::selection{background:rgba(var(--rgb),.35)}
 
 /* ── layout ── */
@@ -118,7 +119,7 @@ input,select,textarea{font:inherit;color:var(--tx)}
 .prog>i{display:block;height:100%;background:var(--a);border-radius:2px;transition:width .8s var(--ease-out)}
 .field{display:flex;flex-direction:column;gap:7px}
 .field>label:not(.modepick):not(.row){font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
-.input{height:52px;border-radius:var(--r);padding:0 15px;background:var(--s1);border:1px solid var(--line2);outline:none;font-size:16px;width:100%;transition:border-color .15s}
+.input{height:52px;border-radius:var(--r);padding:0 15px;background:var(--s1);border:1px solid var(--line2);outline:none;font-size:16px;width:100%}
 .input:focus{border-color:var(--a)}
 textarea.input{height:auto;min-height:96px;padding:13px 15px;resize:vertical}
 select.input{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 20px) 23px,calc(100% - 15px) 23px;background-size:5px 5px;background-repeat:no-repeat}
@@ -126,7 +127,7 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 .seg{display:flex;gap:4px;padding:4px;border-radius:var(--r);background:var(--s1);border:1px solid var(--line)}
 .seg button,.seg label{flex:1;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:var(--mut);cursor:pointer}
 .seg input{display:none}
-.seg label span{width:100%;height:100%;display:flex;align-items:center;justify-content:center;border-radius:10px;transition:background .2s,color .2s}
+.seg label span{width:100%;height:100%;display:flex;align-items:center;justify-content:center;border-radius:10px}
 .seg input:checked+span,.seg .on{background:var(--tx);color:var(--bg)}
 .modepick{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:3px;height:72px;padding:10px 12px;border-radius:var(--r);cursor:pointer;background:var(--s1);border:1px solid var(--line);font-family:'Display';font-weight:800;font-stretch:72%;font-size:22px;text-transform:uppercase;line-height:.9;min-width:0;overflow:hidden}
 .modepick small{font-family:'Inter';font-size:11px;font-weight:600;letter-spacing:0;color:var(--mut);text-transform:none}
@@ -257,44 +258,34 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 .tour-track::-webkit-scrollbar{display:none}
 .tour-slide{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;justify-content:flex-end;padding:0 24px 8px}
 .tour-art{flex:1;display:flex;align-items:center;justify-content:center;min-height:260px}
-.tour-slide.on .tour-kicker{animation:rise .5s var(--ease-out) both}
-.tour-slide.on .tour-title{animation:rise .55s var(--ease-out) .06s both;margin:10px 0 12px}
-.tour-slide.on .tour-body{animation:rise .55s var(--ease-out) .12s both;line-height:1.55}
+.tour-title{margin:10px 0 12px}
+.tour-body{line-height:1.55}
 .tour-title .bt{white-space:normal;font-size:44px}
 .tour-foot{padding:0 24px;display:flex;flex-direction:column;gap:18px}
 .tour-dots{display:flex;gap:6px}
-.tour-dots button{width:18px;height:3px;background:var(--line2);transition:width .3s var(--ease-out),background .3s}
+.tour-dots button{width:18px;height:3px;background:var(--line2)}
 .tour-dots button.on{width:36px;background:var(--a)}
 .tour-points{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
-.tour-chip{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:18px 14px;border-radius:var(--r);background:var(--s1);border:1px solid var(--line);animation:rise .5s var(--ease-out) both}
+.tour-chip{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:18px 14px;border-radius:var(--r);background:var(--s1);border:1px solid var(--line)}
 .tour-chip .h{font-size:40px;color:var(--a)}.tour-chip small{font-size:10.5px;font-weight:700;letter-spacing:.16em;color:var(--mut)}
 .tour-map{position:relative;width:240px;height:240px;border-radius:50%;border:1px solid var(--line);background:repeating-linear-gradient(0deg,var(--line) 0 1px,transparent 1px 30px),repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 30px);display:flex;align-items:center;justify-content:center}
-.tour-radius{position:absolute;width:60px;height:60px;border-radius:50%;border:1.5px solid var(--a);animation:radar 2.2s ease-out infinite}
-.tour-radius.r2{animation-delay:1.1s}
-@keyframes radar{from{transform:scale(.4);opacity:1}to{transform:scale(3.6);opacity:0}}
-.tour-pin{color:var(--a);animation:pindrop .6s var(--ease-spring) both}
-@keyframes pindrop{from{transform:translateY(-70px);opacity:0}}
-.tour-toast{position:absolute;bottom:20px;padding:8px 12px;border-radius:10px;background:var(--s2);border:1px solid var(--line2);font-size:12px;font-weight:600;animation:rise .5s var(--ease-out) .8s both}
+.tour-radius{position:absolute;width:60px;height:60px;border-radius:50%;border:1.5px solid var(--a);opacity:0}
+.tour-pin{color:var(--a)}
+.tour-toast{position:absolute;bottom:20px;padding:8px 12px;border-radius:10px;background:var(--s2);border:1px solid var(--line2);font-size:12px;font-weight:600}
 .tour-confirm{display:flex;flex-direction:column;align-items:center;gap:14px}
-.tour-caps{animation:rise .5s var(--ease-out) both}
-.tour-reports .chip:nth-child(1){animation:fromleft .5s var(--ease-out) .35s both}
-.tour-reports .chip:nth-child(2){animation:fromright .5s var(--ease-out) .5s both}
-.tour-stamp{font-size:44px;color:var(--on);background:var(--a);padding:6px 16px 4px;transform:rotate(-4deg);animation:slam .45s var(--ease-out) .9s both}
+.tour-stamp{font-size:44px;color:var(--on);background:var(--a);padding:6px 16px 4px;transform:rotate(-4deg)}
 .tour-zones{width:290px}
 .tour-zones .z{stroke:var(--line2);stroke-width:1.5;fill:transparent}
-.tour-zones .z1{animation:zonefill 1.1s ease-out .3s both}
-.tour-zones .z3{stroke-dasharray:6 6;animation:march 1s linear infinite}
-@keyframes zonefill{to{fill:rgba(var(--rgb),.35);stroke:var(--a)}}
+.tour-zones .z3{stroke-dasharray:6 6}
 @keyframes march{to{stroke-dashoffset:-24}}
 .tour-zones .zt{font:800 13px 'Display',Inter,sans-serif;fill:var(--tx);letter-spacing:.06em}
 .tour-zones .zt.dim{fill:var(--mut)}
 .tour-tiers{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%}
-.tour-tier{display:flex;flex-direction:column;align-items:center;gap:5px;animation:rise .5s var(--ease-out) both}
+.tour-tier{display:flex;flex-direction:column;align-items:center;gap:5px}
 .tour-tier img{width:52px;height:52px;border-radius:12px}
 .tour-tier b{font-size:11px}.tour-tier small{font-size:10px;color:var(--mut)}
 
 /* level-up page */
-.lu-rays{position:fixed;inset:0;z-index:-1;background:radial-gradient(40% 35% at 50% 40%,rgba(var(--rgb),.22),transparent 70%)}
 
 .flip{transform:rotate(180deg)}
 
@@ -889,7 +880,6 @@ body::after{opacity:.025}
 .langsw{display:inline-flex;gap:2px;padding:3px;border-radius:999px;border:1px solid transparent;background:linear-gradient(rgba(14,16,13,.85),rgba(14,16,13,.85)) padding-box,linear-gradient(140deg,rgba(255,255,255,.5),rgba(255,255,255,.08) 45%,rgba(212,255,58,.5)) border-box;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .langsw button{height:30px;min-width:40px;padding:0 10px;border-radius:999px;font-size:12.5px;font-weight:800;color:var(--mut)}
 .langsw button.on{background:var(--lime);color:#0A0C08;box-shadow:0 0 16px -2px rgba(212,255,58,.7)}
-.langsw.busy{opacity:.6}
 .hero-kicker{white-space:normal;height:auto;line-height:1.3;padding:5px 11px;max-width:74%;border-radius:12px}
 .merch-frame{width:100%;height:calc(100dvh - 230px);border:0;border-radius:20px;background:#fff}
 
@@ -897,7 +887,7 @@ body::after{opacity:.025}
 .ob{min-height:calc(100dvh - 60px);display:flex;flex-direction:column}
 .ob-top{display:flex;align-items:center;gap:12px;padding-top:6px}
 .ob-bar{flex:1;height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
-.ob-bar i{display:block;height:100%;background:var(--a);border-radius:9px;box-shadow:0 0 12px rgba(var(--rgb),.8);transition:width .4s var(--ease-out)}
+.ob-bar i{display:block;height:100%;background:var(--a);border-radius:9px;box-shadow:0 0 12px rgba(var(--rgb),.8)}
 .ob-title{font-size:40px;margin-top:34px}
 .ob-body{margin-top:24px;flex:1}
 .ob-body [hidden]{display:none!important}
@@ -958,12 +948,12 @@ select.input{background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 
 /* custom checkboxes, details and dates */
 input[type=checkbox].check,input[type=checkbox]{appearance:none;-webkit-appearance:none;width:22px;height:22px;flex:none;border-radius:7px;border:1.5px solid rgba(255,255,255,.28);background:rgba(255,255,255,.04);display:inline-grid;place-content:center;cursor:pointer;transition:background .15s,border-color .15s}
-input[type=checkbox]::after{content:'';width:10px;height:6px;border-left:2.5px solid var(--on);border-bottom:2.5px solid var(--on);transform:rotate(-45deg) translate(1px,-1px);opacity:0}
+input[type=checkbox]::after{content:'';width:10px;height:6px;border-left:2.5px solid var(--on);border-bottom:2.5px solid var(--on);transform:rotate(-45deg) translate(1px,-1px) scale(.4);opacity:0}
 input[type=checkbox]:checked{background:var(--a);border-color:var(--a);box-shadow:0 0 12px -2px rgba(var(--rgb),.7)}
-input[type=checkbox]:checked::after{opacity:1}
+input[type=checkbox]:checked::after{opacity:1;transform:rotate(-45deg) translate(1px,-1px)}
 summary{list-style:none;cursor:pointer;position:relative;padding-right:24px}
 summary::-webkit-details-marker{display:none}
-summary::after{content:'';position:absolute;right:4px;top:50%;width:8px;height:8px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+summary::after{content:'';position:absolute;right:4px;top:50%;width:8px;height:8px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:translateY(-70%) rotate(45deg)}
 details[open]>summary::after{transform:translateY(-30%) rotate(-135deg)}
 input[type=date]::-webkit-datetime-edit-day-field:focus,input[type=date]::-webkit-datetime-edit-month-field:focus,input[type=date]::-webkit-datetime-edit-year-field:focus,
 input[type=time]::-webkit-datetime-edit-hour-field:focus,input[type=time]::-webkit-datetime-edit-minute-field:focus,input[type=time]::-webkit-datetime-edit-ampm-field:focus{background:rgba(var(--rgb),.3);color:#fff;border-radius:4px}
@@ -1214,6 +1204,9 @@ main[aria-busy="true"]{animation:fadeIn .3s var(--ease-out) .12s backwards}
 ::view-transition-new(.nav-forward),::view-transition-new(.nav-back),::view-transition-new(.tab-next),::view-transition-new(.tab-prev){animation:var(--d-move) var(--ease-out) 40ms both vtIn}
 ::view-transition-old(.tab),::view-transition-old(.skeleton-out){animation:var(--d-exit) var(--ease-in) both fadeOut}
 ::view-transition-new(.tab){animation:var(--d-enter) var(--ease-out) 40ms both fadeIn}
+/* segmented tabs (Mi equipo / Amigos): no page fade; the pill has already moved and the new content lands on its own */
+:root:active-view-transition-type(seg)::view-transition-old(root){display:none}
+:root:active-view-transition-type(seg)::view-transition-new(root){animation:none}
 @keyframes vtOut{to{opacity:0;transform:translate3d(var(--x),0,0)}}
 @keyframes vtIn{from{opacity:0;transform:translate3d(var(--x),0,0)}}
 @keyframes vt-fade{from{opacity:0}}
@@ -1237,6 +1230,115 @@ main[aria-busy="true"]{animation:fadeIn .3s var(--ease-out) .12s backwards}
   animation:shock 1s var(--ease-out) var(--delay,0s) both}
 .burst i:nth-child(2){border-width:1px;animation-delay:calc(var(--delay,0s) + .16s)}
 @keyframes shock{0%{opacity:0;transform:scale(.3)}8%{opacity:1}100%{opacity:0;transform:scale(2.2)}}
+
+/* ---- controls: every state in the same language ---- */
+/* text buttons and links dim under the finger instead of scaling */
+a.mut,button.mut,a.mut2,.seeall,.ob-skip,a.acc,button.acc,.feedtop a{transition:opacity var(--d-state),color var(--d-state)}
+/* the upload drop-card gives like any card; the feed's like and comment icons dip */
+label.card{transition:transform .42s var(--ease-spring)}
+label.card:active{transform:scale(.98);transition-duration:var(--d-press)}
+.rail button .ic,.rail a .ic{transition:transform .42s var(--ease-spring)}
+.rail button:active .ic,.rail a:active .ic{transform:scale(.85);transition-duration:var(--d-press)}
+a.mut:active,button.mut:active,a.mut2:active,.seeall:active,.ob-skip:active,a.acc:active,button.acc:active,.feedtop a:active{opacity:.55;transition-duration:var(--d-press)}
+/* disabled controls fade rather than snap, and never give under the finger */
+.btn:disabled,.btn:disabled:active{transform:none}
+.langsw button{transition:transform .42s var(--ease-spring),background-color var(--d-state),color var(--d-state),box-shadow var(--d-state)}
+.langsw button:active{transform:scale(.92);transition-duration:var(--d-press)}
+.langsw{transition:opacity var(--d-state)}
+.langsw.busy{opacity:.7}
+
+/* pending: the button keeps its colour and width, the label lifts away and a small spinner takes its place */
+.btn-l{display:inline-grid;align-items:center;justify-items:center}
+.btn-l>*{grid-area:1/1;display:inline-flex;align-items:center;gap:8px;transition:opacity var(--d-state) var(--ease-out),transform var(--d-enter) var(--ease-out)}
+.btn-l>.btn-busy{opacity:0;transform:translate3d(0,8px,0)}
+.btn[aria-busy="true"] .btn-l>:first-child{opacity:0;transform:translate3d(0,-8px,0)}
+.btn[aria-busy="true"] .btn-l>.btn-busy{opacity:1;transform:none}
+.btn::after{transition:opacity var(--d-state)}
+.btn[aria-busy="true"]{opacity:1;cursor:progress}
+.btn.pri[aria-busy="true"]:disabled{opacity:.92;color:var(--on);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--a) 55%,#fff) 0%,var(--a) 42%,color-mix(in srgb,var(--a) 82%,#000) 100%)!important;
+  box-shadow:0 0 0 1px rgba(var(--rgb),.7),0 8px 30px -6px rgba(var(--rgb),.5),inset 0 1px 0 rgba(255,255,255,.85)!important}
+.btn.pri[aria-busy="true"]:disabled::after{display:inline;opacity:0}
+.spin{width:15px;height:15px;flex:none;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;opacity:.85}
+[aria-busy="true"] .spin{animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* fields: the border, ring and fill ease in on focus; a field the player got wrong turns red once they've touched it */
+.input{transition:border-color var(--d-state),box-shadow var(--d-state),background-color var(--d-state)}
+.input:user-invalid{border-color:rgba(255,107,107,.65)!important}
+.formcard .field:has(.input:user-invalid)>label{color:var(--bad)}
+.formcard .field{transition:background-color var(--d-state)}
+.formcard .field>label{transition:color var(--d-state)}
+/* messages open their own room and fade up, so nothing above or below jumps (sign-in sits on the bottom edge) */
+.err,.okmsg{interpolate-size:allow-keywords;animation:msgIn var(--d-enter) var(--ease-out) backwards}
+@keyframes msgIn{from{opacity:0;height:0;margin-top:0;margin-bottom:0;transform:translate3d(0,6px,0)}}
+
+/* choices: a picked card or chip gives a small bump, the check mark springs in, the details chevron turns */
+.modepick:has(input:checked),.ob-pick input:checked+span,.chip.on{animation:pick .4s var(--ease-out)}
+@keyframes pick{0%{transform:scale(.95)}55%{transform:scale(1.025)}}
+.modepick:has(input:focus-visible){outline:2px solid var(--a);outline-offset:2px}
+input[type=checkbox]{transition:background-color var(--d-state),border-color var(--d-state),box-shadow var(--d-state),transform .42s var(--ease-spring)}
+input[type=checkbox]:active{transform:scale(.88);transition-duration:var(--d-press)}
+input[type=checkbox]::after{transition:opacity .15s,transform .35s var(--ease-spring)}
+summary::after{transition:transform var(--d-enter) var(--ease-out)}
+details[open]>summary~*{animation:rise var(--d-enter) var(--ease-out) backwards}
+
+/* segmented controls: one pill glides under the choice, like the tab bar (radios stay reachable by keyboard) */
+.seg input{display:block;position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.seg label{position:relative}
+.seg label:has(input:focus-visible) span{outline:2px solid var(--a);outline-offset:2px}
+.seg,.tabs-seg{position:relative;isolation:isolate;--segs:2;--seg:0}
+.seg:has(>:nth-child(3)),.tabs-seg:has(>:nth-child(3)){--segs:3}
+/* (own variable names: --i is the screen's stagger index) */
+.seg:has(>:nth-child(2) input:checked,>.on:nth-child(2)),.tabs-seg:has(>.on:nth-child(2)){--seg:1}
+.seg:has(>:nth-child(3) input:checked,>.on:nth-child(3)),.tabs-seg:has(>.on:nth-child(3)){--seg:2}
+.seg::before,.tabs-seg::before{content:'';position:absolute;z-index:-1;top:4px;bottom:4px;left:4px;border-radius:999px;pointer-events:none;opacity:0;
+  width:calc((100% - 8px - (var(--segs) - 1) * 4px) / var(--segs));transform:translate3d(calc(var(--seg) * (100% + 4px)),0,0);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--a) 55%,#fff) 0%,var(--a) 42%,color-mix(in srgb,var(--a) 82%,#000) 100%);
+  box-shadow:0 0 0 1px rgba(var(--rgb),.7),0 8px 30px -6px rgba(var(--rgb),.75),inset 0 1px 0 rgba(255,255,255,.85),inset 0 -6px 12px -6px rgba(0,0,0,.35);
+  transition:transform .45s var(--ease-glide),opacity var(--d-state)}
+.seg:has(input:checked,>.on)::before,.tabs-seg:has(>.on)::before{opacity:1}
+.seg input:checked+span,.seg .on,.tabs-seg a.on{background:transparent!important;box-shadow:none!important}
+.seg label span,.seg button,.tabs-seg a{transition:color var(--d-state)}
+.tabs-seg a:active,.seg label:active span,.seg button:active{opacity:.75}
+
+/* feed tabs: the underline draws in from the middle */
+.feedtop a.on::after{animation:wipe .35s var(--ease-out) backwards}
+
+/* pop-up: it rises in, and on "not now" it slides back down before it goes */
+.fgp.out{animation:fadeOut var(--d-move) var(--ease-in) both}
+.fgp.out .fgp-card{animation:sheetdown var(--d-move) var(--ease-in) both}
+@keyframes sheetdown{to{opacity:0;transform:translate3d(0,40px,0)}}
+
+/* the level-up screen: the rays turn into place once and settle, the shield pops, the rest lands */
+.lu-rays{position:fixed;inset:-50%;background:repeating-conic-gradient(rgba(var(--rgb),.16) 0 6deg,transparent 6deg 18deg);z-index:-1;
+  mask:radial-gradient(circle,#000 0,transparent 60%);-webkit-mask:radial-gradient(circle,#000 0,transparent 60%)}
+.rise>.lu-rays{animation:raysIn 2.4s var(--ease-out) backwards}
+@keyframes raysIn{from{opacity:0;transform:rotate(-40deg) scale(.85)}}
+.rise>.lu-shield{animation-name:pop;animation-duration:.7s;animation-timing-function:var(--ease-spring)}
+
+/* the tour: each slide's picture plays when you reach it; the radius pings while its slide is shown */
+.tour-slide.on .tour-kicker{animation:rise var(--d-enter) var(--ease-out) backwards}
+.tour-slide.on .tour-title{animation:slideIn var(--d-hero) var(--ease-out) 60ms backwards}
+.tour-slide.on .tour-body{animation:rise var(--d-enter) var(--ease-out) .12s backwards}
+.tour-dots button{transition:width var(--d-enter) var(--ease-out),background-color var(--d-state)}
+.tour-radius{opacity:.25;transform:scale(1.6)}
+.tour-slide.on .tour-radius{animation:radar 2.6s var(--ease-out) infinite}
+.tour-slide.on .tour-radius.r2{animation-delay:1.3s}
+@keyframes radar{from{transform:scale(.4);opacity:.9}to{transform:scale(3.4);opacity:0}}
+.tour-slide.on .tour-pin{animation:pindrop .6s var(--ease-spring) backwards}
+@keyframes pindrop{from{transform:translate3d(0,-60px,0);opacity:0}}
+.tour-slide.on .tour-toast{animation:rise var(--d-enter) var(--ease-out) .7s backwards}
+.tour-slide.on .tour-chip,.tour-slide.on .tour-tier{animation:rise var(--d-enter) var(--ease-out) backwards}
+.tour-slide.on .tour-caps{animation:rise var(--d-enter) var(--ease-out) backwards}
+.tour-slide.on .tour-reports .chip{animation:pop .45s var(--ease-spring) backwards}
+.tour-slide.on .tour-reports .chip:nth-child(1){animation-delay:.3s}.tour-slide.on .tour-reports .chip:nth-child(2){animation-delay:.42s}.tour-slide.on .tour-reports .chip:nth-child(3){animation-delay:.54s}
+.tour-slide.on .tour-stamp{animation:slam .5s var(--ease-out) .85s backwards}
+.tour-zones .z1{fill:rgba(var(--rgb),.35);stroke:var(--a)}
+.tour-slide.on .tour-zones .z1{animation:zonefill 1.1s var(--ease-out) .3s backwards}
+@keyframes zonefill{from{fill:transparent;stroke:var(--line2)}}
+.tour-slide.on .tour-zones .z3{animation:march 1.4s linear infinite}
+.prog>i,.ob-bar i{transition:width .6s var(--ease-out)}
 
 /* reduced motion: everything is simply there */
 @media (prefers-reduced-motion: reduce){

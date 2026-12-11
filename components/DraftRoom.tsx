@@ -6,6 +6,7 @@ import { Countdown } from "@/components/Countdown";
 import { LocalTime } from "@/components/LocalTime";
 import { draftPick } from "@/app/actions/draft";
 import { useT } from "@/components/I18n";
+import { BusyLabel } from "@/components/Form";
 import { POSITIONS, roundPick, secondsLeft, upNext, type DraftBoard, type DraftPick, type DraftTeam } from "@/lib/draft";
 
 type Tab = "available" | "board" | "teams";
@@ -212,7 +213,7 @@ export function DraftRoom({ initial, signedIn, eventHref }: { initial: DraftBoar
           <div className="card pad stack" onClick={(e) => e.stopPropagation()}>
             <div className="mono">{tr("Ronda {r} · Elección {p}", { r: rp.round, p: rp.inRound })}</div>
             <div className="dr-team-name">{tr("¿Elegir a {name}?", { name: confirm.name })}</div>
-            <button className="btn pri" disabled={picking} onClick={() => pick(confirm.id)}>{picking ? tr("Enviando…") : tr("Confirmar elección")}</button>
+            <button className="btn pri" disabled={picking} aria-busy={picking || undefined} onClick={() => pick(confirm.id)}><BusyLabel busy={picking} text={tr("Enviando…")}>{tr("Confirmar elección")}</BusyLabel></button>
             <button className="btn sec" disabled={picking} onClick={() => setConfirm(null)}>{tr("Todavía no")}</button>
           </div>
         </div>

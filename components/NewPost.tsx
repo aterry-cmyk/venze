@@ -5,6 +5,7 @@ import { browserDb } from "@/lib/supabase/browser";
 import { friendly } from "@/lib/errors";
 import { FilePick, useUpload } from "./Upload";
 import { useT } from "./I18n";
+import { BusyLabel } from "./Form";
 
 type Game = { id: string; label: string; court_id: string };
 
@@ -66,7 +67,7 @@ export function NewPost({ userId, minor, courts, games, goal: startGoal }: { use
         {t("Solo lo ve mi equipo")}{minor ? ` ${t("(siempre para menores de 16)")}` : ""}</label>
       <p className="t12 mut">{t("Sube solo videos de personas que aceptaron ser grabadas.")}</p>
       {(error || err) && <p className="err">{t(error || err)}</p>}
-      <button className="btn pri" onClick={post} disabled={!file || progress === "uploading"}>{progress === "uploading" ? t("Subiendo…") : t("Publicar")}</button>
+      <button className="btn pri" onClick={post} disabled={!file || progress === "uploading"} aria-busy={progress === "uploading" || undefined}><BusyLabel busy={progress === "uploading"} text={t("Subiendo…")}>{t("Publicar")}</BusyLabel></button>
     </div>
   );
 }

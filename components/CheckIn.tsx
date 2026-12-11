@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { browserDb } from "@/lib/supabase/browser";
 import { friendly } from "@/lib/errors";
 import { useT } from "@/components/I18n";
+import { BusyLabel } from "@/components/Form";
 
 /** Sends the phone's position once; the database keeps only the distance to the court. */
 export function CheckIn({ game }: { game: string }) {
@@ -28,7 +29,7 @@ export function CheckIn({ game }: { game: string }) {
   }
   return (
     <div className="stack">
-      <button className="btn pri" onClick={go} disabled={busy}>{busy ? t("Verificando…") : t("Hacer check-in en la cancha")}</button>
+      <button className="btn pri" onClick={go} disabled={busy} aria-busy={busy || undefined}><BusyLabel busy={busy} text={t("Verificando…")}>{t("Hacer check-in en la cancha")}</BusyLabel></button>
       {msg && <p className={msg.ok ? "okmsg" : "err"}>{msg.t}</p>}
     </div>
   );

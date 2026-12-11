@@ -12,6 +12,7 @@ import { whatsappShare } from "@/lib/share";
 import { answerRequest, leaveCrew, requestCrew, setRole } from "@/app/actions/crew";
 import { follow } from "@/app/actions/social";
 import { Screen } from "@/components/motion/Screen";
+import { SegNav } from "@/components/SegNav";
 import { getT } from "@/lib/i18n/server";
 import type { T } from "@/lib/i18n";
 
@@ -29,10 +30,10 @@ export default async function Equipo({ searchParams }: { searchParams: Promise<{
   return (
     <Screen>
       <Top title={t("EQUIPO")} right={me.crew ? <Link href="/crew/chat" className="iconbtn glass dark" aria-label={t("Chat del equipo")}><Icon name="chat" /></Link> : undefined} />
-      <nav className="tabs-seg two" aria-label={t("Ver")}>
-        <Link href="/crew" className={tab === "team" ? "on" : ""}>{t("Mi equipo")}</Link>
-        <Link href="/crew?tab=friends" className={tab === "friends" ? "on" : ""}>{t("Amigos")}</Link>
-      </nav>
+      <SegNav className="two" label={t("Ver")} items={[
+        { href: "/crew", label: t("Mi equipo"), on: tab === "team" },
+        { href: "/crew?tab=friends", label: t("Amigos"), on: tab === "friends" },
+      ]} />
       {joined && <p className="okmsg mt12">{t("¡Bienvenido al equipo!")}</p>}
       {body}
     </Screen>

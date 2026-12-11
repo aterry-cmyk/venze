@@ -15,7 +15,7 @@ export default async function Invite() {
   const t = await getT();
   const { data } = must(await supabase.from("platinum_invites").select("user_id").eq("user_id", me.id).maybeSingle(), "platinum_invites");
   return (
-    <main className="page t-platinum center fullcenter">
+    <main className="page t-platinum center fullcenter rise">
       <div style={{ position: "absolute", top: "calc(env(safe-area-inset-top) + 12px)", left: 18 }}><BackButton fallback="/path" /></div>
       <div className="t12 b mut" style={{ letterSpacing: 3 }}>{data ? t("ESTÁS INVITADO") : t("TODAVÍA NO")}</div>
       <img src="/brand/shield-chrome.png" alt="" style={{ width: 280, filter: "drop-shadow(0 0 40px rgba(183,107,255,.6))" }} />

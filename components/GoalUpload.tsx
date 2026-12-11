@@ -5,6 +5,7 @@ import { browserDb } from "@/lib/supabase/browser";
 import { friendly } from "@/lib/errors";
 import { FilePick, useUpload } from "./Upload";
 import { useT } from "./I18n";
+import { BusyLabel } from "./Form";
 
 /** Film or pick the attempt, upload it, send it for review by 3 verified players. */
 export function GoalUpload({ userId, goal }: { userId: string; goal: string }) {
@@ -28,7 +29,7 @@ export function GoalUpload({ userId, goal }: { userId: string; goal: string }) {
         <div className="card pad row g8"><span className="b t14 ell grow">{file.name}</span><button className="chip" onClick={() => setFile(null)}>{t("Cambiar")}</button></div>
       )}
       {(error || err) && <p className="err">{t(error || err)}</p>}
-      <button className="btn pri" onClick={send} disabled={!file || progress === "uploading"}>{progress === "uploading" ? t("Subiendo…") : t("Enviar a revisión")}</button>
+      <button className="btn pri" onClick={send} disabled={!file || progress === "uploading"} aria-busy={progress === "uploading" || undefined}><BusyLabel busy={progress === "uploading"} text={t("Subiendo…")}>{t("Enviar a revisión")}</BusyLabel></button>
     </div>
   );
 }

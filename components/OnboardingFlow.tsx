@@ -1,6 +1,6 @@
 "use client";
 import { useActionState, useMemo, useRef, useState } from "react";
-import { Submit, type FormState } from "./Form";
+import { BusyLabel, Submit, type FormState } from "./Form";
 import { useT } from "./I18n";
 import { useUpload } from "./Upload";
 import { Icon } from "./Icon";
@@ -94,11 +94,11 @@ export function OnboardingFlow({ userId, name: initialName, action, teams, areaL
             <option value="" disabled>{t("Elige tu {area}", { area: t(areaLabel).toLowerCase() })}</option>
             {DISTRICTS.map((d) => <option key={d.name} value={d.name}>{d.name}</option>)}
           </select>
-          <button type="button" className="btn sec" disabled={locating} onClick={() => {
+          <button type="button" className="btn sec" disabled={locating} aria-busy={locating || undefined} onClick={() => {
             if (!navigator.geolocation) return;
             setLocating(true);
             navigator.geolocation.getCurrentPosition((p) => { setArea(nearest(p.coords.latitude, p.coords.longitude)); setLocating(false); }, () => setLocating(false), { timeout: 10000 });
-          }}><Icon name="locate" /> {locating ? t("Buscando…") : t("Usar mi ubicación")}</button>
+          }}><BusyLabel busy={locating} text={t("Buscando…")}><Icon name="locate" /> {t("Usar mi ubicación")}</BusyLabel></button>
         </div>
         <div {...show("photo")} className="stack">
           {photo && <input type="hidden" name="avatar" value={photo.path} />}
@@ -109,7 +109,7 @@ export function OnboardingFlow({ userId, name: initialName, action, teams, areaL
               const path = await upload(f, "avatar");
               if (path) setPhoto({ path, url: URL.createObjectURL(f) });
             }} />
-            <span className="btn sec sm inline mt12">{progress === "uploading" ? t("Subiendo…") : photo ? t("Cambiar foto") : t("Subir una foto")}</span>
+            <span className="btn sec sm inline mt12" aria-busy={progress === "uploading" || undefined}><BusyLabel busy={progress === "uploading"} text={t("Subiendo…")}>{photo ? t("Cambiar foto") : t("Subir una foto")}</BusyLabel></span>
           </label>
           {upErr && <p className="err">{t(upErr)}</p>}
           <p className="t12 mut2 center">{t("Usa una foto tuya, no de otra persona.")}</p>

@@ -13,9 +13,11 @@ export function FirstGamePrompt({ amount, need, invites }: { amount: string; nee
   // hidden on the server, then shown unless the player said "not now" earlier in this visit
   const later = useSyncExternalStore(noop, () => sessionStorage.getItem(LATER) === "1", () => true);
   const [closed, setClosed] = useState(false);
+  const [closing, setClosing] = useState(false);
   if (later || closed) return null;
   return (
-    <div className="fgp" role="dialog" aria-modal="true" aria-labelledby="fgp-t">
+    <div className={`fgp${closing ? " out" : ""}`} role="dialog" aria-modal="true" aria-labelledby="fgp-t"
+      onAnimationEnd={(e) => { if (closing && e.target === e.currentTarget) setClosed(true); }}>
       <div className="fgp-card">
         <img src="/brand/trophy.png" alt="" className="fgp-art" />
         <span className="pill acc">{t("Tu primer reto")}</span>
@@ -27,7 +29,11 @@ export function FirstGamePrompt({ amount, need, invites }: { amount: string; nee
             <div className="mut t12 mt8">{t("Llevas {x} de {n}.", { x: Math.min(invites, need), n: need })}</div></div>
         </div>
         <Link href="/games/new?mode=1v1" className="btn pri mt16">{t("Crear mi 1v1")}</Link>
-        <button type="button" className="center t14 mut b mt12 w100" onClick={() => { sessionStorage.setItem(LATER, "1"); setClosed(true); }}>{t("Ahora no")}</button>
+        <button type="button" className="center t14 mut b mt12 w100" onClick={() => {
+          sessionStorage.setItem(LATER, "1");
+          // the card slides away first; with reduced motion there's no animation to wait for
+          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setClosed(true); else setClosing(true);
+        }}>{t("Ahora no")}</button>
         <p className="t12 mut2 center mt8"><Icon name="lock" size={12} /> {t("El equipo de Venze revisa cada premio y te contacta para pagarte.")}</p>
       </div>
     </div>

@@ -10,10 +10,7 @@ export default async function LevelUp() {
   const [file, hue] = SHIELD[me.tier];
   const t = await getT();
   return (
-    <main className="page center fullcenter">
-      <style>{`@keyframes pop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}@keyframes rays{to{transform:rotate(360deg)}}
-        .lu-rays{position:fixed;inset:-50%;background:repeating-conic-gradient(rgba(var(--rgb),.16) 0 6deg,transparent 6deg 18deg);animation:rays 30s linear infinite;z-index:-1;mask:radial-gradient(circle,#000 0,transparent 60%)}
-        .lu-shield{animation:pop .9s cubic-bezier(.2,.9,.2,1.2) both}`}</style>
+    <main className="page center fullcenter rise">
       <div className="lu-rays" />
       <div className="lu-kicker">{t("SUBISTE")}</div>
       <div className="lu-shield rel">
