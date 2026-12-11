@@ -20,6 +20,7 @@ import { liveCutoff } from "@/lib/events";
 import { must } from "@/lib/must";
 import { getLang } from "@/lib/i18n/server";
 import { translator } from "@/lib/i18n";
+import { courtPhoto } from "@/lib/photos";
 
 /** Inicio: what matters to you today — your next game, events, open games in your district, first steps. */
 export default async function Hoy() {
@@ -27,7 +28,7 @@ export default async function Hoy() {
   const supabase = await db();
   const lang = await getLang(), t = translator(lang);
   const d = isDistrict(me.profile.area) ? me.profile.area : null;
-  let openQ = supabase.from("games").select("id,mode,starts_at,cost_total,courts!inner(name,district),game_players(user_id)")
+  let openQ = supabase.from("games").select("id,mode,starts_at,cost_total,court_id,courts!inner(name,district),game_players(user_id)")
     .eq("status", "scheduled").is("tournament_id", null).is("home_crew", null).gte("starts_at", upcomingSince()).order("starts_at").limit(8);
   if (d) openQ = openQ.eq("courts.district", d);
   const [mine, open, unread, clips, event, results, trending] = await Promise.all([
@@ -53,20 +54,22 @@ export default async function Hoy() {
   const slides: Slide[] = [];
   if (next) slides.push({ key: "next", href: `/games/${next.id}`, kicker: next.status === "scheduled" ? t("Tu próximo partido") : t("Falta votar el resultado"),
     title: next.courts?.name ?? t("Partido"), sub: t(modeName(next.mode)), plate: "stadium", prop: "ball", ghost: "PARTIDO",
-    countdown: next.status === "scheduled" ? next.starts_at : undefined, cta: next.status === "scheduled" ? (soon(next.starts_at) ? t("Check-in") : t("Ver partido")) : t("Votar"), live: true });
+    countdown: next.status === "scheduled" ? next.starts_at : undefined, cta: next.status === "scheduled" ? (soon(next.starts_at) ? t("Check-in") : t("Ver partido")) : t("Votar"), live: true,
+    photo: courtPhoto(next.court_id), badge: { big: next.mode === "training" ? t("Entreno") : next.mode, small: t("Fútbol") } });
   const ev = event.data;
   const drafting = ev?.entry === "draft" && ev.draft_state === "live";
   if (ev?.kickoff_at) slides.push({ key: "event", href: drafting ? `/e/${ev.slug}/draft` : `/championships/${ev.id}`,
     kicker: drafting ? t("El draft está en vivo") : ev.status === "bracket" ? t("Evento oficial · en vivo") : t("Evento oficial de Venze"),
     title: ev.name, sub: `${ev.prize ?? t("Entrada libre")} · ${ev.entry === "draft" ? t("inscríbete solo, te eligen en el draft") : t("{n}/{size} equipos", { n: ev.tournament_entries?.[0]?.count ?? 0, size: ev.size })}`,
-    plate: "stadium", prop: "trophy", ghost: ev.entry === "draft" ? "DRAFT" : "COPA",
+    plate: "stadium", prop: "trophy", ghost: ev.entry === "draft" ? "DRAFT" : "COPA", photo: "/photos/futsal.jpg", badge: { big: ev.entry === "draft" ? "DRAFT" : t("COPA"), small: t("Oficial") },
     countdown: ev.status === "registration" && !drafting ? ev.kickoff_at : undefined,
     cta: drafting ? t("Ver el draft") : ev.status === "registration" ? (ev.entry === "draft" ? t("Inscribirme") : t("Inscribir equipo")) : t("Seguirlo"), live: ev.status === "bracket" || drafting });
   if (openOne) slides.push({ key: "open", href: `/games/${openOne.id}`, kicker: t("Partido abierto · apúntate"), title: openOne.courts?.name ?? t("Cancha"),
     sub: `${t(modeName(openOne.mode))}${perPlayer(openOne.cost_total, capacity(sideSize(openOne.mode), openOne.mode)) ? ` · ${t("{x} c/u", { x: money(perPlayer(openOne.cost_total, capacity(sideSize(openOne.mode), openOne.mode))) ?? "" })}` : ` · ${t("gratis")}`}`,
-    plate: "tunnel", prop: "ball", ghost: "ABIERTA", countdown: openOne.starts_at, cta: t("Me apunto") });
+    plate: "tunnel", prop: "ball", ghost: "ABIERTA", countdown: openOne.starts_at, cta: t("Me apunto"),
+    photo: courtPhoto(openOne.court_id), badge: { big: openOne.mode === "training" ? t("Entreno") : openOne.mode, small: t("Fútbol") } });
   if (!next && !openOne) slides.push({ key: "create", href: "/games/new", kicker: d ? t("No hay partidos en {d} todavía", { d }) : t("Aún no hay partidos"), title: t("Organiza el primero"),
-    sub: t("Elige la cancha, pon la hora y compártelo por WhatsApp."), plate: "tunnel", prop: "ball", ghost: "A JUGAR", cta: t("Organizar") });
+    sub: t("Elige la cancha, pon la hora y compártelo por WhatsApp."), plate: "tunnel", prop: "ball", ghost: "A JUGAR", cta: t("Organizar"), photo: "/photos/rooftop.jpg" });
 
   const steps = [
     { key: "tour", label: t("Mira cómo funciona Venze"), why: t("Dos minutos: partidos, check-in, votos y puntos."), href: "/how", done: (await cookies()).get("venze_tour")?.value === "1" },
@@ -89,7 +92,6 @@ export default async function Hoy() {
         <Link href="/me" aria-label={t("Tu perfil")}><Avatar name={me.profile.display_name} size={42} ring /></Link>
       </div>
       <Hero slides={slides} />
-      <FirstSteps steps={steps} />
 
       <div className="row sec-row">
         <span className="sec">{d ? t("Próximos partidos en {d}", { d }) : t("Próximos partidos")}</span><span className="sp" />
@@ -97,23 +99,26 @@ export default async function Hoy() {
       </div>
       {(open.data ?? []).length === 0 ? <Empty prop="cleat">{t("No hay partidos abiertos por ahora. Organiza uno y compártelo en tu grupo.")}</Empty> : (
         <div className="stack rise">
-          {open.data!.map((g, i) => {
+          {open.data!.map((g) => {
             const cap = capacity(sideSize(g.mode), g.mode), each = perPlayer(g.cost_total, cap);
             const inIt = g.game_players.some((p) => p.user_id === me.id);
             return (
-              <Link key={g.id} href={`/games/${g.id}`} className="card grow-row">
-                <span className={`thumb${i % 3 === 1 ? " alt" : i % 3 === 2 ? " alt2" : ""}`}><b>{t(modeName(g.mode))}</b></span>
-                <div className="grow ell">
-                  <div className="t12 mut"><LocalTime iso={g.starts_at} /></div>
-                  <div className="b t15 ell" style={{ marginTop: 2 }}>{g.courts?.name}</div>
-                  <div className="t12 mut ell" style={{ marginTop: 2 }}>{each ? t("{x} c/u", { x: money(each) ?? "" }) : t("Gratis")} · <Icon name="users" size={13} /> {cap ? `${g.game_players.length}/${cap}` : g.game_players.length}</div>
+              <Link key={g.id} href={`/games/${g.id}`} className="card gcard">
+                <img className="gc-photo" src={courtPhoto(g.court_id)} alt="" loading="lazy" />
+                <div className="gc-body">
+                  <div className="t13 mut ell"><LocalTime iso={g.starts_at} /></div>
+                  <div className="gc-name ell">{g.courts?.name}</div>
+                  <div className="t13 mut ell">{t(modeName(g.mode))} · {each ? t("{x} c/u", { x: money(each) ?? "" }) : t("Gratis")}</div>
+                  <div className="gc-foot"><span className="t14 b"><Icon name="users" size={16} /> {cap ? `${g.game_players.length}/${cap}` : g.game_players.length}</span>
+                    <span className={`joinpill${inIt ? " ghost" : ""}`}>{inIt ? t("Dentro") : t("Unirme")}</span></div>
                 </div>
-                <span className={`joinpill${inIt ? " ghost" : ""}`}>{inIt ? t("Dentro") : t("Unirme")}</span>
               </Link>
             );
           })}
         </div>
       )}
+
+      <FirstSteps steps={steps} />
 
       {clipsRail.length > 0 && (
         <>
@@ -145,6 +150,7 @@ export default async function Hoy() {
         ) : (
           <Tile href="/nearby?tab=events" title={t("Eventos")} sub={t("Oficiales de Venze · con premio")} prop="trophy" h={130} />
         )}
+        <Tile href="/ranking" title={t("Ranking")} sub={t("Los que más suman en Venze")} prop="trophy" h={120} />
         <div className="grid2">
           <Tile href="/goals" title={t("Retos")} sub={t("Grábalo · sube de nivel")} prop="ball" h={140} />
           <Tile href={me.stats.platinum ? "/league" : "/path"} title={t("La Liga")} sub={me.stats.platinum ? t("Tu temporada") : t("Solo Platinum")} h={140}

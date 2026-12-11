@@ -4,6 +4,8 @@ import Link from "@/components/motion/Go";
 import {perPlayer } from "@/lib/districts";
 import { currencySign, money } from "@/lib/region";
 import { useT } from "@/components/I18n";
+import { Icon } from "@/components/Icon";
+import { WhenFields } from "@/components/LocalTime";
 
 type Court = { id: string; name: string; district: string | null; kind: string; price_hour: number | null };
 
@@ -24,42 +26,55 @@ export function OrganizeCourt({ courts, selected, myDistrict, players, startMode
     groups.set(k, [...(groups.get(k) ?? []), c]);
   }
   const order = [...groups.keys()].sort((a, b) => (a === myDistrict ? -1 : b === myDistrict ? 1 : a.localeCompare(b)));
+  const ORDER = ["5v5", "7v7", "11v11", "3v3", "1v1", "training"].filter((m) => m in players);
   return (
     <>
-      <div className="field"><label>{t("Formato")}</label>
-        <div className="grid3">
-          {Object.keys(players).map((m) => (
-            <label key={m} className="modepick rel">
-              <input type="radio" name="mode" value={m} checked={mode === m} onChange={() => setMode(m)} />
-              {m === "training" ? t("Entreno") : m.replace("v", " vs ")}
-              <small>{m === "training" ? t("sin rival") : t("{n} jugadores", { n: players[m] })}</small>
-            </label>
-          ))}
+      <div className="fmt-row" role="radiogroup" aria-label={t("Formato")}>
+        {ORDER.map((m) => (
+          <label key={m} className="fmt">
+            <input type="radio" name="mode" value={m} checked={mode === m} onChange={() => setMode(m)} />
+            <Icon name="users" size={18} />{m === "training" ? t("Entreno") : m}
+          </label>
+        ))}
+      </div>
+      <div className="rows">
+        <label className="rowi" htmlFor="court">
+          <Icon name="pin" />
+          <span className="rv"><small>{t("Cancha")}</small>
+            <select className="rv-in" id="court" name="court" value={court} onChange={(e) => { setCourt(e.target.value); setCost(""); }} required>
+              <option value="">{t("Elige la cancha")}</option>
+              {order.map((g) => (
+                <optgroup key={g} label={g}>
+                  {groups.get(g)!.map((c) => <option key={c.id} value={c.id}>{c.name}{c.kind === "paid" ? (c.price_hour ? ` · ${money(c.price_hour)}/h` : ` · ${t("pagada")}`) : ` · ${t("gratis")}`}</option>)}
+                </optgroup>
+              ))}
+            </select></span>
+          <Icon name="chev" size={18} />
+        </label>
+        <div className="rowi">
+          <Icon name="calendar" />
+          <span className="rv"><small>{t("Día y hora")}</small><WhenFields row /></span>
+          <span />
         </div>
+        <label className="rowi" htmlFor="duration">
+          <Icon name="timer" />
+          <span className="rv"><small>{t("Duración")}</small>
+            <select className="rv-in" id="duration" name="duration" value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>
+              {[60, 90, 120].map((m) => <option key={m} value={m}>{t("{n} minutos", { n: m })}</option>)}
+            </select></span>
+          <Icon name="chev" size={18} />
+        </label>
+        <label className="rowi" htmlFor="cost">
+          <Icon name="wallet" />
+          <span className="rv"><small>{t("Costo total")} ({currencySign()})</small>
+            <input className="rv-in" id="cost" name="cost" inputMode="decimal" value={shown} onChange={(e) => setCost(e.target.value)} placeholder={picked?.kind === "free" ? t("Gratis") : "0"} /></span>
+          <span />
+        </label>
       </div>
-      <div className="card formcard">
-      <div className="field">
-        <label htmlFor="court">{t("Cancha")}</label>
-        <select className="input" id="court" name="court" value={court} onChange={(e) => { setCourt(e.target.value); setCost(""); }} required>
-          <option value="">{t("Elige la cancha")}</option>
-          {order.map((g) => (
-            <optgroup key={g} label={g}>
-              {groups.get(g)!.map((c) => <option key={c.id} value={c.id}>{c.name}{c.kind === "paid" ? (c.price_hour ? ` · ${money(c.price_hour)}/h` : ` · ${t("pagada")}`) : ` · ${t("gratis")}`}</option>)}
-            </optgroup>
-          ))}
-        </select>
-        <span className="t12 mut2">{t("¿No está?")} <Link href="/courts/new" className="acc b">{t("Agrégala")}</Link></span>
-      </div>
-      <div className="grid2">
-        <div className="field"><label htmlFor="duration">{t("Minutos")}</label>
-          <select className="input" id="duration" name="duration" value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>
-            {[60, 90, 120].map((m) => <option key={m} value={m}>{m}</option>)}
-          </select></div>
-        <div className="field"><label htmlFor="cost">{t("Costo total")} ({currencySign()})</label>
-          <input className="input" id="cost" name="cost" inputMode="decimal" value={shown} onChange={(e) => setCost(e.target.value)} placeholder={picked?.kind === "free" ? t("Gratis") : "0"} /></div>
-      </div>
-      </div>
-      {mode !== "training" && <p className="t13 mut">{each ? <>{t("Cada jugador paga")} <b className="acc">{money(each)}</b> {t("si son {n}.", { n: players[mode] })}</> : t("Si la cancha es gratis, deja el costo vacío.")}{suggested != null && cost === "" ? ` ${t("Calculado con el precio por hora.")}` : ""}</p>}
+      <p className="t13 mut">
+        {t("¿No está tu cancha?")} <Link href="/courts/new" className="acc b">{t("Agrégala")}</Link>
+        {mode !== "training" && <> · {each ? <>{t("Cada jugador paga")} <b className="acc">{money(each)}</b> {t("si son {n}.", { n: players[mode] })}</> : t("Si la cancha es gratis, deja el costo vacío.")}</>}
+      </p>
     </>
   );
 }

@@ -1,5 +1,9 @@
 // Venze icon set (line icons, 24×24, stroke = currentColor).
 const ICONS: Record<string, string> = {
+ "calendar": "<svg viewBox=\"0 0 24 24\"><rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15.5\" rx=\"3\"/><path d=\"M3.5 10h17M8 3v4M16 3v4\"/><path d=\"M7.5 14h2M11 14h2M14.5 14h2M7.5 17h2M11 17h2\"/></svg>",
+ "crown": "<svg viewBox=\"0 0 24 24\"><path d=\"M4 8l4 4 4-6 4 6 4-4-1.5 10.5h-13z\" fill=\"currentColor\" stroke-linejoin=\"round\"/></svg>",
+ "note": "<svg viewBox=\"0 0 24 24\"><path d=\"M6 3.5h8l4 4V20a.5.5 0 0 1-.5.5h-11.5a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5z\"/><path d=\"M14 3.5V8h4M8.5 12h7M8.5 15.5h5\"/></svg>",
+ "timer": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"13\" r=\"7.5\"/><path d=\"M12 9v4l2.5 2M9.5 2.5h5M12 2.5v3\"/></svg>",
  "sound": "<svg viewBox=\"0 0 24 24\"><path d=\"M4 9.5h3.5L12 5.5v13l-4.5-4H4z\"/><path d=\"M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11\"/></svg>",
  "mute": "<svg viewBox=\"0 0 24 24\"><path d=\"M4 9.5h3.5L12 5.5v13l-4.5-4H4z\"/><path d=\"M16 9.5l5 5M21 9.5l-5 5\"/></svg>",
  "home": "<svg viewBox=\"0 0 24 24\"><path d=\"M3.5 10.5 12 3.5l8.5 7V19a1.5 1.5 0 0 1-1.5 1.5h-4.5v-6h-5v6H5A1.5 1.5 0 0 1 3.5 19z\"/></svg>",

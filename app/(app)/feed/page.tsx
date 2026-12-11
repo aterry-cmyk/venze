@@ -39,12 +39,12 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
   return (
     <>
       {firstGame && <FirstGamePrompt amount={PROMO.amount} need={PROMO.invites} invites={invites.data ?? 0} />}
-      <div className="feedtop">
-        <Link href="/play" aria-label={t("Hoy")} style={{ position: "absolute", left: 16, color: "#fff" }}><Icon name="bell" /></Link>
-        <Link href="/feed?tab=following" className={tab === "following" ? "on" : ""}>{t("Siguiendo")}</Link>
+      <div className="feedtop ftop">
         <Link href="/feed" className={tab === "foryou" ? "on" : ""}>{t("Para ti")}</Link>
+        <Link href="/feed?tab=following" className={tab === "following" ? "on" : ""}>{t("Siguiendo")}</Link>
         <Link href="/feed?tab=crew" className={tab === "crew" ? "on" : ""}>{t("Equipo")}</Link>
-        <Link href="/post/new" aria-label={t("Subir video")} style={{ position: "absolute", right: 16, color: "#fff" }}><Icon name="camera" /></Link>
+        <span className="sp" />
+        <Link href="/post/new" aria-label={t("Subir video")} className="ftop-ic"><Icon name="camera" /></Link>
       </div>
       {posts.length ? <Feed posts={posts} me={me.id} /> : (
         <Screen className="page feedempty">

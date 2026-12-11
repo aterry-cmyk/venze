@@ -21,11 +21,18 @@ function localParts(minutesAhead: number) {
   return { date: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, time: `${pad(d.getHours())}:${pad(d.getMinutes())}` };
 }
 /** Day + kick-off in the player's own time zone (the server can't know it). */
-export function WhenFields({ dateLabel = "Día", timeLabel = "Hora", ahead = 60 }: { dateLabel?: string; timeLabel?: string; ahead?: number }) {
+export function WhenFields({ dateLabel = "Día", timeLabel = "Hora", ahead = 60, row = false }: { dateLabel?: string; timeLabel?: string; ahead?: number; row?: boolean }) {
   const t = useT();
   const today = useSyncExternalStore(noop, () => localParts(0).date, () => "");
   const def = useSyncExternalStore(noop, () => JSON.stringify(localParts(ahead)), () => "");
   const d = def ? (JSON.parse(def) as { date: string; time: string }) : { date: "", time: "" };
+  // as one row of a settings list: the two inputs side by side, labelled for screen readers
+  if (row) return (
+    <span className="rv-pair">
+      <input className="rv-in rv-date" id="date" name="date" type="date" aria-label={t(dateLabel)} min={today || undefined} defaultValue={d.date} key={`d${d.date}`} required />
+      <input className="rv-in rv-time" id="time" name="time" type="time" aria-label={t(timeLabel)} defaultValue={d.time} key={`t${d.time}`} required />
+    </span>
+  );
   return (
     <div className="grid2">
       <div className="field"><label htmlFor="date">{t(dateLabel)}</label><input className="input" id="date" name="date" type="date" min={today || undefined} defaultValue={d.date} key={d.date} required /></div>

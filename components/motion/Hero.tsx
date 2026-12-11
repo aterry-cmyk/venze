@@ -8,6 +8,8 @@ export type Slide = {
   plate: "stadium" | "tunnel" | "bokeh"; cta?: string; countdown?: string; live?: boolean;
   /** a floating cut-out on the right, and the giant halftone word behind the title */
   prop?: "ball" | "cleat" | "trophy"; ghost?: string;
+  /** the full-bleed photo behind the card, and the glass badge in its corner (e.g. "5v5" / "Fútbol") */
+  photo?: string; badge?: { big: string; small: string };
 };
 
 function useClock(ms = 1000) {
@@ -43,19 +45,15 @@ export function Hero({ slides, every = 4500 }: { slides: Slide[]; every?: number
       <div className="hero-bars">
         {slides.map((x, k) => <button key={x.key} aria-label={t("Tarjeta {n}", { n: k + 1 })} onClick={() => setI(k)}><i className={k < i ? "full" : k === i ? (paused ? "run paused" : "run") : ""} style={{ animationDuration: `${every}ms` }} /></button>)}
       </div>
-      <Link href={s.href} className="hero-slide" key={s.key}>
-        <span className="hero-ghost" aria-hidden>{s.ghost ?? s.title.split(" ")[0]}</span>
-        {s.prop && <img className="hero-prop" src={`/brand/${s.prop}.png`} alt="" />}
-        <div className="hero-sweep" />
-        <div className="hero-body">
-          <div className="hero-kicker">{s.live && <span className="livedot" />}{s.kicker}</div>
-          <div className="hero-title">{s.title}</div>
-          {s.sub && <div className="hero-sub">{s.sub}</div>}
-          <div className="hero-foot">
-            {s.countdown && now != null && <span className="hero-count">{left(s.countdown, now, t("LIVE"))}</span>}
-            <span className="sp" />
-            {s.cta && <span className="btn pri sm inline">{s.cta}</span>}
-          </div>
+      <Link href={s.href} className="hero-slide hx" key={s.key}>
+        <img className="hx-photo" src={s.photo ?? "/photos/street.jpg"} alt="" />
+        <span className="hx-shade" />
+        {s.badge && <span className="hx-badge"><b>{s.badge.big}</b><small>{s.badge.small}</small></span>}
+        <div className="hx-body">
+          <span className={`hx-kicker${s.live ? " live" : ""}`}>{s.live && <i />}{s.kicker}</span>
+          <div className="hx-title">{s.title}</div>
+          <div className="hx-sub">{s.sub}{s.countdown && now != null ? <> · <span className="hx-count">{left(s.countdown, now, t("LIVE"))}</span></> : null}</div>
+          {s.cta && <span className="btn pri hx-cta">{s.cta}</span>}
         </div>
       </Link>
     </div>

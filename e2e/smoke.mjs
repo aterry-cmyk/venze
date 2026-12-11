@@ -2,7 +2,7 @@
 import { createRequire } from 'module';
 const { chromium, devices } = createRequire(process.cwd() + '/')('playwright');
 const BASE = process.env.BASE || 'http://localhost:3000';
-const ROUTES = ['/play', '/feed', '/feed?tab=crew', '/feed?tab=following', '/nearby', '/nearby?tab=games', '/nearby?tab=events', '/nearby?d=Miraflores', '/crew?tab=friends', '/crew', '/crew/chat', '/zones', '/me', '/me/edit', '/path',
+const ROUTES = ['/play', '/feed', '/feed?tab=crew', '/feed?tab=following', '/nearby', '/nearby?tab=games', '/nearby?tab=events', '/nearby?d=Miraflores', '/crew?tab=friends', '/crew', '/crew/chat', '/zones', '/me', '/me/edit', '/path', '/ranking', '/ranking?tab=teams', '/ranking?tab=districts',
   '/goals', '/goals/juggle-25', '/review', '/notifications', '/championships', '/championships/new', '/league/invite', '/how', '/games/new', '/courts/new', '/post/new', '/levelup'];
 const b = await chromium.launch({ proxy: process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } : undefined });
 const p = await (await b.newContext({ ...devices['iPhone 13'] })).newPage();

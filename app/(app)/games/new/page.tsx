@@ -3,7 +3,8 @@ import { db } from "@/lib/supabase/server";
 import { Top } from "@/components/ui";
 import { Form, Submit } from "@/components/Form";
 import { OrganizeCourt } from "@/components/OrganizeCourt";
-import { TzField, WhenFields } from "@/components/LocalTime";
+import { TzField } from "@/components/LocalTime";
+import { Icon } from "@/components/Icon";
 import { createGame } from "@/app/actions/game";
 import { Screen } from "@/components/motion/Screen";
 import { isDistrict } from "@/lib/districts";
@@ -27,20 +28,27 @@ export default async function NewGame({ searchParams }: { searchParams: Promise<
   return (
     <Screen>
       <Top title={t("Organizar un partido")} back="/nearby?tab=games" plain />
-      <div className="banner">
-        <div className="banner-t">{t("Crea tu")}<br />{t("partido")}</div>
-        <p>{t("Elige la cancha y la hora. Comparte el enlace y la gente se apunta sola.")}</p>
+      <div className="phero">
+        <img src="/photos/rooftop.jpg" alt="" />
+        <div className="phero-t">{t("Crea tu")}<br />{t("partido")}</div>
+        <p>{t("Encuentra jugadores. Arma el partido.")}</p>
       </div>
       <Form action={createGame} className="stack mt12">
         <OrganizeCourt courts={courts.data ?? []} selected={q.court} myDistrict={isDistrict(me.profile.area) ? me.profile.area : ""} players={PLAYERS} startMode={q.mode} />
         <TzField />
-        <div className="card formcard">
-        <WhenFields dateLabel="Día" timeLabel="Hora" />
-        <div className="field"><label htmlFor="pay_to">{t("Cómo te pagan (opcional)")}</label>
-          <input className="input" id="pay_to" name="pay_to" maxLength={60} placeholder={t(REGION.payApps)} />
-          <span className="t12 mut2">{t("Solo lo ven los jugadores apuntados. Venze no cobra ni toca el dinero.")}</span></div>
-        <div className="field"><label htmlFor="notes">{t("Notas")}</label><input className="input" id="notes" name="notes" maxLength={200} placeholder={t("Traer chaleco oscuro · llegar 10 min antes")} /></div>
+        <div className="rows">
+          <label className="rowi" htmlFor="pay_to">
+            <Icon name="wallet" />
+            <span className="rv"><small>{t("Cómo te pagan (opcional)")}</small><input className="rv-in" id="pay_to" name="pay_to" maxLength={60} placeholder={t(REGION.payApps)} /></span>
+            <span />
+          </label>
+          <label className="rowi" htmlFor="notes">
+            <Icon name="note" />
+            <span className="rv"><small>{t("Notas")}</small><input className="rv-in" id="notes" name="notes" maxLength={200} placeholder={t("Traer chaleco oscuro · llegar 10 min antes")} /></span>
+            <span />
+          </label>
         </div>
+        <p className="t12 mut2">{t("Solo lo ven los jugadores apuntados. Venze no cobra ni toca el dinero.")}</p>
         {me.crew?.role === "captain" && (
           <details className="card pad">
             <summary className="b t14">{t("Jugar como {x} (opcional)", { x: me.crew.name })}</summary>

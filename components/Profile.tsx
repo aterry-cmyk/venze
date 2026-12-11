@@ -10,11 +10,13 @@ import { getLang } from "@/lib/i18n/server";
 import { LOCALE, translator } from "@/lib/i18n";
 
 /** The player's page body: collectible card, yard-line level ruler, stats and clips as prints. */
-export async function PlayerCard({ stats, posts, profile, photo, crew, form, noLevel }: {
+export async function PlayerCard({ stats, posts, profile, photo, crew, form, noLevel, noClips }: {
   stats: Row<"player_stats">; posts: FeedPost[]; profile: Pick<Row<"profiles">, "display_name" | "handle" | "position">; photo?: string | null; crew?: string | null;
   form?: { results: Result[]; goals: number };
   /** the level bar is already shown above (your own profile) */
   noLevel?: boolean;
+  /** the clips are shown in their own tab (your own profile) */
+  noClips?: boolean;
 }) {
   const rel = reliability(stats.games, stats.no_shows);
   const st = streak(form?.results ?? []);
@@ -53,8 +55,8 @@ export async function PlayerCard({ stats, posts, profile, photo, crew, form, noL
           {form && form.results.length > 0 && <div className="form-dots mt8">{form.results.slice(0, 8).map((r, i) => <i key={i} className={r} title={r === "W" ? t("Ganó") : r === "D" ? t("Empate") : t("Perdió")} />)}</div>}</div>
       </div>
 
-      <div className="sec">{t("Videos")}</div>
-      {posts.length === 0 ? <p className="t13 mut">{t("Aún no hay videos.")}</p> : (
+      {!noClips && <div className="sec">{t("Videos")}</div>}
+      {noClips ? null : posts.length === 0 ? <p className="t13 mut">{t("Aún no hay videos.")}</p> : (
         <div className="prints">
           {posts.map((p) => (
             <Link key={p.id} href={`/p/${p.id}`} className="print">
