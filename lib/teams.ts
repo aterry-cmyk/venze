@@ -31,7 +31,7 @@ export async function teamFeed(supabase: DB, teamIds: string[], limit = 12): Pro
     id: `team:${v.video_id}`, url: "", kind: "youtube", embedId: v.video_id, author: v.teams?.name ?? v.channel_title ?? "YouTube", goal: false,
     caption: v.title, created_at: v.published_at, team: true,
     user: { id: "", name: v.teams?.name ?? "", handle: "", tier: tierFor(0, false), level: 0, area: null },
-    court: null, likes: 0, liked: false, comments: 0, mine: false,
+    court: null, likes: 0, liked: false, comments: 0, mine: false, views: 0, following: false,
   }));
 }
 

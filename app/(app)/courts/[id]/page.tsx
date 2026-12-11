@@ -30,7 +30,7 @@ export default async function Court({ params }: { params: Promise<{ id: string }
   const { data: c } = must(await supabase.from("courts").select("*, zones(id,name)").eq("id", id).maybeSingle(), "courts");
   if (!c) notFound();
   const [games, control] = await Promise.all([
-    supabase.from("games").select(GAME_SELECT).eq("court_id", id).in("status", ["scheduled", "awaiting"]).order("starts_at").limit(20),
+    supabase.from("games").select(GAME_SELECT).eq("court_id", id).eq("private", false).in("status", ["scheduled", "awaiting"]).order("starts_at").limit(20),
     c.zone_id ? supabase.from("zone_control").select("share,wins,crew_id").eq("zone_id", c.zone_id).order("share", { ascending: false }).limit(3) : Promise.resolve({ data: [] }),
   ]);
   const crewIds = (control.data ?? []).map((z) => z.crew_id).filter((x): x is string => !!x);

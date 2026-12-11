@@ -51,10 +51,10 @@ export function Crest({ tag, size = 48, alt = false }: { tag: string; size?: num
 }
 
 /** A screen's top bar. `plain` is a quiet title ("Organizar un partido") for screens that open on a banner. */
-export function Top({ title, back, right, mega, plain }: { title: string; back?: string; right?: React.ReactNode; mega?: string | false; plain?: boolean }) {
+export function Top({ title, back, right, mega, plain, center }: { title: string; back?: string; right?: React.ReactNode; mega?: string | false; plain?: boolean; center?: boolean }) {
   const t = useT();
   return (
-    <div className="top">
+    <div className={`top${center ? " center" : ""}`}>
       {mega !== false && <span className="mega" aria-hidden>{mega ?? title}</span>}
       {back && (
         <Link href={back} transitionTypes={BACK} className="iconbtn glass dark" aria-label={t("Volver")}>

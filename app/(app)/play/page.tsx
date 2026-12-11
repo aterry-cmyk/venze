@@ -20,7 +20,8 @@ import { liveCutoff } from "@/lib/events";
 import { must } from "@/lib/must";
 import { getLang } from "@/lib/i18n/server";
 import { translator } from "@/lib/i18n";
-import { courtPhoto } from "@/lib/photos";
+import { courtPhoto, LIVE_PHOTO } from "@/lib/photos";
+import { Distance } from "@/components/Distance";
 
 /** Inicio: what matters to you today — your next game, events, open games in your district, first steps. */
 export default async function Hoy() {
@@ -28,9 +29,10 @@ export default async function Hoy() {
   const supabase = await db();
   const lang = await getLang(), t = translator(lang);
   const d = isDistrict(me.profile.area) ? me.profile.area : null;
-  let openQ = supabase.from("games").select("id,mode,starts_at,cost_total,court_id,courts!inner(name,district),game_players(user_id)")
-    .eq("status", "scheduled").is("tournament_id", null).is("home_crew", null).gte("starts_at", upcomingSince()).order("starts_at").limit(8);
-  if (d) openQ = openQ.eq("courts.district", d);
+  const listed = () => supabase.from("games").select("id,mode,starts_at,cost_total,court_id,courts!inner(name,district,lat,lng),game_players(user_id)")
+    .eq("status", "scheduled").eq("private", false).is("tournament_id", null).is("home_crew", null).gte("starts_at", upcomingSince()).order("starts_at").limit(8);
+  // your district first; if it has nothing yet, games anywhere
+  const openQ = d ? listed().eq("courts.district", d).then(async (r) => (r.data?.length ? r : await listed())) : listed();
   const [mine, open, unread, clips, event, results, trending] = await Promise.all([
     myGames(supabase, me.id),
     openQ,
@@ -52,22 +54,27 @@ export default async function Hoy() {
   const now = Date.now();
   const soon = (iso: string) => now >= new Date(iso).getTime() - 30 * 60000;
   const slides: Slide[] = [];
-  if (next) slides.push({ key: "next", href: `/games/${next.id}`, kicker: next.status === "scheduled" ? t("Tu próximo partido") : t("Falta votar el resultado"),
+  const started = (iso: string) => now >= new Date(iso).getTime();
+  if (next) slides.push({ key: "next", href: `/games/${next.id}`,
+    kicker: next.status !== "scheduled" ? t("Falta votar el resultado") : started(next.starts_at) ? t("En vivo") : t("Tu próximo partido"),
     title: next.courts?.name ?? t("Partido"), sub: t(modeName(next.mode)), plate: "stadium", prop: "ball", ghost: "PARTIDO",
-    countdown: next.status === "scheduled" ? next.starts_at : undefined, cta: next.status === "scheduled" ? (soon(next.starts_at) ? t("Check-in") : t("Ver partido")) : t("Votar"), live: true,
-    photo: courtPhoto(next.court_id), badge: { big: next.mode === "training" ? t("Entreno") : next.mode, small: t("Fútbol") } });
+    countdown: next.status === "scheduled" ? next.starts_at : undefined, cta: next.status === "scheduled" ? (soon(next.starts_at) ? t("Check-in") : t("Ver partido")) : t("Votar"),
+    live: next.status === "scheduled" && started(next.starts_at),
+    photo: LIVE_PHOTO, badge: { big: next.mode === "training" ? t("Entreno") : next.mode, small: t("Fútbol calle") },
+    meta: { players: next.game_players.length, lat: next.courts?.lat, lng: next.courts?.lng, place: t(modeName(next.mode)) } });
   const ev = event.data;
   const drafting = ev?.entry === "draft" && ev.draft_state === "live";
   if (ev?.kickoff_at) slides.push({ key: "event", href: drafting ? `/e/${ev.slug}/draft` : `/championships/${ev.id}`,
     kicker: drafting ? t("El draft está en vivo") : ev.status === "bracket" ? t("Evento oficial · en vivo") : t("Evento oficial de Venze"),
     title: ev.name, sub: `${ev.prize ?? t("Entrada libre")} · ${ev.entry === "draft" ? t("inscríbete solo, te eligen en el draft") : t("{n}/{size} equipos", { n: ev.tournament_entries?.[0]?.count ?? 0, size: ev.size })}`,
-    plate: "stadium", prop: "trophy", ghost: ev.entry === "draft" ? "DRAFT" : "COPA", photo: "/photos/futsal.jpg", badge: { big: ev.entry === "draft" ? "DRAFT" : t("COPA"), small: t("Oficial") },
+    plate: "stadium", prop: "trophy", ghost: ev.entry === "draft" ? "DRAFT" : "COPA", photo: "/photos/night.jpg", badge: { big: ev.entry === "draft" ? "DRAFT" : t("COPA"), small: t("Oficial") },
     countdown: ev.status === "registration" && !drafting ? ev.kickoff_at : undefined,
     cta: drafting ? t("Ver el draft") : ev.status === "registration" ? (ev.entry === "draft" ? t("Inscribirme") : t("Inscribir equipo")) : t("Seguirlo"), live: ev.status === "bracket" || drafting });
   if (openOne) slides.push({ key: "open", href: `/games/${openOne.id}`, kicker: t("Partido abierto · apúntate"), title: openOne.courts?.name ?? t("Cancha"),
     sub: `${t(modeName(openOne.mode))}${perPlayer(openOne.cost_total, capacity(sideSize(openOne.mode), openOne.mode)) ? ` · ${t("{x} c/u", { x: money(perPlayer(openOne.cost_total, capacity(sideSize(openOne.mode), openOne.mode))) ?? "" })}` : ` · ${t("gratis")}`}`,
     plate: "tunnel", prop: "ball", ghost: "ABIERTA", countdown: openOne.starts_at, cta: t("Me apunto"),
-    photo: courtPhoto(openOne.court_id), badge: { big: openOne.mode === "training" ? t("Entreno") : openOne.mode, small: t("Fútbol") } });
+    photo: LIVE_PHOTO, badge: { big: openOne.mode === "training" ? t("Entreno") : openOne.mode, small: t("Fútbol calle") },
+    meta: { players: openOne.game_players.length, lat: openOne.courts?.lat, lng: openOne.courts?.lng, place: openOne.courts?.district } });
   if (!next && !openOne) slides.push({ key: "create", href: "/games/new", kicker: d ? t("No hay partidos en {d} todavía", { d }) : t("Aún no hay partidos"), title: t("Organiza el primero"),
     sub: t("Elige la cancha, pon la hora y compártelo por WhatsApp."), plate: "tunnel", prop: "ball", ghost: "A JUGAR", cta: t("Organizar"), photo: "/photos/rooftop.jpg" });
 
@@ -85,7 +92,6 @@ export default async function Hoy() {
       <div className="top playtop">
         <Wordmark size={30} />
         <span className="sp" />
-        <Link href="/nearby" className="iconbtn" aria-label={t("Mapa")}><Icon name="map" /></Link>
         <Link href="/notifications" className="iconbtn" aria-label={t("Notificaciones")}>
           <Icon name="bell" />{!!unread.count && <span className="badge pop">{unread.count}</span>}
         </Link>
@@ -94,7 +100,7 @@ export default async function Hoy() {
       <Hero slides={slides} />
 
       <div className="row sec-row">
-        <span className="sec">{d ? t("Próximos partidos en {d}", { d }) : t("Próximos partidos")}</span><span className="sp" />
+        <span className="sec">{t("Próximos partidos")}</span><span className="sp" />
         <Link href="/nearby?tab=games" className="seeall">{t("Ver todos")} <Icon name="arrow" /></Link>
       </div>
       {(open.data ?? []).length === 0 ? <Empty prop="cleat">{t("No hay partidos abiertos por ahora. Organiza uno y compártelo en tu grupo.")}</Empty> : (
@@ -106,10 +112,10 @@ export default async function Hoy() {
               <Link key={g.id} href={`/games/${g.id}`} className="card gcard">
                 <img className="gc-photo" src={courtPhoto(g.court_id)} alt="" loading="lazy" />
                 <div className="gc-body">
-                  <div className="t13 mut ell"><LocalTime iso={g.starts_at} /></div>
+                  <div className="gc-when ell"><LocalTime iso={g.starts_at} /></div>
                   <div className="gc-name ell">{g.courts?.name}</div>
-                  <div className="t13 mut ell">{t(modeName(g.mode))} · {each ? t("{x} c/u", { x: money(each) ?? "" }) : t("Gratis")}</div>
-                  <div className="gc-foot"><span className="t14 b"><Icon name="users" size={16} /> {cap ? `${g.game_players.length}/${cap}` : g.game_players.length}</span>
+                  <div className="gc-meta ell"><Distance pin lat={g.courts?.lat} lng={g.courts?.lng} fallback={g.courts?.district} after={<span className="gc-bar">|</span>} />{g.mode === "training" ? t("Entreno") : g.mode}{each ? ` · ${t("{x} c/u", { x: money(each) ?? "" })}` : ""}</div>
+                  <div className="gc-foot"><span className="gc-n"><Icon name="users" size={16} /> {cap ? `${g.game_players.length}/${cap}` : g.game_players.length}</span>
                     <span className={`joinpill${inIt ? " ghost" : ""}`}>{inIt ? t("Dentro") : t("Unirme")}</span></div>
                 </div>
               </Link>

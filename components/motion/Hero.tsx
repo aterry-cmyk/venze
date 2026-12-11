@@ -2,6 +2,8 @@
 import { useEffect, useState } from "react";
 import Link from "./Go";
 import { useT } from "../I18n";
+import { Icon } from "../Icon";
+import { Distance } from "../Distance";
 
 export type Slide = {
   key: string; href: string; kicker: string; title: string; sub?: string;
@@ -10,6 +12,8 @@ export type Slide = {
   prop?: "ball" | "cleat" | "trophy"; ghost?: string;
   /** the full-bleed photo behind the card, and the glass badge in its corner (e.g. "5v5" / "Fútbol") */
   photo?: string; badge?: { big: string; small: string };
+  /** "12 jugadores • 2.3 km" under the title (distance only if the player already allowed location) */
+  meta?: { players: number; lat?: number | null; lng?: number | null; place?: string | null };
 };
 
 function useClock(ms = 1000) {
@@ -46,13 +50,16 @@ export function Hero({ slides, every = 4500 }: { slides: Slide[]; every?: number
         {slides.map((x, k) => <button key={x.key} aria-label={t("Tarjeta {n}", { n: k + 1 })} onClick={() => setI(k)}><i className={k < i ? "full" : k === i ? (paused ? "run paused" : "run") : ""} style={{ animationDuration: `${every}ms` }} /></button>)}
       </div>
       <Link href={s.href} className="hero-slide hx" key={s.key}>
-        <img className="hx-photo" src={s.photo ?? "/photos/street.jpg"} alt="" />
+        <img className="hx-photo" src={s.photo ?? "/photos/live.jpg"} alt="" />
         <span className="hx-shade" />
         {s.badge && <span className="hx-badge"><b>{s.badge.big}</b><small>{s.badge.small}</small></span>}
         <div className="hx-body">
           <span className={`hx-kicker${s.live ? " live" : ""}`}>{s.live && <i />}{s.kicker}</span>
           <div className="hx-title">{s.title}</div>
-          <div className="hx-sub">{s.sub}{s.countdown && now != null ? <> · <span className="hx-count">{left(s.countdown, now, t("LIVE"))}</span></> : null}</div>
+          {s.meta ? (
+            <div className="hx-sub"><Icon name="pin" size={15} /> {s.meta.players === 1 ? t("1 jugador") : t("{n} jugadores", { n: s.meta.players })} • <Distance lat={s.meta.lat} lng={s.meta.lng} fallback={s.meta.place} />
+              {s.countdown && now != null && !s.live ? <> • <span className="hx-count">{left(s.countdown, now, t("LIVE"))}</span></> : null}</div>
+          ) : <div className="hx-sub">{s.sub}{s.countdown && now != null ? <> · <span className="hx-count">{left(s.countdown, now, t("LIVE"))}</span></> : null}</div>}
           {s.cta && <span className="btn pri hx-cta">{s.cta}</span>}
         </div>
       </Link>

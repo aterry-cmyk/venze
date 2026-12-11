@@ -1,5 +1,6 @@
 // Venze icon set (line icons, 24×24, stroke = currentColor).
 const ICONS: Record<string, string> = {
+ "globe": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M3.5 12h17M12 3.5c2.4 2.3 3.6 5.2 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.2-3.6-8.5S9.6 5.8 12 3.5z\"/></svg>",
  "calendar": "<svg viewBox=\"0 0 24 24\"><rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15.5\" rx=\"3\"/><path d=\"M3.5 10h17M8 3v4M16 3v4\"/><path d=\"M7.5 14h2M11 14h2M14.5 14h2M7.5 17h2M11 17h2\"/></svg>",
  "crown": "<svg viewBox=\"0 0 24 24\"><path d=\"M4 8l4 4 4-6 4 6 4-4-1.5 10.5h-13z\" fill=\"currentColor\" stroke-linejoin=\"round\"/></svg>",
  "note": "<svg viewBox=\"0 0 24 24\"><path d=\"M6 3.5h8l4 4V20a.5.5 0 0 1-.5.5h-11.5a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5z\"/><path d=\"M14 3.5V8h4M8.5 12h7M8.5 15.5h5\"/></svg>",

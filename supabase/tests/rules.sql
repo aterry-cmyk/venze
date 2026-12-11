@@ -521,6 +521,26 @@ select t.eq((select status || '/' || coalesce(created_by::text, 'nobody') from p
 select t.eq((select count(*)::int from public.notifications where user_id = t.uid(19) and title = 'Se canceló un partido'), 1, 'the players are told');
 set role authenticated;
 
+-- ── reference features: game type, invite-only, clip views ──
+select t.as_user(3);
+create temp table fr as select public.create_game('5v5', false, (select id from public.courts limit 1), now() + interval '5 hours', 60, 0, 100, null, null, null, null, null, true) id;
+grant select on fr to authenticated;
+select t.eq((select ranked::text || '/' || private::text from public.games where id = (select id from fr)), 'false/true', 'a friendly, invite-only game is stored as chosen');
+create temp table comp as select public.create_game('7v7', true, (select id from public.courts limit 1), now() + interval '6 hours', 60, 0, 100) id;
+create temp table trn as select public.create_game('training', true, (select id from public.courts limit 1), now() + interval '7 hours', 60, 0, 100) id;
+grant select on comp, trn to authenticated;
+select t.eq((select ranked::text || '/' || private::text from public.games where id = (select id from comp)), 'true/false', 'competitive and listed by default');
+select t.eq((select ranked::text from public.games where id = (select id from trn)), 'false', 'training is never ranked');
+select t.as_user(7), public.join_game((select id from fr), 'any');
+select t.eq((select count(*)::int from public.game_players where game_id = (select id from fr)), 2, 'anyone with the link can join an invite-only game');
+select t.as_user(7), public.view_post((select id from public.posts where user_id = t.uid(3) and caption = 'Friday nights'));
+select public.view_post((select id from public.posts where user_id = t.uid(3) and caption = 'Friday nights'));
+select t.eq((select views from public.posts where user_id = t.uid(3) and caption = 'Friday nights'), 2, 'views are counted');
+select t.as_user(3), t.fails($$update public.posts set views = 9999 where user_id = t.uid(3) and caption = 'Friday nights'$$, 'Las vistas las cuenta Venze', 'nobody sets their own views');
+update public.posts set caption = 'Friday nights!' where user_id = t.uid(3) and caption = 'Friday nights';
+select t.eq((select count(*)::int from public.posts where user_id = t.uid(3) and caption = 'Friday nights!'), 1, 'editing a caption still works');
+reset role;
+
 -- ── signed-out visitors see nothing ──
 reset role; set role anon;
 select set_config('request.jwt.claim.sub', '', false);

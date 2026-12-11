@@ -12,7 +12,7 @@ import { Screen } from "@/components/motion/Screen";
 import { FanBadges } from "@/components/FanBadges";
 import { TIERS, progress, tierFor } from "@/lib/tiers";
 import { getLang } from "@/lib/i18n/server";
-import { LOCALE, translator } from "@/lib/i18n";
+import { translator } from "@/lib/i18n";
 import { headers } from "next/headers";
 import { Form, Submit } from "@/components/Form";
 import { claimReward, requestScouting } from "@/app/actions/account";
@@ -34,7 +34,7 @@ export default async function Me() {
     supabase.rpc("my_invites"), supabase.rpc("my_first_duel"),
     supabase.from("promo_rewards").select("paid_at").eq("user_id", me.id).maybeSingle(),
     supabase.from("scouting_requests").select("handled_at").eq("user_id", me.id).maybeSingle(),
-    supabase.from("likes").select("post_id,posts!inner(user_id)", { count: "exact", head: true }).eq("posts.user_id", me.id),
+    supabase.from("posts").select("views").eq("user_id", me.id).limit(2000),
     supabase.from("follows").select("follower", { count: "exact", head: true }).eq("followee", me.id),
     weeklyPoints(supabase, me.id),
   ]);
@@ -66,25 +66,25 @@ export default async function Me() {
         <Avatar name={me.profile.display_name} url={photo} size={84} ring />
         <div style={{ minWidth: 0 }}>
           <div className="phx-nm ell">{me.profile.display_name}{me.stats.verified && <span className="ver" title={t("Verificado")}><Icon name="check" /></span>}</div>
-          <div className="phx-sub ell"><Icon name="crown" size={15} className="acc" /> {TIERS[tier].name}{me.profile.position ? ` · ${POS[me.profile.position] ? t(POS[me.profile.position]) : me.profile.position}` : ""}{me.profile.area ? ` · ${me.profile.area}` : ""}</div>
-          <div className="t13 mut2 ell">@{me.profile.handle}</div>
+          <div className="phx-sub ell">{me.profile.position ? `${POS[me.profile.position] ? t(POS[me.profile.position]) : me.profile.position} · ` : ""}{TIERS[tier].name} <Icon name="crown" size={15} className="crown" /></div>
+          <div className="t13 mut2 ell">@{me.profile.handle}{me.profile.area ? ` · ${me.profile.area}` : ""}</div>
         </div>
       </div>
       <div className="pstat3">
-        <div><b>{compact(likes.count ?? 0)}</b><small>{t("Likes")}</small></div>
+        <div><b>{compact((likes.data ?? []).reduce((a, p) => a + (p.views ?? 0), 0))}</b><small>{t("Vistas")}</small></div>
         <div><b>{compact(followers.count ?? 0)}</b><small>{t("Seguidores")}</small></div>
         <div><b>{compact(me.stats.games)}</b><small>{t("Partidos")}</small></div>
       </div>
       {!me.stats.platinum && (
         <Link href="/path" className="plv block">
           <div className="plv-bar"><i style={{ width: `${Math.max(3, pr.pct)}%` }} /></div>
-          <div className="row"><b>{t("Nivel {n}", { n: pr.level })}</b><span className="sp" /><span className="mut t14">{t("{x} pts para el nivel {n}", { x: Math.max(0, pr.need - pr.into).toLocaleString(LOCALE[lang]), n: pr.level + 1 })}</span></div>
+          <div className="row"><b>{t("Nivel {n}", { n: pr.level })}</b><span className="sp" /><span className="mut t14">{t("{x} XP para el siguiente nivel", { x: compact(Math.max(0, pr.need - pr.into)) })}</span></div>
         </Link>
       )}
       <ProfileTabs
         overview={<>
           <Performance per={perf.per} recent={perf.recent} change={perf.change} />
-          <div className="row sec-row"><span className="sec">{t("Mejores videos")}</span><span className="sp" /><Link href="/post/new" className="seeall">{t("Subir")} <Icon name="arrow" /></Link></div>
+          <div className="row sec-row"><span className="sec">{t("Mejores videos")}</span><span className="sp" /><Link href={`/u/${me.profile.handle}`} className="seeall">{t("Ver todos")} <Icon name="arrow" /></Link></div>
           {clipGrid(top)}
           <div className="mt16"><FanBadges ids={[me.profile.fav_club, me.profile.fav_national]} /></div>
           {me.crew && (

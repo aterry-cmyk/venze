@@ -6,7 +6,7 @@ import { useT } from "./I18n";
 export function ProfileTabs({ overview, clips, stats }: { overview: React.ReactNode; clips: React.ReactNode; stats: React.ReactNode }) {
   const t = useT();
   const [tab, setTab] = useState(0);
-  const tabs = [t("Resumen"), t("Videos"), t("Estadísticas")];
+  const tabs = [t("Resumen"), t("Destacados"), t("Estadísticas")];
   return (
     <>
       <div className="ptabs" role="tablist" style={{ "--n": tab } as React.CSSProperties}>

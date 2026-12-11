@@ -34,7 +34,7 @@ export default async function Nearby({ searchParams }: { searchParams: Promise<{
   if (d) courtsQ = courtsQ.eq("district", d);
   if (kind !== "all") courtsQ = courtsQ.eq("kind", kind);
   let gamesQ = supabase.from("games").select("id,mode,starts_at,cost_total,court_id,courts!inner(name,district),game_players(user_id)")
-    .eq("status", "scheduled").is("tournament_id", null).is("home_crew", null).gte("starts_at", upcomingSince()).order("starts_at").limit(40);
+    .eq("status", "scheduled").eq("private", false).is("tournament_id", null).is("home_crew", null).gte("starts_at", upcomingSince()).order("starts_at").limit(40);
   if (d) gamesQ = gamesQ.eq("courts.district", d);
   const [courts, games, events] = await Promise.all([
     tab === "courts" ? courtsQ : Promise.resolve({ data: [], error: null }),

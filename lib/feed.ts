@@ -8,9 +8,10 @@ export type FeedPost = {
   goal: boolean; caption: string | null; created_at: string; team?: boolean;
   user: { id: string; name: string; handle: string; tier: ReturnType<typeof tierFor>; level: number; area: string | null };
   court: string | null; likes: number; liked: boolean; comments: number; mine: boolean;
+  views: number; following: boolean;
 };
 
-const SELECT = "id,user_id,media_path,media_kind,embed_kind,embed_id,embed_author,is_goal,caption,created_at,courts(name),profiles!posts_user_id_fkey!inner(display_name,handle,area,player_stats(level,platinum)),likes(count),comments(count)";
+const SELECT = "id,user_id,views,media_path,media_kind,embed_kind,embed_id,embed_author,is_goal,caption,created_at,courts(name),profiles!posts_user_id_fkey!inner(display_name,handle,area,player_stats(level,platinum)),likes(count),comments(count)";
 
 /**
  * The feed. With `district`, players from that district come first (newest first), then everyone else;
@@ -30,11 +31,14 @@ export async function loadFeed(supabase: SupabaseClient<Database>, me: string, f
   const seen = new Set<string>();
   const rows = [...(near.data ?? []), ...(all.data ?? [])].filter((r) => !seen.has(r.id) && seen.add(r.id));
   const paths = rows.map((r) => r.media_path).filter((p): p is string => !!p);
-  const [urls, mine] = await Promise.all([
+  const authors = [...new Set(rows.map((r) => r.user_id))].filter((u) => u !== me);
+  const [urls, mine, follows] = await Promise.all([
     signed(supabase, paths),
     rows.length ? supabase.from("likes").select("post_id").eq("user_id", me).in("post_id", rows.map((r) => r.id)) : Promise.resolve({ data: [] }),
+    authors.length ? supabase.from("follows").select("followee").eq("follower", me).in("followee", authors) : Promise.resolve({ data: [] }),
   ]);
   const liked = new Set((mine.data ?? []).map((l) => l.post_id));
+  const followed = new Set((follows.data ?? []).map((f) => f.followee));
   return rows.map((r): FeedPost => {
     const st = r.profiles?.player_stats;
     const kind = (r.embed_kind ?? r.media_kind ?? "image") as FeedPost["kind"];
@@ -43,6 +47,7 @@ export async function loadFeed(supabase: SupabaseClient<Database>, me: string, f
       goal: r.is_goal, caption: r.caption, created_at: r.created_at,
       user: { id: r.user_id, name: r.profiles?.display_name ?? "Jugador", handle: r.profiles?.handle ?? "", tier: tierFor(st?.level ?? 0, st?.platinum ?? false), level: st?.level ?? 0, area: r.profiles?.area ?? null },
       court: r.courts?.name ?? null, likes: r.likes?.[0]?.count ?? 0, liked: liked.has(r.id), comments: r.comments?.[0]?.count ?? 0, mine: r.user_id === me,
+      views: r.views ?? 0, following: followed.has(r.user_id),
     };
   });
 }

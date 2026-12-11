@@ -5,7 +5,6 @@ import { browserDb } from "@/lib/supabase/browser";
 import { compact } from "@/lib/format";
 import type { FeedPost } from "@/lib/feed";
 import { Icon } from "./Icon";
-import { Lvl } from "./ui";
 import { embedSrc } from "@/lib/embeds";
 import { useT } from "./I18n";
 
@@ -36,6 +35,9 @@ function Post({ p: post, me }: { p: FeedPost; me: string }) {
   const [muted, setMuted] = useState(true);
   const [heart, setHeart] = useState(0);
   const [prog, setProg] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [follows, setFollows] = useState(post.following);
+  const counted = useRef(false);
   const lastTap = useRef(0);
   const t = useT();
   async function toggle(force?: boolean) {
@@ -46,6 +48,28 @@ function Post({ p: post, me }: { p: FeedPost; me: string }) {
     setLiked(next); setCount((c) => c + (next ? 1 : -1));
     const { error } = next ? await db.from("likes").insert({ post_id: post.id, user_id: me }) : await db.from("likes").delete().eq("post_id", post.id).eq("user_id", me);
     if (error) { setLiked(!next); setCount((c) => c + (next ? -1 : 1)); }
+  }
+  async function follow() {
+    const next = !follows;
+    setFollows(next);
+    const db = browserDb();
+    const { error } = next ? await db.from("follows").insert({ follower: me, followee: post.user.id }) : await db.from("follows").delete().eq("follower", me).eq("followee", post.user.id);
+    if (error) setFollows(!next);
+  }
+  /** a view counts once per clip per visit, after a second of play */
+  function onTime(v: HTMLVideoElement) {
+    setProg(v.currentTime / (v.duration || 1));
+    if (!counted.current && v.currentTime > 1 && !post.mine) {
+      counted.current = true;
+      void browserDb().rpc("view_post", { p_post: post.id });
+    }
+  }
+  async function share() {
+    const url = `${location.origin}/p/${post.id}`;
+    try {
+      if (navigator.share) await navigator.share({ url, title: "Venze" });
+      else { await navigator.clipboard.writeText(url); }
+    } catch { /* the person closed the share sheet */ }
   }
   /** One tap: sound on/off. Two quick taps: like, with a big heart. */
   function tap() {
@@ -61,22 +85,28 @@ function Post({ p: post, me }: { p: FeedPost; me: string }) {
           allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
       ) : post.kind === "video" ? (
         <video src={post.url} loop muted={muted} playsInline preload="metadata" onClick={tap}
-          onTimeUpdate={(e) => setProg(e.currentTarget.currentTime / (e.currentTarget.duration || 1))} />
+          onTimeUpdate={(e) => onTime(e.currentTarget)} onPause={() => setPaused(true)} onPlay={() => setPaused(false)} />
       ) : <img className="media" src={post.url} alt={post.caption ?? ""} onClick={tap} />}
       {heart > 0 && <span key={heart} className="bigheart" aria-hidden><svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z" /></svg></span>}
+      {post.kind === "video" && paused && <span className="fplay" aria-hidden><Icon name="play" size={34} /></span>}
       {post.kind === "video" && <div className="progress"><i style={{ "--p": prog } as React.CSSProperties} /></div>}
       <div className="grad" />
       {post.team ? <div className="rail" /> : <div className="rail">
-        {post.kind !== "tiktok" && post.kind !== "youtube" && <Link href={`/u/${post.user.handle}`} className="av ring" style={{ width: 46, height: 46 }}>{post.user.name.slice(0, 2).toUpperCase()}</Link>}
         <button onClick={() => void toggle()} className={liked ? "liked" : ""} aria-label={t("Me gusta")}><Icon name="heart" />{compact(count)}</button>
         <Link href={`/p/${post.id}`} aria-label={t("Comentarios")}><Icon name="comment" />{compact(post.comments)}</Link>
+        <button onClick={() => void share()} aria-label={t("Compartir")}><Icon name="share" />{t("Compartir")}</button>
         {post.kind === "video" && <button onClick={() => setMuted((m) => !m)} aria-label={muted ? t("Activar sonido") : t("Silenciar")}><Icon name={muted ? "mute" : "sound"} /></button>}
       </div>}
       <div className="meta">
         {post.kind === "tiktok" || post.kind === "youtube"
           ? <div className="row g8"><span className="b t16">{post.author ?? (post.kind === "tiktok" ? "TikTok" : "YouTube")}</span><span className={`pill${post.team ? " acc" : ""}`}>{post.team ? t("Tu equipo") : post.kind === "tiktok" ? "TikTok" : "YouTube"}</span></div>
-          : <div className="row g8"><Link href={`/u/${post.user.handle}`} className="b t16">@{post.user.handle}</Link><Lvl tier={post.user.tier} level={post.user.level} />{post.goal && <span className="pill acc">⚽ {t("Gol")}</span>}</div>}
-        {post.caption && <p className="t14 mt8 caption">{post.caption}</p>}
+          : <div className="row g8">
+              <Link href={`/u/${post.user.handle}`} className="fav" aria-label={post.user.name}>{post.user.name.slice(0, 2).toUpperCase()}</Link>
+              <Link href={`/u/${post.user.handle}`} className="b t16 ell">@{post.user.handle}</Link>
+              {!post.mine && <button type="button" className={`ffollow${follows ? " on" : ""}`} onClick={() => void follow()}>{follows ? t("Siguiendo") : t("Seguir")}</button>}
+              {post.goal && <span className="pill acc">⚽ {t("Gol")}</span>}
+            </div>}
+        {post.caption && <p className="t15 mt8 caption">{post.caption.split(/(#[\p{L}\p{N}_]+)/u).map((w, i) => w.startsWith("#") ? <span key={i} className="acc b">{w}</span> : w)}</p>}
         {post.court && <span className="chip mt8"><Icon name="pin" size={14} />{post.court}</span>}
       </div>
     </section>

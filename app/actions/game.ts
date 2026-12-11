@@ -15,7 +15,7 @@ export async function createGame(_: FormState, f: FormData): Promise<FormState> 
   const away = str(f, "away") || undefined;
   const cost = Number(str(f, "cost").replace(",", "."));
   const { data, error } = await supabase.rpc("create_game", {
-    p_mode: str(f, "mode") || "5v5", p_ranked: true, p_court: str(f, "court"),
+    p_mode: str(f, "mode") || "5v5", p_ranked: str(f, "game_type") !== "friendly", p_private: str(f, "visibility") === "invite", p_court: str(f, "court"),
     p_starts_at: starts, p_duration: num(f, "duration") || 60, p_level_min: 0, p_level_max: 100,
     p_home_crew: crew ?? undefined, p_away_crew: crew ? away : undefined, p_notes: str(f, "notes") || undefined,
     p_cost: Number.isFinite(cost) && cost > 0 ? cost : undefined, p_pay_to: str(f, "pay_to") || undefined,

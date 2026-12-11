@@ -15,6 +15,7 @@ export function OrganizeCourt({ courts, selected, myDistrict, players, startMode
   const [court, setCourt] = useState(selected ?? "");
   const [minutes, setMinutes] = useState(60);
   const [mode, setMode] = useState(startMode && startMode in players ? startMode : "5v5");
+  const [visibility, setVisibility] = useState<"public" | "invite">("public");
   const picked = courts.find((c) => c.id === court);
   const suggested = picked?.kind === "paid" && picked.price_hour ? Math.round(Number(picked.price_hour) * (minutes / 60) * 100) / 100 : null;
   const [cost, setCost] = useState<string>("");
@@ -56,6 +57,28 @@ export function OrganizeCourt({ courts, selected, myDistrict, players, startMode
           <span className="rv"><small>{t("Día y hora")}</small><WhenFields row /></span>
           <span />
         </div>
+        <label className="rowi" htmlFor="game_type">
+          <Icon name="trophy" />
+          <span className="rv"><small>{t("Tipo de partido")}</small>
+            <select className="rv-in" id="game_type" name="game_type" defaultValue="competitive" disabled={mode === "training"}>
+              <option value="competitive">{t("Competitivo")}</option>
+              <option value="friendly">{t("Amistoso")}</option>
+            </select></span>
+          <Icon name="chev" size={18} />
+        </label>
+        <div className="rowi vis">
+          <Icon name="globe" />
+          <span className="vis-seg" role="radiogroup" aria-label={t("Quién puede verlo")}>
+            <label className={visibility === "public" ? "on" : ""}><input type="radio" name="visibility" value="public" checked={visibility === "public"} onChange={() => setVisibility("public")} />{t("Público")}</label>
+            <label className={visibility === "invite" ? "on" : ""}><input type="radio" name="visibility" value="invite" checked={visibility === "invite"} onChange={() => setVisibility("invite")} />{t("Por invitación")}</label>
+          </span>
+          <span />
+        </div>
+      </div>
+      <p className="t12 mut2 vis-note">{mode === "training" ? t("Un entreno no tiene ganador: suma por las horas que juegas.")
+        : visibility === "invite" ? t("No aparece en las listas: solo entran los que tengan tu enlace.")
+        : t("Competitivo: el que gana suma puntos extra. Amistoso: todos suman por jugar, sin bono por ganar.")}</p>
+      <div className="rows">
         <label className="rowi" htmlFor="duration">
           <Icon name="timer" />
           <span className="rv"><small>{t("Duración")}</small>

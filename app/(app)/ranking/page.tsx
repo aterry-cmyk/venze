@@ -69,10 +69,10 @@ export default async function Ranking({ searchParams }: { searchParams: Promise<
 
   return (
     <Screen>
-      <Top title={t("Ranking")} back="/play" plain />
+      <Top title={t("Ranking")} mega={false} />
       <SegNav className="three rk-tabs" label={t("Ranking de")} items={[
         { href: "/ranking", label: t("Jugadores"), on: tab === "players" },
-        { href: "/ranking?tab=teams", label: t("Equipos"), on: tab === "teams" },
+        { href: "/ranking?tab=teams", label: t("Clubes"), on: tab === "teams" },
         { href: "/ranking?tab=districts", label: t("Distritos"), on: tab === "districts" },
       ]} />
 
@@ -83,8 +83,8 @@ export default async function Ranking({ searchParams }: { searchParams: Promise<
               const n = place(r);
               return (
                 <Who key={r.key} r={r} className={`pod p${n}`}>
-                  <span className="pod-crown"><Icon name="crown" size={n === 1 ? 30 : 22} /></span>
-                  <span className="pod-av"><Avatar name={r.name} url={r.photo} size={n === 1 ? 92 : 70} /><b>{n}</b></span>
+                  <span className="pod-crown">{n !== 2 && <Icon name="crown" size={n === 1 ? 30 : 22} />}</span>
+                  <span className="pod-av"><Avatar name={r.name} url={r.photo} size={n === 1 ? 92 : 70} />{n === 2 && <b>{n}</b>}</span>
                   <span className="pod-nm ell">{r.name}</span>
                   <span className="pod-sc">{compact(r.score)}</span>
                 </Who>

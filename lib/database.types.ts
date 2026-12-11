@@ -136,6 +136,7 @@ export type Database = {
           mode: string; notes: string | null; ranked: boolean; round: number | null; settled_at: string | null; slot: number | null;
           starts_at: string; status: string; tiebreak: string | null; tournament_id: string | null; stage: string | null; group_name: string | null;
           cost_total: number | null; winner: string | null; teams_at: string | null; vote_asked_at: string | null; carrier: string | null;
+          private: boolean;
         };
         Insert: {
           away_crew?: string | null; away_score?: number | null; court_id: string; created_at?: string; created_by: string; duration_min?: number;
@@ -249,6 +250,7 @@ export type Database = {
           caption: string | null; court_id: string | null; created_at: string; crew_only: boolean; game_id: string | null; hidden: boolean;
           id: string; media_kind: string | null; media_path: string | null; user_id: string;
           is_goal: boolean; embed_kind: string | null; embed_id: string | null; embed_author: string | null;
+          views: number;
         };
         Insert: {
           caption?: string | null; court_id?: string | null; created_at?: string; crew_only?: boolean; game_id?: string | null; hidden?: boolean;
@@ -465,7 +467,7 @@ export type Database = {
       create_game: {
         Args: {
           p_away_crew?: string; p_court: string; p_duration: number; p_home_crew?: string; p_level_max: number; p_level_min: number;
-          p_mode: string; p_notes?: string; p_ranked: boolean; p_starts_at: string; p_cost?: number; p_pay_to?: string;
+          p_mode: string; p_notes?: string; p_ranked: boolean; p_starts_at: string; p_cost?: number; p_pay_to?: string; p_private?: boolean;
         };
         Returns: string;
       };
@@ -480,6 +482,7 @@ export type Database = {
       join_game: { Args: { p_game: string; p_side: string }; Returns: undefined };
       leave_crew: { Args: Record<PropertyKey, never>; Returns: undefined };
       leave_game: { Args: { p_game: string }; Returns: undefined };
+      view_post: { Args: { p_post: string }; Returns: undefined };
       my_crew: { Args: Record<PropertyKey, never>; Returns: string };
       my_level: { Args: Record<PropertyKey, never>; Returns: number };
       nearby_courts: {

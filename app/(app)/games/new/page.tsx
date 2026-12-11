@@ -27,7 +27,7 @@ export default async function NewGame({ searchParams }: { searchParams: Promise<
   must(courts, "courts");
   return (
     <Screen>
-      <Top title={t("Organizar un partido")} back="/nearby?tab=games" plain />
+      <Top title={t("Crear un partido")} back="/nearby?tab=games" plain center />
       <div className="phero">
         <img src="/photos/rooftop.jpg" alt="" />
         <div className="phero-t">{t("Crea tu")}<br />{t("partido")}</div>
@@ -63,7 +63,7 @@ export default async function NewGame({ searchParams }: { searchParams: Promise<
           </details>
         )}
         <p className="t12 mut">{t("Al final, los que hicieron check-in votan quién ganó y el MVP. Cuenta lo que decide la mayoría.")}</p>
-        <Submit pending={t("Creando…")}>{t("Crear partido")}</Submit>
+        <div className="cta-dock"><Submit pending={t("Creando…")}>{t("Crear partido")}</Submit></div>
       </Form>
     </Screen>
   );

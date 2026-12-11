@@ -20,20 +20,25 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
   const t = await getT();
   const q = await searchParams;
   const tb = q.tab;
-  const tab = tb === "following" ? "following" : tb === "crew" ? "crew" : "foryou";
+  const tab = tb === "following" ? "following" : tb === "crew" ? "crew" : tb === "trending" ? "trending" : "foryou";
   let userIds: string[] | undefined;
   if (tab === "following") userIds = ((await supabase.from("follows").select("followee").eq("follower", me.id)).data ?? []).map((f) => f.followee);
   if (tab === "crew") userIds = me.crew ? ((await supabase.from("crew_members").select("user_id").eq("crew_id", me.crew.id)).data ?? []).map((m) => m.user_id) : [];
   const teams = [me.profile.fav_club, me.profile.fav_national].filter((x): x is string => !!x);
   const [local, team, organized, invites] = await Promise.all([
-    loadFeed(supabase, me.id, { userIds, district: tab === "foryou" && isDistrict(me.profile.area) ? me.profile.area : undefined }),
+    loadFeed(supabase, me.id, { userIds, limit: tab === "trending" ? 60 : undefined, district: tab === "foryou" && isDistrict(me.profile.area) ? me.profile.area : undefined }),
     tab === "foryou" ? teamFeed(supabase, teams) : Promise.resolve([]),
     supabase.from("games").select("id", { count: "exact", head: true }).eq("created_by", me.id),
     supabase.rpc("my_invites"),
   ]);
   // right after onboarding, your team's official videos come first; after that, your district's players
   // first with your team's videos mixed in (1 after every 3)
-  const posts = q.welcome ? [...team, ...local] : interleave(local, team);
+  // trending: the last two weeks' clips with the most likes and views
+  // eslint-disable-next-line react-hooks/purity -- a server render: the time is read once per request
+  const since = Date.now() - 14 * 24 * 3600 * 1000;
+  const posts = tab === "trending"
+    ? local.filter((p) => new Date(p.created_at).getTime() >= since && (p.kind === "video" || p.kind === "image")).sort((a, b) => (b.likes * 5 + b.views) - (a.likes * 5 + a.views))
+    : q.welcome ? [...team, ...local] : interleave(local, team);
   const firstGame = (organized.count ?? 0) === 0;
   if (teams.length) after(() => refreshTeams(supabase, teams));
   return (
@@ -42,14 +47,15 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
       <div className="feedtop ftop">
         <Link href="/feed" className={tab === "foryou" ? "on" : ""}>{t("Para ti")}</Link>
         <Link href="/feed?tab=following" className={tab === "following" ? "on" : ""}>{t("Siguiendo")}</Link>
+        <Link href="/feed?tab=trending" className={tab === "trending" ? "on" : ""}>{t("Tendencias")}</Link>
         <Link href="/feed?tab=crew" className={tab === "crew" ? "on" : ""}>{t("Equipo")}</Link>
         <span className="sp" />
-        <Link href="/post/new" aria-label={t("Subir video")} className="ftop-ic"><Icon name="camera" /></Link>
+        <Link href="/crew?tab=friends" aria-label={t("Buscar jugadores")} className="ftop-ic"><Icon name="search" /></Link>
       </div>
       {posts.length ? <Feed posts={posts} me={me.id} /> : (
         <Screen className="page feedempty">
           <div className="empty card">
-            {tab === "following" ? t("Sigue a jugadores para ver sus videos aquí.") : tab === "crew" ? (me.crew ? t("Tu equipo aún no sube videos.") : t("Únete a un equipo para ver sus videos.")) : t("Aún no hay videos. Sube el primero.")}
+            {tab === "following" ? t("Sigue a jugadores para ver sus videos aquí.") : tab === "trending" ? t("Aún no hay videos en tendencia esta semana.") : tab === "crew" ? (me.crew ? t("Tu equipo aún no sube videos.") : t("Únete a un equipo para ver sus videos.")) : t("Aún no hay videos. Sube el primero.")}
             <Link href="/post/new" className="btn pri mt16">{t("Subir un video")}</Link>
           </div>
         </Screen>

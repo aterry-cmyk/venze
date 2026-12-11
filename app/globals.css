@@ -1525,6 +1525,130 @@ select.rv-in{background-image:none!important;text-overflow:ellipsis}
 .ftop .ftop-ic{color:#fff;padding:0}
 .ftop .ftop-ic::after{display:none}
 
+/* ---------- v10 · the reference board, measured ----------
+   Design system from the directive: background #050608, lime #D6FF29, white, surface #111318,
+   secondary surface #1B1E25, muted #9297A2. Solid cards (little glass), thin borders, strong type. */
+:root{--bg:#050608}
+body,.app{background:#050608!important}
+.app{--surf:#111318;--surf2:#1B1E25;--mut:#9297A2;--mut2:#7C818C;--rim:rgba(255,255,255,.07);--glass:#111318}
+.app.t-graphite{--a:#D6FF29;--a2:#ECFF8F;--rgb:214,255,41}
+.bgfx .aura{opacity:.16!important}
+.card:not(.cup):not(.glow-edge),.rows,.perf{background:#111318!important;border:1px solid rgba(255,255,255,.07)!important;box-shadow:0 14px 30px -22px #000!important}
+.card:not(.cup):not(.glow-edge){border-radius:18px}
+
+/* bottom bar: full width, solid, round lime + in the middle (tabs unchanged) */
+.tabs{left:0!important;right:0!important;bottom:0!important;max-width:480px;height:calc(66px + env(safe-area-inset-bottom))!important;padding:0 10px env(safe-area-inset-bottom)!important;
+  border-radius:0!important;background:#0A0B0E!important;border:0!important;border-top:1px solid rgba(255,255,255,.06)!important;box-shadow:none!important}
+.tab{font-size:11px!important;font-weight:500!important;gap:4px!important;color:#9297A2!important}
+.tab.on{color:var(--a)!important;font-weight:600!important;text-shadow:none!important}
+.tab.on .ic{filter:none!important}
+.tab .ic{width:24px;height:24px}
+.tabplay{width:46px!important;height:46px!important;border-radius:50%!important;box-shadow:0 0 0 4px rgba(var(--rgb),.12),0 6px 22px -4px rgba(var(--rgb),.7)!important}
+.page{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+
+/* Home header: silver wordmark, bare bell, round photo */
+.playtop{min-height:52px;margin-bottom:12px}
+.playtop .wordmark{font-size:27px!important}
+.playtop .iconbtn{background:transparent!important;border:0!important;box-shadow:none!important;width:40px;height:40px}
+.playtop .badge{top:6px;right:6px;min-width:9px;height:9px;padding:0;font-size:0;background:#FF3B3B;border:2px solid #050608}
+.playtop .av{width:38px!important;height:38px!important;font-size:13px!important}
+
+/* Home: the featured game */
+.hero{height:290px!important;border-radius:22px!important;border:1px solid rgba(255,255,255,.08)!important;box-shadow:0 24px 50px -30px #000!important}
+.hero-bars{display:none!important}
+.hx-shade{background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.35) 55%,rgba(5,6,8,.94) 100%)}
+.hx-badge{top:16px;right:14px;min-width:0;padding:0;background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none;text-align:right;filter:drop-shadow(0 2px 8px rgba(0,0,0,.7))}
+.hx-badge b{font-size:34px;line-height:.9}
+.hx-badge small{font-size:14px;line-height:1;margin-top:3px;max-width:6.5em;margin-left:auto}
+.hx-body{left:18px;right:18px;bottom:18px}
+.hx-kicker{height:auto;padding:0;background:none;border:0;gap:6px;font-size:11.5px;font-weight:800;letter-spacing:.04em;color:#fff}
+.hx-kicker.live{color:#fff}
+.hx-kicker:not(.live){color:var(--a)}
+.hx-kicker i{width:8px;height:8px}
+.hx-title{margin-top:6px;font-size:26px;font-weight:800}
+.hx-sub{margin-top:4px;font-size:14px;color:#D5D8DE;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.hx-cta{height:44px!important;padding:0 20px;margin-top:14px;font-size:15.5px!important;font-weight:800!important}
+
+/* Home: section rows and game cards */
+.sec,.sec-row .sec:not(.btn){font-size:19px;font-weight:700}
+.sec-row{margin:24px 0 12px}
+.seeall{font-size:13.5px;color:#9297A2}
+.gcard{grid-template-columns:120px minmax(0,1fr)!important;min-height:124px;border-radius:18px!important;padding:6px!important;gap:0}
+.gc-photo{border-radius:13px;height:100%;min-height:112px}
+.gc-body{padding:6px 8px 4px 14px;gap:2px}
+.gc-when{font-size:12.5px;color:#C9CCD3}
+.gc-name{font-size:16px;font-weight:700;color:#fff}
+.gc-meta{font-size:12.5px;color:#9297A2;display:flex;align-items:center;gap:4px}
+.gc-bar{opacity:.5;margin:0 2px}
+.gc-n{font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px;color:#fff}
+.gc-foot{padding-top:4px}
+.joinpill{height:34px;padding:0 18px;border-radius:10px;font-size:14px;font-weight:800;box-shadow:0 6px 18px -6px rgba(var(--rgb),.7)}
+
+/* feed (reference) */
+.fav{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:#0A0B0E;background:var(--a);box-shadow:0 0 0 2px #050608,0 0 0 3.5px var(--a)}
+.ffollow{height:30px;padding:0 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.8);background:rgba(0,0,0,.25);color:#fff;font:600 13.5px Inter,sans-serif;cursor:pointer;flex:none}
+.ffollow.on{border-color:rgba(255,255,255,.3);color:rgba(255,255,255,.75)}
+.fplay{position:absolute;left:50%;top:46%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.85);pointer-events:none;z-index:3}
+.post .rail button,.post .rail a{font-size:12.5px;font-weight:600}
+
+/* Create (reference) */
+.top.center{position:relative;justify-content:center}
+.top.center .iconbtn{position:absolute;left:0;background:transparent!important;border:0!important;box-shadow:none!important}
+.top.center .toptitle{font-size:18px;font-weight:700}
+.top.center .sp{display:none}
+.phero{height:220px;border-radius:22px;border:1px solid rgba(255,255,255,.07)}
+.phero-t{font-size:42px;background:linear-gradient(180deg,#fff 35%,#C3C8D0 100%);-webkit-background-clip:text;background-clip:text}
+.fmt{height:48px;padding:0 20px;font-size:16px;background:#1B1E25;border:1px solid rgba(255,255,255,.06)}
+.fmt .ic{width:20px;height:20px}
+.rowi{padding:14px 16px;gap:14px}
+.rv small{font-size:12.5px;color:#9297A2}
+.rv-in{font-size:16px}
+.rowi.vis{grid-template-columns:26px minmax(0,1fr) 0;cursor:default}
+.vis-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vis-seg label{position:relative;height:42px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:14.5px;font-weight:700;cursor:pointer;
+  background:#1B1E25;color:#9297A2;border:1px solid rgba(255,255,255,.06);transition:background .25s,color .25s,box-shadow .3s}
+.vis-seg label.on{background:var(--a);color:#0A0B0E;border-color:var(--a);box-shadow:0 6px 20px -6px rgba(var(--rgb),.7)}
+.vis-seg input{position:absolute;opacity:0;pointer-events:none}
+.vis-seg label:has(input:focus-visible){outline:2px solid var(--a);outline-offset:2px}
+.vis-note{margin:8px 4px 12px}
+select.rv-in:disabled{opacity:.5}
+
+.cta-dock{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));z-index:6;padding:10px 0 2px;background:linear-gradient(180deg,rgba(5,6,8,0),#050608 35%)}
+
+/* Ranking (reference) */
+.pod.p2 .pod-av b{background:#2F6BFF;color:#fff}
+.pod-av{padding:3px}
+.pod.p2 .pod-av{background:linear-gradient(160deg,#E9ECF1,#8D949E)}
+.pod-nm{font-size:15px}.pod.p1 .pod-nm{font-size:17px}
+.pod-sc{font-size:17px}.pod.p1 .pod-sc{font-size:20px;color:#fff;text-shadow:none}
+.rk-tabs a{height:42px;font-size:15px}
+.rk-mine{background:#111318;border-color:rgba(255,255,255,.08)}
+.rk-list{background:#111318!important}
+
+/* Profile (reference) */
+.crown{color:#F5C542}
+.ver{background:var(--a)!important;color:#0A0B0E!important}
+
+/* Onboarding (reference): brand up top over the photo, actions at the bottom */
+.auth .auth-main{justify-content:space-between!important;padding-top:calc(env(safe-area-inset-top) + 15vh)}
+.auth .auth-main>.mt24{margin-top:auto!important}
+.auth .auth-logo{width:96px!important;margin-bottom:10px}
+.auth .wordmark{font-size:80px!important}
+
+/* Feed (reference): tabs on one line, search at the right, bigger rail */
+.ftop{gap:16px!important;padding:0 16px!important;flex-wrap:nowrap}
+.ftop a{white-space:nowrap;font-size:15.5px!important;flex:none}
+.ftop .sp{flex:1}
+.ftop .ftop-ic{margin-left:auto}
+.post .rail{gap:18px}
+.post .rail .ic,.post .rail svg{width:31px!important;height:31px!important;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+.post .rail button,.post .rail a{font-size:13px;font-weight:700;gap:4px;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+.post .meta .caption{font-size:15px;font-weight:500}
+
+.post .rail svg{stroke-width:2.2}
+.post .rail button:first-child svg path{fill:currentColor}
+.post .rail button:first-child:not(.liked){color:#fff}
+
 /* ---------- Intro: a video game title screen over a cinematic clip ---------- */
 .intro{display:none}
 html[data-intro="1"] body::after{content:'';position:fixed;inset:0;background:#050605;z-index:9998}

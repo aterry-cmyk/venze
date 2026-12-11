@@ -6,7 +6,7 @@ export const GAME_SELECT = "*, courts(id,name,lat,lng), home:crews!games_home_cr
 
 export async function openGames(supabase: DB, limit = 12) {
   const { data } = await supabase.from("games").select(GAME_SELECT)
-    .eq("status", "scheduled").is("tournament_id", null)
+    .eq("status", "scheduled").eq("private", false).is("tournament_id", null)
     .gte("starts_at", new Date(Date.now() - 45 * 60000).toISOString())
     .order("starts_at").limit(limit);
   return data ?? [];
