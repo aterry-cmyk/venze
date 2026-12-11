@@ -90,7 +90,7 @@ export default async function Hoy() {
   return (
     <Screen>
       <div className="top playtop">
-        <Wordmark size={30} />
+        <Wordmark size={30} tone="silver" />
         <span className="sp" />
         <Link href="/notifications" className="iconbtn" aria-label={t("Notificaciones")}>
           <Icon name="bell" />{!!unread.count && <span className="badge pop">{unread.count}</span>}

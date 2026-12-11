@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Logo } from "@/components/Logo";
+import { Logo, Wordmark } from "@/components/Logo";
 import { useT } from "@/components/I18n";
 
 /**
@@ -68,7 +68,7 @@ export function Intro() {
       <div className="ix-shade" />
       <div className="ix-title">
         <Logo size={96} className="ix-mark" />
-        <div className="ix-word" data-text="VENZE"><span>VENZE</span></div>
+        <div className="ix-word"><span><Wordmark size={96} className="ix-wm" /></span></div>
         <div className="ix-tag">{t("Juega. Graba. Compite.")}</div>
       </div>
       <div className="ix-start"><span>{t("Toca para jugar")}</span></div>

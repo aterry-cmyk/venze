@@ -1662,6 +1662,26 @@ select.rv-in:disabled{opacity:.5}
 @keyframes flare{0%,100%{transform:rotate(-38deg) translateX(-14px);opacity:.5}50%{transform:rotate(-38deg) translateX(14px);opacity:.95}}
 .auth-bg .flares i{opacity:.7}
 
+/* the traced logo: the wordmark is an SVG whose height follows the font size */
+svg.wordmark{display:block;height:.78em;width:auto;background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:inherit!important;overflow:visible}
+.playtop svg.wordmark{font-size:30px!important;filter:drop-shadow(0 2px 8px rgba(0,0,0,.6))}
+.auth svg.wordmark{font-size:78px!important;margin:4px auto 0;filter:drop-shadow(0 0 22px rgba(214,255,41,.4))}
+.auth .auth-logo{width:150px!important;height:auto!important;margin:0 auto 14px}
+.ix-word svg.wordmark{font-size:1em!important;margin:0 auto}
+
+/* the light slashes, vibrant: sharp neon bars with a hot core and a wide bloom */
+.bgfx .flares i{border-radius:3px;mix-blend-mode:screen;
+  background:linear-gradient(90deg,rgba(var(--rgb),0) 0%,var(--a) 16%,color-mix(in srgb,var(--a) 40%,#fff) 50%,var(--a) 84%,rgba(var(--rgb),0) 100%);
+  box-shadow:0 0 14px 2px rgba(var(--rgb),.95),0 0 46px 10px rgba(var(--rgb),.5),0 0 110px 30px rgba(var(--rgb),.22)}
+.bgfx .flares i:nth-child(1){height:22px}
+.bgfx .flares i:nth-child(2){height:6px}
+.bgfx .flares i:nth-child(3){height:20px}
+.bgfx .flares i:nth-child(4){height:14px}
+.bgfx .flares i:nth-child(5){height:7px}
+@keyframes flare{0%,100%{transform:rotate(-38deg) skewX(-24deg) translateX(-12px);opacity:.82}50%{transform:rotate(-38deg) skewX(-24deg) translateX(12px);opacity:1}}
+
+.ix-word{font-size:clamp(56px,17vw,118px)!important}
+
 /* ---------- Intro: a video game title screen over a cinematic clip ---------- */
 .intro{display:none}
 html[data-intro="1"] body::after{content:'';position:fixed;inset:0;background:#050605;z-index:9998}

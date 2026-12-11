@@ -1,4 +1,4 @@
-import { Logo } from "@/components/Logo";
+import { Logo, Wordmark } from "@/components/Logo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -38,7 +38,7 @@ export default async function PublicEventPage({ params }: { params: Promise<{ sl
         <div className="top">
           <span className="mega" aria-hidden>{e.status === "finished" ? "CHAMPS" : "VENZE"}</span>
           <Link href={user ? "/feed" : "/welcome"} className="row g8" aria-label="Venze">
-            <Logo size={34} /><span className="bt" style={{ fontSize: 26 }}>VENZE</span>
+            <Logo size={40} /><Wordmark size={26} />
           </Link>
           <span className="sp" />
           <span className="mono">{t("Evento oficial")}</span>
