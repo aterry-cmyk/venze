@@ -120,6 +120,7 @@ export function Bg({ plate }: { plate?: string }) {
       <div className="aura"><i /><i /><i /></div>
       <div className="shards"><i /><i /><i /></div>
       <div className="edge" />
+      <div className="lens"><i /><i /></div>
     </div>
   );
 }

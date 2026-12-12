@@ -1761,6 +1761,44 @@ svg.wordmark{display:block;height:.78em;width:auto;background:none!important;-we
 @keyframes glint{0%{translate:120px -90px;opacity:0}8%{opacity:1}22%{translate:-150px 110px;opacity:0}100%{translate:-150px 110px;opacity:0}}
 .bgfx .aura{opacity:.14!important}
 
+/* ---------- more light: lens flares, brighter glass, light running around the boxes ---------- */
+/* lens flares: a hot white star with an anamorphic streak and a halo in the tier colour, pulsing */
+.bgfx .lens{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.bgfx .lens i{position:absolute;width:12px;height:12px;border-radius:50%;
+  background:radial-gradient(circle,#fff 0 30%,color-mix(in srgb,var(--a) 60%,#fff) 45%,rgba(var(--rgb),0) 72%);
+  box-shadow:0 0 22px 8px rgba(255,255,255,.45),0 0 70px 26px rgba(var(--rgb),.35),0 0 140px 60px rgba(var(--rgb),.12);
+  animation:lensPulse 4.5s ease-in-out infinite}
+.bgfx .lens i::before{content:'';position:absolute;left:50%;top:50%;width:300px;height:2px;margin:-1px 0 0 -150px;
+  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.9) 45%,#fff 50%,rgba(255,255,255,.9) 55%,rgba(255,255,255,0));filter:blur(.5px)}
+.bgfx .lens i::after{content:'';position:absolute;left:50%;top:50%;width:2px;height:90px;margin:-45px 0 0 -1px;
+  background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.75),rgba(255,255,255,0))}
+.bgfx .lens i:nth-child(1){top:58px;right:64px}
+.bgfx .lens i:nth-child(2){top:58%;left:-2px;width:9px;height:9px;animation-delay:-2s;animation-duration:5.5s}
+.bgfx .lens i:nth-child(2)::before{width:200px;margin-left:-100px;background:linear-gradient(90deg,rgba(var(--rgb),0),rgba(var(--rgb),.9) 50%,rgba(var(--rgb),0))}
+@keyframes lensPulse{0%,100%{transform:scale(.75);opacity:.55}50%{transform:scale(1.25);opacity:1}}
+/* brighter glass and glow */
+.bgfx .shards i{background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.05) 45%,rgba(255,255,255,0) 100%);border-top-color:rgba(255,255,255,.5)}
+.bgfx .shards i::after{background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.9),rgba(255,255,255,0))}
+.bgfx .shards::after{height:4px;box-shadow:0 0 22px 6px rgba(255,255,255,.5),0 0 50px 12px rgba(var(--rgb),.35)}
+.bgfx .edge{width:60px;filter:blur(5px);box-shadow:0 0 60px 20px rgba(var(--rgb),.35)}
+
+/* light running around the edge of every box: a comet in the tier colour with a white head */
+@property --edge-a{syntax:'<angle>';inherits:false;initial-value:0deg}
+.card,.hero,.rows,.perf,.rk-mine,.phero,.gcard{position:relative}
+.card::after,.hero::after,.rows::after,.perf::after,.rk-mine::after,.phero .edge-run{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.6px;pointer-events:none;z-index:5;
+  background:conic-gradient(from var(--edge-a),transparent 0deg 250deg,rgba(var(--rgb),.15) 275deg,rgba(var(--rgb),.95) 335deg,#fff 352deg,rgba(var(--rgb),.9) 357deg,transparent 360deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  animation:edgeRun 6s linear infinite}
+.card:nth-child(2n)::after{animation-delay:-2.1s;animation-duration:7s}
+.card:nth-child(3n)::after{animation-delay:-4.3s}
+.hero::after{animation-duration:5s;padding:2px}
+.rows::after{animation-delay:-1.5s;animation-duration:8s}
+.perf::after{animation-delay:-3s}
+.rk-mine::after{animation-delay:-.8s;animation-duration:4.5s}
+@keyframes edgeRun{to{--edge-a:360deg}}
+.cliptile::after,.tclip::after{display:none}
+@media (prefers-reduced-motion: reduce){.card::after,.hero::after,.rows::after,.perf::after,.rk-mine::after{animation:none;background:none}}
+
 /* ---------- Intro: a video game title screen over a cinematic clip ---------- */
 .intro{display:none}
 html[data-intro="1"] body::after{content:'';position:fixed;inset:0;background:#050605;z-index:9998}
