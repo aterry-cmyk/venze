@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { browserDb } from "@/lib/supabase/browser";
 import { friendly } from "@/lib/errors";
 import { Icon } from "./Icon";
@@ -17,6 +18,17 @@ export function Chat({ crewId, gameId, me, initial, names, bar = true }: {
   const [err, setErr] = useState("");
   const end = useRef<HTMLDivElement>(null);
   const t = useT();
+  const router = useRouter();
+
+  // the team chat is read while it's open: clear the unread dot (and refresh so the Equipo screen and tab bar drop it)
+  const last = msgs.at(-1)?.id;
+  useEffect(() => {
+    if (!crewId) return;
+    browserDb().rpc("mark_team_chat_read").then(({ error }) => {
+      if (error) console.error("mark chat read failed:", error.message);
+      else router.refresh();
+    });
+  }, [crewId, last, router]);
 
   useEffect(() => {
     const db = browserDb();

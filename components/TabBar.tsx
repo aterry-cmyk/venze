@@ -14,7 +14,8 @@ const TABS = [
   { href: "/me", icon: "me", label: "Perfil", also: ["/u/", "/path", "/goals", "/review"] },
 ];
 
-export function TabBar() {
+/** dots: a tab with something new in it (the team chat) gets a small dot. */
+export function TabBar({ dots = {} }: { dots?: Record<string, boolean> }) {
   const path = usePathname();
   const t = useT();
   const on = (x: (typeof TABS)[number]) => !path.startsWith("/games/new") && (path.startsWith(x.href) || (x.also ?? []).some((p) => path.startsWith(p)));
@@ -44,7 +45,7 @@ export function TabBar() {
           </Link>
         ) : (
           <Link key={x.href} href={x.href} transitionTypes={dir(k)} className={`tab${on(x) ? " on" : ""}`}>
-            <Icon name={x.icon} />
+            <span className="tab-ic"><Icon name={x.icon} />{dots[x.href] && <i className="tab-dot" aria-label={t("Mensajes nuevos")} />}</span>
             {t(x.label)}
           </Link>
         ),

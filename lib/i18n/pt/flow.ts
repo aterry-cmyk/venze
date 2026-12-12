@@ -250,4 +250,8 @@ export const FLOW: Record<string, string> = {
   "Racha semanal": "Sequência semanal",
   "Estás suspendido hasta el {d}. Faltaste a demasiados partidos.": "Você está suspenso até {d}. Faltou a jogos demais.",
   "Tu confiabilidad está bajo 60%: por ahora solo puedes jugar partidos amistosos.": "Sua confiabilidade está abaixo de 60%: por enquanto você só pode jogar amistosos.",
+  "1 mensaje nuevo": "1 mensagem nova",
+  "{n} mensajes nuevos": "{n} mensagens novas",
+  "Escríbele a tu equipo": "Mande uma mensagem pro seu time",
+  "Mensajes nuevos": "Mensagens novas",
 };

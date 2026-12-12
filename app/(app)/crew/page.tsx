@@ -27,14 +27,31 @@ export default async function Equipo({ searchParams }: { searchParams: Promise<{
   const { q, tab: tb, joined } = await searchParams;
   const tab = tb === "friends" ? "friends" : "team";
   const body = tab === "friends" ? await Friends({ meId: me.id, q, supabase, t }) : me.crew ? await MyTeam({ me, supabase, t }) : await NoTeam({ me, q, supabase, t });
+  // the team chat: a clear button with the last message and how many are new
+  const [unread, lastMsg] = me.crew && tab === "team" ? await Promise.all([
+    supabase.rpc("team_chat_unread"),
+    supabase.from("messages").select("body,user_id,profiles(display_name)").eq("crew_id", me.crew.id).order("id", { ascending: false }).limit(1).maybeSingle(),
+  ]) : [null, null];
+  const n = unread?.data ?? 0, lm = lastMsg?.data;
   return (
     <Screen>
-      <Top title={t("EQUIPO")} right={me.crew ? <Link href="/crew/chat" className="iconbtn glass dark" aria-label={t("Chat del equipo")}><Icon name="chat" /></Link> : undefined} />
+      <Top title={t("EQUIPO")} />
       <SegNav className="two" label={t("Ver")} items={[
         { href: "/crew", label: t("Mi equipo"), on: tab === "team" },
         { href: "/crew?tab=friends", label: t("Amigos"), on: tab === "friends" },
       ]} />
       {joined && <p className="okmsg mt12">{t("¡Bienvenido al equipo!")}</p>}
+      {me.crew && tab === "team" && (
+        <Link href="/crew/chat" className={`tchat${n > 0 ? " new" : ""}`}>
+          <span className="tchat-ic"><Icon name="chat" />{n > 0 && <b className="tchat-n">{n > 9 ? "9+" : n}</b>}</span>
+          <span className="grow ell">
+            <span className="b t16 block">{t("Chat del equipo")}</span>
+            <span className="t13 mut ell block">{n > 0 ? (n === 1 ? t("1 mensaje nuevo") : t("{n} mensajes nuevos", { n })) + (lm ? ` · ${lm.profiles?.display_name ?? ""}: ${lm.body}` : "")
+              : lm ? `${lm.user_id === me.id ? t("Tú") : lm.profiles?.display_name ?? ""}: ${lm.body}` : t("Escríbele a tu equipo")}</span>
+          </span>
+          <Icon name="chev" />
+        </Link>
+      )}
       {body}
     </Screen>
   );

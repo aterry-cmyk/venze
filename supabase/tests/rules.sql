@@ -610,6 +610,27 @@ select t.as_user(5), t.fails($$insert into public.trophies (user_id, kind, code,
 select t.as_user(5), t.fails($$insert into public.season_points (season_id, user_id, points) values (0, t.uid(5), 99999)$$, 'row-level security', 'nobody writes season XP');
 select t.as_user(5), t.fails($$select public.close_seasons()$$, 'permission denied', 'players can''t close a season');
 reset role;
+-- ── team chat: unread messages ──
+create temp table mate as select right(user_id::text, 12)::int n from public.crew_members
+  where crew_id = (select id from public.crews where tag = 'NS') and user_id <> t.uid(1) order by joined_at limit 1;
+grant select on mate to authenticated;
+set role authenticated;
+select t.as_user((select n from mate)), public.mark_team_chat_read();
+select t.as_user((select n from mate)), t.eq(public.team_chat_unread(), 0, 'chat: nothing new after reading');
+select t.as_user(1);
+insert into public.messages (crew_id, user_id, body) values ((select id from public.crews where tag = 'NS'), t.uid(1), 'Mañana 8pm?');
+insert into public.messages (crew_id, user_id, body) values ((select id from public.crews where tag = 'NS'), t.uid(1), 'Traigan pelota');
+select t.as_user((select n from mate)), t.eq(public.team_chat_unread(), 2, 'chat: a teammate sees 2 new messages');
+select t.as_user(1), t.eq(public.team_chat_unread(), 0, 'chat: your own messages are never unread');
+select t.as_user((select n from mate)), public.mark_team_chat_read();
+select t.as_user((select n from mate)), t.eq(public.team_chat_unread(), 0, 'chat: opening the chat clears it');
+select t.as_user(6), t.eq(public.team_chat_unread(), 0, 'chat: another team''s messages don''t count');
+select t.as_user((select n from mate));
+update public.crew_members set chat_read_id = 0 where user_id = t.uid((select n from mate));
+reset role;
+select t.eq((select chat_read_id > 0 from public.crew_members where user_id = t.uid((select n from mate))), true, 'chat: nobody rewinds their read mark by hand');
+set role authenticated;
+reset role;
 
 -- ── signed-out visitors see nothing ──
 reset role; set role anon;

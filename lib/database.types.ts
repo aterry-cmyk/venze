@@ -65,7 +65,7 @@ export type Database = {
         Relationships: [];
       };
       crew_members: {
-        Row: { crew_id: string; joined_at: string; role: string; user_id: string };
+        Row: { crew_id: string; joined_at: string; role: string; user_id: string; chat_read_id: number };
         Insert: { crew_id: string; joined_at?: string; role?: string; user_id: string };
         Update: { crew_id?: string; joined_at?: string; role?: string; user_id?: string };
         Relationships: [
@@ -508,6 +508,8 @@ export type Database = {
       leave_game: { Args: { p_game: string }; Returns: undefined };
       view_post: { Args: { p_post: string }; Returns: undefined };
       current_season: { Args: Record<string, never>; Returns: number };
+      team_chat_unread: { Args: Record<string, never>; Returns: number };
+      mark_team_chat_read: { Args: Record<string, never>; Returns: undefined };
       my_crew: { Args: Record<PropertyKey, never>; Returns: string };
       my_level: { Args: Record<PropertyKey, never>; Returns: number };
       nearby_courts: {
