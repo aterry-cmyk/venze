@@ -11,6 +11,7 @@ import { CourtPicker } from "@/components/CourtPicker";
 import { TzField, WhenFields } from "@/components/LocalTime";
 import { Screen } from "@/components/motion/Screen";
 import { getT } from "@/lib/i18n/server";
+import { TryModerator } from "@/components/TryModerator";
 
 export default async function Admin({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const me = await requireMe();
@@ -134,6 +135,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
         </div>
         <p className="t12 mut">{t("La IA bloquea mensajes, comentarios y nombres que rompen las reglas, y deja en revisión las fotos y videos dudosos. Nunca suspende a nadie: eso lo decide el equipo.")}</p>
       </div>
+      <TryModerator />
       {(modLog.data ?? []).length > 0 && (
         <div className="card list mt8">{modLog.data!.map((l) => (
           <div key={l.id} className="li"><div className="grow">

@@ -288,4 +288,13 @@ export const FLOW: Record<string, string> = {
   "Bloqueado": "Blocked",
   "Comentario": "Comment",
   "Publicación": "Post",
+  "Probar el moderador": "Test the moderator",
+  "Escribe un mensaje como lo haría un jugador": "Write a message the way a player would",
+  "En una conversación con menores de 16": "In a conversation with under-16s",
+  "Probar": "Test",
+  "Pasa": "Passes",
+  "Sin revisar": "Not checked",
+  "Falta ANTHROPIC_API_KEY en Vercel.": "ANTHROPIC_API_KEY is missing in Vercel.",
+  "El servicio no respondió; pasaría sin revisar.": "The service didn't answer; it would go through unchecked.",
+  "Escribe un texto para probar.": "Write some text to test.",
 };

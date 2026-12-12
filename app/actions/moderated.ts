@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/lib/supabase/server";
 import { friendly } from "@/lib/errors";
 import { moderateText, moderateMedia, cleanFrames, logModeration } from "@/lib/moderation";
+import { checkText } from "@/lib/moderation/text";
 import { payload, sign } from "@/lib/moderation/sign";
 import { HELD_MESSAGE } from "@/lib/moderation/rules";
 
@@ -81,4 +82,17 @@ export async function createPost(input: NewPostInput): Promise<{ ok: true; held:
   }
   revalidatePath("/feed");
   return { ok: true, held: false };
+}
+
+export type TryState = { verdict?: string; detail?: string; error?: string } | undefined;
+/** Staff: see what the moderator would decide about a text, without sending or logging anything. */
+export async function tryModerator(_: TryState, f: FormData): Promise<TryState> {
+  const supabase = await db();
+  const { data: staff } = await supabase.rpc("is_staff");
+  if (staff !== true) return { error: "Solo el equipo de Venze." };
+  const text = String(f.get("text") ?? "").trim().slice(0, 500);
+  if (!text) return { error: "Escribe un texto para probar." };
+  const r = await checkText(text, { kind: "message", minors: f.get("minors") === "1" });
+  if (r.ok && !r.checked) return { verdict: "Sin revisar", detail: r.reason === "not_configured" ? "Falta ANTHROPIC_API_KEY en Vercel." : "El servicio no respondió; pasaría sin revisar." };
+  return r.ok ? { verdict: "Pasa" } : { verdict: "Bloqueado", detail: `${r.category} · ${r.note}` };
 }
