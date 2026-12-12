@@ -111,14 +111,15 @@ export function Tile({
   return href && !locked ? <Link href={href}>{body}</Link> : body;
 }
 
-/** Page backdrop, like the reference board: soft gradients in the tier colour drifting slowly,
- *  and neon light slashes at the edges that glide and pulse. Transforms and opacity only. */
+/** Page backdrop, like the example screen: deep black, silver glass shards catching the light at the
+ *  top right, and the tier colour only peeking in at the right edge. */
 export function Bg({ plate }: { plate?: string }) {
   return (
     <div className="bgfx" aria-hidden data-plate={plate}>
       <div className="glow" />
       <div className="aura"><i /><i /><i /></div>
-      <div className="flares"><i /><i /><i /><i /><i /></div>
+      <div className="shards"><i /><i /><i /></div>
+      <div className="edge" />
     </div>
   );
 }

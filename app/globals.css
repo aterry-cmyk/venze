@@ -1682,6 +1682,58 @@ svg.wordmark{display:block;height:.78em;width:auto;background:none!important;-we
 
 .ix-word{font-size:clamp(56px,17vw,118px)!important}
 
+/* ---------- light beams, like the reference board ----------
+   Long diagonal beams that cross the screen edges and fade out at both ends: a wide soft glow band
+   with a thin bright line beside it, over faint dark glass streaks. Rising to the right, about 40°. */
+.bgfx .glass,.bgfx .flares{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.bgfx .glass i{position:absolute;left:-60%;width:220%;height:90px;transform:rotate(-40deg);
+  background:linear-gradient(90deg,transparent 15%,rgba(255,255,255,.05) 40%,rgba(255,255,255,.075) 50%,rgba(255,255,255,.05) 60%,transparent 85%);filter:blur(2px)}
+.bgfx .glass i:nth-child(1){top:8%}
+.bgfx .glass i:nth-child(2){top:46%;height:140px;opacity:.7}
+.bgfx .glass i:nth-child(3){top:82%;height:70px}
+.bgfx .flares i{all:unset;position:absolute;display:block;height:0;width:150%;transform:rotate(-40deg);will-change:transform;animation:beam 14s ease-in-out infinite}
+.bgfx .flares i::before,.bgfx .flares i::after{content:'';position:absolute;left:0;right:0;border-radius:50%;
+  -webkit-mask:linear-gradient(90deg,transparent 0%,#000 32%,#000 62%,transparent 100%);mask:linear-gradient(90deg,transparent 0%,#000 32%,#000 62%,transparent 100%)}
+/* the wide, soft glow band */
+.bgfx .flares i::before{top:-26px;height:52px;background:linear-gradient(180deg,rgba(var(--rgb),0),rgba(var(--rgb),.55) 45%,rgba(var(--rgb),.7) 55%,rgba(var(--rgb),0));filter:blur(7px)}
+/* the thin bright line beside it */
+.bgfx .flares i::after{top:34px;height:9px;background:linear-gradient(180deg,rgba(var(--rgb),.2),color-mix(in srgb,var(--a) 55%,#fff),rgba(var(--rgb),.2));filter:blur(.8px);
+  box-shadow:0 0 18px 3px rgba(var(--rgb),.6)}
+/* where they cross the screen: left middle, top right, bottom right, low left */
+.bgfx .flares i:nth-child(1){top:36%;left:-102%}
+.bgfx .flares i:nth-child(2){top:12%;left:46%;animation-delay:-5s}
+.bgfx .flares i:nth-child(3){top:84%;left:38%;animation-delay:-9s}
+.bgfx .flares i:nth-child(4){top:70%;left:-96%;animation-delay:-3s;opacity:.65}
+.bgfx .flares i:nth-child(4)::after{display:none}
+@keyframes beam{0%,100%{transform:rotate(-40deg) translateX(-22px)}50%{transform:rotate(-40deg) translateX(22px)}}
+.auth-bg .flares i{opacity:.95}
+.auth-bg .glass{display:none}
+
+/* ---------- the example screen's backdrop ----------
+   Inside the app the light is glass, not neon: silver shards with a bright rim at the top right,
+   a faint one lower down, and the tier colour only peeking in at the right edge. */
+.bgfx .aura{opacity:.08!important}
+.bgfx .shards{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.bgfx .shards i{position:absolute;display:block;transform:rotate(-52deg);transform-origin:center;
+  background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.035) 45%,rgba(255,255,255,0) 100%);
+  border-top:1.5px solid rgba(255,255,255,.34);box-shadow:0 -1px 14px rgba(255,255,255,.08);
+  -webkit-mask:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent);mask:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent)}
+/* the big one, top right: from the corner down behind the bell, like the example */
+.bgfx .shards i:nth-child(1){top:-40px;right:-150px;width:460px;height:120px;border-radius:0 0 40% 0;animation:shard 18s ease-in-out infinite}
+/* a thin sliver beside it */
+.bgfx .shards i:nth-child(2){top:70px;right:-170px;width:380px;height:26px;opacity:.6;animation:shard 18s ease-in-out -6s infinite}
+/* a faint one lower left */
+.bgfx .shards i:nth-child(3){top:62%;left:-210px;width:420px;height:90px;opacity:.45;animation:shard 22s ease-in-out -3s infinite}
+@keyframes shard{0%,100%{translate:0 0}50%{translate:-10px 6px}}
+/* the colour peeking in at the right edge, like the lime bar just outside the example's frame */
+.bgfx .edge{position:absolute;right:-26px;top:34%;width:46px;height:230px;transform:rotate(28deg);border-radius:50%;
+  background:linear-gradient(180deg,rgba(var(--rgb),0),rgba(var(--rgb),.85) 45%,color-mix(in srgb,var(--a) 50%,#fff) 52%,rgba(var(--rgb),.85) 60%,rgba(var(--rgb),0));
+  filter:blur(6px);opacity:.75;animation:edgeGlow 7s ease-in-out infinite}
+@keyframes edgeGlow{0%,100%{opacity:.55}50%{opacity:.85}}
+/* the neon bars and grey streaks are gone */
+.bgfx .flares,.bgfx .glass{display:none!important}
+.auth-bg .shards i{opacity:.7}
+
 /* ---------- Intro: a video game title screen over a cinematic clip ---------- */
 .intro{display:none}
 html[data-intro="1"] body::after{content:'';position:fixed;inset:0;background:#050605;z-index:9998}
