@@ -18,15 +18,18 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   const supabase = await db();
   const t = await getT();
   const q = (await searchParams).q?.toLowerCase().replace(/[^a-z0-9_.]/g, "");
-  const [disputes, reports, player, events, courts, rewards, scouts] = await Promise.all([
+  const [disputes, reports, player, events, courts, rewards, scouts, modLog, enforced] = await Promise.all([
     supabase.from("disputes").select("id,reason,game_id,games(id,home_score,away_score,mode,tournament_id,score_reports(role,home_score,away_score))").is("resolved_at", null).order("created_at").limit(30),
-    supabase.from("reports").select("id,reason,post_id,user_id,created_at").is("handled_at", null).order("created_at").limit(50),
+    supabase.from("reports").select("id,reason,post_id,user_id,created_at,source,profiles!reports_user_id_fkey(display_name,handle)").is("handled_at", null).order("created_at").limit(50),
     q ? supabase.from("profiles").select("id,handle,display_name,player_stats(level,verified,platinum)").eq("handle", q).maybeSingle() : Promise.resolve({ data: null }),
     supabase.from("tournaments").select("id,name,status,kickoff_at,prize_paid_at,tournament_entries(count)").eq("official", true).order("kickoff_at", { ascending: false }).limit(20),
     supabase.from("courts").select("id,name").order("created_at", { ascending: false }).limit(60),
     supabase.from("promo_rewards").select("user_id,invites,claimed_at,paid_at,note,profiles!promo_rewards_user_id_fkey(display_name,handle)").order("claimed_at", { ascending: false }).limit(50),
     supabase.from("scouting_requests").select("user_id,created_at,handled_at,profiles!scouting_requests_user_id_fkey(display_name,handle,player_stats(games,level))").order("created_at", { ascending: false }).limit(50),
+    supabase.from("moderation_log").select("id,kind,action,category,excerpt,note,created_at,profiles(display_name,handle)").order("created_at", { ascending: false }).limit(30),
+    supabase.rpc("mod_enforced"),
   ]);
+  const ai = { text: !!process.env.ANTHROPIC_API_KEY, images: !!process.env.OPENAI_API_KEY, signing: !!process.env.MOD_SECRET, enforced: enforced.data === true };
   return (
     <Screen>
       <Top title={t("EQUIPO VENZE")} back="/me" />
@@ -107,11 +110,40 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
       <div className="sec">{t("Reportes")}</div>
       {(reports.data ?? []).length === 0 ? <Empty prop={false}>{t("No hay reportes abiertos.")}</Empty> : (
         <div className="card list">{reports.data!.map((r) => (
-          <div key={r.id} className="li"><div className="grow"><div className="b t14">{r.reason}</div><div className="t12 mut">{r.post_id ? <Link href={`/p/${r.post_id}`}>{t("Video")}</Link> : t("Jugador")}</div></div>
-            {r.post_id && <Form action={staffAction} className=""><input type="hidden" name="a" value="hide" /><input type="hidden" name="post" value={r.post_id} /><Submit small kind="sec">{t("Ocultar video")}</Submit></Form>}
+          <div key={r.id} className="li" style={{ flexWrap: "wrap" }}>
+            <div className="grow">
+              <div className="row g8"><span className={`pill${r.source === "ai" ? " acc" : ""}`}>{r.source === "ai" ? t("IA · en revisión") : t("Reporte")}</span>{r.profiles && <span className="t12 mut">@{r.profiles.handle}</span>}</div>
+              <div className="b t14 mt8">{r.reason}</div>
+              <div className="t12 mut">{r.post_id ? <Link href={`/p/${r.post_id}`}>{t("Ver video")}</Link> : t("Jugador")}</div>
+            </div>
+            {r.post_id && (
+              <div className="row g8">
+                <Form action={staffAction}><input type="hidden" name="a" value="close" /><input type="hidden" name="report" value={r.id} /><input type="hidden" name="show" value="1" /><Submit small kind="sec">{r.source === "ai" ? t("Aprobar y publicar") : t("Está bien")}</Submit></Form>
+                <Form action={staffAction}><input type="hidden" name="a" value="close" /><input type="hidden" name="report" value={r.id} /><input type="hidden" name="show" value="0" /><Submit small kind="sec">{r.source === "ai" ? t("Mantener oculto") : t("Ocultar video")}</Submit></Form>
+              </div>
+            )}
           </div>
         ))}</div>
       )}
+      <div className="sec">{t("Moderación IA")}</div>
+      <div className="card pad stack">
+        <div className="row g8" style={{ flexWrap: "wrap" }}>
+          <span className={`pill${ai.text ? " acc" : ""}`}>{t("Texto (Claude)")}: {ai.text ? t("activo") : t("sin configurar")}</span>
+          <span className={`pill${ai.images ? " acc" : ""}`}>{t("Fotos y videos (OpenAI)")}: {ai.images ? t("activo") : t("sin configurar")}</span>
+          <span className={`pill${ai.signing && ai.enforced ? " acc" : ""}`}>{t("Bloqueo en la base de datos")}: {ai.enforced ? t("activo") : t("apagado")}</span>
+        </div>
+        <p className="t12 mut">{t("La IA bloquea mensajes, comentarios y nombres que rompen las reglas, y deja en revisión las fotos y videos dudosos. Nunca suspende a nadie: eso lo decide el equipo.")}</p>
+      </div>
+      {(modLog.data ?? []).length > 0 && (
+        <div className="card list mt8">{modLog.data!.map((l) => (
+          <div key={l.id} className="li"><div className="grow">
+            <div className="row g8"><span className="pill">{t(l.action === "held" ? "En revisión" : "Bloqueado")}</span><span className="t12 mut">{t(({ message: "Mensaje", comment: "Comentario", post: "Publicación", profile: "Perfil", team: "Equipo" } as Record<string, string>)[l.kind] ?? l.kind)} · {l.category}{l.profiles ? ` · @${l.profiles.handle}` : ""}</span></div>
+            {l.excerpt && <div className="t14 mt8">“{l.excerpt}”</div>}
+            {l.note && <div className="t12 mut mt8">{l.note}</div>}
+          </div></div>
+        ))}</div>
+      )}
+
       <div className="sec">{t("Jugador")}</div>
       <form className="row g8"><input className="input" name="q" defaultValue={q} placeholder={t("usuario")} /><button className="btn sec inline">{t("Buscar")}</button></form>
       {player.data && (

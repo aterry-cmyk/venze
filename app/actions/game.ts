@@ -87,11 +87,3 @@ export async function redeem(): Promise<FormState> {
   revalidatePath("/", "layout");
   return error ? result(error) : { ok: `+${data} puntos canjeados.` };
 }
-export async function sendGameMessage(_: FormState, f: FormData): Promise<FormState> {
-  const supabase = await db();
-  const { data: u } = await supabase.auth.getUser();
-  const body = str(f, "body");
-  if (!body) return undefined;
-  const { error } = await supabase.from("messages").insert({ game_id: str(f, "game"), user_id: u.user!.id, body });
-  return result(error);
-}

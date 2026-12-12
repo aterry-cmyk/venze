@@ -610,6 +610,57 @@ select t.as_user(5), t.fails($$insert into public.trophies (user_id, kind, code,
 select t.as_user(5), t.fails($$insert into public.season_points (season_id, user_id, points) values (0, t.uid(5), 99999)$$, 'row-level security', 'nobody writes season XP');
 select t.as_user(5), t.fails($$select public.close_seasons()$$, 'permission denied', 'players can''t close a season');
 reset role;
+-- ── AI moderation: the database only takes what the server signed (once enforcement is on) ──
+create or replace function t.sig(n int, payload text) returns text language sql as $$
+  select encode(hmac(t.uid(n)::text || '|' || payload, 'test-key', 'sha256'), 'hex') $$;
+grant execute on function t.sig(int, text) to authenticated;
+create temp table mod_mate as select right(user_id::text, 12)::int n from public.crew_members
+  where crew_id = (select id from public.crews where tag = 'NS') and user_id <> t.uid(1) order by joined_at limit 1;
+grant select on mod_mate to authenticated;
+insert into public.app_private (key, value) values ('mod_key', 'test-key') on conflict (key) do update set value = excluded.value;
+set role authenticated;
+select t.as_user(1);
+insert into public.messages (crew_id, user_id, body) values ((select id from public.crews where tag = 'NS'), t.uid(1), 'sin firma, todavía sin bloqueo');
+select t.eq((select count(*)::int from public.messages where body = 'sin firma, todavía sin bloqueo'), 1, 'moderation: enforcement off, unsigned writes still work');
+select t.fails($$insert into public.posts (user_id, media_path, media_kind, hidden) values (t.uid(1), t.uid(1)::text || '/x.mp4', 'video', true)$$, 'row-level security', 'moderation: only a signed write can hold a post');
+reset role;
+update public.app_private set value = 'on' where key = 'mod_enforce';
+insert into public.app_private (key, value) values ('mod_enforce', 'on') on conflict (key) do update set value = 'on';
+set role authenticated;
+select t.as_user(1), t.fails($$insert into public.messages (crew_id, user_id, body) values ((select id from public.crews where tag = 'NS'), t.uid(1), 'hola')$$, 'row-level security', 'moderation: an unsigned message is refused');
+select t.as_user(1), t.fails($$insert into public.messages (crew_id, user_id, body, mod_sig) values ((select id from public.crews where tag = 'NS'), t.uid(1), 'otra cosa', t.sig(1, 'msg|hola'))$$, 'row-level security', 'moderation: a signature only covers the exact text');
+select t.as_user((select n from mod_mate)), t.fails($$insert into public.messages (crew_id, user_id, body, mod_sig) values ((select id from public.crews where tag = 'NS'), t.uid((select n from mod_mate)), 'hola', t.sig(1, 'msg|hola'))$$, 'row-level security', 'moderation: a signature only covers its own player');
+select t.as_user(1);
+insert into public.messages (crew_id, user_id, body, mod_sig) values ((select id from public.crews where tag = 'NS'), t.uid(1), 'hola ñaño', t.sig(1, 'msg|hola ñaño'));
+select t.eq((select count(*)::int from public.messages where body = 'hola ñaño'), 1, 'moderation: a signed message goes through (accents too)');
+select t.as_user(3), t.fails($$insert into public.comments (post_id, user_id, body) values ((select id from public.posts where caption = 'Friday nights!'), t.uid(3), 'golazo')$$, 'row-level security', 'moderation: an unsigned comment is refused');
+select t.as_user(3);
+insert into public.comments (post_id, user_id, body, mod_sig) values ((select id from public.posts where caption = 'Friday nights!'), t.uid(3), 'golazo', t.sig(3, 'comment|golazo'));
+select t.eq((select count(*)::int from public.comments where body = 'golazo' and user_id = t.uid(3)), 1, 'moderation: a signed comment goes through');
+select t.as_user(3), t.fails($$insert into public.posts (user_id, media_path, media_kind, caption) values (t.uid(3), t.uid(3)::text || '/clip.mp4', 'video', 'sin firma')$$, 'row-level security', 'moderation: an unsigned post is refused');
+select t.as_user(3);
+insert into public.posts (user_id, media_path, media_kind, caption, hidden, mod_sig) values (t.uid(3), t.uid(3)::text || '/clip.mp4', 'video', 'en revisión', true, t.sig(3, 'post|en revisión|' || t.uid(3)::text || '/clip.mp4|true'));
+select t.eq((select count(*)::int from public.posts where caption = 'en revisión'), 0, 'moderation: a held post is hidden, even from its owner');
+select t.fails($$update public.posts set caption = 'cambiado sin revisar' where caption = 'Friday nights!'$$, 'row-level security', 'moderation: a caption can''t be changed without the check');
+reset role;
+create temp table held as select id from public.posts where caption = 'en revisión';
+grant select on held to authenticated;
+set role authenticated;
+select t.as_user(3), t.fails($$select public.hold_post_for_review((select id from held), 'IA: sexual', 'firma-falsa')$$, 'No autorizado', 'moderation: nobody files an AI report by hand');
+select t.as_user(3), public.hold_post_for_review((select id from held), 'IA: sexual', t.sig(3, 'hold|' || (select id from held)::text || '|IA: sexual'));
+select t.as_user(3), t.fails($$select public.log_moderation('message', 'blocked', 'hate', 'x', '', 'firma-falsa')$$, 'No autorizado', 'moderation: players can''t write the log');
+select t.as_user(3), public.log_moderation('message', 'blocked', 'hate', 'texto bloqueado', 'slur', t.sig(3, 'log|message|blocked|hate|texto bloqueado|slur'));
+select t.as_user(3), t.eq((select count(*)::int from public.moderation_log), 0, 'moderation: players don''t see the log');
+select t.as_user(20), t.eq((select count(*)::int from public.moderation_log where category = 'hate'), 1, 'moderation: staff see what was blocked');
+select t.as_user(20), t.eq((select count(*)::int from public.reports where source = 'ai' and reporter is null and post_id = (select id from held)), 1, 'moderation: a held post waits in the staff queue');
+select t.as_user(20), t.eq((select count(*)::int from public.posts where id = (select id from held)), 1, 'moderation: staff can see a held post');
+select t.as_user(3), t.fails($$select public.staff_close_report((select id from public.reports where post_id = (select id from held)), true)$$, 'Staff only', 'moderation: only staff approve');
+select t.as_user(20), public.staff_close_report((select id from public.reports where post_id = (select id from held)), true);
+select t.as_user(7), t.eq((select count(*)::int from public.posts where id = (select id from held)), 1, 'moderation: approved by staff, the post is up');
+reset role;
+update public.app_private set value = 'off' where key = 'mod_enforce';
+set role authenticated;
+reset role;
 -- ── team chat: unread messages ──
 create temp table mate as select right(user_id::text, 12)::int n from public.crew_members
   where crew_id = (select id from public.crews where tag = 'NS') and user_id <> t.uid(1) order by joined_at limit 1;

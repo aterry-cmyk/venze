@@ -4,9 +4,14 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/lib/supabase/server";
 import type { FormState } from "@/components/Form";
 import { result, str } from "./run";
+import { moderateText } from "@/lib/moderation";
 
 export async function createCrew(_: FormState, f: FormData): Promise<FormState> {
   const supabase = await db();
+  const { data: u } = await supabase.auth.getUser();
+  const { data: me } = await supabase.from("profiles").select("is_minor").eq("id", u.user!.id).maybeSingle();
+  const m = await moderateText(supabase, u.user!.id, `${str(f, "name")} (${str(f, "tag")})`, { kind: "team", minors: !!me?.is_minor });
+  if (!m.ok) return { error: m.error };
   const { error } = await supabase.rpc("create_crew", { p_name: str(f, "name"), p_tag: str(f, "tag"), p_area: str(f, "area"), p_open: str(f, "open") !== "0" });
   if (error) return result(error);
   redirect("/crew");

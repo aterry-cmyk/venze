@@ -46,6 +46,7 @@ export async function staffAction(_: FormState, f: FormData): Promise<FormState>
   const { error } =
     a === "resolve" ? await supabase.rpc("resolve_dispute", { p_game: str(f, "game"), h: num(f, "home"), a: num(f, "away"), tb: str(f, "tb") || undefined }) :
     a === "hide" ? await supabase.rpc("staff_hide_post", { p: str(f, "post"), h: true }) :
+    a === "close" ? await supabase.rpc("staff_close_report", { p_report: str(f, "report"), p_show: str(f, "show") === "1" }) :
     a === "verify" ? await supabase.rpc("staff_set_verified", { u: str(f, "user"), v: str(f, "v") === "1" }) :
     a === "invite" ? await supabase.rpc("staff_invite_platinum", { u: str(f, "user") }) :
     { error: null };

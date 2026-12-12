@@ -4,16 +4,17 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/supabase/server";
 import type { FormState } from "@/components/Form";
 import { result, str } from "./run";
+import { sendComment } from "./moderated";
+import { moderateText } from "@/lib/moderation";
 
 async function uid() { const supabase = await db(); return { supabase, id: (await supabase.auth.getUser()).data.user!.id }; }
 
+/** A comment, read by the moderator before it's written. */
 export async function comment(_: FormState, f: FormData): Promise<FormState> {
-  const { supabase, id } = await uid();
   const body = str(f, "body");
   if (!body) return undefined;
-  const { error } = await supabase.from("comments").insert({ post_id: str(f, "post"), user_id: id, body });
-  revalidatePath(`/p/${str(f, "post")}`);
-  return result(error);
+  const r = await sendComment({ postId: str(f, "post"), body });
+  return r.ok ? undefined : { error: r.error };
 }
 export async function deletePost(_: FormState, f: FormData): Promise<FormState> {
   const { supabase } = await uid();
@@ -47,6 +48,13 @@ export async function block(_: FormState, f: FormData): Promise<FormState> {
 }
 export async function updateProfile(_: FormState, f: FormData): Promise<FormState> {
   const { supabase, id } = await uid();
+  const { data: me } = await supabase.from("profiles").select("is_minor,display_name,bio").eq("id", id).maybeSingle();
+  // the name and bio other players see are read by the moderator (only what changed)
+  const text = [str(f, "name") !== me?.display_name ? str(f, "name") : "", str(f, "bio") !== (me?.bio ?? "") ? str(f, "bio") : ""].filter(Boolean).join("\n");
+  if (text) {
+    const m = await moderateText(supabase, id, text, { kind: "profile", minors: !!me?.is_minor });
+    if (!m.ok) return { error: m.error };
+  }
   const { error } = await supabase.from("profiles").update({
     display_name: str(f, "name"), position: str(f, "position") || null, foot: str(f, "foot") || null,
     area: str(f, "area") || null, bio: str(f, "bio") || null,

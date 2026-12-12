@@ -8,6 +8,7 @@ import { passwordProblem } from "@/lib/password";
 import { safeNext } from "@/lib/safe-next";
 import { friendly } from "@/lib/errors";
 import { normalizePhone } from "@/lib/phone";
+import { moderateText } from "@/lib/moderation";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 async function origin() {
@@ -64,6 +65,9 @@ export async function setPassword(_: FormState, f: FormData): Promise<FormState>
 
 export async function onboard(_: FormState, f: FormData): Promise<FormState> {
   const supabase = await db();
+  const { data: u } = await supabase.auth.getUser();
+  const named = u.user ? await nameOk(supabase, u.user.id, str(f, "name"), str(f, "birth")) : null;
+  if (named) return { error: named };
   const { error } = await supabase.rpc("complete_onboarding", {
     p_handle: str(f, "handle"), p_display_name: str(f, "name"), p_position: str(f, "position"),
     p_foot: str(f, "foot"), p_area: str(f, "area"), p_birth_date: str(f, "birth"),
@@ -138,6 +142,13 @@ export async function confirmVerifyCode(_: PhoneState, f: FormData): Promise<Pho
   redirect(safeNext(str(f, "next"), "/onboarding"));
 }
 
+/** The name other players will see goes past the moderator first. Returns the message when it's refused. */
+async function nameOk(supabase: Awaited<ReturnType<typeof db>>, userId: string, name: string, birth: string) {
+  const age = (Date.now() - new Date(birth).getTime()) / (365.25 * 864e5);
+  const m = await moderateText(supabase, userId, name, { kind: "profile", minors: Number.isFinite(age) && age < 16 });
+  return m.ok ? null : m.error;
+}
+
 /** A username from the name: "Diego Ramos" → "diegoramos", with numbers when it's taken. */
 function handleFrom(name: string) {
   const base = name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 14);
@@ -151,6 +162,8 @@ export async function onboardFlow(_: FormState, f: FormData): Promise<FormState>
   if (!auth.user) redirect("/welcome");
   const name = str(f, "name");
   if (name.length < 2) return { error: "Escribe tu nombre o apodo." };
+  const named = await nameOk(supabase, auth.user.id, name, str(f, "birth"));
+  if (named) return { error: named };
   const base = handleFrom(name);
   let saved = false;
   for (let i = 0; i < 6 && !saved; i++) {

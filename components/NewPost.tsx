@@ -1,8 +1,8 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { browserDb } from "@/lib/supabase/browser";
-import { friendly } from "@/lib/errors";
+import { createPost } from "@/app/actions/moderated";
+import { videoFrames } from "@/lib/video-frames";
 import { FilePick, useUpload } from "./Upload";
 import { useT } from "./I18n";
 import { BusyLabel } from "./Form";
@@ -19,6 +19,8 @@ export function NewPost({ userId, minor, courts, games, goal: startGoal }: { use
   const [game, setGame] = useState(games[0]?.id ?? "");
   const [crewOnly, setCrewOnly] = useState(minor);
   const [err, setErr] = useState("");
+  const [checking, setChecking] = useState(false);
+  const [held, setHeld] = useState("");
   const { upload, progress, error } = useUpload(userId);
   const router = useRouter();
   const t = useT();
@@ -27,15 +29,20 @@ export function NewPost({ userId, minor, courts, games, goal: startGoal }: { use
   async function post() {
     if (!file) return;
     if (goal && (!isVideo || !game)) { setErr(t("Un gol necesita video y el partido donde lo hiciste.")); return; }
+    setErr("");
+    // a few frames from the video, so the moderator can look at it (photos are read on the server)
+    const frames = isVideo ? await videoFrames(file) : [];
     const path = await upload(file, "posts");
     if (!path) return;
     const g = games.find((x) => x.id === game);
-    const { error } = await browserDb().from("posts").insert({
-      user_id: userId, media_path: path, media_kind: isVideo ? "video" : "image",
-      caption: caption.trim() || null, court_id: goal ? g?.court_id ?? null : court || null, crew_only: crewOnly,
-      game_id: goal ? game : null, is_goal: goal,
-    });
-    if (error) { setErr(t(friendly(error, "No se pudo publicar. Inténtalo de nuevo."))); return; }
+    setChecking(true);
+    const r = await createPost({
+      mediaPath: path, kind: isVideo ? "video" : "image", caption, courtId: goal ? g?.court_id ?? null : court || null,
+      crewOnly, gameId: goal ? game : null, isGoal: goal, frames,
+    }).catch(() => ({ ok: false as const, error: "No se pudo publicar. Inténtalo de nuevo." }));
+    setChecking(false);
+    if (!r.ok) { setErr(t(r.error)); return; }
+    if (r.held) { setHeld(t(r.message ?? "")); return; }
     router.push("/feed");
     router.refresh();
   }
@@ -67,7 +74,12 @@ export function NewPost({ userId, minor, courts, games, goal: startGoal }: { use
         {t("Solo lo ve mi equipo")}{minor ? ` ${t("(siempre para menores de 16)")}` : ""}</label>
       <p className="t12 mut">{t("Sube solo videos de personas que aceptaron ser grabadas.")}</p>
       {(error || err) && <p className="err">{t(error || err)}</p>}
-      <button className="btn pri" onClick={post} disabled={!file || progress === "uploading"} aria-busy={progress === "uploading" || undefined}><BusyLabel busy={progress === "uploading"} text={t("Subiendo…")}>{t("Publicar")}</BusyLabel></button>
+      {held ? (
+        <div className="card pad stack"><p className="t15 b">{held}</p><button className="btn sec" onClick={() => router.push("/feed")}>{t("Volver al feed")}</button></div>
+      ) : (
+        <button className="btn pri" onClick={post} disabled={!file || progress === "uploading" || checking} aria-busy={progress === "uploading" || checking || undefined}>
+          <BusyLabel busy={progress === "uploading" || checking} text={checking ? t("Revisando…") : t("Subiendo…")}>{t("Publicar")}</BusyLabel></button>
+      )}
     </div>
   );
 }

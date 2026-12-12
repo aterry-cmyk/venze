@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { browserDb } from "@/lib/supabase/browser";
-import { friendly } from "@/lib/errors";
+import { sendChat } from "@/app/actions/moderated";
+import { BusyLabel } from "./Form";
 import { Icon } from "./Icon";
 import { useT } from "./I18n";
 
@@ -16,6 +17,7 @@ export function Chat({ crewId, gameId, me, initial, names, bar = true }: {
   const [who, setWho] = useState(names);
   const [text, setText] = useState("");
   const [err, setErr] = useState("");
+  const [sending, setSending] = useState(false);
   const end = useRef<HTMLDivElement>(null);
   const t = useT();
   const router = useRouter();
@@ -59,12 +61,15 @@ export function Chat({ crewId, gameId, me, initial, names, bar = true }: {
     e.preventDefault();
     const body = text.trim();
     if (!body) return;
+    if (sending) return;
+    // the server reads it first (the AI moderator), then writes it
+    setSending(true);
+    const r = await sendChat({ crewId: crewId ?? null, gameId: gameId ?? null, body }).catch(() => ({ ok: false as const, error: "No se envió el mensaje." }));
+    setSending(false);
+    if (!r.ok) { setErr(t(r.error)); return; }
     setText("");
-    const { data, error } = await browserDb().from("messages")
-      .insert({ crew_id: crewId ?? null, game_id: gameId ?? null, user_id: me, body }).select().single();
-    if (error) { setErr(t(friendly(error, "No se envió el mensaje."))); setText(body); return; }
     setErr("");
-    setMsgs((list) => (list.some((x) => x.id === data.id) ? list : [...list, data]));
+    setMsgs((list) => (list.some((x) => x.id === r.msg.id) ? list : [...list, r.msg]));
   }
 
   return (
@@ -82,7 +87,7 @@ export function Chat({ crewId, gameId, me, initial, names, bar = true }: {
       {err && <p className="err mt8">{err}</p>}
       <form onSubmit={send} className={bar ? "chatbar" : "row g8 mt12"}>
         <input className="input" value={text} onChange={(e) => setText(e.target.value)} maxLength={500} placeholder={t("Mensaje")} aria-label={t("Mensaje")} />
-        <button className="iconbtn" style={{ background: "var(--grad)", color: "var(--on)", width: 50, height: 50 }} aria-label={t("Enviar")}><Icon name="send" /></button>
+        <button className="iconbtn" style={{ background: "var(--grad)", color: "var(--on)", width: 50, height: 50 }} aria-label={t("Enviar")} disabled={sending} aria-busy={sending || undefined}><BusyLabel busy={sending} text=""><Icon name="send" /></BusyLabel></button>
       </form>
     </>
   );

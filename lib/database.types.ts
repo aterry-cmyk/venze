@@ -17,8 +17,8 @@ export type Database = {
         ];
       };
       comments: {
-        Row: { body: string; created_at: string; id: string; post_id: string; user_id: string };
-        Insert: { body: string; created_at?: string; id?: string; post_id: string; user_id: string };
+        Row: { body: string; created_at: string; id: string; post_id: string; user_id: string; mod_sig: string | null };
+        Insert: { body: string; created_at?: string; id?: string; post_id: string; user_id: string; mod_sig?: string | null };
         Update: { body?: string; created_at?: string; id?: string; post_id?: string; user_id?: string };
         Relationships: [
           { foreignKeyName: "comments_post_id_fkey"; columns: ["post_id"]; isOneToOne: false; referencedRelation: "posts"; referencedColumns: ["id"] },
@@ -188,8 +188,8 @@ export type Database = {
         ];
       };
       messages: {
-        Row: { body: string; created_at: string; crew_id: string | null; game_id: string | null; id: number; user_id: string };
-        Insert: { body: string; created_at?: string; crew_id?: string | null; game_id?: string | null; id?: never; user_id: string };
+        Row: { body: string; created_at: string; crew_id: string | null; game_id: string | null; id: number; user_id: string; mod_sig: string | null };
+        Insert: { body: string; created_at?: string; crew_id?: string | null; game_id?: string | null; id?: never; user_id: string; mod_sig?: string | null };
         Update: { body?: string; created_at?: string; crew_id?: string | null; game_id?: string | null; id?: never; user_id?: string };
         Relationships: [
           { foreignKeyName: "messages_crew_id_fkey"; columns: ["crew_id"]; isOneToOne: false; referencedRelation: "crews"; referencedColumns: ["id"] },
@@ -220,6 +220,14 @@ export type Database = {
         Update: { accepted_at?: string | null; created_at?: string; invited_by?: string | null; user_id?: string };
         Relationships: [
           { foreignKeyName: "platinum_invites_user_id_fkey"; columns: ["user_id"]; isOneToOne: true; referencedRelation: "profiles"; referencedColumns: ["id"] },
+        ];
+      };
+      moderation_log: {
+        Row: { id: number; user_id: string | null; kind: string; action: "blocked" | "held"; category: string; excerpt: string; note: string | null; created_at: string };
+        Insert: { id?: never; user_id?: string | null; kind: string; action: "blocked" | "held"; category: string; excerpt?: string; note?: string | null; created_at?: string };
+        Update: Partial<Database["public"]["Tables"]["moderation_log"]["Insert"]>;
+        Relationships: [
+          { foreignKeyName: "moderation_log_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
         ];
       };
       seasons: {
@@ -274,12 +282,12 @@ export type Database = {
           caption: string | null; court_id: string | null; created_at: string; crew_only: boolean; game_id: string | null; hidden: boolean;
           id: string; media_kind: string | null; media_path: string | null; user_id: string;
           is_goal: boolean; embed_kind: string | null; embed_id: string | null; embed_author: string | null;
-          views: number;
+          views: number; mod_sig: string | null;
         };
         Insert: {
           caption?: string | null; court_id?: string | null; created_at?: string; crew_only?: boolean; game_id?: string | null; hidden?: boolean;
           id?: string; media_kind?: string | null; media_path?: string | null; user_id: string;
-          is_goal?: boolean; embed_kind?: string | null; embed_id?: string | null; embed_author?: string | null;
+          is_goal?: boolean; embed_kind?: string | null; embed_id?: string | null; embed_author?: string | null; mod_sig?: string | null;
         };
         Update: Partial<Database["public"]["Tables"]["posts"]["Insert"]>;
         Relationships: [
@@ -310,9 +318,9 @@ export type Database = {
         ];
       };
       reports: {
-        Row: { created_at: string; handled_at: string | null; id: string; message_id: number | null; post_id: string | null; reason: string; reporter: string; user_id: string | null };
-        Insert: { created_at?: string; handled_at?: string | null; id?: string; message_id?: number | null; post_id?: string | null; reason: string; reporter: string; user_id?: string | null };
-        Update: { created_at?: string; handled_at?: string | null; id?: string; message_id?: number | null; post_id?: string | null; reason?: string; reporter?: string; user_id?: string | null };
+        Row: { created_at: string; handled_at: string | null; id: string; message_id: number | null; post_id: string | null; reason: string; reporter: string | null; user_id: string | null; source: "player" | "ai" };
+        Insert: { created_at?: string; handled_at?: string | null; id?: string; message_id?: number | null; post_id?: string | null; reason: string; reporter?: string | null; user_id?: string | null; source?: "player" | "ai" };
+        Update: { created_at?: string; handled_at?: string | null; id?: string; message_id?: number | null; post_id?: string | null; reason?: string; reporter?: string | null; user_id?: string | null; source?: "player" | "ai" };
         Relationships: [
           { foreignKeyName: "reports_message_id_fkey"; columns: ["message_id"]; isOneToOne: false; referencedRelation: "messages"; referencedColumns: ["id"] },
           { foreignKeyName: "reports_post_id_fkey"; columns: ["post_id"]; isOneToOne: false; referencedRelation: "posts"; referencedColumns: ["id"] },
@@ -510,6 +518,10 @@ export type Database = {
       current_season: { Args: Record<string, never>; Returns: number };
       team_chat_unread: { Args: Record<string, never>; Returns: number };
       mark_team_chat_read: { Args: Record<string, never>; Returns: undefined };
+      log_moderation: { Args: { p_kind: string; p_action: string; p_category: string; p_excerpt: string; p_note: string; p_sig: string }; Returns: undefined };
+      hold_post_for_review: { Args: { p_post: string; p_reason: string; p_sig: string }; Returns: undefined };
+      staff_close_report: { Args: { p_report: string; p_show: boolean }; Returns: undefined };
+      mod_enforced: { Args: Record<string, never>; Returns: boolean };
       my_crew: { Args: Record<PropertyKey, never>; Returns: string };
       my_level: { Args: Record<PropertyKey, never>; Returns: number };
       nearby_courts: {
