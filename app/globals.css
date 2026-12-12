@@ -1734,6 +1734,33 @@ svg.wordmark{display:block;height:.78em;width:auto;background:none!important;-we
 .bgfx .flares,.bgfx .glass{display:none!important}
 .auth-bg .shards i{opacity:.7}
 
+/* ---------- the backdrop, moving ----------
+   Visible but calm: the shards glide, light sweeps along them, the colour travels along the right
+   edge and pulses, and a glint crosses the top corner every few seconds. Transforms and opacity only. */
+.bgfx .shards i{overflow:hidden}
+.bgfx .shards i:nth-child(1){animation:shardA 9s ease-in-out infinite}
+.bgfx .shards i:nth-child(2){animation:shardB 9s ease-in-out -2s infinite}
+.bgfx .shards i:nth-child(3){animation:shardC 12s ease-in-out -4s infinite}
+@keyframes shardA{0%,100%{translate:0 0}50%{translate:-46px 34px}}
+@keyframes shardB{0%,100%{translate:0 0}50%{translate:-60px 40px}}
+@keyframes shardC{0%,100%{translate:0 0}50%{translate:50px -36px}}
+/* light running along each shard */
+.bgfx .shards i::after{content:'';position:absolute;top:0;bottom:0;left:-35%;width:30%;
+  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.55),rgba(255,255,255,0));filter:blur(4px);
+  animation:shine 5.5s cubic-bezier(.45,0,.2,1) infinite}
+.bgfx .shards i:nth-child(2)::after{animation-delay:1.2s}
+.bgfx .shards i:nth-child(3)::after{animation-delay:2.6s;animation-duration:7s}
+@keyframes shine{0%{transform:translateX(0);opacity:0}12%{opacity:1}55%{transform:translateX(480%);opacity:.9}56%,100%{transform:translateX(480%);opacity:0}}
+/* the colour at the right edge travels and pulses */
+.bgfx .edge{animation:edgeTravel 10s ease-in-out infinite!important}
+@keyframes edgeTravel{0%,100%{translate:0 -110px;opacity:.5}25%{opacity:.95}50%{translate:-6px 140px;opacity:.6}75%{opacity:1}}
+/* a glint across the top corner */
+.bgfx .shards::after{content:'';position:absolute;top:-30px;right:-120px;width:260px;height:3px;transform:rotate(-52deg);
+  background:linear-gradient(90deg,rgba(255,255,255,0),#fff,rgba(var(--rgb),.9),rgba(255,255,255,0));filter:blur(.6px);
+  box-shadow:0 0 16px 4px rgba(255,255,255,.35);opacity:0;animation:glint 6.5s ease-in-out 1s infinite}
+@keyframes glint{0%{translate:120px -90px;opacity:0}8%{opacity:1}22%{translate:-150px 110px;opacity:0}100%{translate:-150px 110px;opacity:0}}
+.bgfx .aura{opacity:.14!important}
+
 /* ---------- Intro: a video game title screen over a cinematic clip ---------- */
 .intro{display:none}
 html[data-intro="1"] body::after{content:'';position:fixed;inset:0;background:#050605;z-index:9998}
