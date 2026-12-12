@@ -1784,7 +1784,8 @@ svg.wordmark{display:block;height:.78em;width:auto;background:none!important;-we
 
 /* light running around the edge of every box: a comet in the tier colour with a white head */
 @property --edge-a{syntax:'<angle>';inherits:false;initial-value:0deg}
-.card,.hero,.rows,.perf,.rk-mine,.phero,.gcard{position:relative}
+.card,.hero,.rows,.perf,.phero,.gcard{position:relative}
+.rk-mine{position:sticky}
 .card::after,.hero::after,.rows::after,.perf::after,.rk-mine::after,.phero .edge-run{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.6px;pointer-events:none;z-index:5;
   background:conic-gradient(from var(--edge-a),transparent 0deg 250deg,rgba(var(--rgb),.15) 275deg,rgba(var(--rgb),.95) 335deg,#fff 352deg,rgba(var(--rgb),.9) 357deg,transparent 360deg);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
@@ -1798,6 +1799,25 @@ svg.wordmark{display:block;height:.78em;width:auto;background:none!important;-we
 @keyframes edgeRun{to{--edge-a:360deg}}
 .cliptile::after,.tclip::after{display:none}
 @media (prefers-reduced-motion: reduce){.card::after,.hero::after,.rows::after,.perf::after,.rk-mine::after{animation:none;background:none}}
+
+/* ---------- richer light, no flares ----------
+   Coloured light like a stage: deep pools of the tier colour at the top right and bottom left that
+   breathe, a stronger glow under the featured game, and more colour along the box edges. */
+.bgfx .lens{display:none!important}
+.bgfx .aura{opacity:.5!important;filter:saturate(1.35)}
+.bgfx .aura i:nth-child(1){width:95%;height:55%;left:30%;top:-8%;background:radial-gradient(closest-side,rgba(var(--rgb),.6),rgba(var(--rgb),.18) 55%,transparent);animation:pool 9s ease-in-out infinite alternate}
+.bgfx .aura i:nth-child(2){width:85%;height:50%;left:-30%;top:62%;background:radial-gradient(closest-side,rgba(var(--rgb),.45),rgba(var(--rgb),.12) 55%,transparent);animation:pool 11s ease-in-out -4s infinite alternate}
+.bgfx .aura i:nth-child(3){width:60%;height:40%;left:60%;top:40%;background:radial-gradient(closest-side,color-mix(in srgb,var(--a) 70%,#00E0B0) 0%,transparent 70%);opacity:.35;animation:pool 13s ease-in-out -7s infinite alternate}
+@keyframes pool{0%{transform:translate(0,0) scale(1);opacity:.75}100%{transform:translate(-8%,6%) scale(1.18);opacity:1}}
+.bgfx .edge{opacity:1;width:70px;box-shadow:0 0 80px 30px rgba(var(--rgb),.45)}
+/* the featured game sits in its own light */
+.hero{box-shadow:0 0 0 1px rgba(var(--rgb),.25),0 18px 60px -18px rgba(var(--rgb),.55),0 30px 60px -30px #000!important}
+.hx-shade{background:linear-gradient(180deg,rgba(0,0,0,0) 28%,rgba(0,0,0,.3) 55%,rgba(5,6,8,.92) 100%),radial-gradient(80% 60% at 100% 0%,rgba(var(--rgb),.22),transparent 60%)}
+/* more colour along the edges of the boxes */
+.card::after,.hero::after,.rows::after,.perf::after,.rk-mine::after{padding:2px;
+  background:conic-gradient(from var(--edge-a),rgba(var(--rgb),.12) 0deg 230deg,rgba(var(--rgb),.35) 270deg,var(--a) 330deg,#fff 350deg,var(--a) 356deg,rgba(var(--rgb),.12) 360deg)}
+.card:not(.cup):not(.glow-edge),.rows,.perf{box-shadow:0 0 30px -14px rgba(var(--rgb),.45),0 14px 30px -22px #000!important}
+.btn.pri,.joinpill:not(.ghost),.tabplay{box-shadow:0 0 0 1px rgba(255,255,255,.14) inset,0 0 26px -2px rgba(var(--rgb),.85),0 10px 34px -8px rgba(var(--rgb),.9)!important}
 
 /* ---------- Intro: a video game title screen over a cinematic clip ---------- */
 .intro{display:none}
