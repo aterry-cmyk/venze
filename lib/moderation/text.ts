@@ -4,7 +4,7 @@ import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import { CATEGORIES, TEXT_POLICY, type Category } from "./rules";
 
-export const MODERATION_MODEL = "claude-opus-5-5";
+export const MODERATION_MODEL = "claude-haiku-5-5";
 
 const Verdict = z.object({
   allow: z.boolean(),

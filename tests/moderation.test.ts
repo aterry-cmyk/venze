@@ -36,6 +36,7 @@ describe("text check (Claude)", () => {
     expect(req.messages[0].content).toContain("a comment on a video");
     expect(req.messages[0].content.match(/<\/content>/g)).toHaveLength(1);
     expect(req.output_config.effort).toBe("low");
+    expect(req.model).toBe("claude-haiku-5-5");
   });
   it("a refusal from the model blocks", async () => {
     expect((await checkText("x", { kind: "message", minors: false }, claude(null, "refusal"))).ok).toBe(false);
