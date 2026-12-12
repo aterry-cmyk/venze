@@ -7,7 +7,7 @@ import { TAB } from "./motion/links";
 import { useT } from "./I18n";
 import type { T } from "@/lib/i18n";
 
-const TIERS = [["graphite", "Graphite", "0–24"], ["neon", "Neon", "25–49"], ["blue", "Electric", "50–74"], ["fire", "Fire", "75–100"], ["chrome", "Platinum", "Liga"]];
+const TIERS = [["graphite", "Rookie", "1–10"], ["neon", "Street", "11–20"], ["blue", "Pro", "21–30"], ["fire", "Elite", "31–40"], ["gold", "Legend", "41–50"], ["chrome", "Major", "2028"]];
 
 const SLIDES = [
   { key: "courts", kicker: "01 · Canchas", title: "TU CANCHA, CERCA.", body: "En Partidos, el mapa te muestra las canchas de tu zona: las pagadas con su precio por hora y las públicas gratis. ¿Falta una? Agrégala.",
@@ -42,7 +42,7 @@ const SLIDES = [
         <div className="tour-stamp h">{t("GANA A")}</div>
       </div>
     ) },
-  { key: "tiers", kicker: "05 · Sube de nivel", title: "SUMA Y SUBE.", body: "+25 por jugar, +25 si ganas, +50 si te votan MVP. Tus goles en video cuentan en tu perfil. Cada nivel cambia el color de tu tarjeta.",
+  { key: "tiers", kicker: "05 · Sube de nivel", title: "SUMA Y SUBE.", body: "+30 por jugar, hasta +50 si ganas, +30 si te votan MVP. De Rookie a Legend en 50 niveles; Major abre la Major League Venze en 2028. Cada nivel cambia el color de tu tarjeta.",
     art: (t: T) => (
       <div className="tour-tiers">
         {TIERS.map(([f, n, r], i) => (

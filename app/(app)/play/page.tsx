@@ -159,8 +159,8 @@ export default async function Hoy() {
         <Tile href="/ranking" title={t("Ranking")} sub={t("Los que más suman en Venze")} prop="trophy" h={120} />
         <div className="grid2">
           <Tile href="/goals" title={t("Retos")} sub={t("Grábalo · sube de nivel")} prop="ball" h={140} />
-          <Tile href={me.stats.platinum ? "/league" : "/path"} title={t("La Liga")} sub={me.stats.platinum ? t("Tu temporada") : t("Solo Platinum")} h={140}
-            locked={!me.stats.platinum} lockLabel="Platinum" />
+          <Tile href={me.stats.platinum ? "/league" : "/path"} title={t("Major League")} sub={me.stats.platinum ? t("Tu temporada") : t("Solo Major · 2028")} h={140}
+            locked={!me.stats.platinum} lockLabel="Major" />
         </div>
       </div>
     </Screen>

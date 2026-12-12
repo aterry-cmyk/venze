@@ -5,7 +5,7 @@ import { Burst } from "./Burst";
 import { CountUp } from "./CountUp";
 import { useT } from "../I18n";
 
-const SHIELD: Record<string, [string, number]> = { fire: ["fire", 0], neon: ["fire", 62], electric: ["fire", 195], graphite: ["graphite", 0], platinum: ["chrome", 0] };
+const SHIELD: Record<string, [string, number]> = { rookie: ["graphite", 0], street: ["fire", 62], pro: ["fire", 195], elite: ["fire", 0], legend: ["gold", 0], major: ["chrome", 0] };
 
 /** Plays once per key (stored on this phone), then stays out of the way. */
 function useOnce(key: string, enabled = true) {
@@ -87,7 +87,7 @@ export function LevelUpMoment({ id, level, tier, tierName, newTier, onSeen }: {
 }) {
   const t = useT();
   const [show, setShow] = useOnce(`venze:levelup:${id}`);
-  const [file, hue] = SHIELD[tier] ?? SHIELD.fire;
+  const [file, hue] = SHIELD[tier] ?? SHIELD.elite;
   if (!show) return null;
   return (
     <Overlay onClose={() => { setShow(false); void onSeen(id); }} ms={4200} label={t("Subiste de nivel")}>

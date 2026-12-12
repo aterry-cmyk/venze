@@ -22,7 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="es" suppressHydrationWarning>
       <body className="go">
         <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
-        <Suspense fallback={<div className="app t-graphite" style={{ minHeight: "100dvh" }} />}><LangRoot><Intro />{children}</LangRoot></Suspense>
+        <Suspense fallback={<div className="app t-rookie" style={{ minHeight: "100dvh" }} />}><LangRoot><Intro />{children}</LangRoot></Suspense>
       </body>
     </html>
   );

@@ -3,7 +3,7 @@ import { requireMe } from "@/lib/me";
 import { TIERS } from "@/lib/tiers";
 import { getT } from "@/lib/i18n/server";
 
-const SHIELD: Record<string, [string, number]> = { fire: ["fire", 0], neon: ["fire", 62], electric: ["fire", 195], graphite: ["graphite", 0], platinum: ["chrome", 0] };
+const SHIELD: Record<string, [string, number]> = { rookie: ["graphite", 0], street: ["fire", 62], pro: ["fire", 195], elite: ["fire", 0], legend: ["gold", 0], major: ["chrome", 0] };
 
 export default async function LevelUp() {
   const me = await requireMe();

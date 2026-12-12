@@ -21,7 +21,7 @@ export function Lvl({ tier, level }: { tier: TierId; level: number }) {
   return (
     <span className={`lvl t-${tier}`}>
       <V tier={tier} h={12} />
-      {tier === "platinum" ? "PLATINUM" : `${TIERS[tier].name.toUpperCase()} · ${t("NIV")} ${level}`}
+      {tier === "major" ? "MAJOR" : `${TIERS[tier].name.toUpperCase()} · ${t("NIV")} ${level}`}
     </span>
   );
 }

@@ -12,6 +12,8 @@ import { FanBadges } from "@/components/FanBadges";
 import { must } from "@/lib/must";
 import { recentForm } from "@/lib/progress";
 import { getT } from "@/lib/i18n/server";
+import { Trophies } from "@/components/Trophies";
+import { loadCabinet } from "@/lib/trophies";
 
 const POS_NAME: Record<string, string> = { GK: "Arquero", DF: "Defensa", MF: "Medio", FW: "Delantero" };
 
@@ -23,11 +25,11 @@ export default async function Player({ params }: { params: Promise<{ handle: str
   const t = await getT();
   const { data: p } = must(await supabase.from("profiles").select("*, player_stats(*), crew_members(crews(id,name))").eq("handle", handle).maybeSingle(), "profiles");
   if (!p || !p.player_stats) notFound();
-  const [posts, f, fc, form] = await Promise.all([
+  const [posts, f, fc, form, cab] = await Promise.all([
     loadFeed(supabase, me.id, { userIds: [p.id], limit: 30 }),
     supabase.from("follows").select("follower").eq("follower", me.id).eq("followee", p.id).maybeSingle(),
     supabase.from("follows").select("follower", { count: "exact", head: true }).eq("followee", p.id),
-    recentForm(supabase, p.id),
+    recentForm(supabase, p.id), loadCabinet(supabase, p.id),
   ]);
   const crew = p.crew_members?.crews;
   const photo = p.avatar_path ? (await signed(supabase, [p.avatar_path])).get(p.avatar_path) : null;
@@ -49,6 +51,8 @@ export default async function Player({ params }: { params: Promise<{ handle: str
       <FanBadges ids={[p.fav_club, p.fav_national]} />
       <div className="mt12" />
       <PlayerCard stats={p.player_stats} posts={posts} profile={p} photo={photo} crew={crew?.name} form={form} />
+      <div className="sec">{t("Vitrina")}</div>
+      <Trophies cab={cab} stats={p.player_stats} uid={p.id.slice(0, 8)} />
       <details className="card pad mt24"><summary className="t14 b">{t("Bloquear o reportar")}</summary>
         <div className="stack mt12">
           <Form action={block}><input type="hidden" name="user" value={p.id} /><Submit kind="sec">{t("Bloquear a @{handle}", { handle: p.handle })}</Submit></Form>

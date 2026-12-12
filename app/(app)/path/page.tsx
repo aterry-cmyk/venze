@@ -13,24 +13,24 @@ export default async function Path() {
       <Top title={tr("TU CAMINO")} back="/me" />
       <div className="card pad">
         <div className="sec" style={{ marginTop: 0 }}>{tr("Cómo sumas")}</div>
-        <div className="grid3" style={{ gridTemplateColumns: "repeat(5,1fr)", gap: 6 }}>
-          {[["+25", "Jugaste*"], ["+25", "Ganaste"], ["+50", "MVP"], ["+50", "Reto"], ["+25/h", "Entreno"]].map(([v, l]) => (
+        <div className="grid3" style={{ gridTemplateColumns: "repeat(4,1fr)", gap: 10 }}>
+          {[["+30", "Jugaste*"], ["+25–50", "Ganaste"], ["+30", "MVP"], ["+60", "Racha"], ["+20", "Organizaste"], ["+50", "Reto"], ["+25/h", "Entreno"], ["+15", "Empate"]].map(([v, l]) => (
             <div key={l} className="center"><div className="num acc fs22">{v}</div><div className="t12 mut">{tr(l)}</div></div>
           ))}
         </div>
-        <p className="t12 mut mt12">{tr("*Por cada partido con check-in, ganes o pierdas. La victoria cuenta si la mayoría vota y fueron 6 o más (hasta 3 victorias pagadas al día). En eventos oficiales: +100 por victoria.")}</p>
+        <p className="t12 mut mt12">{tr("*Por cada partido con check-in, ganes o pierdas. Victoria: +25 en 1v1, 3v3 y penales; +40 en 5v5; +50 en 7v7 y 11v11. Cuenta solo en partidos competitivos con el equipo completo en cancha, hasta 3 victorias al día y 2 por semana contra el mismo grupo. Racha: tu 3.er partido de la semana. Organizador: si llegan 6 o más y juegas. En eventos oficiales: +100 por victoria.")}</p>
       </div>
       <div className="stack mt16">
         {[...TIER_ORDER].reverse().map((t) => {
           const info = TIERS[t];
           const here = me.tier === t;
-          const unlocks = MODES.filter((m) => t === "platinum" ? m.min >= 1000 : m.min === info.from || (t === "electric" && m.min === 50)).map((m) => tr(m.name));
+          const unlocks = MODES.filter((m) => t === "major" ? m.min >= 1000 : m.min === info.from).map((m) => tr(m.name));
           return (
             <div key={t} className={`card pad row g12 top-align t-${t}${here ? " tier" : ""}`} style={{ opacity: here || TIER_ORDER.indexOf(t) < TIER_ORDER.indexOf(me.tier) ? 1 : 0.7 }}>
               <img src={`/brand/tier-${info.file}.png`} alt="" style={{ width: 56, height: 56, borderRadius: 13 }} />
               <div className="grow">
                 <div className="row g8"><span className="h gradtext fs24">{info.name}</span><span className="t12 mut">{tr(info.range)}</span>{here && <span className="pill acc">{tr("Tú")}</span>}</div>
-                <div className="t13 mut">{t === "platinum" ? tr("750 puntos después del nivel 100, o una invitación. Sin más niveles: modo Liga.") : tr("{n} puntos por nivel · empieza en {p} pts", { n: info.perLevel, p: pointsForLevel(info.from).toLocaleString(LOCALE[lang]) })}</div>
+                <div className="t13 mut">{t === "major" ? tr("2.000 puntos después del nivel 50, o una invitación. Major League Venze: torneos locales, regionales e internacionales desde 2028.") : tr("{n} puntos por nivel · empieza en {p} pts", { n: info.perLevel, p: pointsForLevel(info.from).toLocaleString(LOCALE[lang]) })}</div>
                 {unlocks.length > 0 && <div className="t12 mt8"><V tier={t} h={10} /> {tr("Desbloquea {x}", { x: unlocks.join(", ") })}</div>}
               </div>
             </div>

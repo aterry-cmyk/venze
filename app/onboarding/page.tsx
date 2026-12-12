@@ -24,7 +24,7 @@ export default async function Onboarding() {
   const home = groups.national.find((g) => g.country === REGION.code)?.id;
   const ref = (await cookies()).get(REF_COOKIE)?.value;
   return (
-    <div className="app t-graphite">
+    <div className="app t-rookie">
       <Bg plate="tunnel" />
       <main className="page bare">
         <OnboardingFlow userId={user.id} name={name} action={onboardFlow} areaLabel={REGION.areaLabel} invitedBy={ref}

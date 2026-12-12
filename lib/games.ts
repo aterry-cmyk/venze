@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./database.types";
 
 type DB = SupabaseClient<Database>;
-export const GAME_SELECT = "*, courts(id,name,lat,lng), home:crews!games_home_crew_fkey(id,name,tag), away:crews!games_away_crew_fkey(id,name,tag), game_players(user_id,side,captain,checked_in_at,paid)";
+export const GAME_SELECT = "*, courts(id,name,lat,lng,contact), home:crews!games_home_crew_fkey(id,name,tag), away:crews!games_away_crew_fkey(id,name,tag), game_players(user_id,side,captain,checked_in_at,paid)";
 
 export async function openGames(supabase: DB, limit = 12) {
   const { data } = await supabase.from("games").select(GAME_SELECT)

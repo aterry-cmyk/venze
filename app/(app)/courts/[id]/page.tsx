@@ -12,6 +12,7 @@ import { money } from "@/lib/region";
 import { Screen } from "@/components/motion/Screen";
 import { must } from "@/lib/must";
 import { getT } from "@/lib/i18n/server";
+import { bookingLink } from "@/lib/share";
 
 const SURFACE: Record<string, string> = { turf: "Sintético", grass: "Pasto natural", concrete: "Cemento", futsal: "Futsal", sand: "Arena", indoor: "Techada" };
 
@@ -36,6 +37,7 @@ export default async function Court({ params }: { params: Promise<{ id: string }
   const crewIds = (control.data ?? []).map((z) => z.crew_id).filter((x): x is string => !!x);
   const crews = crewIds.length ? (await supabase.from("crews").select("id,name,tag").in("id", crewIds)).data ?? [] : [];
   const contact = c.contact ? contactLink(c.contact) : null;
+  const book = bookingLink(c.contact, t("Hola, vi la cancha {name} en Venze. Quisiera reservar para el día ___ a las ___ (fútbol ___). ¿Está disponible y cuánto sería?", { name: c.name }));
   const surface = SURFACE[c.surface];
   return (
     <Screen>
@@ -50,10 +52,12 @@ export default async function Court({ params }: { params: Promise<{ id: string }
         {c.address && <div className="t13 mt8">{c.address}</div>}
         {c.kind === "paid" && <div className="b t15 mt12">{c.price_hour ? `${t("{x} por hora", { x: money(c.price_hour) ?? "" })}${c.verified ? "" : ` ${t("(precio por confirmar)")}`}` : t("Precio por confirmar")}</div>}
         <div className="grid2 mt12">
-          <Link href={`/games/new?court=${id}`} className="btn pri">{t("Organizar aquí")}</Link>
+          <Link href={`/games/new?court=${id}`} className={`btn ${book ? "sec" : "pri"}`}>{t("Organizar aquí")}</Link>
           <a className="btn sec" href={`https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}`} target="_blank" rel="noreferrer">{t("Cómo llegar")}</a>
         </div>
-        {contact && <a className="btn sec mt8" href={contact.href} target="_blank" rel="noreferrer">{t("{x} para reservar", { x: t(contact.label) })} · {c.contact}</a>}
+        {book ? <a className="btn pri mt8 book-wa" href={book} target="_blank" rel="noreferrer"><Icon name="chat" size={18} /> {t("Reservar por WhatsApp")}</a>
+          : contact && <a className="btn sec mt8" href={contact.href} target="_blank" rel="noreferrer">{t("{x} para reservar", { x: t(contact.label) })} · {c.contact}</a>}
+        {book && <p className="t12 mut mt8 center">{t("Se abre WhatsApp con el mensaje listo. El pago se hace directo con la cancha.")}</p>}
         {c.kind === "paid" && !contact && <p className="t12 mut mt8">{t("Aún no tenemos el contacto para reservar.")}</p>}
         {me.staff && <Link href={`/admin/courts?edit=${id}`} className="t13 acc b mt12" style={{ display: "block" }}>{t("Editar o confirmar (equipo Venze)")}</Link>}
       </div>

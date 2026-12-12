@@ -222,10 +222,34 @@ export type Database = {
           { foreignKeyName: "platinum_invites_user_id_fkey"; columns: ["user_id"]; isOneToOne: true; referencedRelation: "profiles"; referencedColumns: ["id"] },
         ];
       };
+      seasons: {
+        Row: { id: number; name: string; starts_on: string; ends_on: string; closed_at: string | null };
+        Insert: { id: number; name: string; starts_on: string; ends_on: string; closed_at?: string | null };
+        Update: Partial<Database["public"]["Tables"]["seasons"]["Insert"]>;
+        Relationships: [];
+      };
+      season_points: {
+        Row: { season_id: number; user_id: string; points: number };
+        Insert: { season_id: number; user_id: string; points?: number };
+        Update: Partial<Database["public"]["Tables"]["season_points"]["Insert"]>;
+        Relationships: [
+          { foreignKeyName: "season_points_season_id_fkey"; columns: ["season_id"]; isOneToOne: false; referencedRelation: "seasons"; referencedColumns: ["id"] },
+          { foreignKeyName: "season_points_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+        ];
+      };
+      trophies: {
+        Row: { id: string; user_id: string; kind: "cup" | "medal" | "achievement"; code: string; title: string; detail: string | null; season_id: number | null; tournament_id: string | null; earned_at: string };
+        Insert: { id?: string; user_id: string; kind: "cup" | "medal" | "achievement"; code: string; title: string; detail?: string | null; season_id?: number | null; tournament_id?: string | null; earned_at?: string };
+        Update: Partial<Database["public"]["Tables"]["trophies"]["Insert"]>;
+        Relationships: [
+          { foreignKeyName: "trophies_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+        ];
+      };
       player_stats: {
         Row: {
           draws: number; fair_play: number; games: number; goals_done: number; level: number; losses: number; platinum: boolean;
           points: number; updated_at: string; user_id: string; verified: boolean; wins: number; mvps: number; no_shows: number;
+          suspended_until: string | null; suspensions: number;
         };
         Insert: {
           draws?: number; fair_play?: number; games?: number; goals_done?: number; level?: number; losses?: number; platinum?: boolean;
@@ -483,6 +507,7 @@ export type Database = {
       leave_crew: { Args: Record<PropertyKey, never>; Returns: undefined };
       leave_game: { Args: { p_game: string }; Returns: undefined };
       view_post: { Args: { p_post: string }; Returns: undefined };
+      current_season: { Args: Record<string, never>; Returns: number };
       my_crew: { Args: Record<PropertyKey, never>; Returns: string };
       my_level: { Args: Record<PropertyKey, never>; Returns: number };
       nearby_courts: {

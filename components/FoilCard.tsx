@@ -33,7 +33,7 @@ export function FoilCard({ name, handle, level, tierName, tierFile, photo, posit
       <div className="inner">
         {photo ? <img className="photo" src={photo} alt="" /> : <span className="initials" aria-hidden>{initials || "?"}</span>}
         <div className="top">
-          <div className="lvlnum">{platinum ? "∞" : level}<small>{platinum ? "PLATINUM" : t("NIVEL")}</small></div>
+          <div className="lvlnum">{platinum ? "∞" : level}<small>{platinum ? "MAJOR" : t("NIVEL")}</small></div>
           <img className="tierimg" src={`/brand/tier-${tierFile}.png`} alt="" />
         </div>
         <div className="bottom">

@@ -119,7 +119,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
           <div className="b t15">{player.data.display_name} · @{player.data.handle} · {t("Nivel {n}", { n: player.data.player_stats?.level ?? "" })}</div>
           <div className="grid2 mt12">
             <Form action={staffAction}><input type="hidden" name="a" value="verify" /><input type="hidden" name="user" value={player.data.id} /><input type="hidden" name="v" value={player.data.player_stats?.verified ? "0" : "1"} /><Submit small kind="sec">{t(player.data.player_stats?.verified ? "Quitar verificado" : "Verificar")}</Submit></Form>
-            {!player.data.player_stats?.platinum && <Form action={staffAction}><input type="hidden" name="a" value="invite" /><input type="hidden" name="user" value={player.data.id} /><Submit small kind="sec">{t("Invitar a Platinum")}</Submit></Form>}
+            {!player.data.player_stats?.platinum && <Form action={staffAction}><input type="hidden" name="a" value="invite" /><input type="hidden" name="user" value={player.data.id} /><Submit small kind="sec">{t("Invitar a Major")}</Submit></Form>}
           </div>
         </div>
       )}

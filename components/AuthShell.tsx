@@ -8,7 +8,7 @@ import { BackButton } from "@/components/BackButton";
  *  Both show the language switch at the top right, so visitors can change it before signing in. */
 export async function AuthShell({ children, plain }: { children: React.ReactNode; plain?: boolean }) {
   if (plain) return (
-    <div className="app t-graphite">
+    <div className="app t-rookie">
       <div className="auth-lang"><LangSwitch /></div>
       <main className="page bare doc">
         <div className="row g12 mb16"><BackButton fallback="/welcome" /><Link href="/welcome" className="block"><Logo size={40} /></Link></div>
@@ -18,7 +18,7 @@ export async function AuthShell({ children, plain }: { children: React.ReactNode
   );
   const t = await getT();
   return (
-    <div className="app t-graphite auth">
+    <div className="app t-rookie auth">
       <div className="auth-court" aria-hidden />
       <div className="bgfx auth-bg"><div className="aura"><i /><i /><i /></div><div className="shards"><i /><i /><i /></div><div className="edge" /></div>
       <span className="auth-mega" aria-hidden>VENZE</span>

@@ -22,6 +22,8 @@ import { compact } from "@/lib/format";
 import { weeklyPoints } from "@/lib/performance";
 import { Performance } from "@/components/Performance";
 import { ProfileTabs } from "@/components/ProfileTabs";
+import { Trophies } from "@/components/Trophies";
+import { loadCabinet } from "@/lib/trophies";
 
 const POS: Record<string, string> = { GK: "Arquero", DF: "Defensa", MF: "Medio", FW: "Delantero" };
 
@@ -29,14 +31,14 @@ export default async function Me() {
   const me = await requireMe();
   const supabase = await db();
   const lang = await getLang(), t = translator(lang);
-  const [posts, form, invites, duel, reward, scout, likes, followers, perf] = await Promise.all([
+  const [posts, form, invites, duel, reward, scout, likes, followers, perf, cab] = await Promise.all([
     loadFeed(supabase, me.id, { userIds: [me.id], limit: 30 }), recentForm(supabase, me.id),
     supabase.rpc("my_invites"), supabase.rpc("my_first_duel"),
     supabase.from("promo_rewards").select("paid_at").eq("user_id", me.id).maybeSingle(),
     supabase.from("scouting_requests").select("handled_at").eq("user_id", me.id).maybeSingle(),
     supabase.from("posts").select("views").eq("user_id", me.id).limit(2000),
     supabase.from("follows").select("follower", { count: "exact", head: true }).eq("followee", me.id),
-    weeklyPoints(supabase, me.id),
+    weeklyPoints(supabase, me.id), loadCabinet(supabase, me.id),
   ]);
   const top = [...posts].filter((p) => p.kind === "video" || p.kind === "image").sort((a, b) => b.likes - a.likes).slice(0, 3);
   const clipGrid = (list: typeof posts) => list.length === 0 ? <p className="t13 mut">{t("Aún no hay videos.")}</p> : (
@@ -55,6 +57,9 @@ export default async function Me() {
   const friends = invites.data ?? 0, played = !!duel.data;
   const merch = !!process.env.MERCH_URL;
   const tier = tierFor(me.stats.level, me.stats.platinum), pr = progress(me.stats.points, me.stats.platinum);
+  const until = me.stats.suspended_until ? new Date(me.stats.suspended_until) : null;
+  // eslint-disable-next-line react-hooks/purity -- a server render: the time is read once per request
+  const suspended = until && until.getTime() > Date.now() ? until.toLocaleDateString("es-PE", { day: "2-digit", month: "2-digit", timeZone: "America/Lima" }) : null;
   const photo = me.profile.avatar_path ? (await signed(supabase, [me.profile.avatar_path])).get(me.profile.avatar_path) : null;
   return (
     <Screen>
@@ -75,6 +80,12 @@ export default async function Me() {
         <div><b>{compact(followers.count ?? 0)}</b><small>{t("Seguidores")}</small></div>
         <div><b>{compact(me.stats.games)}</b><small>{t("Partidos")}</small></div>
       </div>
+      {/* fair play: a suspension, or under 60% reliability (friendly games only) */}
+      {suspended ? (
+        <div className="card pad fp-warn mt12"><Icon name="timer" /><div><b>{t("Suspendido hasta el {d}", { d: suspended })}</b><p className="t13 mut">{t("Faltaste a demasiados partidos. Vuelves con 60% de confiabilidad.")}</p></div></div>
+      ) : me.stats.fair_play < 60 ? (
+        <div className="card pad fp-warn mt12"><Icon name="shield" /><div><b>{t("Confiabilidad {n}%", { n: me.stats.fair_play })}</b><p className="t13 mut">{t("Por ahora solo puedes jugar partidos amistosos. Cada partido con check-in suma 1%.")}</p></div></div>
+      ) : null}
       {!me.stats.platinum && (
         <Link href="/path" className="plv block">
           <div className="plv-bar"><i style={{ width: `${Math.max(3, pr.pct)}%` }} /></div>
@@ -101,12 +112,13 @@ export default async function Me() {
             <Link href="/ranking" className="qa-tile"><Icon name="trophy" /><b>{t("Ranking")}</b><small>{t("Los que más suman en Venze")}</small></Link>
           </div>
           <div className="card list mt12">
-            {(me.stats.verified || me.stats.level >= 25 || me.stats.platinum) && <Link href="/review" className="li"><Icon name="check" /><span className="grow b t15">{t("Revisar retos")}</span><Icon name="chev" /></Link>}
+            {(me.stats.verified || me.stats.level >= 21 || me.stats.platinum) && <Link href="/review" className="li"><Icon name="check" /><span className="grow b t15">{t("Revisar retos")}</span><Icon name="chev" /></Link>}
             <Link href="/championships" className="li"><Icon name="trophy" /><span className="grow b t15">{t("Torneos")}</span><Icon name="chev" /></Link>
             <Link href="/how" className="li"><Icon name="play" /><span className="grow b t15">{t("Cómo funciona Venze")}</span><Icon name="chev" /></Link>
             {me.staff && <Link href="/admin" className="li"><Icon name="shield" /><span className="grow b t15">{t("Equipo Venze")}</span><Icon name="chev" /></Link>}
           </div>
         </>}
+        trophies={<Trophies cab={cab} stats={me.stats} uid="me" />}
         clips={clipGrid(posts.filter((p) => p.kind === "video" || p.kind === "image"))}
         stats={<PlayerCard stats={me.stats} posts={posts} profile={me.profile} photo={photo} crew={me.crew?.name} form={form} noLevel noClips />}
       />

@@ -18,7 +18,7 @@ import { money } from "@/lib/region";
 import { cancelGame, setCarrier, disputeGame, joinGame, leaveGame, makeTeams, reportScore, setPaid, setPayTo, voteResult } from "@/app/actions/game";
 import { Screen } from "@/components/motion/Screen";
 import { headers } from "next/headers";
-import { whatsappShare } from "@/lib/share";
+import { bookingLink, whatsappShare } from "@/lib/share";
 import { regionTime } from "@/lib/region";
 import { must } from "@/lib/must";
 import { REGION } from "@/lib/region";
@@ -77,6 +77,7 @@ export default async function Game({ params }: { params: Promise<{ id: string }>
   const h = await headers();
   const link = `${siteUrl(h)}/games/${id}`;
   const mode = t(modeName(g.mode));
+  const book = bookingLink(g.courts?.contact, t("Hola, vi la cancha {name} en Venze. Quisiera reservar {time} para un partido {mode}. ¿Está disponible y cuánto sería?", { name: g.courts?.name ?? "", time: regionTime(g.starts_at, REGION, lang), mode }));
   const share = whatsappShare(`${t("⚽ Partido {mode} en {court}, {time}.", { mode, court: g.courts?.name ?? t("la cancha"), time: regionTime(g.starts_at, REGION, lang) })}${each ? ` ${t("{x} c/u.", { x: money(each) ?? "" })}` : ""}${cap ? ` ${t("Quedan {n} cupos.", { n: Math.max(cap - joined, 0) })}` : ""} ${t("Apúntate en Venze: {link}", { link })}`);
 
   // tournaments keep the captains' score report
@@ -164,6 +165,10 @@ export default async function Game({ params }: { params: Promise<{ id: string }>
           : <CheckinNote startsAt={g.starts_at} />)}
         {mine?.checked_in_at && open && !voting && !training && <p className="okmsg center">{t("Check-in listo. Al final votan quién ganó y el MVP.")}</p>}
 
+        {/* the organizer books the court on WhatsApp, with the game's day and time already written */}
+        {open && founder && book && (
+          <a className="btn sec book-wa" href={book} target="_blank" rel="noreferrer"><Icon name="chat" size={16} /> {t("Reservar la cancha por WhatsApp")}</a>
+        )}
         {/* share comes after the main action */}
         {open && pickup && (mine || organizer) && (
           <a className="btn sec" href={share} target="_blank" rel="noreferrer"><Icon name="share" size={16} /> {t("Compartir por WhatsApp")}</a>

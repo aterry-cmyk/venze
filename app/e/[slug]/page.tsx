@@ -32,7 +32,7 @@ export default async function PublicEventPage({ params }: { params: Promise<{ sl
   const open = registrationOpen(e);
   const t = await getT();
   return (
-    <div className="app t-graphite ev-public">
+    <div className="app t-rookie ev-public">
       <Bg />
       <main className="page rise">
         <div className="top">

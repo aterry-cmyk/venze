@@ -29,7 +29,7 @@ export default async function DraftPage({ params }: { params: Promise<{ slug: st
   const user = await getSession();
   const t = await getT();
   return (
-    <div className="app t-graphite ev-public">
+    <div className="app t-rookie ev-public">
       <Bg />
       <main className="page rise">
         <div className="top">
