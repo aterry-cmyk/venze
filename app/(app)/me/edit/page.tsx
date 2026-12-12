@@ -10,6 +10,7 @@ import { db } from "@/lib/supabase/server";
 import { REGION } from "@/lib/region";
 import { AreaOptions } from "@/components/AreaOptions";
 import { LangSwitch } from "@/components/LangSwitch";
+import { FxPicker } from "@/components/FxPicker";
 import { getT } from "@/lib/i18n/server";
 
 export default async function EditMe() {
@@ -32,6 +33,7 @@ export default async function EditMe() {
         <Submit pending={t("Guardando…")}>{t("Guardar")}</Submit>
       </Form>
       <div className="field mt16"><label>{t("Idioma")}</label><LangSwitch full /></div>
+      <div className="field mt16"><label>{t("Luces y movimiento")}</label><FxPicker /></div>
       <p className="t12 mut mt16">{t("Usuario")} @{p.handle}{me.email ? ` · ${me.email}` : ""}</p>
       <form action="/auth/signout" method="post" className="mt16"><button className="btn sec">{t("Cerrar sesión")}</button></form>
     </Screen>

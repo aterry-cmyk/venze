@@ -298,4 +298,11 @@ export const FLOW: Record<string, string> = {
   "Falta ANTHROPIC_API_KEY en Vercel.": "Falta ANTHROPIC_API_KEY na Vercel.",
   "El servicio no respondió; pasaría sin revisar.": "O serviço não respondeu; passaria sem revisão.",
   "Escribe un texto para probar.": "Escreva um texto para testar.",
+  "Luces y movimiento": "Luzes e movimento",
+  "Quieto": "Parado",
+  "Nada se mueve": "Nada se mexe",
+  "Suave": "Suave",
+  "El fondo se mueve despacio": "O fundo se mexe devagar",
+  "Completo": "Completo",
+  "Destellos y luces en los bordes": "Brilhos e luzes nas bordas",
 };
