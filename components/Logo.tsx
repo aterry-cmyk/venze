@@ -1,7 +1,7 @@
 /** The Venze logo: the split V mark and the wide italic VENZE wordmark, redrawn from the brand artwork with
  *  straight edges, level horizontals, exactly parallel strokes and sharp corners (only the two flares of the V curve).
  *  Vector paths, so they stay sharp at any size. */
-export const MARK = { w: 792, h: 460, d: "M270.4 453.5L516.7 126.6L511.5 110.5L455.4 98.2Q633.2 40.4 785.5 9.7Q719.6 56.4 695.3 88.7L420.4 453.5L270.4 453.5ZM228.6 442.5L96.8 111.4Q79.4 67.5 6.8 7.1Q139.2 43.2 300.8 96.1L240.0 112.1L322.1 318.4L228.6 442.5Z" };
+export const MARK = { w: 792, h: 460, d: "M270.4 453.5L526.4 113.7L455.4 98.2Q633.2 40.4 785.5 9.7Q719.6 56.4 695.3 88.7L420.4 453.5L270.4 453.5ZM228.6 442.5L96.8 111.4Q79.4 67.5 6.8 7.1Q139.2 43.2 300.8 96.1L240.0 112.1L322.1 318.4L228.6 442.5Z" };
 export const WORD = { w: 1584, h: 300, d: "M4.0 292.5L35.3 8.4L126.6 8.4L102.7 226.0L276.4 7.8L376.7 7.8L150.0 292.5ZM1217.2 292.3L1328.3 49.0L1579.8 49.0L1554.0 105.5L1381.8 105.5L1370.1 144.7L1511.7 144.7L1488.6 195.4L1346.5 195.4L1328.6 234.7L1501.0 234.7L1474.7 292.3ZM279.7 291.4L390.2 49.4L650.5 49.4L625.0 105.1L453.2 105.1L435.0 144.9L578.5 144.9L549.3 194.5L412.0 194.5L393.6 234.7L566.8 234.7L540.9 291.4ZM584.5 290.4L694.4 49.7L791.6 49.7L836.6 203.4L906.9 49.5L988.5 49.5L878.8 289.8L782.9 289.8L737.5 134.6L666.3 290.4ZM922.4 291.0L947.3 236.5L1145.4 105.8L1004.5 105.8L1030.2 49.5L1285.8 49.5L1261.2 103.4L1062.0 234.9L1207.3 234.9L1181.7 291.0Z" };
 
 /** The V mark in lime. Each copy gets its own gradient id: a shared id breaks when the first copy sits in a hidden element (the intro). */
