@@ -6,6 +6,7 @@ import type { FormState } from "@/components/Form";
 import { result, str } from "./run";
 import { sendComment } from "./moderated";
 import { moderateText } from "@/lib/moderation";
+import { placeFrom } from "@/lib/areas/check";
 
 async function uid() { const supabase = await db(); return { supabase, id: (await supabase.auth.getUser()).data.user!.id }; }
 
@@ -48,6 +49,8 @@ export async function block(_: FormState, f: FormData): Promise<FormState> {
 }
 export async function updateProfile(_: FormState, f: FormData): Promise<FormState> {
   const { supabase, id } = await uid();
+  const place = placeFrom(f);
+  if (!place.ok) return { error: place.error };
   const { data: me } = await supabase.from("profiles").select("is_minor,display_name,bio").eq("id", id).maybeSingle();
   // the name and bio other players see are read by the moderator (only what changed)
   const text = [str(f, "name") !== me?.display_name ? str(f, "name") : "", str(f, "bio") !== (me?.bio ?? "") ? str(f, "bio") : ""].filter(Boolean).join("\n");
@@ -57,7 +60,7 @@ export async function updateProfile(_: FormState, f: FormData): Promise<FormStat
   }
   const { error } = await supabase.from("profiles").update({
     display_name: str(f, "name"), position: str(f, "position") || null, foot: str(f, "foot") || null,
-    area: str(f, "area") || null, bio: str(f, "bio") || null,
+    area: place.area, country: place.country, state: place.state, bio: str(f, "bio") || null,
   }).eq("id", id);
   if (error) return result(error);
   const { error: e2 } = await supabase.rpc("set_fav_teams", { p_club: str(f, "fav_club") || null, p_national: str(f, "fav_national") || null });

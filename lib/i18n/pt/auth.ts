@@ -78,7 +78,7 @@ export const AUTH: Record<string, string> = {
   "No se guardó. Inténtalo de nuevo.": "Não foi salvo. Tente de novo.",
   "Elige cómo entrar.": "Escolha como entrar.",
   "El inicio con {provider} no está disponible ahora. Prueba otra forma.": "Entrar com {provider} não está disponível agora. Tente outra forma.",
-  "Escribe tu número con código de país, por ejemplo +51 999 888 777.": "Digite seu número com o código do país, por exemplo +51 999 888 777.",
+  "Escribe tu número con el código de tu país: +51 Perú, +1 EE. UU., +57 Colombia, +55 Brasil.": "Digite seu número com o código do seu país: +51 Peru, +1 EUA, +57 Colômbia, +55 Brasil.",
   "Demasiados códigos. Espera un minuto e intenta de nuevo.": "Muitos códigos. Espere um minuto e tente de novo.",
   "No pudimos enviar el SMS a ese número. Revísalo e intenta de nuevo.": "Não conseguimos enviar o SMS para esse número. Confira e tente de novo.",
   "Empieza de nuevo con tu número.": "Comece de novo com seu número.",

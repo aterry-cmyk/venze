@@ -10,7 +10,17 @@ import type { T } from "@/lib/i18n";
 
 const TIERS = [["rookie", "Rookie", "1–10"], ["street", "Street", "11–20"], ["pro", "Pro", "21–30"], ["elite", "Elite", "31–40"], ["legend", "Legend", "41–50"], ["major", "Major", "2028"]];
 
+const COUNTRY_NAMES = ["Perú", "Estados Unidos", "Colombia", "Brasil"];
+
 const SLIDES = [
+  { key: "welcome", kicker: "Venze", title: "FÚTBOL CON TU GENTE.", body: "Encuentra canchas y partidos en tu ciudad, juega, vota al MVP y sube de nivel. Ya estamos en Perú, Estados Unidos, Colombia y Brasil.",
+    art: (t: T) => (
+      <div className="tour-points countries">
+        {COUNTRY_NAMES.map((n, i) => (
+          <div key={n} className="tour-chip" style={{ animationDelay: `${0.12 + i * 0.14}s` }}><span className="h gradtext">{["PE", "US", "CO", "BR"][i]}</span><small>{t(n)}</small></div>
+        ))}
+      </div>
+    ) },
   { key: "courts", kicker: "01 · Canchas", title: "TU CANCHA, CERCA.", body: "En Partidos, el mapa te muestra las canchas de tu zona: las pagadas con su precio por hora y las públicas gratis. ¿Falta una? Agrégala.",
     art: (t: T) => (
       <div className="tour-map">
@@ -19,7 +29,7 @@ const SLIDES = [
         <span className="tour-toast">{t("Pagada · 7 vs 7 · con luz")}</span>
       </div>
     ) },
-  { key: "organize", kicker: "02 · Organiza", title: "ARMA EL PARTIDO.", body: "Elige cancha y hora. Venze divide el costo entre todos y muestra cómo pagarte. Compártelo por WhatsApp y la gente se apunta sola.",
+  { key: "organize", kicker: "02 · Organiza", title: "ARMA EL PARTIDO.", body: "Elige cancha y hora, y si es con pago o sin pago. Con pago, Venze divide la cancha entre todos y muestra cómo pagarte; sin pago, solo se juega. Compártelo por WhatsApp y la gente se apunta sola.",
     art: (t: T) => (
       <div className="tour-points">
         {[["CANCHA", "150"], ["JUGADORES", "10"], ["C/U", "15"]].map(([l, v], i) => (
@@ -55,8 +65,9 @@ const SLIDES = [
     ) },
 ];
 
-/** "How Venze works": five swipeable cards with live illustrations. */
-export function Tour({ first, onDone }: { first: boolean; onDone: () => Promise<void> }) {
+/** "How Venze works": swipeable cards with live illustrations. The first time (a new player, before anything else)
+ *  it can't be skipped and ends at `next`. */
+export function Tour({ first, onDone, next }: { first: boolean; onDone: () => Promise<void>; next?: string }) {
   const t = useT();
   const [i, setI] = useState(0);
   const track = useRef<HTMLDivElement>(null);
@@ -69,13 +80,13 @@ export function Tour({ first, onDone }: { first: boolean; onDone: () => Promise<
     return () => el.removeEventListener("scroll", onScroll);
   }, []);
   const go = (k: number) => track.current?.scrollTo({ left: k * track.current.clientWidth, behavior: "smooth" });
-  const finish = async () => { await onDone(); router.push(first ? "/feed?welcome=1" : "/feed", { transitionTypes: TAB }); };
+  const finish = async () => { await onDone(); router.push(next ?? (first ? "/feed?welcome=1" : "/feed"), { transitionTypes: TAB }); };
   const last = i === SLIDES.length - 1;
   return (
     <div className="tour">
       <div className="tour-top">
         <span className="t12 b mut">{t(first ? "BIENVENIDO A VENZE" : "CÓMO FUNCIONA VENZE")}</span>
-        <button className="t14 b mut" onClick={finish}>{t("Saltar")}</button>
+        {first ? <span className="t12 b mut">{i + 1}/{SLIDES.length}</span> : <button className="t14 b mut" onClick={finish}>{t("Saltar")}</button>}
       </div>
       <div className="tour-track" ref={track}>
         {SLIDES.map((s, k) => (
@@ -89,7 +100,7 @@ export function Tour({ first, onDone }: { first: boolean; onDone: () => Promise<
       </div>
       <div className="tour-foot">
         <div className="tour-dots">{SLIDES.map((s, k) => <button key={s.key} aria-label={t("Tarjeta {n}", { n: k + 1 })} className={k === i ? "on" : ""} onClick={() => go(k)} />)}</div>
-        <button className="btn pri" onClick={() => (last ? finish() : go(i + 1))}>{t(last ? "A jugar" : "Siguiente")}</button>
+        <button className="btn pri" onClick={() => (last ? finish() : go(i + 1))}>{t(last ? (first ? "Empezar" : "A jugar") : "Siguiente")}</button>
       </div>
     </div>
   );

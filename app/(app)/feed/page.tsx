@@ -5,7 +5,6 @@ import { loadFeed } from "@/lib/feed";
 import { Feed } from "@/components/Feed";
 import { Icon } from "@/components/Icon";
 import { Screen } from "@/components/motion/Screen";
-import { isDistrict } from "@/lib/districts";
 import { after } from "next/server";
 import { refreshTeams, teamFeed } from "@/lib/teams";
 import { interleave } from "@/lib/youtube";
@@ -26,7 +25,7 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
   if (tab === "crew") userIds = me.crew ? ((await supabase.from("crew_members").select("user_id").eq("crew_id", me.crew.id)).data ?? []).map((m) => m.user_id) : [];
   const teams = [me.profile.fav_club, me.profile.fav_national].filter((x): x is string => !!x);
   const [local, team, organized, invites] = await Promise.all([
-    loadFeed(supabase, me.id, { userIds, limit: tab === "trending" ? 60 : undefined, district: tab === "foryou" && isDistrict(me.profile.area) ? me.profile.area : undefined }),
+    loadFeed(supabase, me.id, { userIds, limit: tab === "trending" ? 60 : undefined, place: tab === "foryou" && me.profile.area && me.profile.state ? { state: me.profile.state, area: me.profile.area } : undefined }),
     tab === "foryou" ? teamFeed(supabase, teams) : Promise.resolve([]),
     supabase.from("games").select("id", { count: "exact", head: true }).eq("created_by", me.id),
     supabase.rpc("my_invites"),

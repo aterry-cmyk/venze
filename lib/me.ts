@@ -4,6 +4,8 @@ import { db } from "./supabase/server";
 import { tierFor, type TierId } from "./tiers";
 import type { Row } from "./database.types";
 import { authProviders } from "./auth-providers";
+import { regionOf, type Region } from "./region";
+import { timeZoneOf } from "./areas";
 
 export type Me = {
   id: string;
@@ -13,6 +15,8 @@ export type Me = {
   crew: (Row<"crews"> & { role: string }) | null;
   tier: TierId;
   staff: boolean;
+  /** The player's country: currency, time zone, phone prefix, area names. */
+  region: Region;
 };
 
 /** The signed-in player, loaded once per request. Null when signed out; profile null before onboarding. */
@@ -44,6 +48,7 @@ export const getMe = cache(async (): Promise<Me | null> => {
     crew: c ? { ...c, role: member.data!.role } : null,
     tier: tierFor(stats.data.level, stats.data.platinum),
     staff: staff.data === true,
+    region: regionOf(profile.data.country, timeZoneOf(profile.data.country, profile.data.state)),
   };
 });
 

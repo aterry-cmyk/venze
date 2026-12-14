@@ -15,7 +15,7 @@ export function PhoneSignIn({ next, verify: adding }: { next?: string; verify?: 
       <form action={send} className="stack mt16">
         <div className="field"><label htmlFor="phone">{t("Celular")}</label>
           <input className="input" id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="+51 999 888 777" required />
-          <span className="t12 mut2">{t("Con código de país. Te enviamos un código de 6 dígitos por SMS.")}</span></div>
+          <span className="t12 mut2">{t("Con el código de tu país (+51, +1, +57 o +55). Te enviamos un código de 6 dígitos por SMS.")}</span></div>
         {sent?.error && <p className="err" role="alert">{t(sent.error)}</p>}
         <Submit pending={t("Enviando…")}>{t("Envíame el código")}</Submit>
       </form>

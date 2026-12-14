@@ -20,7 +20,7 @@ export default async function NewPostPage({ searchParams }: { searchParams: Prom
   ]);
   must(courts, "courts");
   const games = (played.data ?? []).filter((p) => p.games).map((p) => ({
-    id: p.games!.id, court_id: p.games!.court_id, label: `${t(modeName(p.games!.mode))} · ${p.games!.courts?.name ?? t("cancha")} · ${regionTime(p.games!.starts_at, undefined, lang)}`,
+    id: p.games!.id, court_id: p.games!.court_id, label: `${t(modeName(p.games!.mode))} · ${p.games!.courts?.name ?? t("cancha")} · ${regionTime(p.games!.starts_at, me.region, lang)}`,
   }));
   return (
     <Screen>

@@ -7,8 +7,9 @@ import { tierFor } from "./tiers";
 type DB = SupabaseClient<Database>;
 export type Team = Pick<Row<"teams">, "id" | "name" | "kind" | "country" | "league" | "color1" | "color2">;
 
-/** The team list for pickers, grouped: Peru's clubs first, then each other league, then national teams. */
-export async function teamGroups(supabase: DB) {
+/** The team list for pickers, grouped by league: the player's country first, then the other leagues; then national teams
+ *  (the player's own national team first). */
+export async function teamGroups(supabase: DB, country = "PE") {
   const { data, error } = await supabase.from("teams").select("id,name,kind,country,league,color1,color2,sort").eq("active", true).order("sort").order("name");
   if (error) console.error("teams lookup failed:", error.code, error.message);
   const clubs = new Map<string, Team[]>();
@@ -18,7 +19,10 @@ export async function teamGroups(supabase: DB) {
     const k = t.league ?? "Otros";
     clubs.set(k, [...(clubs.get(k) ?? []), t]);
   }
-  return { clubs: [...clubs.entries()].map(([league, teams]) => ({ league, teams })), national };
+  const homeFirst = <T extends { country: string }>(xs: T[]) => [...xs.filter((x) => x.country === country), ...xs.filter((x) => x.country !== country)];
+  const leagues = [...clubs.entries()].map(([league, teams]) => ({ league, teams }));
+  const home = (l: { teams: Team[] }) => l.teams.some((x) => x.country === country);
+  return { clubs: [...leagues.filter(home), ...leagues.filter((l) => !home(l))], national: homeFirst(national) };
 }
 
 /** The newest official videos of the player's teams, as feed items (no likes or comments: they're not posts). */

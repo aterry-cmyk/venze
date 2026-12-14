@@ -8,8 +8,10 @@ import { DistrictPicker } from "@/components/DistrictPicker";
 import { LocalTime } from "@/components/LocalTime";
 import { Screen } from "@/components/motion/Screen";
 import { SegNav } from "@/components/SegNav";
-import {district, isDistrict, perPlayer } from "@/lib/districts";
-import { money } from "@/lib/region";
+import { perPlayer } from "@/lib/districts";
+import { money, regionOf } from "@/lib/region";
+import { centerOf, stateOf } from "@/lib/areas";
+import { isCountry } from "@/lib/areas/countries";
 import { capacity, upcomingSince } from "@/lib/games";
 import { liveCutoff } from "@/lib/events";
 import { modeName, sideSize } from "@/lib/tiers";
@@ -18,23 +20,32 @@ import { getT } from "@/lib/i18n/server";
 
 type Tab = "courts" | "games" | "events";
 
-/** Cerca: the courts in your district (paid and free), the games being organized, and official events. */
-export default async function Nearby({ searchParams }: { searchParams: Promise<{ d?: string; tab?: string; kind?: string }> }) {
+/** Cerca: the courts in your area (paid and free), the games being organized, and official events.
+ *  The area filter is country → state → city (?c=&s=&d=); it starts on the player's own place. */
+export default async function Nearby({ searchParams }: { searchParams: Promise<{ c?: string; s?: string; d?: string; tab?: string; kind?: string }> }) {
   const q = await searchParams;
   const me = await requireMe();
   const supabase = await db();
   const t = await getT();
-  const d = q.d !== undefined ? (isDistrict(q.d) ? q.d : "") : isDistrict(me.profile.area) ? me.profile.area : "";
+  const fromUrl = q.c !== undefined;
+  const c = fromUrl ? (isCountry(q.c) ? q.c : "") : me.profile.country;
+  const s = fromUrl ? (c && stateOf(c, q.s) ? q.s! : "") : me.profile.state ?? "";
+  const d = fromUrl ? (s ? (q.d ?? "").slice(0, 60) : "") : me.profile.area ?? "";
+  const placeQs = `&c=${c || "all"}${s ? `&s=${s}` : ""}${d ? `&d=${encodeURIComponent(d)}` : ""}`;
   const tab: Tab = q.tab === "games" ? "games" : q.tab === "events" ? "events" : "courts";
   const kind = q.kind === "paid" || q.kind === "free" ? q.kind : "all";
-  const href = (x: Tab, k = kind) => `/nearby?tab=${x}${d ? `&d=${encodeURIComponent(d)}` : ""}${k !== "all" && x === "courts" ? `&kind=${k}` : ""}`;
+  const href = (x: Tab, k = kind) => `/nearby?tab=${x}${placeQs}${k !== "all" && x === "courts" ? `&kind=${k}` : ""}`;
 
-  let courtsQ = supabase.from("courts").select("id,name,lat,lng,kind,price_hour,district,verified,sizes,games(count)")
+  let courtsQ = supabase.from("courts").select("id,name,lat,lng,kind,price_hour,district,state,country,verified,sizes,games(count)")
     .eq("games.status", "scheduled").order("verified", { ascending: false }).order("name").limit(200);
+  if (c) courtsQ = courtsQ.eq("country", c);
+  if (s) courtsQ = courtsQ.eq("state", s);
   if (d) courtsQ = courtsQ.eq("district", d);
   if (kind !== "all") courtsQ = courtsQ.eq("kind", kind);
-  let gamesQ = supabase.from("games").select("id,mode,starts_at,cost_total,court_id,courts!inner(name,district),game_players(user_id)")
+  let gamesQ = supabase.from("games").select("id,mode,starts_at,cost_total,court_id,country,courts!inner(name,district,state,country),game_players(user_id)")
     .eq("status", "scheduled").eq("private", false).is("tournament_id", null).is("home_crew", null).gte("starts_at", upcomingSince()).order("starts_at").limit(40);
+  if (c) gamesQ = gamesQ.eq("courts.country", c);
+  if (s) gamesQ = gamesQ.eq("courts.state", s);
   if (d) gamesQ = gamesQ.eq("courts.district", d);
   const [courts, games, events] = await Promise.all([
     tab === "courts" ? courtsQ : Promise.resolve({ data: [], error: null }),
@@ -43,13 +54,13 @@ export default async function Nearby({ searchParams }: { searchParams: Promise<{
       .in("status", ["registration", "bracket"]).gt("kickoff_at", liveCutoff()).order("kickoff_at").limit(10) : Promise.resolve({ data: [], error: null }),
   ]);
   must(courts, "courts"); must(games, "games"); must(events, "events");
-  const center = district(d) ?? undefined;
+  const center = (c ? centerOf(c, s, d) : null) ?? regionOf(c || me.profile.country).center;
   const list = courts.data ?? [];
 
   return (
     <Screen>
-      <Top title={t("PARTIDOS")} right={<Link href={`/courts/new${d ? `?d=${encodeURIComponent(d)}` : ""}`} className="iconbtn glass dark" aria-label={t("Agregar cancha")}><Icon name="plus" /></Link>} />
-      <DistrictPicker value={d} base={href(tab)} />
+      <Top title={t("PARTIDOS")} right={<Link href={`/courts/new${c && s ? `?c=${c}&s=${s}${d ? `&d=${encodeURIComponent(d)}` : ""}` : ""}`} className="iconbtn glass dark" aria-label={t("Agregar cancha")}><Icon name="plus" /></Link>} />
+      <DistrictPicker value={{ country: isCountry(c) ? c : undefined, state: s, area: d }} base={`/nearby?tab=${tab}${kind !== "all" && tab === "courts" ? `&kind=${kind}` : ""}`} />
       <SegNav className="mt12" label={t("Ver")} items={[
         { href: href("courts"), label: t("Canchas"), on: tab === "courts" },
         { href: href("games"), label: t("Partidos"), on: tab === "games" },
@@ -63,10 +74,10 @@ export default async function Nearby({ searchParams }: { searchParams: Promise<{
             <Link href={href("courts", "paid")} className={`chip${kind === "paid" ? " on" : ""}`}>{t("Pagadas")}</Link>
             <Link href={href("courts", "free")} className={`chip${kind === "free" ? " on" : ""}`}>{t("Gratis")}</Link>
           </div>
-          <div className="mt12"><CourtsMap courts={list.map((c) => ({ id: c.id, name: c.name, lat: c.lat, lng: c.lng, kind: c.kind, upcoming: c.games?.[0]?.count ?? 0 }))} center={center ?? undefined} /></div>
+          <div className="mt12"><CourtsMap courts={list.map((c) => ({ id: c.id, name: c.name, lat: c.lat, lng: c.lng, kind: c.kind, upcoming: c.games?.[0]?.count ?? 0 }))} center={center} /></div>
           <div className="sec">{d ? t(list.length === 1 ? "{n} cancha en {d}" : "{n} canchas en {d}", { n: list.length, d }) : t(list.length === 1 ? "{n} cancha" : "{n} canchas", { n: list.length })}</div>
           {list.length === 0 ? (
-            <Empty>{d ? t("Aún no hay canchas en {d}.", { d }) : t("Aún no hay canchas.")} {t("¿Conoces una?")} <Link href={`/courts/new${d ? `?d=${encodeURIComponent(d)}` : ""}`} className="acc b">{t("Agrégala")}</Link></Empty>
+            <Empty>{d ? t("Aún no hay canchas en {d}.", { d }) : t("Aún no hay canchas.")} {t("¿Conoces una?")} <Link href={`/courts/new${c && s ? `?c=${c}&s=${s}${d ? `&d=${encodeURIComponent(d)}` : ""}` : ""}`} className="acc b">{t("Agrégala")}</Link></Empty>
           ) : (
             <div className="card list">
               {list.map((c) => (
@@ -76,7 +87,7 @@ export default async function Nearby({ searchParams }: { searchParams: Promise<{
                     <div className="b t15 ell">{c.name}</div>
                     <div className="t12 mut ell">{c.district ?? t("Sin zona")}{c.sizes?.length ? ` · ${c.sizes.map((s) => s.replace("v", " vs ")).join(", ")}` : ""}{c.verified ? ` · ${t("confirmada")}` : ""}</div>
                   </div>
-                  <span className={`kind ${c.kind}`}>{c.kind === "paid" ? (c.price_hour ? `${money(c.price_hour)}/h` : t("Pagada")) : t("Gratis")}</span>
+                  <span className={`kind ${c.kind}`}>{c.kind === "paid" ? (c.price_hour ? `${money(c.price_hour, regionOf(c.country))}/h` : t("Pagada")) : t("Gratis")}</span>
                 </Link>
               ))}
             </div>
@@ -99,7 +110,7 @@ export default async function Nearby({ searchParams }: { searchParams: Promise<{
                       <div className="b t15 ell">{g.courts?.name}</div>
                       <div className="t12 mut"><LocalTime iso={g.starts_at} />{cap ? ` · ${n}/${cap}` : ""}</div>
                     </div>
-                    {each ? <span className="kind paid">{t("{x} c/u", { x: money(each) ?? "" })}</span> : <span className="kind free">{t("Gratis")}</span>}
+                    {each ? <span className="kind paid">{t("{x} c/u", { x: money(each, regionOf(g.country)) ?? "" })}</span> : <span className="kind free">{t("Gratis")}</span>}
                   </Link>
                 );
               })}

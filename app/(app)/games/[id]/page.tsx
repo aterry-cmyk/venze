@@ -14,14 +14,14 @@ import { CountUp } from "@/components/motion/CountUp";
 import { GAME_SELECT, STATUS_LABEL, capacity, scoreReportsOpen, voteOpen } from "@/lib/games";
 import { modeName, sideSize } from "@/lib/tiers";
 import {perPlayer } from "@/lib/districts";
-import { money } from "@/lib/region";
+import { money, regionOf } from "@/lib/region";
+import { timeZoneOf } from "@/lib/areas";
 import { cancelGame, setCarrier, disputeGame, joinGame, leaveGame, makeTeams, reportScore, setPaid, setPayTo, voteResult } from "@/app/actions/game";
 import { Screen } from "@/components/motion/Screen";
 import { headers } from "next/headers";
 import { bookingLink, whatsappShare } from "@/lib/share";
 import { regionTime } from "@/lib/region";
 import { must } from "@/lib/must";
-import { REGION } from "@/lib/region";
 import { getLang } from "@/lib/i18n/server";
 import { translator } from "@/lib/i18n";
 
@@ -45,6 +45,8 @@ export default async function Game({ params }: { params: Promise<{ id: string }>
   ]);
   const names = Object.fromEntries((profiles.data ?? []).map((p) => [p.id, p.display_name]));
   const handles = Object.fromEntries((profiles.data ?? []).map((p) => [p.id, p.handle]));
+  // prices and times follow the game's country (and the court's state, for its time zone)
+  const gr = regionOf(g.country, timeZoneOf(g.country, g.courts?.state));
   const mine = g.game_players.find((p) => p.user_id === me.id);
   const side = (s: string) => g.game_players.filter((p) => p.side === s);
   const training = g.mode === "training";
@@ -77,8 +79,8 @@ export default async function Game({ params }: { params: Promise<{ id: string }>
   const h = await headers();
   const link = `${siteUrl(h)}/games/${id}`;
   const mode = t(modeName(g.mode));
-  const book = bookingLink(g.courts?.contact, t("Hola, vi la cancha {name} en Venze. Quisiera reservar {time} para un partido {mode}. ¿Está disponible y cuánto sería?", { name: g.courts?.name ?? "", time: regionTime(g.starts_at, REGION, lang), mode }));
-  const share = whatsappShare(`${t("⚽ Partido {mode} en {court}, {time}.", { mode, court: g.courts?.name ?? t("la cancha"), time: regionTime(g.starts_at, REGION, lang) })}${each ? ` ${t("{x} c/u.", { x: money(each) ?? "" })}` : ""}${cap ? ` ${t("Quedan {n} cupos.", { n: Math.max(cap - joined, 0) })}` : ""} ${t("Apúntate en Venze: {link}", { link })}`);
+  const book = bookingLink(g.courts?.contact, t("Hola, vi la cancha {name} en Venze. Quisiera reservar {time} para un partido {mode}. ¿Está disponible y cuánto sería?", { name: g.courts?.name ?? "", time: regionTime(g.starts_at, gr, lang), mode }));
+  const share = whatsappShare(`${t("⚽ Partido {mode} en {court}, {time}.", { mode, court: g.courts?.name ?? t("la cancha"), time: regionTime(g.starts_at, gr, lang) })}${each ? ` ${t("{x} c/u.", { x: money(each, gr) ?? "" })}` : ""}${cap ? ` ${t("Quedan {n} cupos.", { n: Math.max(cap - joined, 0) })}` : ""} ${t("Apúntate en Venze: {link}", { link })}`);
 
   // tournaments keep the captains' score report
   const kicked = scoreReportsOpen(g.starts_at);
@@ -129,7 +131,7 @@ export default async function Game({ params }: { params: Promise<{ id: string }>
           <Link href={`/courts/${g.court_id}`} className="row g6 ul"><Icon name="pin" size={14} />{g.courts?.name}</Link>
         </div>
         {g.cost_total && (
-          <div className="mt12 b t15">{t("Cancha {x}", { x: money(g.cost_total) ?? "" })}{each ? <> · <span className="acc">{t("{x} c/u", { x: money(each) ?? "" })}</span></> : null}</div>
+          <div className="mt12 b t15">{t("Cancha {x}", { x: money(g.cost_total, gr) ?? "" })}{each ? <> · <span className="acc">{t("{x} c/u", { x: money(each, gr) ?? "" })}</span></> : null}</div>
         )}
         {!training && cap > 0 && open && <div className="t12 mut2 mt8">{t("{n}/{cap} jugadores", { n: joined, cap })} · {cap - joined > 0 ? t("quedan {n} cupos", { n: cap - joined }) : t("completo")}</div>}
         {g.notes && <div className="t12 mut2 mt8">{g.notes}</div>}
@@ -145,7 +147,7 @@ export default async function Game({ params }: { params: Promise<{ id: string }>
             : <p className="t13 mut center">{t("Partido entre dos equipos. Juegan sus jugadores.")}</p>
         ) : (cap === 0 || joined < cap) && (
           <Form action={joinGame}><input type="hidden" name="game" value={id} /><input type="hidden" name="side" value="any" />
-            <Submit pending={t("Apuntándote…")}>{training ? t("Me apunto al entrenamiento") : `${t("Me apunto")}${each ? ` · ${money(each)}` : ""}`}</Submit></Form>
+            <Submit pending={t("Apuntándote…")}>{training ? t("Me apunto al entrenamiento") : `${t("Me apunto")}${each ? ` · ${money(each, gr)}` : ""}`}</Submit></Form>
         ))}
 
         {/* paying your share: the app shows the number, players pay however they like */}
@@ -153,7 +155,7 @@ export default async function Game({ params }: { params: Promise<{ id: string }>
           <div className="card pad row g12">
             <Icon name="wallet" />
             <div className="grow t14">
-              <div className="b">{each ? t("Tu parte: {x}", { x: money(each) ?? "" }) : t("Cancha {x}", { x: money(g.cost_total) ?? "" })}</div>
+              <div className="b">{each ? t("Tu parte: {x}", { x: money(each, gr) ?? "" }) : t("Cancha {x}", { x: money(g.cost_total, gr) ?? "" })}</div>
               <div className="mut t13">{pay.data?.pay_to ? <>{t("Pagar a:")} <b className="tx">{pay.data.pay_to}</b></> : t("Coordina el pago con quien lleva el partido.")}</div>
             </div>
             <span className={`pill ${mine.paid ? "acc" : ""}`}>{mine.paid ? t("Pagado") : t("Pendiente")}</span>
@@ -271,7 +273,7 @@ export default async function Game({ params }: { params: Promise<{ id: string }>
             <Form action={setPayTo} className="card pad stack">
               <input type="hidden" name="game" value={id} />
               <div className="field"><label htmlFor="pay_to">{t("Cómo te pagan (solo lo ven los jugadores)")}</label>
-                <input className="input" id="pay_to" name="pay_to" maxLength={60} defaultValue={pay.data?.pay_to ?? ""} placeholder={t(REGION.payApps)} /></div>
+                <input className="input" id="pay_to" name="pay_to" maxLength={60} defaultValue={pay.data?.pay_to ?? ""} placeholder={t(gr.payApps)} /></div>
               <Submit small kind="sec">{t("Guardar")}</Submit>
             </Form>
           </div>

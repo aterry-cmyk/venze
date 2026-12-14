@@ -7,7 +7,6 @@ import { SegNav } from "@/components/SegNav";
 import { Screen } from "@/components/motion/Screen";
 import { signed } from "@/lib/media";
 import { compact } from "@/lib/format";
-import { isDistrict } from "@/lib/districts";
 import { getT } from "@/lib/i18n/server";
 
 type Row = { key: string; name: string; sub?: string; score: number; photo?: string | null; href?: string; me?: boolean };
@@ -20,6 +19,7 @@ export default async function Ranking({ searchParams }: { searchParams: Promise<
   const me = await requireMe();
   const supabase = await db();
   const t = await getT();
+  const cc = me.profile.country; // rankings are per country
   // the current season (free, two months); "all" = every point ever
   const { data: sid } = await supabase.rpc("current_season");
   const { data: season } = sid != null ? await supabase.from("seasons").select("id,name,ends_on").eq("id", sid).maybeSingle() : { data: null };
@@ -38,18 +38,18 @@ export default async function Ranking({ searchParams }: { searchParams: Promise<
 
   if (tab === "players") {
     const { data, error } = all
-      ? await supabase.from("player_stats").select("user_id,points,profiles!inner(display_name,handle,avatar_path)").order("points", { ascending: false }).limit(50)
-      : await supabase.from("season_points").select("user_id,points,profiles!inner(display_name,handle,avatar_path)").eq("season_id", season!.id).gt("points", 0).order("points", { ascending: false }).limit(50);
+      ? await supabase.from("player_stats").select("user_id,points,profiles!inner(display_name,handle,avatar_path,country)").eq("profiles.country", cc).order("points", { ascending: false }).limit(50)
+      : await supabase.from("season_points").select("user_id,points,profiles!inner(display_name,handle,avatar_path,country)").eq("profiles.country", cc).eq("season_id", season!.id).gt("points", 0).order("points", { ascending: false }).limit(50);
     if (error) console.error("ranking players failed:", error.code, error.message);
     const photos = await signed(supabase, (data ?? []).map((r) => r.profiles?.avatar_path));
     rows = (data ?? []).map((r) => ({ key: r.user_id, name: r.profiles?.display_name ?? "", sub: `@${r.profiles?.handle ?? ""}`, score: r.points,
       photo: r.profiles?.avatar_path ? photos.get(r.profiles.avatar_path) : null, href: r.user_id === me.id ? "/me" : `/u/${r.profiles?.handle}`, me: r.user_id === me.id }));
     const myPts = all ? me.stats.points : ((await seasonPts([me.id])).get(me.id) ?? 0);
-    const ahead = all ? await supabase.from("player_stats").select("user_id", { count: "exact", head: true }).gt("points", myPts)
-      : await supabase.from("season_points").select("user_id", { count: "exact", head: true }).eq("season_id", season!.id).gt("points", myPts);
+    const ahead = all ? await supabase.from("player_stats").select("user_id,profiles!inner(country)", { count: "exact", head: true }).eq("profiles.country", cc).gt("points", myPts)
+      : await supabase.from("season_points").select("user_id,profiles!inner(country)", { count: "exact", head: true }).eq("profiles.country", cc).eq("season_id", season!.id).gt("points", myPts);
     mine = { rank: myPts > 0 || all ? (ahead.count ?? 0) + 1 : null, score: myPts, label: me.profile.display_name };
   } else if (tab === "teams") {
-    const { data, error } = await supabase.from("crews").select("id,name,tag,crew_members(user_id)").is("event_id", null).eq("youth", false).limit(500);
+    const { data, error } = await supabase.from("crews").select("id,name,tag,crew_members(user_id)").eq("country", cc).is("event_id", null).eq("youth", false).limit(500);
     if (error) console.error("ranking teams failed:", error.code, error.message);
     const ids = [...new Set((data ?? []).flatMap((c) => c.crew_members.map((m) => m.user_id)))];
     const pts = await seasonPts(ids);
@@ -59,19 +59,25 @@ export default async function Ranking({ searchParams }: { searchParams: Promise<
     if (me.crew) mine = { rank: at >= 0 ? at + 1 : null, score: at >= 0 ? rows[at].score : 0, label: me.crew.name };
     rows = rows.slice(0, 50);
   } else {
-    const { data, error } = all ? await supabase.from("player_stats").select("points,profiles!inner(area)").gt("points", 0).limit(5000)
-      : await supabase.from("season_points").select("points,profiles!inner(area)").eq("season_id", season!.id).gt("points", 0).limit(5000);
+    const { data, error } = all ? await supabase.from("player_stats").select("points,profiles!inner(area,state,country)").eq("profiles.country", cc).gt("points", 0).limit(5000)
+      : await supabase.from("season_points").select("points,profiles!inner(area,state,country)").eq("profiles.country", cc).eq("season_id", season!.id).gt("points", 0).limit(5000);
     if (error) console.error("ranking districts failed:", error.code, error.message);
     const sum = new Map<string, { score: number; n: number }>();
+    // an area is a place in a state: two cities with the same name in different states are different areas
+    const myKey = `${me.profile.state}|${me.profile.area}`;
     for (const r of data ?? []) {
-      const a = r.profiles?.area;
-      if (!isDistrict(a)) continue;
-      const x = sum.get(a) ?? { score: 0, n: 0 };
-      sum.set(a, { score: x.score + r.points, n: x.n + 1 });
+      const p = r.profiles;
+      if (!p?.area || !p.state) continue;
+      const k = `${p.state}|${p.area}`;
+      const x = sum.get(k) ?? { score: 0, n: 0 };
+      sum.set(k, { score: x.score + r.points, n: x.n + 1 });
     }
-    rows = [...sum.entries()].map(([a, x]) => ({ key: a, name: a, sub: t("{n} jugadores", { n: x.n }), score: x.score, me: a === me.profile.area })).sort((a, b) => b.score - a.score);
+    rows = [...sum.entries()].map(([k, x]) => {
+      const [s, a] = k.split("|");
+      return { key: k, name: cc === "PE" ? a : `${a}, ${s}`, sub: t("{n} jugadores", { n: x.n }), score: x.score, me: k === myKey };
+    }).sort((a, b) => b.score - a.score);
     const at = rows.findIndex((r) => r.me);
-    if (isDistrict(me.profile.area)) mine = { rank: at >= 0 ? at + 1 : null, score: at >= 0 ? rows[at].score : 0, label: me.profile.area };
+    if (me.profile.area && me.profile.state) mine = { rank: at >= 0 ? at + 1 : null, score: at >= 0 ? rows[at].score : 0, label: me.profile.area };
     rows = rows.slice(0, 50);
   }
 
@@ -86,7 +92,7 @@ export default async function Ranking({ searchParams }: { searchParams: Promise<
       <SegNav className="three rk-tabs" label={t("Ranking de")} items={[
         { href: `/ranking${rawWhen === "all" ? "?when=all" : ""}`, label: t("Jugadores"), on: tab === "players" },
         { href: `/ranking?tab=teams${rawWhen === "all" ? "&when=all" : ""}`, label: t("Clubes"), on: tab === "teams" },
-        { href: `/ranking?tab=districts${rawWhen === "all" ? "&when=all" : ""}`, label: t("Distritos"), on: tab === "districts" },
+        { href: `/ranking?tab=districts${rawWhen === "all" ? "&when=all" : ""}`, label: cc === "PE" ? t("Distritos") : t("Ciudades"), on: tab === "districts" },
       ]} />
       {season && (
         <div className="rk-when">

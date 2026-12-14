@@ -2,31 +2,38 @@
 import { useState } from "react";
 import Link from "@/components/motion/Go";
 import {perPlayer } from "@/lib/districts";
-import { currencySign, money } from "@/lib/region";
+import { currencySign, money, type Region } from "@/lib/region";
 import { useT } from "@/components/I18n";
 import { Icon } from "@/components/Icon";
 import { WhenFields } from "@/components/LocalTime";
 
-type Court = { id: string; name: string; district: string | null; kind: string; price_hour: number | null };
+type Court = { id: string; name: string; district: string | null; state: string | null; kind: string; price_hour: number | null };
 
-/** Court, length and what it costs: the per-player share updates as you type. */
-export function OrganizeCourt({ courts, selected, myDistrict, players, startMode }: { courts: Court[]; selected?: string; myDistrict: string; players: Record<string, number>; startMode?: string }) {
+/** Court, length, and whether it's paid or free (always the organizer's choice: some games are just games).
+ *  For a paid game the per-player share updates as you type. Prices are in the organizer's currency. */
+export function OrganizeCourt({ courts, selected, myPlace, region, players, startMode }: {
+  courts: Court[]; selected?: string; myPlace: { state: string | null; area: string | null }; region: Region; players: Record<string, number>; startMode?: string;
+}) {
   const t = useT();
   const [court, setCourt] = useState(selected ?? "");
   const [minutes, setMinutes] = useState(60);
   const [mode, setMode] = useState(startMode && startMode in players ? startMode : "5v5");
   const [visibility, setVisibility] = useState<"public" | "invite">("public");
+  const [pay, setPay] = useState<"" | "paid" | "free">("");
   const picked = courts.find((c) => c.id === court);
   const suggested = picked?.kind === "paid" && picked.price_hour ? Math.round(Number(picked.price_hour) * (minutes / 60) * 100) / 100 : null;
   const [cost, setCost] = useState<string>("");
   const shown = cost !== "" ? cost : suggested != null ? String(suggested) : "";
   const each = perPlayer(shown, players[mode] ?? 10);
   const groups = new Map<string, Court[]>();
+  // courts grouped by area; the organizer's own area first, then the rest of their state, then the others
+  const mine = myPlace.area ?? "";
   for (const c of courts) {
     const k = c.district ?? t("Sin zona");
     groups.set(k, [...(groups.get(k) ?? []), c]);
   }
-  const order = [...groups.keys()].sort((a, b) => (a === myDistrict ? -1 : b === myDistrict ? 1 : a.localeCompare(b)));
+  const inState = (k: string) => groups.get(k)!.some((c) => c.state === myPlace.state);
+  const order = [...groups.keys()].sort((a, b) => (a === mine ? -1 : b === mine ? 1 : Number(inState(b)) - Number(inState(a)) || a.localeCompare(b)));
   const ORDER = ["5v5", "7v7", "11v11", "3v3", "1v1", "training"].filter((m) => m in players);
   return (
     <>
@@ -46,7 +53,7 @@ export function OrganizeCourt({ courts, selected, myDistrict, players, startMode
               <option value="">{t("Elige la cancha")}</option>
               {order.map((g) => (
                 <optgroup key={g} label={g}>
-                  {groups.get(g)!.map((c) => <option key={c.id} value={c.id}>{c.name}{c.kind === "paid" ? (c.price_hour ? ` · ${money(c.price_hour)}/h` : ` · ${t("pagada")}`) : ` · ${t("gratis")}`}</option>)}
+                  {groups.get(g)!.map((c) => <option key={c.id} value={c.id}>{c.name}{c.kind === "paid" ? (c.price_hour ? ` · ${money(c.price_hour, region)}/h` : ` · ${t("pagada")}`) : ` · ${t("gratis")}`}</option>)}
                 </optgroup>
               ))}
             </select></span>
@@ -87,16 +94,36 @@ export function OrganizeCourt({ courts, selected, myDistrict, players, startMode
             </select></span>
           <Icon name="chev" size={18} />
         </label>
-        <label className="rowi" htmlFor="cost">
-          <Icon name="wallet" />
-          <span className="rv"><small>{t("Costo total")} ({currencySign()})</small>
-            <input className="rv-in" id="cost" name="cost" inputMode="decimal" value={shown} onChange={(e) => setCost(e.target.value)} placeholder={picked?.kind === "free" ? t("Gratis") : "0"} /></span>
-          <span />
-        </label>
       </div>
+      {/* paid or free: the organizer always says which (some games are just games) */}
+      <div className="field mt12">
+        <label>{t("¿Se paga?")}</label>
+        <div className="pay-pick" role="radiogroup" aria-label={t("¿Se paga?")}>
+          <label className={pay === "paid" ? "on" : ""}><input type="radio" name="pay" value="paid" checked={pay === "paid"} onChange={() => setPay("paid")} required />
+            <Icon name="wallet" size={20} /><b>{t("Con pago")}</b><small>{t("Se divide el costo de la cancha")}</small></label>
+          <label className={pay === "free" ? "on" : ""}><input type="radio" name="pay" value="free" checked={pay === "free"} onChange={() => { setPay("free"); setCost(""); }} required />
+            <Icon name="ball" size={20} /><b>{t("Sin pago")}</b><small>{t("Solo jugar, nadie paga")}</small></label>
+        </div>
+      </div>
+      {pay === "paid" && (
+        <div className="rows">
+          <label className="rowi" htmlFor="cost">
+            <Icon name="wallet" />
+            <span className="rv"><small>{t("Costo total de la cancha")} ({currencySign(region)})</small>
+              <input className="rv-in" id="cost" name="cost" inputMode="decimal" value={shown} onChange={(e) => setCost(e.target.value)} placeholder="0" required pattern="[0-9]+([.,][0-9]{1,2})?" /></span>
+            <span />
+          </label>
+          <label className="rowi" htmlFor="pay_to">
+            <Icon name="note" />
+            <span className="rv"><small>{t("Cómo te pagan (opcional)")}</small><input className="rv-in" id="pay_to" name="pay_to" maxLength={60} placeholder={t(region.payApps)} /></span>
+            <span />
+          </label>
+        </div>
+      )}
       <p className="t13 mut">
         {t("¿No está tu cancha?")} <Link href="/courts/new" className="acc b">{t("Agrégala")}</Link>
-        {mode !== "training" && <> · {each ? <>{t("Cada jugador paga")} <b className="acc">{money(each)}</b> {t("si son {n}.", { n: players[mode] })}</> : t("Si la cancha es gratis, deja el costo vacío.")}</>}
+        {mode !== "training" && pay === "paid" && each ? <> · {t("Cada jugador paga")} <b className="acc">{money(each, region)}</b> {t("si son {n}.", { n: players[mode] })}</> : null}
+        {pay === "free" ? <> · {t("Nadie paga: el partido sale gratis en la lista.")}</> : null}
       </p>
     </>
   );

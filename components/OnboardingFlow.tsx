@@ -1,11 +1,12 @@
 "use client";
-import { useActionState, useMemo, useRef, useState } from "react";
+import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import { BusyLabel, Submit, type FormState } from "./Form";
 import { useT } from "./I18n";
 import { useUpload } from "./Upload";
 import { Icon } from "./Icon";
 import { LangSwitch } from "./LangSwitch";
-import { DISTRICTS } from "@/lib/districts";
+import { AreaPicker, type PickedPlace } from "./AreaPicker";
+import type { CountryCode } from "@/lib/areas/countries";
 
 type Step = { key: string; title: string; sub?: string; optional?: boolean };
 const CATEGORIES = [["beginner", "Principiante", "Recién empiezo o juego de vez en cuando."], ["amateur", "Amateur", "Juego seguido con amigos o en liga de barrio."],
@@ -19,23 +20,20 @@ function age(birth: string) {
   if (n.getMonth() < b.getMonth() || (n.getMonth() === b.getMonth() && n.getDate() < b.getDate())) a--;
   return a;
 }
-function nearest(lat: number, lng: number) {
-  return DISTRICTS.reduce((best, d) => (Math.hypot(d.lat - lat, d.lng - lng) < Math.hypot(best.lat - lat, best.lng - lng) ? d : best)).name;
-}
 
 /** New players: one question per screen, everything posted together at the end. */
-export function OnboardingFlow({ userId, name: initialName, action, teams, areaLabel, invitedBy }: {
-  userId: string; name: string; action: (s: FormState, f: FormData) => Promise<FormState>; teams: React.ReactNode; areaLabel: string; invitedBy?: string;
+export function OnboardingFlow({ userId, name: initialName, action, teams, country, invitedBy }: {
+  userId: string; name: string; action: (s: FormState, f: FormData) => Promise<FormState>; teams: React.ReactNode; country: CountryCode; invitedBy?: string;
 }) {
   const t = useT();
   const [state, run] = useActionState(action, undefined);
   const [i, setI] = useState(0);
   const [name, setName] = useState(initialName);
   const [birth, setBirth] = useState("");
-  const [area, setArea] = useState("");
+  const [place, setPlace] = useState<Partial<PickedPlace>>({ country });
+  const [near, setNear] = useState<string[]>([]);
   const [photo, setPhoto] = useState<{ path: string; url: string } | null>(null);
   const [plays, setPlays] = useState<string[]>([]);
-  const [locating, setLocating] = useState(false);
   const { upload, progress, error: upErr } = useUpload(userId);
   const form = useRef<HTMLFormElement>(null);
   const years = age(birth);
@@ -64,12 +62,21 @@ export function OnboardingFlow({ userId, name: initialName, action, teams, areaL
       if (!el.checkValidity()) { el.reportValidity(); return false; }
     }
     if (step.key === "birth" && (years == null || years < 13)) return false;
+    if (step.key === "area" && !(place.country && place.state && place.area)) return false;
     if (step.key === "plays" && plays.length === 0) return false;
     return true;
   }
   const next = () => { if (valid()) setI((x) => Math.min(x + 1, steps.length - 1)); };
   const toggle = (d: string) => setPlays((p) => (p.includes(d) ? p.filter((x) => x !== d) : p.length >= 3 ? p : [...p, d]));
-  const sorted = useMemo(() => [...DISTRICTS].sort((a, b) => (a.name === area ? -1 : b.name === area ? 1 : a.name.localeCompare(b.name))), [area]);
+  // "where do you play": the places nearest home, home first
+  useEffect(() => {
+    let live = true;
+    if (!place.country || !place.state || !place.area) return;
+    fetch(`/api/areas?c=${place.country}&s=${place.state}&near=${encodeURIComponent(place.area)}`).then((r) => r.json())
+      .then((j: { cities: string[] }) => { if (live) { setNear(j.cities); setPlays((p) => (p.length ? p : [place.area!])); } }).catch(() => {});
+    return () => { live = false; };
+  }, [place.country, place.state, place.area]);
+  const sorted = useMemo(() => near.map((name) => ({ name })), [near]);
   const show = (k: string) => ({ "data-step": k, hidden: step.key !== k });
 
   return (
@@ -90,15 +97,7 @@ export function OnboardingFlow({ userId, name: initialName, action, teams, areaL
           {birth && years != null && years < 13 && <p className="err mt8">{t("Necesitas 13 años o más para usar Venze.")}</p>}
         </div>
         <div {...show("area")} className="stack">
-          <select className="input" name="area" value={area} onChange={(e) => setArea(e.target.value)} required>
-            <option value="" disabled>{t("Elige tu {area}", { area: t(areaLabel).toLowerCase() })}</option>
-            {DISTRICTS.map((d) => <option key={d.name} value={d.name}>{d.name}</option>)}
-          </select>
-          <button type="button" className="btn sec" disabled={locating} aria-busy={locating || undefined} onClick={() => {
-            if (!navigator.geolocation) return;
-            setLocating(true);
-            navigator.geolocation.getCurrentPosition((p) => { setArea(nearest(p.coords.latitude, p.coords.longitude)); setLocating(false); }, () => setLocating(false), { timeout: 10000 });
-          }}><BusyLabel busy={locating} text={t("Buscando…")}><Icon name="locate" /> {t("Usar mi ubicación")}</BusyLabel></button>
+          <AreaPicker value={place} onChange={(p) => { setPlace(p); setPlays([]); }} required={step.key === "area"} />
         </div>
         <div {...show("photo")} className="stack">
           {photo && <input type="hidden" name="avatar" value={photo.path} />}

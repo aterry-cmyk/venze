@@ -4,6 +4,8 @@ import { db } from "@/lib/supabase/server";
 import type { FormState } from "@/components/Form";
 import { parseEmbed } from "@/lib/embeds";
 import { result, str } from "./run";
+import { placeFrom } from "@/lib/areas/check";
+import { findPlace, distanceKm } from "@/lib/areas";
 
 /** Staff: post a TikTok or YouTube video to the feed (played with the official embed player). */
 export async function postEmbed(_: FormState, f: FormData): Promise<FormState> {
@@ -22,10 +24,14 @@ export async function postEmbed(_: FormState, f: FormData): Promise<FormState> {
 /** Staff: create, correct or confirm a court. */
 export async function saveCourt(_: FormState, f: FormData): Promise<FormState> {
   const supabase = await db();
+  const place = placeFrom(f, { country: "country", state: "state", area: "district" });
+  if (!place.ok) return { error: place.error };
+  if (distanceKm(findPlace(place.country, place.state, place.area)!, { lat: Number(f.get("lat")), lng: Number(f.get("lng")) }) > 50)
+    return { error: "La cancha está lejos de ese lugar. Revisa el distrito o la ciudad." };
   const price = Number(str(f, "price").replace(",", "."));
   const { error } = await supabase.rpc("staff_save_court", {
     p_id: str(f, "id") || null, p_name: str(f, "name"), p_lat: Number(f.get("lat")), p_lng: Number(f.get("lng")),
-    p_district: str(f, "district"), p_kind: str(f, "kind") === "paid" ? "paid" : "free",
+    p_district: place.area, p_country: place.country, p_state: place.state, p_kind: str(f, "kind") === "paid" ? "paid" : "free",
     p_price: Number.isFinite(price) && price > 0 ? price : null, p_contact: str(f, "contact"), p_address: str(f, "address"),
     p_sizes: f.getAll("sizes").map(String), p_surface: str(f, "surface") || "turf", p_lit: f.get("lit") === "1",
     p_place_id: str(f, "place_id") || null, p_verified: f.get("verified") === "1",

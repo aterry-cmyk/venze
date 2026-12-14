@@ -14,16 +14,16 @@ export type FeedPost = {
 const SELECT = "id,user_id,views,media_path,media_kind,embed_kind,embed_id,embed_author,is_goal,caption,created_at,courts(name),profiles!posts_user_id_fkey!inner(display_name,handle,area,player_stats(level,platinum)),likes(count),comments(count)";
 
 /**
- * The feed. With `district`, players from that district come first (newest first), then everyone else;
+ * The feed. With `place`, players from that place (a city, a Lima district) come first (newest first), then everyone else;
  * staff TikTok/YouTube videos are mixed in by date.
  */
-export async function loadFeed(supabase: SupabaseClient<Database>, me: string, filter: { userIds?: string[]; postId?: string; limit?: number; district?: string } = {}) {
+export async function loadFeed(supabase: SupabaseClient<Database>, me: string, filter: { userIds?: string[]; postId?: string; limit?: number; place?: { state: string; area: string } } = {}) {
   const limit = filter.limit ?? 25;
   let q = supabase.from("posts").select(SELECT).order("created_at", { ascending: false }).limit(limit);
   if (filter.userIds) q = q.in("user_id", filter.userIds.length ? filter.userIds : ["00000000-0000-0000-0000-000000000000"]);
   if (filter.postId) q = q.eq("id", filter.postId);
-  const local = filter.district && !filter.userIds && !filter.postId
-    ? supabase.from("posts").select(SELECT).eq("profiles.area", filter.district).is("embed_kind", null).order("created_at", { ascending: false }).limit(12)
+  const local = filter.place && !filter.userIds && !filter.postId
+    ? supabase.from("posts").select(SELECT).eq("profiles.state", filter.place.state).eq("profiles.area", filter.place.area).is("embed_kind", null).order("created_at", { ascending: false }).limit(12)
     : null;
   const [all, near] = await Promise.all([q, local ?? Promise.resolve({ data: [], error: null })]);
   if (all.error) console.error("feed query failed:", all.error.code, all.error.message);

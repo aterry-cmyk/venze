@@ -1,3 +1,4 @@
+import { TOUR_COOKIE } from "@/lib/tour";
 import Link from "@/components/motion/Go";
 import { cookies } from "next/headers";
 import { requireMe } from "@/lib/me";
@@ -14,7 +15,7 @@ import { Screen } from "@/components/motion/Screen";
 import { myGames } from "@/lib/games";
 import { capacity, upcomingSince } from "@/lib/games";
 import { modeName, sideSize } from "@/lib/tiers";
-import {isDistrict, perPlayer } from "@/lib/districts";
+import { perPlayer } from "@/lib/districts";
 import { money } from "@/lib/region";
 import { liveCutoff } from "@/lib/events";
 import { must } from "@/lib/must";
@@ -28,11 +29,14 @@ export default async function Hoy() {
   const me = await requireMe();
   const supabase = await db();
   const lang = await getLang(), t = translator(lang);
-  const d = isDistrict(me.profile.area) ? me.profile.area : null;
-  const listed = () => supabase.from("games").select("id,mode,starts_at,cost_total,court_id,courts!inner(name,district,lat,lng),game_players(user_id)")
-    .eq("status", "scheduled").eq("private", false).is("tournament_id", null).is("home_crew", null).gte("starts_at", upcomingSince()).order("starts_at").limit(8);
-  // your district first; if it has nothing yet, games anywhere
-  const openQ = d ? listed().eq("courts.district", d).then(async (r) => (r.data?.length ? r : await listed())) : listed();
+  const d = me.profile.area, st = me.profile.state;
+  const listed = () => supabase.from("games").select("id,mode,starts_at,cost_total,court_id,courts!inner(name,district,state,country,lat,lng),game_players(user_id)")
+    .eq("status", "scheduled").eq("private", false).is("tournament_id", null).is("home_crew", null).eq("courts.country", me.profile.country)
+    .gte("starts_at", upcomingSince()).order("starts_at").limit(8);
+  // your area first, then your state, then anywhere in your country
+  const openQ = (d && st ? listed().eq("courts.state", st).eq("courts.district", d) : listed())
+    .then(async (r) => (r.data?.length || !st ? r : await listed().eq("courts.state", st)))
+    .then(async (r) => (r.data?.length ? r : await listed()));
   const [mine, open, unread, clips, event, results, trending] = await Promise.all([
     myGames(supabase, me.id),
     openQ,
@@ -42,7 +46,7 @@ export default async function Hoy() {
       .gt("kickoff_at", liveCutoff()).order("kickoff_at").limit(1).maybeSingle(),
     supabase.from("games").select("winner,courts(name)").in("status", ["confirmed"]).is("tournament_id", null).not("winner", "is", null)
       .order("settled_at", { ascending: false }).limit(8),
-    loadFeed(supabase, me.id, { limit: 10, district: d ?? undefined }),
+    loadFeed(supabase, me.id, { limit: 10, place: d && st ? { state: st, area: d } : undefined }),
   ]);
   const clipsRail = trending.filter((p) => p.kind === "video" || p.kind === "image").slice(0, 8);
   must(open, "open games"); must(event, "events");
@@ -71,7 +75,7 @@ export default async function Hoy() {
     countdown: ev.status === "registration" && !drafting ? ev.kickoff_at : undefined,
     cta: drafting ? t("Ver el draft") : ev.status === "registration" ? (ev.entry === "draft" ? t("Inscribirme") : t("Inscribir equipo")) : t("Seguirlo"), live: ev.status === "bracket" || drafting });
   if (openOne) slides.push({ key: "open", href: `/games/${openOne.id}`, kicker: t("Partido abierto · apúntate"), title: openOne.courts?.name ?? t("Cancha"),
-    sub: `${t(modeName(openOne.mode))}${perPlayer(openOne.cost_total, capacity(sideSize(openOne.mode), openOne.mode)) ? ` · ${t("{x} c/u", { x: money(perPlayer(openOne.cost_total, capacity(sideSize(openOne.mode), openOne.mode))) ?? "" })}` : ` · ${t("gratis")}`}`,
+    sub: `${t(modeName(openOne.mode))}${perPlayer(openOne.cost_total, capacity(sideSize(openOne.mode), openOne.mode)) ? ` · ${t("{x} c/u", { x: money(perPlayer(openOne.cost_total, capacity(sideSize(openOne.mode), openOne.mode)), me.region) ?? "" })}` : ` · ${t("gratis")}`}`,
     plate: "tunnel", prop: "ball", ghost: "ABIERTA", countdown: openOne.starts_at, cta: t("Me apunto"),
     photo: LIVE_PHOTO, badge: { big: openOne.mode === "training" ? t("Entreno") : openOne.mode, small: t("Fútbol calle") },
     meta: { players: openOne.game_players.length, lat: openOne.courts?.lat, lng: openOne.courts?.lng, place: openOne.courts?.district } });
@@ -79,7 +83,7 @@ export default async function Hoy() {
     sub: t("Elige la cancha, pon la hora y compártelo por WhatsApp."), plate: "tunnel", prop: "ball", ghost: "A JUGAR", cta: t("Organizar"), photo: "/photos/rooftop.jpg" });
 
   const steps = [
-    { key: "tour", label: t("Mira cómo funciona Venze"), why: t("Dos minutos: partidos, check-in, votos y puntos."), href: "/how", done: (await cookies()).get("venze_tour")?.value === "1" },
+    { key: "tour", label: t("Mira cómo funciona Venze"), why: t("Dos minutos: partidos, check-in, votos y puntos."), href: "/how", done: (await cookies()).get(TOUR_COOKIE)?.value === "1" },
     { key: "court", label: t("Encuentra tu cancha"), why: t("Pagadas y gratis, cerca de ti."), href: "/nearby", done: !!next || me.stats.games > 0 },
     { key: "game", label: t("Juega tu primer partido"), why: t("Haz check-in en la cancha y vota al final."), href: openOne ? `/games/${openOne.id}` : "/games/new", done: me.stats.games > 0 },
     { key: "crew", label: t("Arma o únete a un equipo"), why: t("Con un enlace de WhatsApp entran todos."), href: "/crew", done: !!me.crew },
@@ -114,7 +118,7 @@ export default async function Hoy() {
                 <div className="gc-body">
                   <div className="gc-when ell"><LocalTime iso={g.starts_at} /></div>
                   <div className="gc-name ell">{g.courts?.name}</div>
-                  <div className="gc-meta ell"><Distance pin lat={g.courts?.lat} lng={g.courts?.lng} fallback={g.courts?.district} after={<span className="gc-bar">|</span>} />{g.mode === "training" ? t("Entreno") : g.mode}{each ? ` · ${t("{x} c/u", { x: money(each) ?? "" })}` : ""}</div>
+                  <div className="gc-meta ell"><Distance pin lat={g.courts?.lat} lng={g.courts?.lng} fallback={g.courts?.district} after={<span className="gc-bar">|</span>} />{g.mode === "training" ? t("Entreno") : g.mode}{each ? ` · ${t("{x} c/u", { x: money(each, me.region) ?? "" })}` : ""}</div>
                   <div className="gc-foot"><span className="gc-n"><Icon name="users" size={16} /> {cap ? `${g.game_players.length}/${cap}` : g.game_players.length}</span>
                     <span className={`joinpill${inIt ? " ghost" : ""}`}>{inIt ? t("Dentro") : t("Unirme")}</span></div>
                 </div>

@@ -7,9 +7,7 @@ import { TzField } from "@/components/LocalTime";
 import { Icon } from "@/components/Icon";
 import { createGame } from "@/app/actions/game";
 import { Screen } from "@/components/motion/Screen";
-import { isDistrict } from "@/lib/districts";
 import { must } from "@/lib/must";
-import { REGION } from "@/lib/region";
 import { getT } from "@/lib/i18n/server";
 
 const PLAYERS: Record<string, number> = { "5v5": 10, "7v7": 14, "3v3": 6, "11v11": 22, "1v1": 2, training: 0 };
@@ -21,7 +19,7 @@ export default async function NewGame({ searchParams }: { searchParams: Promise<
   const supabase = await db();
   const t = await getT();
   const [courts, crews] = await Promise.all([
-    supabase.from("courts").select("id,name,district,kind,price_hour").order("district").order("name").limit(500),
+    supabase.from("courts").select("id,name,district,state,kind,price_hour").eq("country", me.profile.country).order("district").order("name").limit(800),
     me.crew?.role === "captain" ? supabase.from("crews").select("id,name").is("event_id", null).neq("id", me.crew.id).eq("youth", me.crew.youth).order("name").limit(200) : Promise.resolve({ data: [] as { id: string; name: string }[], error: null }),
   ]);
   must(courts, "courts");
@@ -34,14 +32,9 @@ export default async function NewGame({ searchParams }: { searchParams: Promise<
         <p>{t("Encuentra jugadores. Arma el partido.")}</p>
       </div>
       <Form action={createGame} className="stack mt12">
-        <OrganizeCourt courts={courts.data ?? []} selected={q.court} myDistrict={isDistrict(me.profile.area) ? me.profile.area : ""} players={PLAYERS} startMode={q.mode} />
+        <OrganizeCourt courts={courts.data ?? []} selected={q.court} myPlace={{ state: me.profile.state, area: me.profile.area }} region={me.region} players={PLAYERS} startMode={q.mode} />
         <TzField />
         <div className="rows">
-          <label className="rowi" htmlFor="pay_to">
-            <Icon name="wallet" />
-            <span className="rv"><small>{t("Cómo te pagan (opcional)")}</small><input className="rv-in" id="pay_to" name="pay_to" maxLength={60} placeholder={t(REGION.payApps)} /></span>
-            <span />
-          </label>
           <label className="rowi" htmlFor="notes">
             <Icon name="note" />
             <span className="rv"><small>{t("Notas")}</small><input className="rv-in" id="notes" name="notes" maxLength={200} placeholder={t("Traer chaleco oscuro · llegar 10 min antes")} /></span>

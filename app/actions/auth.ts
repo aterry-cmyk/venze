@@ -9,6 +9,7 @@ import { safeNext } from "@/lib/safe-next";
 import { friendly } from "@/lib/errors";
 import { normalizePhone } from "@/lib/phone";
 import { moderateText } from "@/lib/moderation";
+import { placeFrom } from "@/lib/areas/check";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 async function origin() {
@@ -63,25 +64,6 @@ export async function setPassword(_: FormState, f: FormData): Promise<FormState>
   redirect("/feed");
 }
 
-export async function onboard(_: FormState, f: FormData): Promise<FormState> {
-  const supabase = await db();
-  const { data: u } = await supabase.auth.getUser();
-  const named = u.user ? await nameOk(supabase, u.user.id, str(f, "name"), str(f, "birth")) : null;
-  if (named) return { error: named };
-  const { error } = await supabase.rpc("complete_onboarding", {
-    p_handle: str(f, "handle"), p_display_name: str(f, "name"), p_position: str(f, "position"),
-    p_foot: str(f, "foot"), p_area: str(f, "area"), p_birth_date: str(f, "birth"),
-  });
-  if (error) return { error: friendly(error, "No se guardó. Inténtalo de nuevo.") };
-  if (str(f, "fav_club") || str(f, "fav_national")) {
-    const { error: e2 } = await supabase.rpc("set_fav_teams", { p_club: str(f, "fav_club") || null, p_national: str(f, "fav_national") || null });
-    if (e2) console.error("favourite teams not saved:", e2.code, e2.message);
-  }
-  const next = safeNext(str(f, "next"), "");
-  redirect(next || "/how?first=1");
-}
-
-/** Google or Apple: Supabase sends the player to the provider and back to /auth/callback. */
 export async function oauth(_: FormState, f: FormData): Promise<FormState> {
   const provider = str(f, "provider");
   if (provider !== "google" && provider !== "apple" && provider !== "facebook") return { error: "Elige cómo entrar." };
@@ -99,7 +81,7 @@ export type PhoneState = { error?: string; sent?: string } | undefined;
 /** Text a 6-digit code. Creates the account on first use; onboarding follows. */
 export async function sendPhoneCode(_: PhoneState, f: FormData): Promise<PhoneState> {
   const phone = normalizePhone(str(f, "phone"));
-  if (!phone) return { error: "Escribe tu número con código de país, por ejemplo +51 999 888 777." };
+  if (!phone) return { error: "Escribe tu número con el código de tu país: +51 Perú, +1 EE. UU., +57 Colombia, +55 Brasil." };
   const supabase = await db();
   const { error } = await supabase.auth.signInWithOtp({ phone });
   if (error) return { error: error.status === 429 ? "Demasiados códigos. Espera un minuto e intenta de nuevo." : "No pudimos enviar el SMS a ese número. Revísalo e intenta de nuevo." };
@@ -120,7 +102,7 @@ export async function verifyPhoneCode(_: PhoneState, f: FormData): Promise<Phone
 /** Players who joined with Apple, Google, Facebook or email add and confirm their phone once. */
 export async function sendVerifyCode(_: PhoneState, f: FormData): Promise<PhoneState> {
   const phone = normalizePhone(str(f, "phone"));
-  if (!phone) return { error: "Escribe tu número con código de país, por ejemplo +51 999 888 777." };
+  if (!phone) return { error: "Escribe tu número con el código de tu país: +51 Perú, +1 EE. UU., +57 Colombia, +55 Brasil." };
   const supabase = await db();
   const { error } = await supabase.auth.updateUser({ phone });
   if (error) {
@@ -164,13 +146,15 @@ export async function onboardFlow(_: FormState, f: FormData): Promise<FormState>
   if (name.length < 2) return { error: "Escribe tu nombre o apodo." };
   const named = await nameOk(supabase, auth.user.id, name, str(f, "birth"));
   if (named) return { error: named };
+  const place = placeFrom(f);
+  if (!place.ok) return { error: place.error };
   const base = handleFrom(name);
   let saved = false;
   for (let i = 0; i < 6 && !saved; i++) {
     const handle = i === 0 ? base : `${base}${Math.floor(10 + Math.random() * (i < 3 ? 90 : 9990))}`;
     const { error } = await supabase.rpc("complete_onboarding", {
       p_handle: handle, p_display_name: name, p_position: str(f, "position"),
-      p_foot: str(f, "foot"), p_area: str(f, "area"), p_birth_date: str(f, "birth"),
+      p_foot: str(f, "foot"), p_area: place.area, p_birth_date: str(f, "birth"), p_country: place.country, p_state: place.state,
     });
     if (!error) saved = true;
     else if (!/taken/i.test(error.message)) return { error: friendly(error, "No se guardó. Inténtalo de nuevo.") };
@@ -193,5 +177,5 @@ export async function onboardFlow(_: FormState, f: FormData): Promise<FormState>
   });
   if (e3) return { error: friendly(e3, "No se guardó. Inténtalo de nuevo.") };
   jar.delete(REF_COOKIE);
-  redirect("/how?first=1");
+  redirect("/feed?welcome=1");
 }

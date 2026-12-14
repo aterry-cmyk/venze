@@ -610,6 +610,23 @@ select t.as_user(5), t.fails($$insert into public.trophies (user_id, kind, code,
 select t.as_user(5), t.fails($$insert into public.season_points (season_id, user_id, points) values (0, t.uid(5), 99999)$$, 'row-level security', 'nobody writes season XP');
 select t.as_user(5), t.fails($$select public.close_seasons()$$, 'permission denied', 'players can''t close a season');
 reset role;
+-- ── four countries: players, courts, teams and games carry a country and a state ──
+insert into auth.users (id, email) select t.uid(n), 'p' || n || '@test.local' from generate_series(201, 202) n;
+insert into public.courts (name, lat, lng, district, kind, country, state) values ('Zilker Park Field', 30.2669, -97.7729, 'Austin', 'free', 'US', 'TX');
+set role authenticated;
+select t.eq((select bool_and(country = 'PE') from public.profiles), true, 'countries: everyone made before is in Peru');
+select t.as_user(201), public.complete_onboarding('tex201', 'Tex', 'MF', 'right', 'Austin', date '1995-03-01', 'US', 'TX');
+select t.eq((select country || '/' || state || '/' || area from public.profiles where id = t.uid(201)), 'US/TX/Austin', 'countries: a player in Austin, Texas');
+select t.as_user(202), t.fails($$select public.complete_onboarding('mx202', 'Mx', 'MF', 'right', 'Monterrey', date '1995-03-01', 'MX', 'NL')$$, 'Elige tu país', 'countries: only the four countries');
+select t.as_user(202), public.complete_onboarding('lima202', 'Lima', 'MF', 'right', 'Miraflores', date '1995-03-01');
+select t.eq((select country from public.profiles where id = t.uid(202)), 'PE', 'countries: the live app (no country sent) still makes Peruvian players');
+select t.as_user(201);
+create temp table g_us as select public.create_game('5v5', true, (select id from public.courts where name = 'Zilker Park Field'), now() + interval '1 day', 60, 0, 100) id;
+select t.eq((select country from public.games where id = (select id from g_us)), 'US', 'countries: a game takes its court''s country (prices in dollars)');
+select t.as_user(201), public.create_crew('Austin Ballers', 'ATX', 'Austin', true);
+select t.eq((select country || '/' || state from public.crews where tag = 'ATX'), 'US/TX', 'countries: a team takes its captain''s country and state');
+select t.as_user(201), t.fails($$update public.profiles set country = 'XX' where id = t.uid(201)$$, 'profiles_country_check', 'countries: no made-up country');
+reset role;
 -- ── AI moderation: the database only takes what the server signed (once enforcement is on) ──
 create or replace function t.sig(n int, payload text) returns text language sql as $$
   select encode(hmac(t.uid(n)::text || '|' || payload, 'test-key', 'sha256'), 'hex') $$;

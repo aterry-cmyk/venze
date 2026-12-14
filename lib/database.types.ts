@@ -26,9 +26,9 @@ export type Database = {
         ];
       };
       courts: {
-        Row: { district: string | null; kind: string; price_hour: number | null; contact: string | null; address: string | null; sizes: string[]; verified: boolean; verified_at: string | null; place_id: string | null; source: string; added_by: string | null; created_at: string; id: string; lat: number; lit: boolean; lng: number; name: string; surface: string; zone_id: string | null };
-        Insert: { district?: string | null; kind?: string; price_hour?: number | null; contact?: string | null; address?: string | null; sizes?: string[]; verified?: boolean; verified_at?: string | null; place_id?: string | null; source?: string; added_by?: string | null; created_at?: string; id?: string; lat: number; lit?: boolean; lng: number; name: string; surface?: string; zone_id?: string | null };
-        Update: { district?: string | null; kind?: string; price_hour?: number | null; contact?: string | null; address?: string | null; sizes?: string[]; verified?: boolean; verified_at?: string | null; place_id?: string | null; source?: string; added_by?: string | null; created_at?: string; id?: string; lat?: number; lit?: boolean; lng?: number; name?: string; surface?: string; zone_id?: string | null };
+        Row: { country: string; state: string | null; district: string | null; kind: string; price_hour: number | null; contact: string | null; address: string | null; sizes: string[]; verified: boolean; verified_at: string | null; place_id: string | null; source: string; added_by: string | null; created_at: string; id: string; lat: number; lit: boolean; lng: number; name: string; surface: string; zone_id: string | null };
+        Insert: { country?: string; state?: string | null; district?: string | null; kind?: string; price_hour?: number | null; contact?: string | null; address?: string | null; sizes?: string[]; verified?: boolean; verified_at?: string | null; place_id?: string | null; source?: string; added_by?: string | null; created_at?: string; id?: string; lat: number; lit?: boolean; lng: number; name: string; surface?: string; zone_id?: string | null };
+        Update: { country?: string; state?: string | null; district?: string | null; kind?: string; price_hour?: number | null; contact?: string | null; address?: string | null; sizes?: string[]; verified?: boolean; verified_at?: string | null; place_id?: string | null; source?: string; added_by?: string | null; created_at?: string; id?: string; lat?: number; lit?: boolean; lng?: number; name?: string; surface?: string; zone_id?: string | null };
         Relationships: [
           { foreignKeyName: "courts_added_by_fkey"; columns: ["added_by"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
           { foreignKeyName: "courts_zone_id_fkey"; columns: ["zone_id"]; isOneToOne: false; referencedRelation: "zones"; referencedColumns: ["id"] },
@@ -83,8 +83,8 @@ export type Database = {
         ];
       };
       crews: {
-        Row: { area: string | null; created_at: string; created_by: string; event_id: string | null; id: string; name: string; open: boolean; tag: string; youth: boolean };
-        Insert: { area?: string | null; created_at?: string; created_by: string; event_id?: string | null; id?: string; name: string; open?: boolean; tag: string; youth?: boolean };
+        Row: { country: string; state: string | null; area: string | null; created_at: string; created_by: string; event_id: string | null; id: string; name: string; open: boolean; tag: string; youth: boolean };
+        Insert: { country?: string; state?: string | null; area?: string | null; created_at?: string; created_by: string; event_id?: string | null; id?: string; name: string; open?: boolean; tag: string; youth?: boolean };
         Update: { area?: string | null; created_at?: string; created_by?: string; event_id?: string | null; id?: string; name?: string; open?: boolean; tag?: string; youth?: boolean };
         Relationships: [
           { foreignKeyName: "crews_created_by_fkey"; columns: ["created_by"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
@@ -136,7 +136,7 @@ export type Database = {
           mode: string; notes: string | null; ranked: boolean; round: number | null; settled_at: string | null; slot: number | null;
           starts_at: string; status: string; tiebreak: string | null; tournament_id: string | null; stage: string | null; group_name: string | null;
           cost_total: number | null; winner: string | null; teams_at: string | null; vote_asked_at: string | null; carrier: string | null;
-          private: boolean;
+          private: boolean; country: string;
         };
         Insert: {
           away_crew?: string | null; away_score?: number | null; court_id: string; created_at?: string; created_by: string; duration_min?: number;
@@ -301,10 +301,12 @@ export type Database = {
           area: string | null; avatar_path: string | null; bio: string | null; created_at: string; display_name: string; foot: string | null;
           handle: string; id: string; is_minor: boolean; position: string | null; fav_club: string | null; fav_national: string | null;
           category: string | null; school_team: string | null; fav_players: string[]; play_areas: string[]; invited_by: string | null; onboarded_at: string | null;
+          country: string; state: string | null;
         };
         Insert: {
           area?: string | null; avatar_path?: string | null; bio?: string | null; created_at?: string; display_name: string; foot?: string | null;
           handle: string; id: string; is_minor?: boolean; position?: string | null; fav_club?: string | null; fav_national?: string | null;
+          country?: string; state?: string | null;
         };
         Update: Partial<Database["public"]["Tables"]["profiles"]["Insert"]>;
         Relationships: [];
@@ -444,7 +446,7 @@ export type Database = {
       staff_save_court: {
         Args: {
           p_address: string; p_contact: string; p_district: string; p_id: string | null; p_kind: string; p_lat: number; p_lit: boolean; p_lng: number;
-          p_name: string; p_place_id: string | null; p_price: number | null; p_sizes: string[]; p_surface: string; p_verified: boolean;
+          p_name: string; p_place_id: string | null; p_price: number | null; p_sizes: string[]; p_surface: string; p_verified: boolean; p_country?: string; p_state?: string;
         };
         Returns: string;
       };
@@ -485,17 +487,17 @@ export type Database = {
       withdraw_crew: { Args: { p_t: string }; Returns: undefined };
       accept_platinum: { Args: Record<PropertyKey, never>; Returns: undefined };
       add_court: {
-        Args: { p_lat: number; p_lit: boolean; p_lng: number; p_name: string; p_surface: string; p_district?: string; p_kind?: string; p_price?: number; p_contact?: string; p_address?: string; p_sizes?: string[] };
+        Args: { p_lat: number; p_lit: boolean; p_lng: number; p_name: string; p_surface: string; p_district?: string; p_kind?: string; p_price?: number; p_contact?: string; p_address?: string; p_sizes?: string[]; p_country?: string; p_state?: string };
         Returns: string;
       };
       answer_crew_request: { Args: { p_accept: boolean; p_crew: string; p_user: string }; Returns: undefined };
       cancel_game: { Args: { p_game: string }; Returns: undefined };
       check_in: { Args: { p_game: string; p_lat: number; p_lng: number }; Returns: number };
       complete_onboarding: {
-        Args: { p_area: string; p_birth_date: string; p_display_name: string; p_foot: string; p_handle: string; p_position: string };
+        Args: { p_area: string; p_birth_date: string; p_display_name: string; p_foot: string; p_handle: string; p_position: string; p_country?: string; p_state?: string };
         Returns: undefined;
       };
-      create_crew: { Args: { p_area: string; p_name: string; p_open: boolean; p_tag: string }; Returns: string };
+      create_crew: { Args: { p_area: string; p_name: string; p_open: boolean; p_tag: string; p_country?: string; p_state?: string }; Returns: string };
       create_game: {
         Args: {
           p_away_crew?: string; p_court: string; p_duration: number; p_home_crew?: string; p_level_max: number; p_level_min: number;

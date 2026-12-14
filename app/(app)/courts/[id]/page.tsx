@@ -8,7 +8,7 @@ import { LocalTime } from "@/components/LocalTime";
 import { GAME_SELECT, capacity } from "@/lib/games";
 import { modeName, sideSize } from "@/lib/tiers";
 import {perPlayer } from "@/lib/districts";
-import { money } from "@/lib/region";
+import { money, regionOf } from "@/lib/region";
 import { Screen } from "@/components/motion/Screen";
 import { must } from "@/lib/must";
 import { getT } from "@/lib/i18n/server";
@@ -50,7 +50,7 @@ export default async function Court({ params }: { params: Promise<{ id: string }
         <div className="h fs30 mt12">{c.name}</div>
         <div className="t13 mut mt8">{[c.district, surface ? t(surface) : c.surface, c.lit ? t("con luz") : null, c.sizes?.length ? c.sizes.map((s) => s.replace("v", " vs ")).join(", ") : null].filter(Boolean).join(" · ")}</div>
         {c.address && <div className="t13 mt8">{c.address}</div>}
-        {c.kind === "paid" && <div className="b t15 mt12">{c.price_hour ? `${t("{x} por hora", { x: money(c.price_hour) ?? "" })}${c.verified ? "" : ` ${t("(precio por confirmar)")}`}` : t("Precio por confirmar")}</div>}
+        {c.kind === "paid" && <div className="b t15 mt12">{c.price_hour ? `${t("{x} por hora", { x: money(c.price_hour, regionOf(c.country)) ?? "" })}${c.verified ? "" : ` ${t("(precio por confirmar)")}`}` : t("Precio por confirmar")}</div>}
         <div className="grid2 mt12">
           <Link href={`/games/new?court=${id}`} className={`btn ${book ? "sec" : "pri"}`}>{t("Organizar aquí")}</Link>
           <a className="btn sec" href={`https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}`} target="_blank" rel="noreferrer">{t("Cómo llegar")}</a>
