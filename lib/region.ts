@@ -8,7 +8,7 @@ import { COUNTRIES, countryOf, type Country, type CountryCode } from "./areas/co
  */
 export type Region = Country & { timeZone: string };
 
-const DEFAULT_TZ: Record<CountryCode, string> = { PE: "America/Lima", US: "America/New_York", CO: "America/Bogota", BR: "America/Sao_Paulo" };
+const DEFAULT_TZ: Record<CountryCode, string> = { PE: "America/Lima", US: "America/New_York", CO: "America/Bogota", BR: "America/Sao_Paulo", SV: "America/El_Salvador" };
 
 /** The region of a country (and, for the time zone, a state: the US and Brazil have several). Unknown → Peru. */
 export function regionOf(country?: string | null, timeZone?: string | null): Region {

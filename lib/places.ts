@@ -8,6 +8,7 @@ const QUERIES: Record<string, { q: string[]; lang: string }> = {
   CO: { q: ["cancha sintética", "cancha de fútbol", "polideportivo"], lang: "es" },
   US: { q: ["soccer field", "indoor soccer", "futsal court"], lang: "en" },
   BR: { q: ["quadra society", "campo de futebol", "quadra de futsal"], lang: "pt" },
+  SV: { q: ["cancha sintética", "cancha de fútbol", "complejo deportivo"], lang: "es" },
 };
 
 /** Paid canchas are businesses; free courts are municipal losas and park courts. */

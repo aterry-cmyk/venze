@@ -1899,7 +1899,8 @@ html[data-fx=off] .bgfx *,html[data-fx=off] .bgfx *::before,html[data-fx=off] .b
 .area-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .area-picker.compact .btn.sm{align-self:flex-start}
 
-.tour-points.countries{grid-template-columns:repeat(2,1fr)!important;max-width:280px;margin:0 auto}
+.tour-points.countries{grid-template-columns:repeat(6,1fr)!important;max-width:340px;margin:0 auto}
+.tour-points.countries>.tour-chip{grid-column:span 2}.tour-points.countries>.tour-chip:nth-child(4){grid-column:2/4}.tour-points.countries>.tour-chip:nth-child(5){grid-column:4/6}
 /* ---------- Intro: a video game title screen over a cinematic clip ---------- */
 .intro{display:none}
 html[data-intro="1"] body::after{content:'';position:fixed;inset:0;background:#050605;z-index:9998}

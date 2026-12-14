@@ -10,14 +10,14 @@ import type { T } from "@/lib/i18n";
 
 const TIERS = [["rookie", "Rookie", "1–10"], ["street", "Street", "11–20"], ["pro", "Pro", "21–30"], ["elite", "Elite", "31–40"], ["legend", "Legend", "41–50"], ["major", "Major", "2028"]];
 
-const COUNTRY_NAMES = ["Perú", "Estados Unidos", "Colombia", "Brasil"];
+const COUNTRY_NAMES = ["Perú", "Estados Unidos", "Colombia", "Brasil", "El Salvador"];
 
 const SLIDES = [
-  { key: "welcome", kicker: "Venze", title: "FÚTBOL CON TU GENTE.", body: "Encuentra canchas y partidos en tu ciudad, juega, vota al MVP y sube de nivel. Ya estamos en Perú, Estados Unidos, Colombia y Brasil.",
+  { key: "welcome", kicker: "Venze", title: "FÚTBOL CON TU GENTE.", body: "Encuentra canchas y partidos en tu ciudad, juega, vota al MVP y sube de nivel. Ya estamos en Perú, Estados Unidos, Colombia, Brasil y El Salvador.",
     art: (t: T) => (
       <div className="tour-points countries">
         {COUNTRY_NAMES.map((n, i) => (
-          <div key={n} className="tour-chip" style={{ animationDelay: `${0.12 + i * 0.14}s` }}><span className="h gradtext">{["PE", "US", "CO", "BR"][i]}</span><small>{t(n)}</small></div>
+          <div key={n} className="tour-chip" style={{ animationDelay: `${0.12 + i * 0.14}s` }}><span className="h gradtext">{["PE", "US", "CO", "BR", "SV"][i]}</span><small>{t(n)}</small></div>
         ))}
       </div>
     ) },

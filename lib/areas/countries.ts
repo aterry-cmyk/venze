@@ -1,5 +1,5 @@
-// The four countries Venze runs in. Client-safe (no city data): names, labels, money and phones.
-export type CountryCode = "PE" | "US" | "CO" | "BR";
+// The countries Venze runs in. Client-safe (no city data): names, labels, money and phones.
+export type CountryCode = "PE" | "US" | "CO" | "BR" | "SV";
 export type Country = {
   code: CountryCode; name: string; locale: string; currency: string; phonePrefix: string;
   /** What a player picks under the country: departamento, state, estado… and the local area: distrito, city, município. */
@@ -21,8 +21,10 @@ export const COUNTRIES: Record<CountryCode, Country> = {
     payApps: "Nequi, Daviplata o transferencia", center: { lat: 4.65, lng: -74.08 }, defaultState: "DC" },
   BR: { code: "BR", name: "Brasil", locale: "pt-BR", currency: "BRL", phonePrefix: "+55", stateLabel: "Estado", areaLabel: "Ciudad",
     payApps: "Pix o transferencia", center: { lat: -23.55, lng: -46.63 }, defaultState: "SP" },
+  SV: { code: "SV", name: "El Salvador", locale: "es-SV", currency: "USD", phonePrefix: "+503", stateLabel: "Departamento", areaLabel: "Distrito",
+    payApps: "Transferencia o Tigo Money", center: { lat: 13.69, lng: -89.19 }, defaultState: "SS" },
 };
-export const COUNTRY_ORDER: CountryCode[] = ["PE", "US", "CO", "BR"];
+export const COUNTRY_ORDER: CountryCode[] = ["PE", "US", "CO", "BR", "SV"];
 export const isCountry = (c: unknown): c is CountryCode => typeof c === "string" && c in COUNTRIES;
 export const countryOf = (c: string | null | undefined): Country => (isCountry(c) ? COUNTRIES[c] : COUNTRIES.PE);
 

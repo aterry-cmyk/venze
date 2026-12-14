@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { COUNTRIES, COUNTRY_ORDER, isCountry, type CountryCode } from "@/lib/areas/countries";
 import { BusyLabel } from "./Form";
 import { Icon } from "./Icon";
@@ -31,24 +31,28 @@ export function AreaPicker({ value, onChange, names = { country: "country", stat
   const [country, setCountry] = useState<CountryCode | "">(isCountry(value.country) ? value.country : allowAll ? "" : "PE");
   const [state, setState] = useState(value.state ?? "");
   const [area, setArea] = useState(value.area ?? "");
-  const [states, setStates] = useState<St[]>([]);
-  const [cities, setCities] = useState<string[]>([]);
+  // lists already fetched, by address: states and cities are read from here, so nothing is reset inside an effect
+  const [lists, setLists] = useState<Record<string, St[] | string[]>>({});
   const [locating, setLocating] = useState(false);
   const [note, setNote] = useState("");
   const c = country ? COUNTRIES[country] : null;
+  const statesUrl = country ? `/api/areas?c=${country}` : "";
+  const citiesUrl = country && state ? `/api/areas?c=${country}&s=${state}` : "";
+  const states = (statesUrl && (lists[statesUrl] as St[] | undefined)) || [];
+  const cities = (citiesUrl && (lists[citiesUrl] as string[] | undefined)) || [];
 
   useEffect(() => {
     let live = true;
-    if (!country) { setStates([]); return; }
-    get<{ states: St[] }>(`/api/areas?c=${country}`).then((j) => live && setStates(j.states)).catch(() => live && setNote(t("No se pudo cargar la lista. Revisa tu conexión.")));
+    if (!statesUrl) return;
+    get<{ states: St[] }>(statesUrl).then((j) => live && setLists((l) => ({ ...l, [statesUrl]: j.states }))).catch(() => live && setNote(t("No se pudo cargar la lista. Revisa tu conexión.")));
     return () => { live = false; };
-  }, [country, t]);
+  }, [statesUrl, t]);
   useEffect(() => {
     let live = true;
-    if (!country || !state) { setCities([]); return; }
-    get<{ cities: string[] }>(`/api/areas?c=${country}&s=${state}`).then((j) => live && setCities(j.cities)).catch(() => live && setNote(t("No se pudo cargar la lista. Revisa tu conexión.")));
+    if (!citiesUrl) return;
+    get<{ cities: string[] }>(citiesUrl).then((j) => live && setLists((l) => ({ ...l, [citiesUrl]: j.cities }))).catch(() => live && setNote(t("No se pudo cargar la lista. Revisa tu conexión.")));
     return () => { live = false; };
-  }, [country, state, t]);
+  }, [citiesUrl, t]);
 
   const set = (p: Partial<PickedPlace>) => {
     const next = { country: country || undefined, state, area, ...p } as Partial<PickedPlace>;
@@ -58,7 +62,7 @@ export function AreaPicker({ value, onChange, names = { country: "country", stat
     onChange?.(next);
   };
   const long = cities.length > 60;
-  const listId = useMemo(() => `cities-${Math.random().toString(36).slice(2)}`, []);
+  const listId = `cities-${useId().replace(/:/g, "")}`;
   const validArea = !area || cities.length === 0 || cities.includes(area);
 
   return (

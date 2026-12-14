@@ -9,3 +9,10 @@
   (Open Database License, ODbL 1.0). © dr5hn and contributors.
 
 Rebuild: `python3 scripts/build-areas.py <ubigeo_distrito.csv> <state.json> <city.json>`.
+
+- **El Salvador**: the 14 departamentos and 262 distritos of the 2024 reform, named as in the Ministerio de
+  Hacienda catalogue packaged in [distritos-sv](https://www.npmjs.com/package/distritos-sv) (MIT), with its
+  abbreviations written out. Positions from [GeoNames](https://www.geonames.org/) cities500 (CC BY 4.0) and the
+  countries-states-cities database (ODbL). 161 districts that neither source has use their municipality's
+  centre (or the department's) and are marked approximate (a 4th value of 1), so GPS detection skips them.
+  Rebuild: `python3 scripts/build-areas-sv.py <distritos-sv dist/index.mjs> <state city.json> <cities500.txt>`.

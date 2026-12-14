@@ -610,14 +610,17 @@ select t.as_user(5), t.fails($$insert into public.trophies (user_id, kind, code,
 select t.as_user(5), t.fails($$insert into public.season_points (season_id, user_id, points) values (0, t.uid(5), 99999)$$, 'row-level security', 'nobody writes season XP');
 select t.as_user(5), t.fails($$select public.close_seasons()$$, 'permission denied', 'players can''t close a season');
 reset role;
--- ── four countries: players, courts, teams and games carry a country and a state ──
-insert into auth.users (id, email) select t.uid(n), 'p' || n || '@test.local' from generate_series(201, 202) n;
+-- ── five countries: players, courts, teams and games carry a country and a state ──
+insert into auth.users (id, email) select t.uid(n), 'p' || n || '@test.local' from generate_series(201, 203) n;
 insert into public.courts (name, lat, lng, district, kind, country, state) values ('Zilker Park Field', 30.2669, -97.7729, 'Austin', 'free', 'US', 'TX');
 set role authenticated;
 select t.eq((select bool_and(country = 'PE') from public.profiles), true, 'countries: everyone made before is in Peru');
 select t.as_user(201), public.complete_onboarding('tex201', 'Tex', 'MF', 'right', 'Austin', date '1995-03-01', 'US', 'TX');
 select t.eq((select country || '/' || state || '/' || area from public.profiles where id = t.uid(201)), 'US/TX/Austin', 'countries: a player in Austin, Texas');
-select t.as_user(202), t.fails($$select public.complete_onboarding('mx202', 'Mx', 'MF', 'right', 'Monterrey', date '1995-03-01', 'MX', 'NL')$$, 'Elige tu país', 'countries: only the four countries');
+select t.as_user(202), t.fails($$select public.complete_onboarding('mx202', 'Mx', 'MF', 'right', 'Monterrey', date '1995-03-01', 'MX', 'NL')$$, 'Elige tu país', 'countries: only our five countries');
+select t.as_user(203), public.complete_onboarding('sv203', 'Guanaco', 'FW', 'left', 'San Salvador', date '1998-07-01', 'SV', 'SS');
+select t.eq((select country || '/' || state || '/' || area from public.profiles where id = t.uid(203)), 'SV/SS/San Salvador', 'countries: a player in San Salvador, El Salvador');
+select t.eq((select count(*)::int from public.teams where country = 'SV' and kind = 'club' and active), 12, 'countries: Salvadoran clubs to pick from');
 select t.as_user(202), public.complete_onboarding('lima202', 'Lima', 'MF', 'right', 'Miraflores', date '1995-03-01');
 select t.eq((select country from public.profiles where id = t.uid(202)), 'PE', 'countries: the live app (no country sent) still makes Peruvian players');
 select t.as_user(201);

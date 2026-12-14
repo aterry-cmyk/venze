@@ -81,7 +81,7 @@ export type PhoneState = { error?: string; sent?: string } | undefined;
 /** Text a 6-digit code. Creates the account on first use; onboarding follows. */
 export async function sendPhoneCode(_: PhoneState, f: FormData): Promise<PhoneState> {
   const phone = normalizePhone(str(f, "phone"));
-  if (!phone) return { error: "Escribe tu número con el código de tu país: +51 Perú, +1 EE. UU., +57 Colombia, +55 Brasil." };
+  if (!phone) return { error: "Escribe tu número con el código de tu país: +51 Perú, +1 EE. UU., +57 Colombia, +55 Brasil, +503 El Salvador." };
   const supabase = await db();
   const { error } = await supabase.auth.signInWithOtp({ phone });
   if (error) return { error: error.status === 429 ? "Demasiados códigos. Espera un minuto e intenta de nuevo." : "No pudimos enviar el SMS a ese número. Revísalo e intenta de nuevo." };
@@ -102,7 +102,7 @@ export async function verifyPhoneCode(_: PhoneState, f: FormData): Promise<Phone
 /** Players who joined with Apple, Google, Facebook or email add and confirm their phone once. */
 export async function sendVerifyCode(_: PhoneState, f: FormData): Promise<PhoneState> {
   const phone = normalizePhone(str(f, "phone"));
-  if (!phone) return { error: "Escribe tu número con el código de tu país: +51 Perú, +1 EE. UU., +57 Colombia, +55 Brasil." };
+  if (!phone) return { error: "Escribe tu número con el código de tu país: +51 Perú, +1 EE. UU., +57 Colombia, +55 Brasil, +503 El Salvador." };
   const supabase = await db();
   const { error } = await supabase.auth.updateUser({ phone });
   if (error) {
