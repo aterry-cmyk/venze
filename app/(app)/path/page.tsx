@@ -2,6 +2,7 @@ import { requireMe } from "@/lib/me";
 import { Top, V } from "@/components/ui";
 import { TIERS, TIER_ORDER, MODES, pointsForLevel } from "@/lib/tiers";
 import { Screen } from "@/components/motion/Screen";
+import { TierBadge } from "@/components/Logo";
 import { getLang } from "@/lib/i18n/server";
 import { LOCALE, translator } from "@/lib/i18n";
 
@@ -27,7 +28,7 @@ export default async function Path() {
           const unlocks = MODES.filter((m) => t === "major" ? m.min >= 1000 : m.min === info.from).map((m) => tr(m.name));
           return (
             <div key={t} className={`card pad row g12 top-align t-${t}${here ? " tier" : ""}`} style={{ opacity: here || TIER_ORDER.indexOf(t) < TIER_ORDER.indexOf(me.tier) ? 1 : 0.7 }}>
-              <img src={`/brand/tier-${info.file}.png`} alt="" style={{ width: 56, height: 56, borderRadius: 13 }} />
+              <TierBadge tier={t} size={56} />
               <div className="grow">
                 <div className="row g8"><span className="h gradtext fs24">{info.name}</span><span className="t12 mut">{tr(info.range)}</span>{here && <span className="pill acc">{tr("Tú")}</span>}</div>
                 <div className="t13 mut">{t === "major" ? tr("2.000 puntos después del nivel 50, o una invitación. Major League Venze: torneos locales, regionales e internacionales desde 2028.") : tr("{n} puntos por nivel · empieza en {p} pts", { n: info.perLevel, p: pointsForLevel(info.from).toLocaleString(LOCALE[lang]) })}</div>

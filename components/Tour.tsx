@@ -4,10 +4,11 @@ import { useRouter } from "next/navigation";
 import { BT } from "./ui";
 import { Icon } from "./Icon";
 import { TAB } from "./motion/links";
+import { TierBadge } from "./Logo";
 import { useT } from "./I18n";
 import type { T } from "@/lib/i18n";
 
-const TIERS = [["graphite", "Rookie", "1–10"], ["neon", "Street", "11–20"], ["blue", "Pro", "21–30"], ["fire", "Elite", "31–40"], ["gold", "Legend", "41–50"], ["chrome", "Major", "2028"]];
+const TIERS = [["rookie", "Rookie", "1–10"], ["street", "Street", "11–20"], ["pro", "Pro", "21–30"], ["elite", "Elite", "31–40"], ["legend", "Legend", "41–50"], ["major", "Major", "2028"]];
 
 const SLIDES = [
   { key: "courts", kicker: "01 · Canchas", title: "TU CANCHA, CERCA.", body: "En Partidos, el mapa te muestra las canchas de tu zona: las pagadas con su precio por hora y las públicas gratis. ¿Falta una? Agrégala.",
@@ -47,7 +48,7 @@ const SLIDES = [
       <div className="tour-tiers">
         {TIERS.map(([f, n, r], i) => (
           <div key={f} className="tour-tier" style={{ animationDelay: `${0.1 + i * 0.12}s` }}>
-            <img src={`/brand/tier-${f}.png`} alt="" /><b>{n}</b><small>{t(r)}</small>
+            <TierBadge tier={f} size={44} /><b>{n}</b><small>{t(r)}</small>
           </div>
         ))}
       </div>

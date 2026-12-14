@@ -16,8 +16,6 @@ const nextConfig: NextConfig = {
         { source: "/brand/:path*", destination: `${ASSETS}/brand/:path*` },
         { source: "/plates/:path*", destination: `${ASSETS}/plates/:path*` },
         { source: "/fonts/:path*", destination: `${ASSETS}/fonts/:path*` },
-        { source: "/icon-192.png", destination: `${ASSETS}/icon-192.png` },
-        { source: "/icon-512.png", destination: `${ASSETS}/icon-512.png` },
       ],
       afterFiles: [],
       fallback: [],

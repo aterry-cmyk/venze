@@ -4,6 +4,7 @@ import Link from "@/components/motion/Go";
 import { BACK } from "./motion/links";
 import { Icon } from "./Icon";
 import { TIERS, type TierId } from "@/lib/tiers";
+import { TierMark } from "./Logo";
 import { initials } from "@/lib/format";
 import { useT } from "./I18n";
 
@@ -13,7 +14,7 @@ export function BT({ children, size = 40, italic = false }: { children: string; 
 }
 
 export function V({ tier, h = 16 }: { tier: TierId; h?: number }) {
-  return <img src={`/brand/v-${TIERS[tier].file}.png`} alt="" style={{ height: h, width: "auto" }} />;
+  return <TierMark tier={tier} h={h} />;
 }
 
 export function Lvl({ tier, level }: { tier: TierId; level: number }) {

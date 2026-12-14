@@ -10,13 +10,27 @@ import { Intro } from "@/components/motion/Intro";
 import { INTRO_SCRIPT } from "@/lib/intro";
 import { FX_SCRIPT } from "@/lib/fx";
 
+const SITE = process.env.SITE_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
+const DESCRIPTION = "Fútbol con tu gente: canchas cerca, arma el partido, divide la cancha, vota al MVP y muestra tus goles.";
+
+// every icon and share image comes from the logo vector (scripts/brand-assets.mjs → public/logo)
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE),
   title: "Venze",
-  description: "Fútbol con tu gente: canchas cerca, arma el partido, divide la cancha, vota al MVP y muestra tus goles.",
+  description: DESCRIPTION,
+  applicationName: "Venze",
   appleWebApp: { capable: true, title: "Venze", statusBarStyle: "black-translucent" },
-  icons: { icon: "/brand/icon-48.png", apple: "/brand/apple-icon.png" },
+  icons: {
+    icon: [{ url: "/logo/favicon.svg", type: "image/svg+xml" }, { url: "/logo/favicon-48.png", sizes: "48x48", type: "image/png" }, { url: "/logo/favicon-32.png", sizes: "32x32", type: "image/png" }],
+    apple: [{ url: "/logo/apple-touch-icon.png", sizes: "180x180" }],
+  },
+  openGraph: {
+    type: "website", siteName: "Venze", title: "Venze", description: DESCRIPTION, locale: "es_PE",
+    images: [{ url: "/logo/og.png", width: 1200, height: 630, alt: "Venze · Fútbol con tu gente" }],
+  },
+  twitter: { card: "summary_large_image", title: "Venze", description: DESCRIPTION, images: ["/logo/og.png"] },
 };
-export const viewport: Viewport = { themeColor: "#050605", width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#050608", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

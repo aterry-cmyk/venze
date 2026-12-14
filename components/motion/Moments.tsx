@@ -5,7 +5,7 @@ import { Burst } from "./Burst";
 import { CountUp } from "./CountUp";
 import { useT } from "../I18n";
 
-const SHIELD: Record<string, [string, number]> = { rookie: ["graphite", 0], street: ["fire", 62], pro: ["fire", 195], elite: ["fire", 0], legend: ["gold", 0], major: ["chrome", 0] };
+const SHIELD: Record<string, [string, number]> = { rookie: ["graphite", 0], street: ["fire", 62], pro: ["fire", 195], elite: ["fire", 0], legend: ["fire", 28], major: ["chrome", 0] };
 
 /** Plays once per key (stored on this phone), then stays out of the way. */
 function useOnce(key: string, enabled = true) {

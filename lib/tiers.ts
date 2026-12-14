@@ -2,13 +2,13 @@
 
 export type TierId = "rookie" | "street" | "pro" | "elite" | "legend" | "major";
 
-export const TIERS: Record<TierId, { name: string; range: string; file: string; from: number; perLevel: number }> = {
-  rookie: { name: "Rookie", range: "Nivel 1–10", file: "graphite", from: 0, perLevel: 150 },
-  street: { name: "Street", range: "Nivel 11–20", file: "neon", from: 11, perLevel: 250 },
-  pro: { name: "Pro", range: "Nivel 21–30", file: "blue", from: 21, perLevel: 350 },
-  elite: { name: "Elite", range: "Nivel 31–40", file: "fire", from: 31, perLevel: 350 },
-  legend: { name: "Legend", range: "Nivel 41–50", file: "gold", from: 41, perLevel: 500 },
-  major: { name: "Major", range: "Major League Venze", file: "chrome", from: 50, perLevel: 0 },
+export const TIERS: Record<TierId, { name: string; range: string; from: number; perLevel: number }> = {
+  rookie: { name: "Rookie", range: "Nivel 1–10", from: 0, perLevel: 150 },
+  street: { name: "Street", range: "Nivel 11–20", from: 11, perLevel: 250 },
+  pro: { name: "Pro", range: "Nivel 21–30", from: 21, perLevel: 350 },
+  elite: { name: "Elite", range: "Nivel 31–40", from: 31, perLevel: 350 },
+  legend: { name: "Legend", range: "Nivel 41–50", from: 41, perLevel: 500 },
+  major: { name: "Major", range: "Major League Venze", from: 50, perLevel: 0 },
 };
 export const TIER_ORDER: TierId[] = ["rookie", "street", "pro", "elite", "legend", "major"];
 export const MAX_LEVEL = 50;

@@ -1,14 +1,15 @@
 "use client";
 import { useRef } from "react";
 import { LOCALE } from "@/lib/i18n";
+import { TierBadge } from "./Logo";
 import { useLang, useT } from "./I18n";
 
 /**
  * The collectible player card: tier-coloured foil frame, holographic sheen that follows
  * the finger, the player's photo (or halftone initials), level and a mono stat line.
  */
-export function FoilCard({ name, handle, level, tierName, tierFile, photo, position, crew, wins, games, points, platinum }: {
-  name: string; handle: string; level: number; tierName: string; tierFile: string; photo?: string | null;
+export function FoilCard({ name, handle, level, tierName, tier, photo, position, crew, wins, games, points, platinum }: {
+  name: string; handle: string; level: number; tierName: string; tier: string; photo?: string | null;
   position?: string | null; crew?: string | null; wins: number; games: number; points: number; platinum: boolean;
 }) {
   const card = useRef<HTMLDivElement>(null);
@@ -34,7 +35,7 @@ export function FoilCard({ name, handle, level, tierName, tierFile, photo, posit
         {photo ? <img className="photo" src={photo} alt="" /> : <span className="initials" aria-hidden>{initials || "?"}</span>}
         <div className="top">
           <div className="lvlnum">{platinum ? "∞" : level}<small>{platinum ? "MAJOR" : t("NIVEL")}</small></div>
-          <img className="tierimg" src={`/brand/tier-${tierFile}.png`} alt="" />
+          <TierBadge tier={tier} className="tierimg" />
         </div>
         <div className="bottom">
           <div className="name">{name}</div>

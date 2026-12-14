@@ -26,7 +26,7 @@ export async function PlayerCard({ stats, posts, profile, photo, crew, form, noL
   const marks = [0, 0.25, 0.5, 0.75, 1].map((k) => Math.round(pr.need * k));
   return (
     <>
-      <FoilCard name={profile.display_name} handle={profile.handle} level={stats.level} tierName={TIERS[tier].name} tierFile={TIERS[tier].file}
+      <FoilCard name={profile.display_name} handle={profile.handle} level={stats.level} tierName={TIERS[tier].name} tier={tier}
         photo={photo} position={profile.position} crew={crew} wins={stats.wins} games={stats.games} points={stats.points} platinum={stats.platinum} />
 
       {!stats.platinum && !noLevel && (

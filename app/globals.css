@@ -281,9 +281,9 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 @keyframes march{to{stroke-dashoffset:-24}}
 .tour-zones .zt{font:800 13px 'Display',Inter,sans-serif;fill:var(--tx);letter-spacing:.06em}
 .tour-zones .zt.dim{fill:var(--mut)}
-.tour-tiers{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%}
+.tour-tiers{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:100%}
 .tour-tier{display:flex;flex-direction:column;align-items:center;gap:5px}
-.tour-tier img{width:52px;height:52px;border-radius:12px}
+.tour-tier img,.tour-tier svg{width:48px;height:48px;border-radius:12px}
 .tour-tier b{font-size:11px}.tour-tier small{font-size:10px;color:var(--mut)}
 
 /* level-up page */
