@@ -2,9 +2,9 @@ import { redirect } from "next/navigation";
 import Link from "@/components/motion/Go";
 import { requireMe } from "@/lib/me";
 import { db } from "@/lib/supabase/server";
-import { Empty, Top } from "@/components/ui";
+import { Empty } from "@/components/ui";
+import { CHead } from "@/components/console/ui";
 import { Form, Submit } from "@/components/Form";
-import { Screen } from "@/components/motion/Screen";
 import { saveCourt } from "@/app/actions/staff";
 import { findPlace } from "@/lib/areas";
 import { COUNTRIES, isCountry } from "@/lib/areas/countries";
@@ -39,8 +39,8 @@ export default async function StaffCourts({ searchParams }: { searchParams: Prom
     } catch (e) { console.error("court finder failed:", e); findError = t("La búsqueda de Google falló. Revisa la clave y la facturación de Google Maps."); }
   }
   return (
-    <Screen>
-      <Top title={t("CANCHAS")} back="/admin" />
+    <div className="cnarrow">
+      <CHead title={t("Canchas")} sub={t("Confirma las canchas que agregan los jugadores, corrígelas y busca nuevas por ciudad o distrito.")} />
       {one.data && <><div className="sec">{t("Editar")}</div><CourtForm c={one.data} t={t} /></>}
 
       <div className="sec">{t("Buscar canchas por zona")}</div>
@@ -86,7 +86,7 @@ export default async function StaffCourts({ searchParams }: { searchParams: Prom
       )}
       <div className="sec">{t("Agregar a mano")}</div>
       <Link href="/courts/new" className="btn sec">{t("Agregar cancha con el mapa")}</Link>
-    </Screen>
+    </div>
   );
 }
 

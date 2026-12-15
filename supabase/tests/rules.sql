@@ -704,6 +704,32 @@ set role authenticated;
 reset role;
 
 -- ── signed-out visitors see nothing ──
+-- ── backend console: overview, suspensions, staff list, audit log ──
+set role authenticated;
+select t.as_user(5), t.fails($$select public.staff_overview()$$, 'Solo el equipo', 'console: players can''t open the overview');
+select t.as_user(5), t.fails($$select public.staff_suspend(t.uid(7), 3, 'Insultos')$$, 'Solo el equipo', 'console: players can''t suspend anyone');
+select t.as_user(5), t.fails($$select public.staff_add('x')$$, 'Solo el equipo', 'console: players can''t make staff');
+select t.as_user(20);
+select t.eq((public.staff_overview()->>'players')::int > 0, true, 'console: staff see the overview');
+select t.eq(jsonb_array_length(public.staff_overview()->'signups'), 30, 'console: 30 days of sign-ups');
+select t.eq(jsonb_array_length(public.staff_overview()->'by_country'), 5, 'console: one row per country');
+select public.staff_suspend(t.uid(7), 3, 'Insultos en el chat');
+select t.eq((select suspended_until > now() + interval '2 days' from public.player_stats where user_id = t.uid(7)), true, 'console: staff suspend a player for 3 days');
+select t.fails($$select public.staff_suspend(t.uid(7), 0, 'Insultos')$$, 'entre 1 y 365', 'console: a suspension is 1 to 365 days');
+select t.fails($$select public.staff_suspend(t.uid(7), 3, '')$$, 'motivo', 'console: a suspension needs a reason');
+select t.fails($$select public.staff_suspend(t.uid(20), 3, 'Prueba')$$, 'suspenderte', 'console: staff can''t suspend themselves');
+select public.staff_lift_suspension(t.uid(7));
+select t.eq((select suspended_until is null from public.player_stats where user_id = t.uid(7)), true, 'console: and lift it early');
+select t.eq((select count(*)::int from public.staff_audit where target = t.uid(7)), 2, 'console: both are in the audit log');
+select t.fails($$select public.staff_remove(t.uid(20))$$, 'al menos una persona', 'console: the last staff member stays');
+select public.staff_add('@' || (select handle from public.profiles where id = t.uid(8)));
+select t.eq((select count(*)::int from public.staff_members()), 2, 'console: staff add a teammate by username');
+select public.staff_remove(t.uid(8));
+select t.eq((select count(*)::int from public.staff_members()), 1, 'console: and remove them');
+select t.as_user(5);
+select t.eq((select count(*)::int from public.staff_audit), 0, 'console: players can''t read the audit log');
+select t.fails($$insert into public.staff_audit (action) values ('x')$$, 'row-level security', 'console: nobody writes the log by hand');
+reset role;
 reset role; set role anon;
 select set_config('request.jwt.claim.sub', '', false);
 select t.eq((select count(*)::int from public.profiles), 0, 'signed out: no profiles');
@@ -716,6 +742,7 @@ select t.fails($$select public.draft_pick((select id from public.tournaments whe
 select t.eq((public.crew_for_invite((select code from inv))->>'name'), 'Night Shift', 'signed out: an invite link shows the team');
 select t.eq((select count(*)::int from public.game_private), 0, 'signed out: no Yape numbers');
 select t.eq((select count(*)::int from public.team_videos), 0, 'signed out: no team videos');
+select t.fails($$select public.staff_overview()$$, 'permission denied', 'signed out: no console');
 select t.eq((select count(*) > 0 from public.teams), true, 'signed out: the team list is public (onboarding)');
 reset role;
 \echo 'ALL RULES TESTS PASSED'

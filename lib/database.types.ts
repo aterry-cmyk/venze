@@ -230,6 +230,12 @@ export type Database = {
           { foreignKeyName: "moderation_log_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
         ];
       };
+      staff_audit: {
+        Row: { id: number; actor: string | null; action: string; target: string | null; detail: string | null; created_at: string };
+        Insert: { id?: never; actor?: string | null; action: string; target?: string | null; detail?: string | null; created_at?: string };
+        Update: Partial<Database["public"]["Tables"]["staff_audit"]["Insert"]>;
+        Relationships: [];
+      };
       seasons: {
         Row: { id: number; name: string; starts_on: string; ends_on: string; closed_at: string | null };
         Insert: { id: number; name: string; starts_on: string; ends_on: string; closed_at?: string | null };
@@ -539,6 +545,12 @@ export type Database = {
       staff_hide_post: { Args: { h: boolean; p: string }; Returns: undefined };
       staff_invite_platinum: { Args: { u: string }; Returns: undefined };
       staff_set_verified: { Args: { u: string; v: boolean }; Returns: undefined };
+      staff_overview: { Args: Record<string, never>; Returns: Json };
+      staff_suspend: { Args: { p_user: string; p_days: number; p_reason: string }; Returns: undefined };
+      staff_lift_suspension: { Args: { p_user: string }; Returns: undefined };
+      staff_members: { Args: Record<string, never>; Returns: { user_id: string; handle: string | null; display_name: string | null }[] };
+      staff_add: { Args: { p_handle: string }; Returns: undefined };
+      staff_remove: { Args: { p_user: string }; Returns: undefined };
       start_tournament: { Args: { p_first_kickoff: string; p_t: string }; Returns: undefined };
       submit_goal: { Args: { p_goal: string; p_video_path: string }; Returns: string };
     };

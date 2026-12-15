@@ -71,7 +71,7 @@ export async function saveTeam(_: FormState, f: FormData): Promise<FormState> {
 export async function markRewardPaid(_: FormState, f: FormData): Promise<FormState> {
   const supabase = await db();
   const { error } = await supabase.rpc("staff_mark_reward_paid", { p_user: str(f, "user"), p_note: str(f, "note") });
-  revalidatePath("/admin");
+  revalidatePath("/admin", "layout");
   return result(error, "Marcado como pagado.");
 }
 
@@ -79,6 +79,6 @@ export async function markRewardPaid(_: FormState, f: FormData): Promise<FormSta
 export async function handleScouting(_: FormState, f: FormData): Promise<FormState> {
   const supabase = await db();
   const { error } = await supabase.rpc("staff_handle_scouting", { p_user: str(f, "user") });
-  revalidatePath("/admin");
+  revalidatePath("/admin", "layout");
   return result(error, "Listo.");
 }

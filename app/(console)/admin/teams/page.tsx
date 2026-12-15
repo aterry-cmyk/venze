@@ -1,9 +1,8 @@
 import { redirect } from "next/navigation";
 import { requireMe } from "@/lib/me";
 import { db } from "@/lib/supabase/server";
-import { Top } from "@/components/ui";
+import { CHead } from "@/components/console/ui";
 import { Form, Submit } from "@/components/Form";
-import { Screen } from "@/components/motion/Screen";
 import { saveTeam } from "@/app/actions/staff";
 import { must } from "@/lib/must";
 import type { Row } from "@/lib/database.types";
@@ -24,8 +23,8 @@ export default async function StaffTeams() {
   const n = (id: string) => (counts.data ?? []).filter((v) => v.team_id === id).length;
   const ready = !!process.env.YOUTUBE_API_KEY && !!process.env.INGEST_KEY;
   return (
-    <Screen>
-      <Top title={t("EQUIPOS")} back="/admin" />
+    <div className="cnarrow">
+      <CHead title={t("Clubes")} sub={t("Los clubes y selecciones que eligen los jugadores, con sus canales oficiales de YouTube.")} />
       <p className="t14 mut">{t("Vincula cada equipo con su canal oficial de YouTube. Los hinchas ven sus videos en el feed con el reproductor de YouTube; no se descarga nada. Usa solo canales oficiales del club, la liga o la federación.")}</p>
       {!ready && <p className="err mt12">{t("Falta {k} en Vercel: los videos no se actualizan hasta agregarla.", { k: !process.env.YOUTUBE_API_KEY ? "YOUTUBE_API_KEY" : "INGEST_KEY" })}</p>}
       <details className="card pad mt16"><summary className="b t15">{t("Agregar un equipo")}</summary><div className="mt12"><TeamForm t={t} /></div></details>
@@ -39,7 +38,7 @@ export default async function StaffTeams() {
           </details>
         ))}
       </div>
-    </Screen>
+    </div>
   );
 }
 

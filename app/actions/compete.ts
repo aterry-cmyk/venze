@@ -50,6 +50,6 @@ export async function staffAction(_: FormState, f: FormData): Promise<FormState>
     a === "verify" ? await supabase.rpc("staff_set_verified", { u: str(f, "user"), v: str(f, "v") === "1" }) :
     a === "invite" ? await supabase.rpc("staff_invite_platinum", { u: str(f, "user") }) :
     { error: null };
-  revalidatePath("/admin");
+  revalidatePath("/admin", "layout");
   return result(error, "Listo.");
 }
