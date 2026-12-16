@@ -747,6 +747,63 @@ select t.as_user(5);
 select t.eq((select count(*)::int from public.staff_audit), 0, 'console: players can''t read the audit log');
 select t.fails($$insert into public.staff_audit (action) values ('x')$$, 'row-level security', 'console: nobody writes the log by hand');
 reset role;
+
+-- ── demo world: a demo account and its content are invisible to real players, and the other way round ──
+reset role;
+insert into auth.users (id, email) values (t.uid(301), 'demo301@test.local'), (t.uid(302), 'demo302@test.local');
+set role authenticated;
+select t.as_user(301), public.complete_onboarding('demo301', 'Demo 301', 'MF', 'right', 'Miraflores', date '1995-03-01');
+select t.as_user(302), public.complete_onboarding('demo302', 'Demo 302', 'FW', 'left', 'Miraflores', date '1996-03-01');
+reset role;
+select set_config('request.jwt.claim.sub', '', false);
+update public.profiles set demo = true where id in (t.uid(301), t.uid(302));
+insert into public.courts (name, lat, lng, added_by) values ('Demo Arena', -12.12, -77.03, t.uid(301));
+select t.eq((select demo from public.courts where name = 'Demo Arena'), true, 'demo: a demo player''s court is a demo court');
+insert into public.games (mode, court_id, starts_at, created_by)
+  select '5v5', id, now() + interval '2 days', t.uid(301) from public.courts where name = 'Demo Arena';
+select t.eq((select g.demo from public.games g join public.courts c on c.id = g.court_id where c.name = 'Demo Arena'), true, 'demo: a game at a demo court is a demo game');
+select t.fails($$insert into public.games (mode, court_id, starts_at, created_by) select '5v5', id, now() + interval '2 days', t.uid(5) from public.courts where name = 'Demo Arena'$$,
+  'no está disponible', 'demo: a real game can''t use a demo court');
+set role authenticated;
+select t.as_user(5);
+select t.eq((select count(*)::int from public.profiles where id = t.uid(301)), 0, 'demo: real players don''t see demo players');
+select t.eq((select count(*)::int from public.courts where name = 'Demo Arena'), 0, 'demo: real players don''t see demo courts');
+select t.eq((select count(*)::int from public.games where demo), 0, 'demo: real players don''t see demo games');
+select t.eq((select count(*)::int from public.player_stats where user_id = t.uid(301)), 0, 'demo: demo players aren''t in the real ranking');
+select t.eq((select count(*)::int from public.nearby_courts(-12.12, -77.03, 5) where name = 'Demo Arena'), 0, 'demo: nearby courts leave demo courts out');
+select t.fails($$insert into public.follows (follower, followee) values (t.uid(5), t.uid(301))$$, 'disponible', 'demo: a real player can''t follow a demo player');
+select t.as_user(301);
+select t.eq((select count(*)::int from public.profiles where not demo), 0, 'demo: the demo account sees no real players');
+select t.eq((select count(*)::int from public.courts where not demo), 0, 'demo: the demo account sees no real courts');
+select t.eq((select count(*)::int from public.profiles where id = t.uid(302)), 1, 'demo: demo players see each other');
+select t.eq((select count(*)::int from public.nearby_courts(-12.12, -77.03, 5)), 1, 'demo: nearby courts show demo courts to the demo account');
+select t.fails($$insert into public.follows (follower, followee) values (t.uid(301), t.uid(5))$$, 'disponible', 'demo: the demo account can''t follow a real player');
+select t.fails($$update public.profiles set demo = false where id = t.uid(301)$$, 'can''t be changed', 'demo: the flag can''t be switched off from the app');
+select t.as_user(5);
+select t.fails($$update public.profiles set demo = true where id = t.uid(5)$$, 'can''t be changed', 'demo: a real player can''t join the demo world');
+select t.as_user(20);
+select t.eq((public.staff_overview()->>'demo_players')::int, 2, 'demo: the console counts demo players apart');
+select t.eq((select count(*)::int from public.profiles where demo), 0, 'demo: staff lists show real players only');
+reset role;
+select t.fails($$insert into public.staff (user_id) values (t.uid(301))$$, 'no puede ser del equipo', 'demo: a demo account can''t be staff');
+
+-- ── demo world: the sample content builds, can be rebuilt, and stays out of the real world ──
+select set_config('request.jwt.claim.sub', '', false);
+insert into auth.users (id, email) select public.demo_id(x), 'demo' || x || '@test.local' from generate_series(1, 16) x;
+select t.eq(public.demo_seed() like 'demo: 18 players%', true, 'demo seed: builds the sample world');
+select t.eq(public.demo_seed() like 'demo: 18 players, 6 courts, 9 games, 9 posts', true, 'demo seed: can be rebuilt');
+select t.eq((select count(*)::int from public.games g join public.courts c on c.id = g.court_id where g.demo <> c.demo), 0, 'demo seed: every game is at a court of its own world');
+select t.eq((select count(*)::int from public.profiles where demo and id::text like 'de000000-%'), 16, 'demo seed: 16 demo players');
+set role authenticated;
+select t.as_user(5);
+select t.eq((select count(*)::int from public.games where created_by::text like 'de000000-%'), 0, 'demo seed: real players see none of it');
+select t.eq((select count(*)::int from public.posts where demo), 0, 'demo seed: no demo posts in the real feed');
+select t.as_user(301);
+select t.eq((select count(*)::int from public.courts), 6, 'demo seed: the demo world sees its courts (a rebuild clears leftovers)');
+set role authenticated;
+select t.as_user(301);
+select t.fails($$select public.demo_seed()$$, 'permission denied', 'demo seed: players can''t run it');
+reset role;
 reset role; set role anon;
 select set_config('request.jwt.claim.sub', '', false);
 select t.eq((select count(*)::int from public.profiles), 0, 'signed out: no profiles');

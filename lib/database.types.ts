@@ -26,7 +26,7 @@ export type Database = {
         ];
       };
       courts: {
-        Row: { country: string; state: string | null; district: string | null; kind: string; price_hour: number | null; contact: string | null; address: string | null; sizes: string[]; verified: boolean; verified_at: string | null; place_id: string | null; source: string; added_by: string | null; created_at: string; id: string; lat: number; lit: boolean; lng: number; name: string; surface: string; zone_id: string | null };
+        Row: { country: string; state: string | null; district: string | null; kind: string; price_hour: number | null; contact: string | null; address: string | null; sizes: string[]; verified: boolean; verified_at: string | null; place_id: string | null; source: string; added_by: string | null; created_at: string; id: string; lat: number; lit: boolean; lng: number; name: string; surface: string; zone_id: string | null; demo: boolean };
         Insert: { country?: string; state?: string | null; district?: string | null; kind?: string; price_hour?: number | null; contact?: string | null; address?: string | null; sizes?: string[]; verified?: boolean; verified_at?: string | null; place_id?: string | null; source?: string; added_by?: string | null; created_at?: string; id?: string; lat: number; lit?: boolean; lng: number; name: string; surface?: string; zone_id?: string | null };
         Update: { country?: string; state?: string | null; district?: string | null; kind?: string; price_hour?: number | null; contact?: string | null; address?: string | null; sizes?: string[]; verified?: boolean; verified_at?: string | null; place_id?: string | null; source?: string; added_by?: string | null; created_at?: string; id?: string; lat?: number; lit?: boolean; lng?: number; name?: string; surface?: string; zone_id?: string | null };
         Relationships: [
@@ -83,7 +83,7 @@ export type Database = {
         ];
       };
       crews: {
-        Row: { country: string; state: string | null; area: string | null; created_at: string; created_by: string; event_id: string | null; id: string; name: string; open: boolean; tag: string; youth: boolean };
+        Row: { country: string; state: string | null; area: string | null; created_at: string; created_by: string; event_id: string | null; id: string; name: string; open: boolean; tag: string; youth: boolean; demo: boolean };
         Insert: { country?: string; state?: string | null; area?: string | null; created_at?: string; created_by: string; event_id?: string | null; id?: string; name: string; open?: boolean; tag: string; youth?: boolean };
         Update: { area?: string | null; created_at?: string; created_by?: string; event_id?: string | null; id?: string; name?: string; open?: boolean; tag?: string; youth?: boolean };
         Relationships: [
@@ -136,7 +136,7 @@ export type Database = {
           mode: string; notes: string | null; ranked: boolean; round: number | null; settled_at: string | null; slot: number | null;
           starts_at: string; status: string; tiebreak: string | null; tournament_id: string | null; stage: string | null; group_name: string | null;
           cost_total: number | null; winner: string | null; teams_at: string | null; vote_asked_at: string | null; carrier: string | null;
-          private: boolean; country: string;
+          private: boolean; country: string; demo: boolean;
         };
         Insert: {
           away_crew?: string | null; away_score?: number | null; court_id: string; created_at?: string; created_by: string; duration_min?: number;
@@ -288,7 +288,7 @@ export type Database = {
           caption: string | null; court_id: string | null; created_at: string; crew_only: boolean; game_id: string | null; hidden: boolean;
           id: string; media_kind: string | null; media_path: string | null; user_id: string;
           is_goal: boolean; embed_kind: string | null; embed_id: string | null; embed_author: string | null;
-          views: number; mod_sig: string | null;
+          views: number; mod_sig: string | null; demo: boolean;
         };
         Insert: {
           caption?: string | null; court_id?: string | null; created_at?: string; crew_only?: boolean; game_id?: string | null; hidden?: boolean;
@@ -307,7 +307,7 @@ export type Database = {
           area: string | null; avatar_path: string | null; bio: string | null; created_at: string; display_name: string; foot: string | null;
           handle: string; id: string; is_minor: boolean; position: string | null; fav_club: string | null; fav_national: string | null;
           category: string | null; school_team: string | null; fav_players: string[]; play_areas: string[]; invited_by: string | null; onboarded_at: string | null;
-          country: string; state: string | null;
+          country: string; state: string | null; demo: boolean;
         };
         Insert: {
           area?: string | null; avatar_path?: string | null; bio?: string | null; created_at?: string; display_name: string; foot?: string | null;
@@ -392,6 +392,7 @@ export type Database = {
           kickoff_at: string | null; registration_closes_at: string | null; min_age: number; roster_min: number; roster_max: number;
           invite_only: boolean; prize_paid_at: string | null; waiver_version: string;
           entry: string; draft_at: string | null; draft_rounds: number; pick_seconds: number; draft_state: string; pick_no: number; pick_deadline: string | null;
+          demo: boolean;
         };
         Insert: {
           court_id?: string | null; created_at?: string; created_by: string; format?: string; id?: string; mode: string; name: string;

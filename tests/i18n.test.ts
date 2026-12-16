@@ -37,3 +37,22 @@ describe("notifications written in English by the database", () => {
     expect(translator("en")(noteToSpanish("Ana commented") ?? "")).toBe("Ana commented on your clip");
   });
 });
+
+import { guideFor, guideTexts, nextInTour } from "@/lib/demo-guide";
+import { EN } from "@/lib/i18n/en";
+import { PT } from "@/lib/i18n/pt";
+describe("demo guides", () => {
+  it("are written in all three languages", () => {
+    for (const [lang, dict] of [["en", EN], ["pt", PT]] as const)
+      for (const s of [...guideTexts(), "Entendido", "Aquí puedes", "¿Para qué sirve?", "Siguiente: {x}", "DEMO · Datos de ejemplo"]) expect(dict[s], `${lang}: ${s}`).toBeTruthy();
+  });
+  it("cover every section of the tab bar and walk through them in order", () => {
+    for (const p of ["/play", "/feed", "/nearby", "/games/new", "/crew", "/crew/chat", "/me", "/path", "/ranking", "/goals", "/championships", "/games/abc", "/courts/abc"]) expect(guideFor(p), p).not.toBeNull();
+    expect(guideFor("/games/new")?.id).toBe("organize");
+    expect(guideFor("/games/123")?.id).toBe("game");
+    expect(guideFor("/merch")?.id).toBe("merch");
+    expect(nextInTour("/play")).toBe("/feed");
+    expect(nextInTour("/crew/chat")).toBe("/me");
+    expect(nextInTour("/championships")).toBeNull();
+  });
+});

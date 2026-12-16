@@ -7,4 +7,5 @@ import { SOCIAL } from "./social";
 import { AUTH } from "./auth";
 import { ADMIN } from "./admin";
 import { FLOW } from "./flow";
-export const EN: Record<string, string> = { ...COMMON, ...PLAY, ...GAMES, ...EVENTS, ...SOCIAL, ...AUTH, ...ADMIN, ...FLOW };
+import { DEMO } from "./demo";
+export const EN: Record<string, string> = { ...COMMON, ...PLAY, ...GAMES, ...EVENTS, ...SOCIAL, ...AUTH, ...ADMIN, ...FLOW, ...DEMO };
