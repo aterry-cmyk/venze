@@ -8,9 +8,11 @@ import { authProviders, socialOrPhone } from "@/lib/auth-providers";
 import { redirect } from "next/navigation";
 import { safeNext } from "@/lib/safe-next";
 import { getT } from "@/lib/i18n/server";
+import { signInOnly } from "@/lib/sign-in-only";
 
 export default async function Signup({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const next = safeNext((await searchParams).next, "");
+  if (signInOnly()) redirect(`/login${next ? `?next=${encodeURIComponent(next)}` : ""}`);
   const [providers, t] = await Promise.all([authProviders(), getT()]);
   // with Apple, Google, Facebook or phone switched on, new players use those (and verify their phone)
   if (socialOrPhone(providers)) redirect(`/welcome${next ? `?next=${encodeURIComponent(next)}` : ""}`);

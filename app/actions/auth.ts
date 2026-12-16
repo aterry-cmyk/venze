@@ -10,6 +10,7 @@ import { friendly } from "@/lib/errors";
 import { normalizePhone } from "@/lib/phone";
 import { moderateText } from "@/lib/moderation";
 import { placeFrom } from "@/lib/areas/check";
+import { signInOnly } from "@/lib/sign-in-only";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 async function origin() {
@@ -24,6 +25,7 @@ export async function signIn(_: FormState, f: FormData): Promise<FormState> {
 }
 
 export async function signUp(_: FormState, f: FormData): Promise<FormState> {
+  if (signInOnly()) return { error: "Esta versión es solo para entrar con una cuenta." };
   const email = str(f, "email");
   const password = String(f.get("password") ?? "");
   if (!/^\S+@\S+\.\S+$/.test(email)) return { error: "Ingresa tu correo." };
@@ -41,6 +43,7 @@ export async function signUp(_: FormState, f: FormData): Promise<FormState> {
 }
 
 export async function sendLink(_: FormState, f: FormData): Promise<FormState> {
+  if (signInOnly()) return { error: "Esta versión es solo para entrar con una cuenta." };
   const supabase = await db();
   await supabase.auth.signInWithOtp({
     email: str(f, "email"), options: { shouldCreateUser: false, emailRedirectTo: `${await origin()}/auth/callback?next=${encodeURIComponent(safeNext(str(f, "next")))}` },

@@ -4,10 +4,13 @@ import { AuthButtons } from "@/components/AuthButtons";
 import { authProviders, socialOrPhone } from "@/lib/auth-providers";
 import { safeNext } from "@/lib/safe-next";
 import { getT } from "@/lib/i18n/server";
+import { redirect } from "next/navigation";
+import { signInOnly } from "@/lib/sign-in-only";
 export default async function Welcome({ searchParams }: { searchParams: Promise<{ next?: string; deleted?: string }> }) {
   const sp = await searchParams;
   const next = safeNext(sp.next, "");
   const q = next ? `?next=${encodeURIComponent(next)}` : "";
+  if (signInOnly() && !sp.deleted) redirect(`/login${q}`);
   const [providers, t] = await Promise.all([authProviders(), getT()]);
   return (
     <AuthShell>

@@ -1,43 +1,18 @@
 "use client";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "@/components/motion/Go";
 import { guideFor, nextInTour } from "@/lib/demo-guide";
 import { useT } from "./I18n";
 
-const KEY = "venze-demo-seen";
-
-// which sections this browser has already been shown (kept on the device only)
-function parseSeen(raw: string): string[] {
-  try { const v = JSON.parse(raw); return Array.isArray(v) ? v.filter((x) => typeof x === "string") : []; } catch { return []; }
-}
-const readSeen = () => parseSeen(localStorage.getItem(KEY) ?? "[]");
-const subscribe = (cb: () => void) => { window.addEventListener("storage", cb); return () => window.removeEventListener("storage", cb); };
-const snapshot = () => localStorage.getItem(KEY) ?? "[]";
-const serverSnapshot = () => null;
-
-/** Demo accounts only: a "what is this section for" card on every screen, opened by itself the first time. */
+/** Demo accounts only: a DEMO strip on every screen; its "¿Para qué sirve?" button opens a card about the section. */
 export function DemoGuide() {
   const path = usePathname();
   const t = useT();
   const guide = guideFor(path);
-  const seenRaw = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
   const [open, setOpen] = useState<string | null>(null);   // the section id whose card is open
-  const [closed, setClosed] = useState<string[]>([]);      // closed in this visit
-
-  const seenHere = seenRaw === null ? null : parseSeen(seenRaw);
-  const unseen = !!guide && seenHere !== null && !seenHere.includes(guide.id) && !closed.includes(guide.id);
-  const showing = !!guide && (open === guide.id || unseen);
-
-  function close() {
-    if (!guide) return;
-    const seen = readSeen();
-    if (!seen.includes(guide.id)) {
-      try { localStorage.setItem(KEY, JSON.stringify([...seen, guide.id])); } catch { /* private mode: it just shows again */ }
-    }
-    setClosed((c) => [...c, guide.id]);
-    setOpen(null);
-  }
+  const showing = !!guide && open === guide.id;
+  const close = () => setOpen(null);
 
   useEffect(() => {
     if (!showing) return;
@@ -70,7 +45,7 @@ export function DemoGuide() {
             <div className="demo-actions">
               <button type="button" className="btn sec" onClick={close}>{t("Entendido")}</button>
               {next && nextGuide && (
-                <Link href={next} className="btn pri" onClick={close}>{t("Siguiente: {x}", { x: t(nextGuide.title) })}</Link>
+                <Link href={next} className="btn pri" onClick={() => setOpen(nextGuide.id)}>{t("Siguiente: {x}", { x: t(nextGuide.title) })}</Link>
               )}
             </div>
           </section>

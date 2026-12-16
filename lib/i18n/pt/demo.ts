@@ -5,6 +5,7 @@ export const DEMO: Record<string, string> = {
   "¿Para qué sirve?": "Para que serve?",
   "DEMO · Para qué sirve": "DEMO · Para que serve",
   "Aquí puedes": "Aqui você pode",
+  "Esta versión es solo para entrar con una cuenta.": "Esta versão é só para entrar com uma conta existente.",
   "Entendido": "Entendi",
   "Siguiente: {x}": "Próximo: {x}",
   "Un partido": "Uma partida",
