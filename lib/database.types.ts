@@ -551,6 +551,8 @@ export type Database = {
       staff_members: { Args: Record<string, never>; Returns: { user_id: string; handle: string | null; display_name: string | null }[] };
       staff_add: { Args: { p_handle: string }; Returns: undefined };
       staff_remove: { Args: { p_user: string }; Returns: undefined };
+      staff_broadcast: { Args: { p_title: string; p_body?: string | null; p_country?: string | null; p_link?: string | null }; Returns: number };
+      staff_note_export: { Args: { p_rows: number; p_filter: string }; Returns: undefined };
       start_tournament: { Args: { p_first_kickoff: string; p_t: string }; Returns: undefined };
       submit_goal: { Args: { p_goal: string; p_video_path: string }; Returns: string };
     };

@@ -35,3 +35,23 @@ export async function removeStaff(_: FormState, f: FormData): Promise<FormState>
   refresh();
   return result(error, "Ya no es parte del equipo.");
 }
+
+/** Staff: an announcement in everyone's notifications (or one country's). */
+export async function sendBroadcast(_: FormState, f: FormData): Promise<FormState> {
+  const supabase = await db();
+  const { data, error } = await supabase.rpc("staff_broadcast", {
+    p_title: str(f, "title"), p_body: str(f, "body") || null, p_country: str(f, "country") || null, p_link: str(f, "link") || null,
+  });
+  refresh();
+  return error ? result(error) : { ok: `Aviso enviado a ${data ?? 0} jugadores.` };
+}
+
+/** Staff: hide a player's post from the feed, or show it again. */
+export async function setPostHidden(_: FormState, f: FormData): Promise<FormState> {
+  const supabase = await db();
+  const hide = str(f, "hide") === "1";
+  const { error } = await supabase.rpc("staff_hide_post", { p: str(f, "post"), h: hide });
+  refresh();
+  revalidatePath("/feed");
+  return result(error, hide ? "Video oculto." : "Video visible otra vez.");
+}

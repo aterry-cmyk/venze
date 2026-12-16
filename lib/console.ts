@@ -6,6 +6,7 @@ type DB = Awaited<ReturnType<typeof db>>;
 export const AUDIT_VERBS: Record<string, string> = {
   suspend: "suspendió a", unsuspend: "levantó la suspensión de", verify: "verificó a", unverify: "quitó el verificado de",
   invite_major: "invitó a Major a", staff_add: "agregó al equipo a", staff_remove: "sacó del equipo a",
+  broadcast: "envió un aviso", hide_post: "ocultó un video de", show_post: "volvió a mostrar un video de", export_players: "exportó la lista de jugadores",
 };
 
 /** The latest staff actions, with the usernames of who did it and to whom. */

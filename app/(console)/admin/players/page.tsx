@@ -42,7 +42,9 @@ export default async function Players({ searchParams }: { searchParams: Promise<
   const total = count ?? 0;
   return (
     <>
-      <CHead title={t("Jugadores")} sub={t("{n} jugadores con estos filtros.", { n: total })} />
+      <CHead title={t("Jugadores")} sub={t("{n} jugadores con estos filtros.", { n: total })}>
+        <a href={`/admin/players/export${c ? `?c=${c}` : ""}`} className="btn sec sm inline" download>{t("Exportar CSV")}</a>
+      </CHead>
       <CBox>
         <form className="cfilters" action="/admin/players">
           <div className="field"><label htmlFor="pq" className="t12 mut">{t("Buscar")}</label><input id="pq" className="input" name="q" defaultValue={q} placeholder={t("Nombre o @usuario")} /></div>

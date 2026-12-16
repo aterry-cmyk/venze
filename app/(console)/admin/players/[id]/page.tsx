@@ -4,7 +4,7 @@ import { db } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/server";
 import { Form, Submit } from "@/components/Form";
 import { staffAction } from "@/app/actions/compete";
-import { liftSuspension, suspendPlayer } from "@/app/actions/console";
+import { liftSuspension, setPostHidden, suspendPlayer } from "@/app/actions/console";
 import { AUDIT_VERBS, auditRows } from "@/lib/console";
 import { COUNTRIES, isCountry } from "@/lib/areas/countries";
 import { tierFor, TIERS } from "@/lib/tiers";
@@ -18,7 +18,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
   if (!UUID.test(id)) notFound();
   const supabase = await db();
   const t = await getT();
-  const [p, s, crew, games, reports, mod, invite, audit] = await Promise.all([
+  const [p, s, crew, games, reports, mod, invite, audit, posts] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", id).maybeSingle(),
     supabase.from("player_stats").select("*").eq("user_id", id).maybeSingle(),
     supabase.from("crew_members").select("role,crews(id,name,tag)").eq("user_id", id).maybeSingle(),
@@ -27,6 +27,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
     supabase.from("moderation_log").select("id,kind,action,category,excerpt,created_at").eq("user_id", id).order("created_at", { ascending: false }).limit(10),
     supabase.from("platinum_invites").select("user_id").eq("user_id", id).maybeSingle(),
     auditRows(supabase, 100),
+    supabase.from("posts").select("id,caption,media_kind,embed_kind,is_goal,hidden,views,created_at").eq("user_id", id).order("created_at", { ascending: false }).limit(12),
   ]);
   if (!p.data || !s.data) notFound();
   const pr = p.data, st = s.data;
@@ -121,6 +122,31 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
           ))}
         </CBox>
       </div>
+
+      <CBox title={t("Publicaciones")}>
+        {(posts.data ?? []).length === 0 ? <p className="t14 mut">{t("No publicó nada todavía.")}</p> : (
+          <div className="ctable-wrap"><table className="ctable"><tbody>
+            {posts.data!.map((v) => (
+              <tr key={v.id}>
+                <td><Link href={`/p/${v.id}`}>{v.caption || t("Sin texto")}</Link></td>
+                <td><div className="chips">
+                  <span className="tag">{v.embed_kind ? (v.embed_kind === "tiktok" ? "TikTok" : "YouTube") : t(v.media_kind === "video" ? "Video" : "Foto")}</span>
+                  {v.is_goal && <span className="tag ok">{t("Gol")}</span>}
+                  {v.hidden && <span className="tag bad">{t("oculto")}</span>}
+                </div></td>
+                <td className="num">{t("{n} vistas", { n: v.views ?? 0 })}</td>
+                <td className="num mut">{ago(v.created_at, t)}</td>
+                <td className="num">
+                  <Form action={setPostHidden} className="row" confirm={v.hidden ? undefined : "¿Ocultar esta publicación del feed?"}>
+                    <input type="hidden" name="post" value={v.id} /><input type="hidden" name="hide" value={v.hidden ? "0" : "1"} />
+                    <Submit small kind="sec">{t(v.hidden ? "Mostrar" : "Ocultar")}</Submit>
+                  </Form>
+                </td>
+              </tr>
+            ))}
+          </tbody></table></div>
+        )}
+      </CBox>
 
       <CBox title={t("Acciones del equipo sobre este jugador")}>
         {mine.length === 0 ? <p className="t14 mut">{t("Ninguna todavía.")}</p> : mine.map((a) => (
