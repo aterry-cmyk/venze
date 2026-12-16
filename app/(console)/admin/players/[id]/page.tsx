@@ -8,7 +8,7 @@ import { liftSuspension, setPostHidden, suspendPlayer } from "@/app/actions/cons
 import { AUDIT_VERBS, auditRows } from "@/lib/console";
 import { COUNTRIES, isCountry } from "@/lib/areas/countries";
 import { tierFor, TIERS } from "@/lib/tiers";
-import { CBox, CHead, Kpi, ago } from "@/components/console/ui";
+import { CBox, CHead, GAME_STATUS, Kpi, ago } from "@/components/console/ui";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -97,7 +97,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
               <tr key={g.games.id}>
                 <td><Link href={`/games/${g.games.id}`}>{g.games.mode} · {Number(g.games.cost_total) > 0 ? t("Con pago") : t("Sin pago")}</Link></td>
                 <td className="mut">{ago(g.games.starts_at, t)}</td>
-                <td>{t(g.games.status)}</td>
+                <td>{t(GAME_STATUS[g.games.status] ?? g.games.status)}</td>
                 <td>{g.games.home_score != null ? `${g.games.home_score}–${g.games.away_score}` : "—"}</td>
                 <td>{g.checked_in_at ? <span className="tag ok">{t("Sí")}</span> : <span className="tag">{t("No")}</span>}</td>
               </tr>

@@ -62,7 +62,7 @@ export default async function Moderation() {
       </CBox>
 
       <div className="cgrid">
-        <CBox title={t("Probar el moderador")}><TryModerator /></CBox>
+        <CBox><TryModerator /></CBox>
         <CBox title={t("Registro de la IA")}>
           {(modLog.data ?? []).length === 0 ? <p className="t14 mut">{t("La IA no bloqueó nada todavía.")}</p> : (
             <div className="ctable-wrap"><table className="ctable"><tbody>

@@ -347,4 +347,9 @@ export const ADMIN: Record<string, string> = {
   "volvió a mostrar un video de": "voltou a mostrar um vídeo de",
   "¿Enviar este aviso? Llega a las notificaciones de todos los jugadores elegidos y no se puede borrar.": "Enviar este aviso? Ele chega às notificações dos jogadores escolhidos e não pode ser apagado.",
   "¿Ocultar esta publicación del feed?": "Ocultar esta publicação do feed?",
+  "Programado": "Agendado",
+  "Esperando resultado": "Aguardando resultado",
+  "Confirmado": "Confirmado",
+  "Cancelado": "Cancelado",
+  "Vencido": "Vencido",
 };

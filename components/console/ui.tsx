@@ -47,3 +47,8 @@ export function ago(iso: string | null | undefined, t: (s: string, v?: Record<st
 
 /** A moment some days back, as an ISO string (kept out of render for the purity lint). */
 export const daysAgoIso = (days: number) => new Date(Date.now() - days * 864e5).toISOString();
+
+/** A game's status in plain words. */
+export const GAME_STATUS: Record<string, string> = {
+  scheduled: "Programado", awaiting: "Esperando resultado", confirmed: "Confirmado", disputed: "Con reclamo", cancelled: "Cancelado", expired: "Vencido",
+};

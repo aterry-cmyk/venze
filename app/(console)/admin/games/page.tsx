@@ -4,7 +4,7 @@ import { getT } from "@/lib/i18n/server";
 import { Form, Submit } from "@/components/Form";
 import { staffAction } from "@/app/actions/compete";
 import { COUNTRIES, COUNTRY_ORDER, isCountry } from "@/lib/areas/countries";
-import { CBox, CHead, ago, daysAgoIso } from "@/components/console/ui";
+import { CBox, CHead, GAME_STATUS, ago, daysAgoIso } from "@/components/console/ui";
 
 const FILTERS = [["upcoming", "Próximos"], ["recent", "Últimos 7 días"], ["disputed", "Con reclamo"], ["all", "Todos"]] as const;
 
@@ -85,7 +85,7 @@ export default async function Games({ searchParams }: { searchParams: Promise<{ 
                 <td>{isCountry(g.country) ? t(COUNTRIES[g.country].name) : g.country}</td>
                 <td className="num">{g.game_players?.[0]?.count ?? 0}</td>
                 <td>{Number(g.cost_total) > 0 ? <span className="tag ok">{t("Con pago")}</span> : <span className="tag">{t("Sin pago")}</span>}</td>
-                <td>{g.status === "disputed" ? <span className="tag bad">{t("Con reclamo")}</span> : t(g.status)}</td>
+                <td>{g.status === "disputed" ? <span className="tag bad">{t("Con reclamo")}</span> : t(GAME_STATUS[g.status] ?? g.status)}</td>
                 <td>{g.home_score != null ? `${g.home_score}–${g.away_score}` : "—"}</td>
               </tr>
             ))}</tbody>
