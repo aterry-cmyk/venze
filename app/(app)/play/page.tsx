@@ -11,6 +11,7 @@ import { Icon } from "@/components/Icon";
 import { LocalTime } from "@/components/LocalTime";
 import { Hero, type Slide } from "@/components/motion/Hero";
 import { FirstSteps } from "@/components/FirstSteps";
+import { PushNudge } from "@/components/AppSetup";
 import { Screen } from "@/components/motion/Screen";
 import { myGames } from "@/lib/games";
 import { capacity, upcomingSince } from "@/lib/games";
@@ -102,6 +103,7 @@ export default async function Hoy() {
         <Link href="/me" aria-label={t("Tu perfil")}><Avatar name={me.profile.display_name} size={42} ring /></Link>
       </div>
       <Hero slides={slides} />
+      <PushNudge />
 
       <div className="row sec-row">
         <span className="sec">{t("Próximos partidos")}</span><span className="sp" />

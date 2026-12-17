@@ -6,6 +6,7 @@ import { LevelUpMoment } from "@/components/motion/Moments";
 import { markSeen } from "@/app/actions/seen";
 import { TIERS } from "@/lib/tiers";
 import { DemoGuide } from "@/components/DemoGuide";
+import { ServiceWorker } from "@/components/AppSetup";
 
 /** Every signed-in screen: the player's tier colours the whole app, and a level-up celebrates itself. */
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -20,6 +21,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <div className={`app t-${me.tier}${me.profile.demo ? " is-demo" : ""}`}>
       <Bg />
+      <ServiceWorker />
       {me.profile.demo && <DemoGuide />}
       {children}
       <TabBar dots={{ "/crew": (unread.data ?? 0) > 0 }} />

@@ -2027,3 +2027,21 @@ a.kpi:hover{border-color:rgba(182,255,59,.5)}
 @keyframes demo-up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 @keyframes demo-fade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.demo-sheet,.demo-sheet-wrap{animation:none}}
+
+/* ── notifications and install (components/AppSetup.tsx) ── */
+.as-card{padding:16px;display:grid;gap:12px}
+.as-card[aria-busy]{min-height:120px}
+.as-row{display:flex;gap:12px;align-items:flex-start}
+.as-sep{padding-top:14px;border-top:1px solid var(--line)}
+.as-ic{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;color:var(--a);background:rgba(var(--rgb),.12)}
+.as-txt{display:grid;gap:3px;min-width:0}
+.as-txt b{font-size:15px}
+.as-txt span{font-size:13px;line-height:1.4;color:var(--tx2,#b9b9b9)}
+.as-note{margin:0;font-size:13px;line-height:1.45;color:var(--tx2,#b9b9b9)}
+.as-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.as-btn{height:44px;font-size:14px;letter-spacing:.03em}
+.as-actions .as-btn{flex:1 1 120px;width:auto}
+.as-on{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--a);flex:1 1 140px}
+.as-steps{margin:0;padding-left:20px;display:grid;gap:6px;font-size:14px;line-height:1.4}
+.as-share{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:rgba(255,255,255,.1)}
+.as-nudge{display:flex;gap:12px;align-items:flex-start;padding:14px;margin:14px 0 4px}

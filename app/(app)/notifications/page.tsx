@@ -11,7 +11,7 @@ import { getLang } from "@/lib/i18n/server";
 import { translator } from "@/lib/i18n";
 
 /** One icon per kind of notice, so the list scans at a glance. */
-const NOTE_ICON: Record<string, string> = { like: "heart", comment: "comment", follow: "users", game: "ball", level_up: "star", crew: "crew", promo: "trophy", staff: "shield", goal: "flag", event: "trophy" };
+const NOTE_ICON: Record<string, string> = { like: "heart", comment: "comment", follow: "users", game: "ball", level_up: "star", crew: "crew", promo: "trophy", staff: "shield", goal: "flag", event: "trophy", reminder: "clock", vote: "whistle", mvp: "star" };
 
 export default async function Notifications() {
   const me = await requireMe();

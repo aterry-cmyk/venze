@@ -409,6 +409,12 @@ export type Database = {
           { foreignKeyName: "tournaments_winner_crew_fkey"; columns: ["winner_crew"]; isOneToOne: false; referencedRelation: "crews"; referencedColumns: ["id"] },
         ];
       };
+      push_subscriptions: {
+        Row: { id: string; user_id: string; endpoint: string; p256dh: string; auth: string; lang: string; created_at: string };
+        Insert: { id?: string; user_id: string; endpoint: string; p256dh: string; auth: string; lang?: string; created_at?: string };
+        Update: Partial<Database["public"]["Tables"]["push_subscriptions"]["Insert"]>;
+        Relationships: [];
+      };
       zones: {
         Row: { created_at: string; id: string; lat: number; lng: number; name: string; radius_m: number };
         Insert: { created_at?: string; id?: string; lat: number; lng: number; name: string; radius_m?: number };
@@ -526,6 +532,9 @@ export type Database = {
       view_post: { Args: { p_post: string }; Returns: undefined };
       current_season: { Args: Record<string, never>; Returns: number };
       team_chat_unread: { Args: Record<string, never>; Returns: number };
+      save_push_subscription: { Args: { p_endpoint: string; p_p256dh: string; p_auth: string; p_lang?: string }; Returns: undefined };
+      remove_push_subscription: { Args: { p_endpoint: string }; Returns: undefined };
+      push_gone: { Args: { p_key: string; p_endpoints: string[] }; Returns: number };
       mark_team_chat_read: { Args: Record<string, never>; Returns: undefined };
       log_moderation: { Args: { p_kind: string; p_action: string; p_category: string; p_excerpt: string; p_note: string; p_sig: string }; Returns: undefined };
       hold_post_for_review: { Args: { p_post: string; p_reason: string; p_sig: string }; Returns: undefined };

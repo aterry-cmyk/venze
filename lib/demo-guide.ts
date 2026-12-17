@@ -46,7 +46,7 @@ const G: { test: (p: string) => boolean; guide: Guide }[] = [
   { test: (p) => p.startsWith("/championships") || p.startsWith("/league"), guide: { id: "events", title: "Torneos y eventos",
     what: "Torneos entre equipos y los eventos oficiales de Venze, con inscripción, grupos y llaves.",
     can: ["Inscribir a tu equipo", "Ver grupos, partidos y tabla", "Check-in con código el día del evento"] } },
-  { test: (p) => p.startsWith("/notifications"), guide: { id: "notifications", title: "Avisos",
+  { test: (p) => p.startsWith("/notifications"), guide: { id: "notifications", title: "Notificaciones",
     what: "Todo lo que pasa contigo: invitaciones, partidos por empezar, resultados, likes y avisos de Venze.",
     can: ["Abrir cada aviso para ir a lo que trata", "Ver solo lo que no has leído"] } },
   { test: (p) => p.startsWith("/merch"), guide: { id: "merch", title: "Tienda",

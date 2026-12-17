@@ -748,6 +748,58 @@ select t.eq((select count(*)::int from public.staff_audit), 0, 'console: players
 select t.fails($$insert into public.staff_audit (action) values ('x')$$, 'row-level security', 'console: nobody writes the log by hand');
 reset role;
 
+-- ── push notifications: devices, what is sent, chat, reminders ──
+reset role;
+select set_config('request.jwt.claim.sub', '', false);
+set role authenticated;
+select t.as_user(1), public.save_push_subscription('https://push.example/1', repeat('p', 40), repeat('a', 16), 'en');
+select t.as_user(2), public.save_push_subscription('https://push.example/2', repeat('p', 40), repeat('a', 16), 'es');
+select t.as_user(2), t.eq((select count(*)::int from public.push_subscriptions), 1, 'push: you see only your own devices');
+select t.fails($$insert into public.push_subscriptions (user_id, endpoint, p256dh, auth) values (t.uid(2), 'https://x.example/y', repeat('p', 40), repeat('a', 16))$$, 'row-level security', 'push: devices are saved through the app only');
+select t.fails($$select public.save_push_subscription('http://insecure.example', repeat('p', 40), repeat('a', 16))$$, 'no se pudo', 'push: only https push services');
+select t.as_user(3), public.save_push_subscription('https://push.example/2', repeat('p', 40), repeat('a', 16), 'pt');
+select t.as_user(3), t.eq((select count(*)::int from public.push_subscriptions), 1, 'push: a phone moves to whoever signs in on it');
+select t.as_user(2), public.save_push_subscription('https://push.example/2', repeat('p', 40), repeat('a', 16), 'es');
+reset role;
+select t.eq((select count(*)::int from net.calls), 0, 'push: nothing is sent before the push address is set');
+insert into public.app_private (key, value) values ('push_url', 'https://app.test/api/push'), ('push_key', 'k-123')
+  on conflict (key) do update set value = excluded.value;
+select public.notify(t.uid(1), 'game', 'Ana joined your game', null, '/games/x');
+select t.eq((select count(*)::int from net.calls), 1, 'push: a notification goes to the app');
+select t.eq((select body->'subs'->0->>'endpoint' from net.calls order by id desc limit 1), 'https://push.example/1', 'push: only to that player''s devices');
+select t.eq((select body->'subs'->0->>'lang' from net.calls order by id desc limit 1), 'en', 'push: in the language of that device');
+select t.eq((select headers->>'x-push-key' from net.calls order by id desc limit 1), 'k-123', 'push: signed with the push key');
+select public.notify(t.uid(7), 'game', 'x', null, 'https://evil.example');
+select t.eq((select count(*)::int from net.calls), 1, 'push: players without a device are skipped');
+select public.notify(t.uid(1), 'game', 'x', null, 'https://evil.example');
+select t.eq((select body->>'link' from net.calls order by id desc limit 1), '/notifications', 'push: links stay inside the app');
+-- a game in 30 minutes with players 1, 2 and 3, and its chat
+insert into public.games (id, mode, court_id, starts_at, created_by)
+  select 'aaaaaaaa-0000-4000-8000-000000000001', '5v5', id, now() + interval '30 minutes', t.uid(1) from public.courts where not demo order by created_at limit 1;
+insert into public.game_players (game_id, user_id, side) values
+  ('aaaaaaaa-0000-4000-8000-000000000001', t.uid(1), 'home'), ('aaaaaaaa-0000-4000-8000-000000000001', t.uid(2), 'home'), ('aaaaaaaa-0000-4000-8000-000000000001', t.uid(3), 'away');
+insert into public.messages (game_id, user_id, body) values ('aaaaaaaa-0000-4000-8000-000000000001', t.uid(3), 'Llego en 10');
+select t.eq((select jsonb_array_length(body->'subs') from net.calls order by id desc limit 1), 2, 'push: a chat message goes to the other players, not the sender');
+select t.eq((select body->>'body' from net.calls order by id desc limit 1) like '%: Llego en 10', true, 'push: the message says who wrote it');
+select t.eq((select body->>'tag' from net.calls order by id desc limit 1), 'game-aaaaaaaa-0000-4000-8000-000000000001', 'push: one notification per chat on the phone');
+insert into public.blocks (blocker, blocked) values (t.uid(2), t.uid(3));
+insert into public.messages (game_id, user_id, body) values ('aaaaaaaa-0000-4000-8000-000000000001', t.uid(3), 'Hola');
+select t.eq((select body->'subs'->0->>'endpoint' from net.calls order by id desc limit 1) || (select jsonb_array_length(body->'subs') from net.calls order by id desc limit 1),
+  'https://push.example/11', 'push: nobody gets chat pushes from someone they blocked');
+delete from public.blocks where blocker = t.uid(2) and blocked = t.uid(3);
+-- the reminder before kickoff, once
+select t.eq(public.remind_due() >= 1, true, 'push: games starting within the hour get a reminder');
+select t.eq((select count(*)::int from public.notifications where kind = 'reminder' and link = '/games/aaaaaaaa-0000-4000-8000-000000000001'), 3, 'push: every player gets the reminder');
+select public.remind_due();
+select t.eq((select count(*)::int from public.notifications where kind = 'reminder' and link = '/games/aaaaaaaa-0000-4000-8000-000000000001'), 3, 'push: the reminder goes out only once');
+-- gone devices, only with the key
+set role anon;
+select t.fails($$select public.push_gone('wrong', array['https://push.example/1'])$$, 'No autorizado', 'push: removing devices needs the push key');
+select t.eq(public.push_gone('k-123', array['https://push.example/1']), 1, 'push: the app removes devices the push service dropped');
+reset role;
+delete from public.app_private where key in ('push_url', 'push_key');
+delete from public.games where id = 'aaaaaaaa-0000-4000-8000-000000000001';
+
 -- ── demo world: a demo account and its content are invisible to real players, and the other way round ──
 reset role;
 insert into auth.users (id, email) values (t.uid(301), 'demo301@test.local'), (t.uid(302), 'demo302@test.local');

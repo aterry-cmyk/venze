@@ -12,6 +12,7 @@ import { isCountry } from "@/lib/areas/countries";
 import { LangSwitch } from "@/components/LangSwitch";
 import { FxPicker } from "@/components/FxPicker";
 import { getT } from "@/lib/i18n/server";
+import { AppPanel } from "@/components/AppSetup";
 
 export default async function EditMe() {
   const me = await requireMe();
@@ -32,6 +33,7 @@ export default async function EditMe() {
         <div className="field"><label htmlFor="bio">{t("Sobre ti")}</label><textarea className="input" id="bio" name="bio" defaultValue={p.bio ?? ""} maxLength={160} /></div>
         <Submit pending={t("Guardando…")}>{t("Guardar")}</Submit>
       </Form>
+      <div className="field mt16"><label>{t("Avisos y app")}</label><AppPanel /></div>
       <div className="field mt16"><label>{t("Idioma")}</label><LangSwitch full /></div>
       <div className="field mt16"><label>{t("Luces y movimiento")}</label><FxPicker /></div>
       <p className="t12 mut mt16">{t("Usuario")} @{p.handle}{me.email ? ` · ${me.email}` : ""}</p>
