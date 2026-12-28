@@ -3,6 +3,7 @@ import type { Database, Row } from "./database.types";
 import { channelIdFor, latestUploads } from "./youtube";
 import type { FeedPost } from "./feed";
 import { tierFor } from "./tiers";
+import { appKey } from "./keys";
 
 type DB = SupabaseClient<Database>;
 export type Team = Pick<Row<"teams">, "id" | "name" | "kind" | "country" | "league" | "color1" | "color2">;
@@ -41,10 +42,10 @@ export async function teamFeed(supabase: DB, teamIds: string[], limit = 12): Pro
 
 /**
  * Fetch new videos for teams that are due (every 3 hours). Runs after the page is sent, so the feed never waits.
- * Needs YOUTUBE_API_KEY and INGEST_KEY; without them it does nothing.
+ * Needs a YouTube key (console or Vercel) and INGEST_KEY; without them it does nothing.
  */
 export async function refreshTeams(supabase: DB, teamIds: string[]) {
-  const key = process.env.YOUTUBE_API_KEY, ingest = process.env.INGEST_KEY;
+  const key = await appKey("YOUTUBE_API_KEY"), ingest = process.env.INGEST_KEY;
   if (!key || !ingest) return;
   for (const team of teamIds) {
     try {

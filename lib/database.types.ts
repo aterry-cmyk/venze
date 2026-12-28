@@ -535,6 +535,9 @@ export type Database = {
       save_push_subscription: { Args: { p_endpoint: string; p_p256dh: string; p_auth: string; p_lang?: string }; Returns: undefined };
       remove_push_subscription: { Args: { p_endpoint: string }; Returns: undefined };
       push_gone: { Args: { p_key: string; p_endpoints: string[] }; Returns: number };
+      staff_set_app_key: { Args: { p_name: string; p_value: string }; Returns: undefined };
+      staff_app_keys: { Args: Record<string, never>; Returns: string[] };
+      app_keys: { Args: { p_key: string }; Returns: Json };
       mark_team_chat_read: { Args: Record<string, never>; Returns: undefined };
       log_moderation: { Args: { p_kind: string; p_action: string; p_category: string; p_excerpt: string; p_note: string; p_sig: string }; Returns: undefined };
       hold_post_for_review: { Args: { p_post: string; p_reason: string; p_sig: string }; Returns: undefined };

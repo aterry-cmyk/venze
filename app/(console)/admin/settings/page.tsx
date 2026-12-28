@@ -3,7 +3,8 @@ import { db } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/server";
 import { requireMe } from "@/lib/me";
 import { Form, Submit } from "@/components/Form";
-import { addStaff, removeStaff } from "@/app/actions/console";
+import { addStaff, removeStaff, saveAppKey } from "@/app/actions/console";
+import { isBoxKey } from "@/lib/keys";
 import { AUDIT_VERBS, auditRows } from "@/lib/console";
 import { CBox, CHead, ago } from "@/components/console/ui";
 
@@ -27,25 +28,43 @@ export default async function Settings() {
   const me = await requireMe();
   const supabase = await db();
   const t = await getT();
-  const [members, audit] = await Promise.all([supabase.rpc("staff_members"), auditRows(supabase, 100)]);
+  const [members, audit, boxed] = await Promise.all([supabase.rpc("staff_members"), auditRows(supabase, 100), supabase.rpc("staff_app_keys")]);
   if (members.error) console.error("staff_members failed:", members.error.code, members.error.message);
-  const missing = KEYS.filter(([k]) => !process.env[k]).length;
+  if (boxed.error) console.error("staff_app_keys failed:", boxed.error.code, boxed.error.message);
+  const inBox = new Set(boxed.data ?? []);
+  const isSet = (k: string) => inBox.has(k) || !!process.env[k];
+  const missing = KEYS.filter(([k]) => !isSet(k)).length;
   return (
     <>
       <CHead title={t("Ajustes")} sub={t("Integraciones, el equipo de Venze y el registro de todo lo que hace el equipo.")} />
 
       <CBox title={t("Integraciones")} right={<span className="t13 mut">{missing ? t("{n} sin configurar", { n: missing }) : t("Todo configurado")}</span>}>
         <div className="ctable-wrap"><table className="ctable">
-          <thead><tr><th>{t("Clave en Vercel")}</th><th>{t("Para qué sirve")}</th><th>{t("Estado")}</th></tr></thead>
+          <thead><tr><th>{t("Clave")}</th><th>{t("Para qué sirve")}</th><th>{t("Estado")}</th><th>{t("Pegar la clave aquí")}</th></tr></thead>
           <tbody>{KEYS.map(([k, what]) => (
             <tr key={k}>
               <td><code>{k}</code></td>
               <td className="mut">{t(what)}</td>
-              <td>{process.env[k] ? <span className="tag ok">{t("Configurada")}</span> : <span className="tag bad">{t("Falta")}</span>}</td>
+              <td>{isSet(k) ? <span className="tag ok">{t("Configurada")}</span> : <span className="tag bad">{t("Falta")}</span>}</td>
+              <td>{isBoxKey(k) ? (
+                <div className="keybox">
+                  <Form action={saveAppKey} className="row">
+                    <input type="hidden" name="name" value={k} />
+                    <input className="input" type="password" name="value" autoComplete="off" spellCheck={false} aria-label={t("Clave {k}", { k })} placeholder={inBox.has(k) ? t("Pegar una nueva para cambiarla") : t("Pega la clave")} />
+                    <Submit small>{t("Guardar")}</Submit>
+                  </Form>
+                  {inBox.has(k) && (
+                    <Form action={saveAppKey} confirm="¿Quitar esta clave? Lo que la usa se apaga hasta que pegues otra.">
+                      <input type="hidden" name="name" value={k} /><input type="hidden" name="remove" value="1" />
+                      <Submit small kind="sec">{t("Quitar")}</Submit>
+                    </Form>
+                  )}
+                </div>
+              ) : <span className="mut t13">{t("Solo en Vercel")}</span>}</td>
             </tr>
           ))}</tbody>
         </table></div>
-        <p className="t13 mut" style={{ marginTop: 10 }}>{t("Las claves se agregan en Vercel → venze-app → Settings → Environment Variables, y llegan a la app en el siguiente despliegue. Aquí nunca se muestra su valor.")}</p>
+        <p className="t13 mut" style={{ marginTop: 10 }}>{t("Pega una clave y toca Guardar: se prueba con el proveedor y funciona al instante, sin desplegar. Nunca se vuelve a mostrar. Una clave pegada aquí reemplaza la de Vercel.")}</p>
       </CBox>
 
       <div className="cgrid">

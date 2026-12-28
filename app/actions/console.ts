@@ -55,3 +55,18 @@ export async function setPostHidden(_: FormState, f: FormData): Promise<FormStat
   revalidatePath("/feed");
   return result(error, hide ? "Video oculto." : "Video visible otra vez.");
 }
+
+/** Staff: paste an API key (or remove it). It is checked with the provider first; a refused key is not saved. */
+export async function saveAppKey(_: FormState, f: FormData): Promise<FormState> {
+  const { checkKey, isBoxKey } = await import("@/lib/keys");
+  const name = str(f, "name"), value = str(f, "value"), remove = f.get("remove") === "1";
+  if (!isBoxKey(name)) return { error: "Esa clave no existe." };
+  if (!remove && !value) return { error: "Pega la clave primero." };
+  const verdict = remove ? "ok" : await checkKey(name, value);
+  if (verdict === "bad") return { error: "El proveedor rechazó esta clave. Revisa que esté completa y activa." };
+  const supabase = await db();
+  const { error } = await supabase.rpc("staff_set_app_key", { p_name: name, p_value: remove ? "" : value });
+  refresh();
+  if (error) return result(error);
+  return { ok: remove ? "Clave quitada." : verdict === "ok" ? "Guardada y funciona." : "Guardada. No se pudo probar ahora; se usará desde ya." };
+}

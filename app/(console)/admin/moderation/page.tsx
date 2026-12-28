@@ -5,6 +5,7 @@ import { Form, Submit } from "@/components/Form";
 import { staffAction } from "@/app/actions/compete";
 import { TryModerator } from "@/components/TryModerator";
 import { CBox, CHead, ago } from "@/components/console/ui";
+import { appKey } from "@/lib/keys";
 
 const KINDS: Record<string, string> = { message: "Mensaje", comment: "Comentario", post: "Publicación", profile: "Perfil", team: "Equipo" };
 
@@ -17,7 +18,7 @@ export default async function Moderation() {
     supabase.from("moderation_log").select("id,kind,action,category,excerpt,note,created_at,user_id,profiles(display_name,handle)").order("created_at", { ascending: false }).limit(40),
     supabase.rpc("mod_enforced"),
   ]);
-  const ai = { text: !!process.env.ANTHROPIC_API_KEY, images: !!process.env.OPENAI_API_KEY, signing: !!process.env.MOD_SECRET, enforced: enforced.data === true };
+  const ai = { text: !!(await appKey("ANTHROPIC_API_KEY")), images: !!(await appKey("OPENAI_API_KEY")), signing: !!process.env.MOD_SECRET, enforced: enforced.data === true };
   const held = (reports.data ?? []).filter((r) => r.source === "ai");
   const user = (reports.data ?? []).filter((r) => r.source !== "ai");
   const row = (r: NonNullable<typeof reports.data>[number]) => (

@@ -1,18 +1,18 @@
 // OpenAI's moderation model looks at photos and at frames taken from videos.
 import OpenAI from "openai";
+import { appKey } from "../keys";
 
 export type ImageCheck =
   | { ok: true; checked: boolean; reason?: "not_configured" | "error" }
   | { ok: false; categories: string[] };
 
-let client: OpenAI | null = null;
-const api = () => (client ??= new OpenAI());
 
 /** Each image is checked on its own (URLs or data: URLs). Any flagged image holds the post. Fails open, and says so. */
 export async function checkImages(images: string[], openai?: Pick<OpenAI, "moderations">): Promise<ImageCheck> {
   if (images.length === 0) return { ok: true, checked: false, reason: "error" };
-  if (!openai && !process.env.OPENAI_API_KEY) return { ok: true, checked: false, reason: "not_configured" };
-  const o = openai ?? api();
+  const key = openai ? undefined : await appKey("OPENAI_API_KEY");
+  if (!openai && !key) return { ok: true, checked: false, reason: "not_configured" };
+  const o = openai ?? new OpenAI({ apiKey: key });
   try {
     const results = await Promise.all(images.slice(0, 6).map((url) =>
       o.moderations.create({ model: "omni-moderation-latest", input: [{ type: "image_url", image_url: { url } }] })));

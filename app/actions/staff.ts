@@ -44,7 +44,7 @@ export async function saveCourt(_: FormState, f: FormData): Promise<FormState> {
 export async function saveTeam(_: FormState, f: FormData): Promise<FormState> {
   const { parseChannel } = await import("@/lib/youtube");
   const { refreshTeams, resolveChannels } = await import("@/lib/teams");
-  const key = process.env.YOUTUBE_API_KEY;
+  const key = await (await import("@/lib/keys")).appKey("YOUTUBE_API_KEY");
   const inputs = str(f, "channels").split(/[\s,]+/).filter(Boolean);
   const ids: string[] = [];
   for (const raw of inputs) {

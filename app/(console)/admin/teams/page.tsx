@@ -8,6 +8,7 @@ import { must } from "@/lib/must";
 import type { Row } from "@/lib/database.types";
 import { getT } from "@/lib/i18n/server";
 import type { T } from "@/lib/i18n";
+import { appKey } from "@/lib/keys";
 
 /** Staff: the team list players pick from, and each team's official YouTube channels. */
 export default async function StaffTeams() {
@@ -21,12 +22,13 @@ export default async function StaffTeams() {
   ]);
   must(teams, "teams");
   const n = (id: string) => (counts.data ?? []).filter((v) => v.team_id === id).length;
-  const ready = !!process.env.YOUTUBE_API_KEY && !!process.env.INGEST_KEY;
+  const yt = await appKey("YOUTUBE_API_KEY");
+  const ready = !!yt && !!process.env.INGEST_KEY;
   return (
     <div className="cnarrow">
       <CHead title={t("Clubes")} sub={t("Los clubes y selecciones que eligen los jugadores, con sus canales oficiales de YouTube.")} />
       <p className="t14 mut">{t("Vincula cada equipo con su canal oficial de YouTube. Los hinchas ven sus videos en el feed con el reproductor de YouTube; no se descarga nada. Usa solo canales oficiales del club, la liga o la federación.")}</p>
-      {!ready && <p className="err mt12">{t("Falta {k} en Vercel: los videos no se actualizan hasta agregarla.", { k: !process.env.YOUTUBE_API_KEY ? "YOUTUBE_API_KEY" : "INGEST_KEY" })}</p>}
+      {!ready && <p className="err mt12">{!yt ? t("Falta la clave de YouTube: pégala en Ajustes → Integraciones.") : t("Falta {k} en Vercel: los videos no se actualizan hasta agregarla.", { k: "INGEST_KEY" })}</p>}
       <details className="card pad mt16"><summary className="b t15">{t("Agregar un equipo")}</summary><div className="mt12"><TeamForm t={t} /></div></details>
       <div className="sec">{t("{n} equipos", { n: teams.data?.length ?? 0 })}</div>
       <div className="stack">

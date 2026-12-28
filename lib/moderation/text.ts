@@ -3,6 +3,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import { CATEGORIES, TEXT_POLICY, type Category } from "./rules";
+import { appKey } from "../keys";
 
 export const MODERATION_MODEL = "claude-haiku-5-5";
 
@@ -22,16 +23,15 @@ const KIND: Record<TextKind, string> = {
   profile: "a player's name or bio", team: "a team's name",
 };
 
-let client: Anthropic | null = null;
-const api = () => (client ??= new Anthropic());
 
-/** One check. Without ANTHROPIC_API_KEY, or if the call fails, the text goes through unchecked (and says so). */
+/** One check. Without an Anthropic key (console or Vercel), or if the call fails, the text goes through unchecked (and says so). */
 export async function checkText(text: string, opts: { kind: TextKind; minors: boolean }, anthropic?: Pick<Anthropic, "messages">): Promise<TextCheck> {
   const body = text.trim();
   if (!body) return { ok: true, checked: true };
-  if (!anthropic && !process.env.ANTHROPIC_API_KEY) return { ok: true, checked: false, reason: "not_configured" };
+  const key = anthropic ? undefined : await appKey("ANTHROPIC_API_KEY");
+  if (!anthropic && !key) return { ok: true, checked: false, reason: "not_configured" };
   try {
-    const res = await (anthropic ?? api()).messages.parse({
+    const res = await (anthropic ?? new Anthropic({ apiKey: key })).messages.parse({
       model: MODERATION_MODEL,
       max_tokens: 2000,
       output_config: { effort: "low", format: zodOutputFormat(Verdict) },

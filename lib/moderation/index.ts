@@ -5,6 +5,7 @@ import { checkText, type TextKind } from "./text";
 import { checkImages } from "./images";
 import { BLOCKED_MESSAGE, type Category } from "./rules";
 import { payload, sign } from "./sign";
+import { appKey } from "../keys";
 
 type DB = SupabaseClient<Database>;
 type LogKind = "message" | "comment" | "post" | "profile" | "team";
@@ -37,7 +38,7 @@ export function cleanFrames(frames: unknown): string[] {
 /** A photo or video: shown, or held for staff. A video with no frames to look at is held, never waved through. */
 export async function moderateMedia(supabase: DB, mediaPath: string, kind: "image" | "video", frames: string[]):
   Promise<{ hold: false } | { hold: true; reason: string }> {
-  if (!process.env.OPENAI_API_KEY) return { hold: false };
+  if (!(await appKey("OPENAI_API_KEY"))) return { hold: false };
   let images = frames;
   if (kind === "image") {
     const { data, error } = await supabase.storage.from("media").createSignedUrl(mediaPath, 300);

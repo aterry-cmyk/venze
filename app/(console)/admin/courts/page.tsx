@@ -14,6 +14,7 @@ import type { Row } from "@/lib/database.types";
 import { currencySign, regionOf } from "@/lib/region";
 import { getT } from "@/lib/i18n/server";
 import type { T } from "@/lib/i18n";
+import { appKey } from "@/lib/keys";
 
 const SIZES: [string, string][] = [["5v5", "5 vs 5"], ["7v7", "7 vs 7"], ["11v11", "11 vs 11"]];
 
@@ -28,7 +29,7 @@ export default async function StaffCourts({ searchParams }: { searchParams: Prom
     supabase.from("courts").select("*").eq("verified", false).order("created_at", { ascending: false }).limit(40),
     q.edit ? supabase.from("courts").select("*").eq("id", q.edit).maybeSingle() : Promise.resolve({ data: null }),
   ]);
-  const key = process.env.GOOGLE_MAPS_API_KEY;
+  const key = await appKey("GOOGLE_MAPS_API_KEY");
   let leads: Lead[] = [], findError = "";
   const at = findPlace(q.fc, q.fs, q.find);
   if (at && key) {

@@ -800,6 +800,29 @@ reset role;
 delete from public.app_private where key in ('push_url', 'push_key');
 delete from public.games where id = 'aaaaaaaa-0000-4000-8000-000000000001';
 
+-- ── API keys pasted in the console ──
+reset role;
+select set_config('request.jwt.claim.sub', '', false);
+insert into public.app_private (key, value) values ('ingest_key', 'ingest-123') on conflict (key) do update set value = excluded.value;
+set role authenticated;
+select t.as_user(5), t.fails($$select public.staff_set_app_key('OPENAI_API_KEY', 'sk-proj-aaaaaaaaaaaaaaaaaaaaaaaa')$$, 'Solo el equipo', 'keys: players can''t save a key');
+select t.as_user(20), public.staff_set_app_key('OPENAI_API_KEY', 'sk-proj-aaaaaaaaaaaaaaaaaaaaaaaa');
+select t.as_user(20), t.fails($$select public.staff_set_app_key('INGEST_KEY', 'x-aaaaaaaaaaaaaaaaaaaaaaaaaa')$$, 'no existe', 'keys: only the four API keys');
+select t.as_user(20), t.fails($$select public.staff_set_app_key('YOUTUBE_API_KEY', 'short')$$, 'formato', 'keys: a key that is too short is refused');
+select t.as_user(20), t.eq(public.staff_app_keys(), array['OPENAI_API_KEY'], 'keys: staff see which keys are saved');
+select t.as_user(20), t.eq((select count(*)::int from public.app_private), 0, 'keys: nobody reads the keys through the API');
+select t.as_user(20), t.eq((select detail from public.staff_audit where action = 'set_key' order by id desc limit 1), 'OPENAI_API_KEY · guardada', 'keys: the log names the key, never its value');
+select t.as_user(5), t.fails($$select public.staff_app_keys()$$, 'Solo el equipo', 'keys: players can''t list them');
+set role anon;
+select set_config('request.jwt.claim.sub', '', false);
+select t.fails($$select public.app_keys('wrong')$$, 'No autorizado', 'keys: the server key is needed to read them');
+select t.eq(public.app_keys('ingest-123')->>'OPENAI_API_KEY', 'sk-proj-aaaaaaaaaaaaaaaaaaaaaaaa', 'keys: the app''s server reads them');
+set role authenticated;
+select t.as_user(20), public.staff_set_app_key('OPENAI_API_KEY', '');
+select t.as_user(20), t.eq(public.staff_app_keys(), '{}'::text[], 'keys: staff can remove a key');
+reset role;
+update public.app_private set value = 'test-key' where key = 'ingest_key';
+
 -- ── demo world: a demo account and its content are invisible to real players, and the other way round ──
 reset role;
 insert into auth.users (id, email) values (t.uid(301), 'demo301@test.local'), (t.uid(302), 'demo302@test.local');
