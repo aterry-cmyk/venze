@@ -1151,9 +1151,9 @@ input[type=date]::-webkit-datetime-edit-fields-wrapper:focus-within,input::-webk
 .ob-body>div:not([hidden]){animation:rise var(--d-enter) var(--ease-out) backwards}
 .fgp{animation:fadeIn var(--d-state) var(--ease-out) backwards}
 .fgp-card{animation:sheetup var(--d-move) var(--ease-out) backwards}
-.post .meta{animation:rise var(--d-enter) var(--ease-out) .12s backwards}
-.post .rail>*{animation:rise var(--d-enter) var(--ease-out) backwards}
-.post .rail>:nth-child(2){animation-delay:40ms}.post .rail>:nth-child(3){animation-delay:80ms}.post .rail>:nth-child(4){animation-delay:120ms}
+.post.on .meta{animation:rise var(--d-enter) var(--ease-out) .12s backwards}
+.post.on .rail>*{animation:rise var(--d-enter) var(--ease-out) backwards}
+.post.on .rail>:nth-child(2){animation-delay:40ms}.post.on .rail>:nth-child(3){animation-delay:80ms}.post.on .rail>:nth-child(4){animation-delay:120ms}
 .rail .liked .ic{animation:likepop .5s var(--ease-spring)}
 @keyframes likepop{40%{transform:scale(1.35)}}
 .bigheart{animation:bigheart .9s var(--ease-out) both}
@@ -2050,3 +2050,22 @@ a.kpi:hover{border-color:rgba(182,255,59,.5)}
 .keybox{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-width:260px}
 .keybox .row{gap:8px;flex:1 1 240px;flex-wrap:nowrap}
 .keybox .input{height:36px;font-size:13px;min-width:0;flex:1 1 auto}
+
+/* ── feed: autoplay, stills for embeds off screen, sound, loading, a heart that bursts ── */
+.post{scroll-snap-stop:always}
+.post .media.poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(1.05) brightness(.85)}
+.post .media.poster.tiktok{background:radial-gradient(60% 40% at 30% 30%,rgba(37,244,238,.25),transparent 70%),radial-gradient(60% 40% at 70% 70%,rgba(254,44,85,.25),transparent 70%),#050505}
+.post .tapzone{position:absolute;inset:0;z-index:1;background:transparent;border:0;padding:0;cursor:pointer}
+.post .grad,.post .meta,.post .rail,.post .progress,.post .bigheart,.post .soundhint,.post .fload,.post .fplay{z-index:2}
+.post .fload{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid rgba(255,255,255,.18);border-top-color:var(--a);animation:spin .8s linear infinite;pointer-events:none}
+.post .soundhint{position:absolute;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font:600 13px/1 inherit;cursor:pointer;animation:hintin .4s var(--ease-out) .6s both, hintout .5s ease 4.5s forwards}
+@keyframes hintin{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes hintout{to{opacity:0;visibility:hidden}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bigheart .spark{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;background:var(--hot);opacity:0;animation:spark .7s var(--ease-out) .08s forwards;rotate:var(--a)}
+.bigheart .spark:nth-child(even){background:var(--a);width:7px;height:7px;margin:-3.5px}
+@keyframes spark{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-96px) scale(.3)}}
+.post .rail .liked svg{animation:likepop .45s var(--ease-spring)}
+@keyframes likepop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+html[data-fx=off] .bigheart .spark,html[data-fx=off] .post .rail .liked svg{animation:none;display:none}
+@media (prefers-reduced-motion:reduce){.bigheart .spark,.post .soundhint{animation:none}.post .soundhint{opacity:1}}

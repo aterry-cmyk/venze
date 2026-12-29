@@ -5,46 +5,68 @@ import { browserDb } from "@/lib/supabase/browser";
 import { compact } from "@/lib/format";
 import type { FeedPost } from "@/lib/feed";
 import { Icon } from "./Icon";
-import { embedSrc } from "@/lib/embeds";
+import { embedPoster, embedSrc, soundMessage } from "@/lib/embeds";
 import { useT } from "./I18n";
 
-/** Full-screen vertical clips: the one on screen plays, the rest pause. */
+/** Full-screen vertical clips. The one on screen plays by itself (uploads, YouTube and TikTok, muted until the
+ *  player turns sound on, then sound stays on for the next ones); the others pause, and embeds off screen are
+ *  just a still, so the feed stays light. */
 export function Feed({ posts, me }: { posts: FeedPost[]; me: string }) {
   const wrap = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+  const [sound, setSound] = useState(false);
   useEffect(() => {
-    const vids = wrap.current?.querySelectorAll("video") ?? [];
+    const items = wrap.current?.querySelectorAll<HTMLElement>("section.post") ?? [];
     const io = new IntersectionObserver((entries) => {
-      for (const e of entries) {
-        const v = e.target as HTMLVideoElement;
-        if (e.isIntersecting && e.intersectionRatio > 0.6) v.play().catch(() => {}); else v.pause();
-      }
+      for (const e of entries) if (e.isIntersecting && e.intersectionRatio > 0.6) setActive(Number((e.target as HTMLElement).dataset.i));
     }, { threshold: [0, 0.6, 1] });
-    vids.forEach((v) => io.observe(v));
+    items.forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, [posts]);
   return (
     <div className="feedwrap" ref={wrap}>
-      {posts.map((p) => <Post key={p.id} p={p} me={me} />)}
+      {posts.map((p, i) => <Post key={p.id} p={p} me={me} i={i} active={i === active} near={Math.abs(i - active) <= 1} sound={sound} setSound={setSound} />)}
     </div>
   );
 }
 
-function Post({ p: post, me }: { p: FeedPost; me: string }) {
+type PostProps = { p: FeedPost; me: string; i: number; active: boolean; near: boolean; sound: boolean; setSound: (f: (s: boolean) => boolean) => void };
+
+function Post({ p: post, me, i, active, near, sound, setSound }: PostProps) {
   const [liked, setLiked] = useState(post.liked);
   const [count, setCount] = useState(post.likes);
-  const [muted, setMuted] = useState(true);
   const [heart, setHeart] = useState(0);
   const [prog, setProg] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const video = useRef<HTMLVideoElement>(null);
+  const frame = useRef<HTMLIFrameElement>(null);
+  const embed = post.kind === "tiktok" || post.kind === "youtube";
   const [follows, setFollows] = useState(post.following);
   const counted = useRef(false);
   const lastTap = useRef(0);
   const t = useT();
+  // the clip on screen plays, the rest pause (and rewind once they're out of reach)
+  useEffect(() => {
+    const v = video.current;
+    if (!v) return;
+    if (active) v.play().catch(() => {});
+    else { v.pause(); if (!near) v.currentTime = 0; }
+  }, [active, near]);
+  // sound on/off reaches an embed player that's already playing
+  function tellEmbed() {
+    if (!embed || !frame.current?.contentWindow) return;
+    frame.current.contentWindow.postMessage(soundMessage(post.kind as "tiktok" | "youtube", sound), "*");
+  }
+  useEffect(tellEmbed);
+  function toggleSound() {
+    setSound((s) => !s);
+  }
   async function toggle(force?: boolean) {
     const db = browserDb();
     const next = force ?? !liked;
     if (next === liked) { if (next) setHeart((h) => h + 1); return; }
-    if (next) setHeart((h) => h + 1);
+    if (next) { setHeart((h) => h + 1); navigator.vibrate?.(12); }
     setLiked(next); setCount((c) => c + (next ? 1 : -1));
     const { error } = next ? await db.from("likes").insert({ post_id: post.id, user_id: me }) : await db.from("likes").delete().eq("post_id", post.id).eq("user_id", me);
     if (error) { setLiked(!next); setCount((c) => c + (next ? -1 : 1)); }
@@ -73,29 +95,40 @@ function Post({ p: post, me }: { p: FeedPost; me: string }) {
   }
   /** One tap: sound on/off. Two quick taps: like, with a big heart. */
   function tap() {
+    if (post.team) { toggleSound(); return; }   // team videos aren't posts: nothing to like
     const now = Date.now();
     if (now - lastTap.current < 300) { void toggle(true); lastTap.current = 0; return; }
     lastTap.current = now;
-    setTimeout(() => { if (lastTap.current === now && post.kind === "video") setMuted((m) => !m); }, 310);
+    setTimeout(() => { if (lastTap.current === now && (post.kind === "video" || embed)) toggleSound(); }, 310);
   }
   return (
-    <section className="post">
-      {post.kind === "tiktok" || post.kind === "youtube" ? (
-        <iframe className="media embed" src={embedSrc({ kind: post.kind, id: post.embedId ?? "" })} title={post.caption ?? t("Video")} loading="lazy"
-          allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
+    <section className={`post${active ? " on" : ""}`} data-i={i}>
+      {embed ? (
+        active ? (
+          <iframe ref={frame} className="media embed" src={embedSrc({ kind: post.kind as "tiktok" | "youtube", id: post.embedId ?? "" }, { play: true, origin: typeof location === "undefined" ? undefined : location.origin })}
+            title={post.caption ?? t("Video")} onLoad={() => { setLoading(false); setTimeout(tellEmbed, 600); }}
+            allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
+        ) : embedPoster({ kind: post.kind as "tiktok" | "youtube", id: post.embedId ?? "" })
+          ? <img className="media poster" src={embedPoster({ kind: post.kind as "tiktok" | "youtube", id: post.embedId ?? "" }) ?? ""} alt="" loading="lazy" />
+          : <div className="media poster tiktok" aria-hidden />
       ) : post.kind === "video" ? (
-        <video src={post.url} loop muted={muted} playsInline preload="metadata" onClick={tap}
-          onTimeUpdate={(e) => onTime(e.currentTarget)} onPause={() => setPaused(true)} onPlay={() => setPaused(false)} />
+        <video ref={video} src={post.url} loop muted={!sound} playsInline preload={near ? "auto" : "metadata"} onClick={tap}
+          onTimeUpdate={(e) => onTime(e.currentTarget)} onPause={() => setPaused(true)} onPlay={() => setPaused(false)}
+          onWaiting={() => setLoading(true)} onPlaying={() => setLoading(false)} onCanPlay={() => setLoading(false)} />
       ) : <img className="media" src={post.url} alt={post.caption ?? ""} onClick={tap} />}
-      {heart > 0 && <span key={heart} className="bigheart" aria-hidden><svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z" /></svg></span>}
-      {post.kind === "video" && paused && <span className="fplay" aria-hidden><Icon name="play" size={34} /></span>}
+      {embed && active && <button type="button" className="tapzone" onClick={tap} aria-label={sound ? t("Silenciar") : t("Activar sonido")} />}
+      {active && loading && (post.kind === "video" || embed) && <span className="fload" aria-hidden />}
+      {active && !sound && (post.kind === "video" || embed) && <button type="button" className="soundhint" onClick={toggleSound}><Icon name="mute" size={16} /> {t("Toca para activar el sonido")}</button>}
+      {heart > 0 && <span key={heart} className="bigheart" aria-hidden><svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z" /></svg>
+        {Array.from({ length: 8 }, (_, k) => <i key={k} className="spark" style={{ "--a": `${k * 45}deg` } as React.CSSProperties} />)}</span>}
+      {post.kind === "video" && active && paused && !loading && <span className="fplay" aria-hidden><Icon name="play" size={34} /></span>}
       {post.kind === "video" && <div className="progress"><i style={{ "--p": prog } as React.CSSProperties} /></div>}
       <div className="grad" />
-      {post.team ? <div className="rail" /> : <div className="rail">
+      {post.team ? <div className="rail"><button onClick={toggleSound} aria-label={sound ? t("Silenciar") : t("Activar sonido")}><Icon name={sound ? "sound" : "mute"} /></button></div> : <div className="rail">
         <button onClick={() => void toggle()} className={liked ? "liked" : ""} aria-label={t("Me gusta")}><Icon name="heart" />{compact(count)}</button>
         <Link href={`/p/${post.id}`} aria-label={t("Comentarios")}><Icon name="comment" />{compact(post.comments)}</Link>
         <button onClick={() => void share()} aria-label={t("Compartir")}><Icon name="share" />{t("Compartir")}</button>
-        {post.kind === "video" && <button onClick={() => setMuted((m) => !m)} aria-label={muted ? t("Activar sonido") : t("Silenciar")}><Icon name={muted ? "mute" : "sound"} /></button>}
+        {(post.kind === "video" || embed) && <button onClick={toggleSound} aria-label={sound ? t("Silenciar") : t("Activar sonido")}><Icon name={sound ? "sound" : "mute"} /></button>}
       </div>}
       <div className="meta">
         {post.kind === "tiktok" || post.kind === "youtube"

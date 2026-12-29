@@ -374,4 +374,5 @@ export const FLOW: Record<string, string> = {
   "Ese dispositivo no se pudo registrar.": "That device couldn't be registered.",
   "Tu partido empieza en menos de una hora": "Your game starts in less than an hour",
   "Chat del partido": "Game chat",
+  "Toca para activar el sonido": "Tap to turn on sound",
 };
