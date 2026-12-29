@@ -375,4 +375,10 @@ export const FLOW: Record<string, string> = {
   "Tu partido empieza en menos de una hora": "Your game starts in less than an hour",
   "Chat del partido": "Game chat",
   "Toca para activar el sonido": "Tap to turn on sound",
+  "Sintética": "Turf",
+  "Grass": "Grass",
+  "Losa": "Concrete",
+  "Ver cancha": "View court",
+  "{n} partido abierto": "{n} open game",
+  "{n} partidos abiertos": "{n} open games",
 };

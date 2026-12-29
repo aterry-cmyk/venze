@@ -3,7 +3,7 @@ import { requireMe } from "@/lib/me";
 import { db } from "@/lib/supabase/server";
 import { Empty, Tile, Top } from "@/components/ui";
 import { Icon } from "@/components/Icon";
-import { CourtsMap } from "@/components/Map";
+import { CourtsExplorer } from "@/components/CourtsExplorer";
 import { DistrictPicker } from "@/components/DistrictPicker";
 import { LocalTime } from "@/components/LocalTime";
 import { Screen } from "@/components/motion/Screen";
@@ -36,11 +36,15 @@ export default async function Nearby({ searchParams }: { searchParams: Promise<{
   const kind = q.kind === "paid" || q.kind === "free" ? q.kind : "all";
   const href = (x: Tab, k = kind) => `/nearby?tab=${x}${placeQs}${k !== "all" && x === "courts" ? `&kind=${k}` : ""}`;
 
-  let courtsQ = supabase.from("courts").select("id,name,lat,lng,kind,price_hour,district,state,country,verified,sizes,games(count)")
-    .eq("games.status", "scheduled").order("verified", { ascending: false }).order("name").limit(200);
+  const center = (c ? centerOf(c, s, d) : null) ?? regionOf(c || me.profile.country).center;
+  // a district: all its courts; a whole state or country: the 200 nearest its centre
+  const near = tab === "courts" && !d ? await supabase.rpc("nearby_courts", { p_lat: center.lat, p_lng: center.lng, p_km: s ? 12 : 25 }) : null;
+  let courtsQ = supabase.from("courts").select("id,name,lat,lng,kind,surface,price_hour,district,state,country,verified,sizes,games(count)")
+    .eq("games.status", "scheduled").limit(800);
   if (c) courtsQ = courtsQ.eq("country", c);
   if (s) courtsQ = courtsQ.eq("state", s);
   if (d) courtsQ = courtsQ.eq("district", d);
+  else if (near?.data) courtsQ = courtsQ.in("id", near.data.map((x) => x.id));
   if (kind !== "all") courtsQ = courtsQ.eq("kind", kind);
   let gamesQ = supabase.from("games").select("id,mode,starts_at,cost_total,court_id,country,courts!inner(name,district,state,country),game_players(user_id)")
     .eq("status", "scheduled").eq("private", false).is("tournament_id", null).is("home_crew", null).gte("starts_at", upcomingSince()).order("starts_at").limit(40);
@@ -54,8 +58,13 @@ export default async function Nearby({ searchParams }: { searchParams: Promise<{
       .in("status", ["registration", "bracket"]).gt("kickoff_at", liveCutoff()).order("kickoff_at").limit(10) : Promise.resolve({ data: [], error: null }),
   ]);
   must(courts, "courts"); must(games, "games"); must(events, "events");
-  const center = (c ? centerOf(c, s, d) : null) ?? regionOf(c || me.profile.country).center;
-  const list = courts.data ?? [];
+  const km = (lat: number, lng: number) => {
+    const p = Math.PI / 180, x = (lng - center.lng) * p * Math.cos(((lat + center.lat) / 2) * p), y = (lat - center.lat) * p;
+    return 6371 * Math.hypot(x, y);
+  };
+  // nearest first; within the same distance band, confirmed courts and courts with games come first
+  const list = (courts.data ?? []).map((x) => ({ ...x, km: km(x.lat, x.lng) }))
+    .sort((a, b) => (a.km - b.km) || Number(b.verified) - Number(a.verified));
 
   return (
     <Screen>
@@ -74,13 +83,16 @@ export default async function Nearby({ searchParams }: { searchParams: Promise<{
             <Link href={href("courts", "paid")} className={`chip${kind === "paid" ? " on" : ""}`}>{t("Pagadas")}</Link>
             <Link href={href("courts", "free")} className={`chip${kind === "free" ? " on" : ""}`}>{t("Gratis")}</Link>
           </div>
-          <div className="mt12"><CourtsMap courts={list.map((c) => ({ id: c.id, name: c.name, lat: c.lat, lng: c.lng, kind: c.kind, upcoming: c.games?.[0]?.count ?? 0 }))} center={center} /></div>
+          <div className="mt12"><CourtsExplorer center={center} courts={list.map((x) => ({
+            id: x.id, name: x.name, lat: x.lat, lng: x.lng, kind: x.kind, surface: x.surface, district: x.district, verified: x.verified,
+            price: x.price_hour ? money(x.price_hour, regionOf(x.country)) : null, games: x.games?.[0]?.count ?? 0, km: x.km,
+          }))} /></div>
           <div className="sec">{d ? t(list.length === 1 ? "{n} cancha en {d}" : "{n} canchas en {d}", { n: list.length, d }) : t(list.length === 1 ? "{n} cancha" : "{n} canchas", { n: list.length })}</div>
           {list.length === 0 ? (
             <Empty>{d ? t("Aún no hay canchas en {d}.", { d }) : t("Aún no hay canchas.")} {t("¿Conoces una?")} <Link href={`/courts/new${c && s ? `?c=${c}&s=${s}${d ? `&d=${encodeURIComponent(d)}` : ""}` : ""}`} className="acc b">{t("Agrégala")}</Link></Empty>
           ) : (
             <div className="card list">
-              {list.map((c) => (
+              {list.slice(0, 80).map((c) => (
                 <Link key={c.id} href={`/courts/${c.id}`} className="li">
                   <span className={`pin ${c.kind === "paid" ? "paid" : "free"}`} style={{ flex: "none" }} aria-hidden>{(c.games?.[0]?.count ?? 0) || ""}</span>
                   <div className="grow" style={{ minWidth: 0 }}>
