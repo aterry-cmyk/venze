@@ -18,7 +18,7 @@ export default async function AvatarPage() {
   return (
     <Screen>
       <Top title={t("Tu avatar")} back="/me" />
-      <AvatarBuilder start={start} club={club?.color1 && club.color2 && /^#[0-9A-Fa-f]{6}$/.test(club.color1) && /^#[0-9A-Fa-f]{6}$/.test(club.color2) ? { name: club.name, color1: club.color1, color2: club.color2 } : null} />
+      <AvatarBuilder start={start} name={me.profile.display_name} club={club?.color1 && club.color2 && /^#[0-9A-Fa-f]{6}$/.test(club.color1) && /^#[0-9A-Fa-f]{6}$/.test(club.color2) ? { name: club.name, color1: club.color1, color2: club.color2 } : null} />
     </Screen>
   );
 }

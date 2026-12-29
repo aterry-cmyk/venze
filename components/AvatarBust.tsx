@@ -22,18 +22,28 @@ export function AvatarBust({ cfg, size = 40, title }: { cfg: AvatarCfg; size?: n
         {cfg.pattern === "half" && <rect x="32" y="44" width="26" height="24" fill={cfg.shirt2} />}
         {cfg.pattern === "sash" && <polygon points="10,44 20,44 54,68 44,68" fill={cfg.shirt2} />}
         {cfg.pattern === "sleeves" && <><rect x="6" y="44" width="9" height="24" fill={cfg.shirt2} /><rect x="49" y="44" width="9" height="24" fill={cfg.shirt2} /></>}
-        <rect x="26" y="44" width="12" height="4" fill={cfg.skin} />
-        <text x="32" y="62" textAnchor="middle" fontFamily="Inter,Arial,sans-serif" fontWeight="900" fontSize="11" fill={inkOn(cfg.pattern === "half" ? cfg.shirt : cfg.shirt)} opacity=".95">{cfg.number}</text>
+        <rect x="25" y="44" width="14" height="5" rx="2" fill={cfg.shirt2} /><rect x="27" y="44" width="10" height="3.4" rx="1.5" fill={cfg.skin} />
+        <text x="32" y="62" textAnchor="middle" fontFamily="Inter,Arial,sans-serif" fontWeight="900" fontSize="11" fill={inkOn(cfg.shirt)} opacity=".95">{cfg.number}</text>
         {/* neck and head (a block) */}
         <rect x="27" y="38" width="10" height="8" fill={cfg.skin} />
         <rect x="18" y="14" width="28" height="27" rx="3" fill={cfg.skin} />
         <rect x="18" y="14" width="28" height="27" rx="3" fill={`url(#${id}sh)`} />
-        {/* face */}
-        <rect x="24" y="25" width="4" height="5" rx="1" fill="#141414" />
-        <rect x="36" y="25" width="4" height="5" rx="1" fill="#141414" />
-        <rect x="27" y="34" width="10" height="2.4" rx="1.2" fill="#141414" opacity=".75" />
+        {/* ears, eyes (white + iris), brows, nose, mouth by expression, facial hair */}
+        <rect x="16" y="25" width="3" height="7" rx="1" fill={cfg.skin} /><rect x="45" y="25" width="3" height="7" rx="1" fill={cfg.skin} />
+        <rect x="23" y="24.5" width="6" height="5.5" rx="1.4" fill="#fff" /><rect x="35" y="24.5" width="6" height="5.5" rx="1.4" fill="#fff" />
+        <rect x="25" y="25.3" width="3" height="4" rx="1" fill={cfg.eyes} /><rect x="36" y="25.3" width="3" height="4" rx="1" fill={cfg.eyes} />
+        <rect x="23" y="21.5" width="6.5" height="1.8" rx=".8" fill={cfg.hairColor} transform={`rotate(${cfg.face === "focused" ? 12 : cfg.face === "serious" ? 4 : -4} 26 22.4)`} />
+        <rect x="34.5" y="21.5" width="6.5" height="1.8" rx=".8" fill={cfg.hairColor} transform={`rotate(${cfg.face === "focused" ? -12 : cfg.face === "serious" ? -4 : 4} 38 22.4)`} />
+        <rect x="30.5" y="29" width="3" height="3.4" rx="1" fill="#000" opacity=".12" />
+        {cfg.face === "grin" ? <><rect x="27" y="33.4" width="10" height="4" rx="1.6" fill="#141414" /><rect x="28" y="33.8" width="8" height="1.4" rx=".6" fill="#fff" /></>
+          : cfg.face === "smile" ? <path d="M27 34 Q32 37.6 37 34" stroke="#141414" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+          : <rect x={cfg.face === "focused" ? 29 : 27.5} y="34.2" width={cfg.face === "focused" ? 6 : 9} height="1.8" rx=".9" fill="#141414" />}
+        {(cfg.beard === "moustache" || cfg.beard === "goatee" || cfg.beard === "full") && <rect x="27" y="31.6" width="10" height="1.8" rx=".8" fill={cfg.hairColor} />}
+        {cfg.beard === "goatee" && <rect x="29.5" y="37" width="5" height="4" rx="1.2" fill={cfg.hairColor} />}
+        {(cfg.beard === "full" || cfg.beard === "stubble") && <path d="M18 31 L18 38 Q18 41 21 41 L43 41 Q46 41 46 38 L46 31 L44 31 L44 37 Q32 40 20 37 L20 31 Z" fill={cfg.hairColor} opacity={cfg.beard === "stubble" ? 0.4 : 1} />}
         {/* hair */}
         {hair.map((r, i) => <rect key={i} x={r[0]} y={r[1]} width={r[2]} height={r[3]} rx={r[4] ?? 1.5} fill={cfg.hairColor} />)}
+        {cfg.headband && <rect x="17" y="17" width="30" height="3.4" rx="1" fill={cfg.headband} />}
       </g>
     </svg>
   );
