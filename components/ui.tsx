@@ -7,6 +7,8 @@ import { TIERS, type TierId } from "@/lib/tiers";
 import { TierMark } from "./Logo";
 import { initials } from "@/lib/format";
 import { useT } from "./I18n";
+import { AvatarBust } from "./AvatarBust";
+import { readAvatar } from "@/lib/avatar";
 
 /** Display title: tall condensed caps, flat and sharp. */
 export function BT({ children, size = 40, italic = false }: { children: string; size?: number; italic?: boolean }) {
@@ -35,7 +37,9 @@ function autoAvatar(name: string): React.CSSProperties {
   return { background: `radial-gradient(120% 120% at 20% 10%, hsl(${hue} 60% 55%), hsl(${(hue + 25) % 360} 55% 24%) 70%, #0A0C08)`, color: "#fff", textShadow: "0 1px 6px rgba(0,0,0,.45)" };
 }
 
-export function Avatar({ name, url, size = 40, ring = false }: { name: string; url?: string | null; size?: number; ring?: boolean }) {
+export function Avatar({ name, url, size = 40, ring = false, cfg }: { name: string; url?: string | null; size?: number; ring?: boolean; cfg?: unknown }) {
+  const block = readAvatar(cfg);
+  if (block) return <span className={`av block${ring ? " ring" : ""}`} style={{ width: size, height: size }}><AvatarBust cfg={block} size={size} title={name} /></span>;
   return (
     <span className={`av${ring ? " ring" : ""}${url ? "" : " auto"}`} style={{ width: size, height: size, fontSize: size * 0.34, overflow: "hidden", ...(url ? {} : autoAvatar(name)) }}>
       {url ? <img src={url} alt="" className="cover" /> : initials(name)}

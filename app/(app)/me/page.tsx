@@ -68,7 +68,7 @@ export default async function Me() {
         <Link href="/me/edit" className="iconbtn" aria-label={t("Ajustes")}><Icon name="gear" /></Link>
       </div>
       <div className="phx">
-        <Avatar name={me.profile.display_name} url={photo} size={84} ring />
+        <Link href="/me/avatar" className="phx-av" aria-label={t("Tu avatar")}><Avatar name={me.profile.display_name} url={photo} cfg={me.profile.avatar_cfg} size={84} ring /><span className="phx-edit"><Icon name="plus" size={14} /></span></Link>
         <div style={{ minWidth: 0 }}>
           <div className="phx-nm ell">{me.profile.display_name}{me.stats.verified && <span className="ver" title={t("Verificado")}><Icon name="check" /></span>}</div>
           <div className="phx-sub ell">{me.profile.position ? `${POS[me.profile.position] ? t(POS[me.profile.position]) : me.profile.position} · ` : ""}{TIERS[tier].name} <Icon name="crown" size={15} className="crown" /></div>

@@ -823,6 +823,17 @@ select t.as_user(20), t.eq(public.staff_app_keys(), '{}'::text[], 'keys: staff c
 reset role;
 update public.app_private set value = 'test-key' where key = 'ingest_key';
 
+-- ── block avatars: only the player sets theirs, and it stays a small object ──
+set role authenticated;
+select t.as_user(1);
+update public.profiles set avatar_cfg = '{"skin":"#F6D7C3","hair":"short","number":10}' where id = t.uid(1);
+select t.eq((select avatar_cfg->>'hair' from public.profiles where id = t.uid(1)), 'short', 'avatar: a player saves their own');
+update public.profiles set avatar_cfg = '{"hair":"afro"}' where id = t.uid(2);
+reset role;
+select t.eq((select avatar_cfg from public.profiles where id = t.uid(2)), null, 'avatar: nobody can set someone else''s');
+select t.as_user(1), t.fails($$update public.profiles set avatar_cfg = to_jsonb(repeat('x', 700)) where id = t.uid(1)$$, 'avatar_cfg', 'avatar: not text, not huge');
+reset role;
+
 -- ── demo world: a demo account and its content are invisible to real players, and the other way round ──
 reset role;
 insert into auth.users (id, email) values (t.uid(301), 'demo301@test.local'), (t.uid(302), 'demo302@test.local');

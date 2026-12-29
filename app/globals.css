@@ -2085,3 +2085,26 @@ html[data-fx=off] .bigheart .spark,html[data-fx=off] .post .rail .liked svg{anim
 .cx-actions{display:flex;gap:8px;margin-top:12px}
 .cx-actions .btn{height:40px;font-size:12.5px;flex:1;width:auto;white-space:nowrap;padding:0 10px;letter-spacing:.02em}
 html[data-fx=off] .cx-card{transition:none}
+
+/* ── block avatars (components/AvatarStage, AvatarBust, AvatarBuilder) ── */
+.av.block{background:none;padding:0;border-radius:14px;overflow:hidden;display:inline-block;flex:none}
+.av.block.ring{box-shadow:0 0 0 2.5px var(--a),0 0 18px -4px rgba(var(--rgb),.7)}
+.post .fav.block{padding:0;overflow:hidden;background:none}
+.phx-av{position:relative;display:inline-block;flex:none}
+.phx-edit{position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;background:var(--a);color:var(--on);display:grid;place-items:center;box-shadow:0 0 0 3px var(--bg,#050607)}
+.av-stagewrap{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:3;border-radius:24px;overflow:hidden;border:1px solid var(--edge,var(--line));background:radial-gradient(70% 60% at 50% 35%,rgba(var(--rgb),.18),transparent 70%),radial-gradient(120% 80% at 50% 110%,#0c1a10,#060708)}
+.avstage{width:100%;touch-action:pan-y;cursor:grab}
+.avstage:active{cursor:grabbing}
+.avstage canvas{display:block}
+.av-hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);font-size:12px;font-weight:600;color:rgba(255,255,255,.6);pointer-events:none;letter-spacing:.02em}
+.av-mini{position:absolute;right:12px;top:12px;border-radius:14px;overflow:hidden;box-shadow:0 0 0 2px rgba(255,255,255,.12);pointer-events:none}
+.av-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.av-tabs::-webkit-scrollbar{display:none}
+.av-tabs button{white-space:nowrap;flex:none}
+.av-panel{padding:16px}
+.av-sw{display:flex;flex-wrap:wrap;gap:10px}
+.av-sw button{width:38px;height:38px;border-radius:12px;border:2px solid rgba(255,255,255,.14);cursor:pointer;transition:transform .2s var(--ease-spring),box-shadow .2s}
+.av-sw button[aria-checked=true]{transform:scale(1.1);box-shadow:0 0 0 3px var(--a),0 0 16px -2px rgba(var(--rgb),.8)}
+.av-num{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap}
+.av-num .chips{width:100%;justify-content:center}
+.av-big{font-size:64px;font-weight:900;line-height:1;min-width:110px;text-align:center;font-variant-numeric:tabular-nums;color:var(--a);text-shadow:0 0 30px rgba(var(--rgb),.5)}

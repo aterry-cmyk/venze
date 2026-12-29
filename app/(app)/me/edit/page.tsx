@@ -1,3 +1,4 @@
+import Link from "@/components/motion/Go";
 import { requireMe } from "@/lib/me";
 import { Top } from "@/components/ui";
 import { Form, Submit } from "@/components/Form";
@@ -22,6 +23,7 @@ export default async function EditMe() {
   return (
     <Screen>
       <Top title={t("AJUSTES")} back="/me" />
+      <Link href="/me/avatar" className="btn sec mt12">{t("Crear mi avatar 3D")}</Link>
       <AvatarUpload userId={me.id} has={!!p.avatar_path} />
       <div className="mt16" />
       <Form action={updateProfile}>

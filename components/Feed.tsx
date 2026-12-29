@@ -7,6 +7,8 @@ import type { FeedPost } from "@/lib/feed";
 import { Icon } from "./Icon";
 import { embedPoster, embedSrc, soundMessage } from "@/lib/embeds";
 import { useT } from "./I18n";
+import { AvatarBust } from "./AvatarBust";
+import { readAvatar } from "@/lib/avatar";
 
 /** Full-screen vertical clips. The one on screen plays by itself (uploads, YouTube and TikTok, muted until the
  *  player turns sound on, then sound stays on for the next ones); the others pause, and embeds off screen are
@@ -134,7 +136,7 @@ function Post({ p: post, me, i, active, near, sound, setSound }: PostProps) {
         {post.kind === "tiktok" || post.kind === "youtube"
           ? <div className="row g8"><span className="b t16">{post.author ?? (post.kind === "tiktok" ? "TikTok" : "YouTube")}</span><span className={`pill${post.team ? " acc" : ""}`}>{post.team ? t("Tu equipo") : post.kind === "tiktok" ? "TikTok" : "YouTube"}</span></div>
           : <div className="row g8">
-              <Link href={`/u/${post.user.handle}`} className="fav" aria-label={post.user.name}>{post.user.name.slice(0, 2).toUpperCase()}</Link>
+              <Link href={`/u/${post.user.handle}`} className={`fav${readAvatar(post.user.avatar) ? " block" : ""}`} aria-label={post.user.name}>{readAvatar(post.user.avatar) ? <AvatarBust cfg={readAvatar(post.user.avatar)!} size={40} /> : post.user.name.slice(0, 2).toUpperCase()}</Link>
               <Link href={`/u/${post.user.handle}`} className="b t16 ell">@{post.user.handle}</Link>
               {!post.mine && <button type="button" className={`ffollow${follows ? " on" : ""}`} onClick={() => void follow()}>{follows ? t("Siguiendo") : t("Seguir")}</button>}
               {post.goal && <span className="pill acc">⚽ {t("Gol")}</span>}

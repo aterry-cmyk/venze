@@ -304,13 +304,13 @@ export type Database = {
       };
       profiles: {
         Row: {
-          area: string | null; avatar_path: string | null; bio: string | null; created_at: string; display_name: string; foot: string | null;
+          area: string | null; avatar_cfg: Json | null; avatar_path: string | null; bio: string | null; created_at: string; display_name: string; foot: string | null;
           handle: string; id: string; is_minor: boolean; position: string | null; fav_club: string | null; fav_national: string | null;
           category: string | null; school_team: string | null; fav_players: string[]; play_areas: string[]; invited_by: string | null; onboarded_at: string | null;
           country: string; state: string | null; demo: boolean;
         };
         Insert: {
-          area?: string | null; avatar_path?: string | null; bio?: string | null; created_at?: string; display_name: string; foot?: string | null;
+          area?: string | null; avatar_cfg?: Json | null; avatar_path?: string | null; bio?: string | null; created_at?: string; display_name: string; foot?: string | null;
           handle: string; id: string; is_minor?: boolean; position?: string | null; fav_club?: string | null; fav_national?: string | null;
           country?: string; state?: string | null;
         };

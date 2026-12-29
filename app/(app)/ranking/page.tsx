@@ -9,7 +9,7 @@ import { signed } from "@/lib/media";
 import { compact } from "@/lib/format";
 import { getT } from "@/lib/i18n/server";
 
-type Row = { key: string; name: string; sub?: string; score: number; photo?: string | null; href?: string; me?: boolean };
+type Row = { key: string; name: string; sub?: string; score: number; photo?: string | null; cfg?: unknown; href?: string; me?: boolean };
 
 /** Ranking: players by points, teams by their players' points, districts by their players' points.
  *  Minors and youth teams never appear: their profiles aren't visible to other players. */
@@ -38,12 +38,12 @@ export default async function Ranking({ searchParams }: { searchParams: Promise<
 
   if (tab === "players") {
     const { data, error } = all
-      ? await supabase.from("player_stats").select("user_id,points,profiles!inner(display_name,handle,avatar_path,country)").eq("profiles.country", cc).order("points", { ascending: false }).limit(50)
-      : await supabase.from("season_points").select("user_id,points,profiles!inner(display_name,handle,avatar_path,country)").eq("profiles.country", cc).eq("season_id", season!.id).gt("points", 0).order("points", { ascending: false }).limit(50);
+      ? await supabase.from("player_stats").select("user_id,points,profiles!inner(display_name,handle,avatar_path,avatar_cfg,country)").eq("profiles.country", cc).order("points", { ascending: false }).limit(50)
+      : await supabase.from("season_points").select("user_id,points,profiles!inner(display_name,handle,avatar_path,avatar_cfg,country)").eq("profiles.country", cc).eq("season_id", season!.id).gt("points", 0).order("points", { ascending: false }).limit(50);
     if (error) console.error("ranking players failed:", error.code, error.message);
     const photos = await signed(supabase, (data ?? []).map((r) => r.profiles?.avatar_path));
     rows = (data ?? []).map((r) => ({ key: r.user_id, name: r.profiles?.display_name ?? "", sub: `@${r.profiles?.handle ?? ""}`, score: r.points,
-      photo: r.profiles?.avatar_path ? photos.get(r.profiles.avatar_path) : null, href: r.user_id === me.id ? "/me" : `/u/${r.profiles?.handle}`, me: r.user_id === me.id }));
+      photo: r.profiles?.avatar_path ? photos.get(r.profiles.avatar_path) : null, cfg: r.profiles?.avatar_cfg, href: r.user_id === me.id ? "/me" : `/u/${r.profiles?.handle}`, me: r.user_id === me.id }));
     const myPts = all ? me.stats.points : ((await seasonPts([me.id])).get(me.id) ?? 0);
     const ahead = all ? await supabase.from("player_stats").select("user_id,profiles!inner(country)", { count: "exact", head: true }).eq("profiles.country", cc).gt("points", myPts)
       : await supabase.from("season_points").select("user_id,profiles!inner(country)", { count: "exact", head: true }).eq("profiles.country", cc).eq("season_id", season!.id).gt("points", myPts);
@@ -112,7 +112,7 @@ export default async function Ranking({ searchParams }: { searchParams: Promise<
               return (
                 <Who key={r.key} r={r} className={`pod p${n}`}>
                   <span className="pod-crown">{n !== 2 && <Icon name="crown" size={n === 1 ? 30 : 22} />}</span>
-                  <span className="pod-av"><Avatar name={r.name} url={r.photo} size={n === 1 ? 92 : 70} />{n === 2 && <b>{n}</b>}</span>
+                  <span className="pod-av"><Avatar name={r.name} url={r.photo} cfg={r.cfg} size={n === 1 ? 92 : 70} />{n === 2 && <b>{n}</b>}</span>
                   <span className="pod-nm ell">{r.name}</span>
                   <span className="pod-sc">{compact(r.score)}</span>
                 </Who>
@@ -124,7 +124,7 @@ export default async function Ranking({ searchParams }: { searchParams: Promise<
               {rows.slice(3).map((r, i) => (
                 <Who key={r.key} r={r} className={`rk-row${r.me ? " me" : ""}`}>
                   <span className="rk-n">{i + 4}</span>
-                  <Avatar name={r.name} url={r.photo} size={38} />
+                  <Avatar name={r.name} url={r.photo} cfg={r.cfg} size={38} />
                   <span className="grow ell"><span className="b t15 ell block">{r.name}</span>{r.sub && <span className="t12 mut ell block">{r.sub}</span>}</span>
                   <span className="rk-sc">{compact(r.score)}</span>
                 </Who>

@@ -6,12 +6,12 @@ import { tierFor } from "./tiers";
 export type FeedPost = {
   id: string; url: string; kind: "video" | "image" | "tiktok" | "youtube"; embedId: string | null; author: string | null;
   goal: boolean; caption: string | null; created_at: string; team?: boolean;
-  user: { id: string; name: string; handle: string; tier: ReturnType<typeof tierFor>; level: number; area: string | null };
+  user: { id: string; name: string; handle: string; tier: ReturnType<typeof tierFor>; level: number; area: string | null; avatar: unknown };
   court: string | null; likes: number; liked: boolean; comments: number; mine: boolean;
   views: number; following: boolean;
 };
 
-const SELECT = "id,user_id,views,media_path,media_kind,embed_kind,embed_id,embed_author,is_goal,caption,created_at,courts(name),profiles!posts_user_id_fkey!inner(display_name,handle,area,player_stats(level,platinum)),likes(count),comments(count)";
+const SELECT = "id,user_id,views,media_path,media_kind,embed_kind,embed_id,embed_author,is_goal,caption,created_at,courts(name),profiles!posts_user_id_fkey!inner(display_name,handle,area,avatar_cfg,player_stats(level,platinum)),likes(count),comments(count)";
 
 /**
  * The feed. With `place`, players from that place (a city, a Lima district) come first (newest first), then everyone else;
@@ -45,7 +45,7 @@ export async function loadFeed(supabase: SupabaseClient<Database>, me: string, f
     return {
       id: r.id, url: r.media_path ? urls.get(r.media_path) ?? "" : "", kind, embedId: r.embed_id, author: r.embed_author,
       goal: r.is_goal, caption: r.caption, created_at: r.created_at,
-      user: { id: r.user_id, name: r.profiles?.display_name ?? "Jugador", handle: r.profiles?.handle ?? "", tier: tierFor(st?.level ?? 0, st?.platinum ?? false), level: st?.level ?? 0, area: r.profiles?.area ?? null },
+      user: { id: r.user_id, name: r.profiles?.display_name ?? "Jugador", handle: r.profiles?.handle ?? "", tier: tierFor(st?.level ?? 0, st?.platinum ?? false), level: st?.level ?? 0, area: r.profiles?.area ?? null, avatar: r.profiles?.avatar_cfg ?? null },
       court: r.courts?.name ?? null, likes: r.likes?.[0]?.count ?? 0, liked: liked.has(r.id), comments: r.comments?.[0]?.count ?? 0, mine: r.user_id === me,
       views: r.views ?? 0, following: followed.has(r.user_id),
     };
