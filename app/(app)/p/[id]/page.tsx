@@ -25,7 +25,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
     <Screen>
       <Top title={t("VIDEO")} back="/feed" />
       <div className="card clip">
-        {p.kind === "tiktok" || p.kind === "youtube" ? <iframe src={embedSrc({ kind: p.kind, id: p.embedId ?? "" })} title={p.caption ?? t("Video")} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen style={{ width: "100%", aspectRatio: "9/16", maxHeight: "70dvh", border: 0, background: "#000" }} />
+        {p.kind === "tiktok" || p.kind === "youtube" || p.kind === "instagram" || p.kind === "facebook" ? <iframe src={embedSrc({ kind: p.kind, id: p.embedId ?? "" })} title={p.caption ?? t("Video")} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen style={{ width: "100%", aspectRatio: "9/16", maxHeight: "70dvh", border: 0, background: "#000" }} />
           : p.kind === "video" ? <video src={p.url} controls playsInline loop style={{ width: "100%", maxHeight: "70dvh", background: "#000" }} /> : <img src={p.url} alt="" style={{ width: "100%" }} />}
         <div className="pad">
           <div className="row g8"><Link href={`/u/${p.user.handle}`} className="b">@{p.user.handle}</Link><Lvl tier={p.user.tier} level={p.user.level} /><span className="sp" /><span className="t12 mut2">{ago(p.created_at, lang)}</span></div>

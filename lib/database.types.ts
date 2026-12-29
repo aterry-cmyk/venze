@@ -358,8 +358,8 @@ export type Database = {
         Relationships: [];
       };
       team_videos: {
-        Row: { added_at: string; channel_title: string | null; published_at: string; team_id: string; title: string; video_id: string };
-        Insert: { added_at?: string; channel_title?: string | null; published_at: string; team_id: string; title: string; video_id: string };
+        Row: { added_at: string; channel_title: string | null; published_at: string; short: boolean; team_id: string; title: string; video_id: string };
+        Insert: { added_at?: string; channel_title?: string | null; published_at: string; short?: boolean; team_id: string; title: string; video_id: string };
         Update: Partial<Database["public"]["Tables"]["team_videos"]["Insert"]>;
         Relationships: [
           { foreignKeyName: "team_videos_team_id_fkey"; columns: ["team_id"]; isOneToOne: false; referencedRelation: "teams"; referencedColumns: ["id"] },

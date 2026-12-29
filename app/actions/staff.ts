@@ -2,15 +2,20 @@
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/supabase/server";
 import type { FormState } from "@/components/Form";
-import { parseEmbed } from "@/lib/embeds";
+import { needsRedirect, parseEmbed } from "@/lib/embeds";
 import { result, str } from "./run";
 import { placeFrom } from "@/lib/areas/check";
 import { findPlace, distanceKm } from "@/lib/areas";
 
-/** Staff: post a TikTok or YouTube video to the feed (played with the official embed player). */
+/** Staff: post a TikTok, YouTube, Instagram or Facebook video to the feed (played with the official embed player). */
 export async function postEmbed(_: FormState, f: FormData): Promise<FormState> {
-  const e = parseEmbed(str(f, "url"));
-  if (!e) return { error: "Pega un enlace de un video de TikTok o YouTube." };
+  let url = str(f, "url");
+  if (needsRedirect(url)) {
+    // follow Facebook's short link once to find the video it points to
+    try { url = (await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(6000) })).headers.get("location") ?? url; } catch { /* keep the link */ }
+  }
+  const e = parseEmbed(url);
+  if (!e) return { error: "Pega un enlace de un video de TikTok, YouTube, Instagram o Facebook." };
   const supabase = await db();
   const { data: u } = await supabase.auth.getUser();
   const { error } = await supabase.from("posts").insert({

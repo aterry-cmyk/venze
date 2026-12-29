@@ -457,6 +457,7 @@ select t.as_user(3), t.fails($$insert into public.posts (user_id, embed_kind, em
 select t.as_user(20);
 insert into public.posts (user_id, embed_kind, embed_id, embed_author, caption) values (t.uid(20), 'youtube', 'dQw4w9WgXcQ', 'Canal oficial', 'Golazo');
 select t.as_user(3), t.eq((select count(*)::int from public.posts where embed_kind = 'youtube'), 1, 'everyone sees staff embeds');
+select t.as_user(3), t.fails($$insert into public.posts (user_id, embed_kind, embed_id) values (t.uid(3), 'instagram', 'C8abcdEFgh')$$, 'equipo de Venze', 'only staff post Instagram/Facebook too');
 insert into public.posts (user_id, media_path, media_kind, game_id, is_goal) values (t.uid(3), t.uid(3)::text || '/gol.mp4', 'video', (select id from g1), true);
 select t.eq((select count(*)::int from public.posts where user_id = t.uid(3) and is_goal), 1, 'a goal with video from a game you played');
 select t.as_user(4), t.fails($$insert into public.posts (user_id, media_path, media_kind, game_id, is_goal) values (t.uid(4), t.uid(4)::text || '/gol.mp4', 'video', (select id from g1), true)$$, 'check-in', 'no goal from a game you didn''t play');

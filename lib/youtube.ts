@@ -28,15 +28,25 @@ export async function channelIdFor(handle: string, key: string) {
   return r.items?.[0]?.id ?? null;
 }
 
-export type Upload = { id: string; title: string; channel: string; published: string };
+export type Upload = { id: string; title: string; channel: string; published: string; short?: boolean };
 
-/** The newest uploads of each channel that YouTube allows to be embedded (2 quota units per channel). */
+type Items = { items?: { snippet: { title: string; channelTitle: string; publishedAt: string; resourceId: { videoId: string } } }[] };
+const toUploads = (l: Items, short: boolean): Upload[] =>
+  (l.items ?? []).map((i) => ({ id: i.snippet.resourceId.videoId, title: i.snippet.title, channel: i.snippet.channelTitle, published: i.snippet.publishedAt, short }));
+
+/** The newest uploads and Shorts of each channel that YouTube allows to be embedded (3 quota units per channel).
+ *  A channel's Shorts are its "UUSH" list; a channel with no Shorts simply has none. */
 export async function latestUploads(channelIds: string[], key: string, perChannel = 10): Promise<Upload[]> {
   const out: Upload[] = [];
   for (const ch of channelIds) {
-    const list = await get<{ items?: { snippet: { title: string; channelTitle: string; publishedAt: string; resourceId: { videoId: string } } }[] }>(
-      `playlistItems?part=snippet&maxResults=${perChannel}&playlistId=UU${ch.slice(2)}`, key);
-    const items = (list.items ?? []).map((i) => ({ id: i.snippet.resourceId.videoId, title: i.snippet.title, channel: i.snippet.channelTitle, published: i.snippet.publishedAt }));
+    const [list, shorts] = await Promise.all([
+      get<Items>(`playlistItems?part=snippet&maxResults=${perChannel}&playlistId=UU${ch.slice(2)}`, key),
+      get<Items>(`playlistItems?part=snippet&maxResults=${perChannel}&playlistId=UUSH${ch.slice(2)}`, key).catch(() => ({ items: [] }) as Items),
+    ]);
+    const shortIds = new Set(toUploads(shorts, true).map((s) => s.id));
+    const seen = new Set<string>();
+    const items = [...toUploads(shorts, true), ...toUploads(list, false).map((u) => ({ ...u, short: shortIds.has(u.id) }))]
+      .filter((u) => !seen.has(u.id) && !!seen.add(u.id));
     if (!items.length) continue;
     const status = await get<{ items?: { id: string; status: { embeddable: boolean; privacyStatus: string } }[] }>(`videos?part=status&id=${items.map((i) => i.id).join(",")}`, key);
     const ok = new Set((status.items ?? []).filter((v) => v.status.embeddable && v.status.privacyStatus === "public").map((v) => v.id));

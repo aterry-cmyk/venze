@@ -29,11 +29,21 @@ export async function teamGroups(supabase: DB, country = "PE") {
 /** The newest official videos of the player's teams, as feed items (no likes or comments: they're not posts). */
 export async function teamFeed(supabase: DB, teamIds: string[], limit = 12): Promise<FeedPost[]> {
   if (!teamIds.length) return [];
-  const { data, error } = await supabase.from("team_videos").select("video_id,title,channel_title,published_at,teams(id,name)")
-    .in("team_id", teamIds).order("published_at", { ascending: false }).limit(limit);
-  if (error) console.error("team videos lookup failed:", error.code, error.message);
-  return (data ?? []).map((v): FeedPost => ({
-    id: `team:${v.video_id}`, url: "", kind: "youtube", embedId: v.video_id, author: v.teams?.name ?? v.channel_title ?? "YouTube", goal: false,
+  const cols = "video_id,title,channel_title,published_at,short,teams(id,name)";
+  const [shorts, videos] = await Promise.all([
+    supabase.from("team_videos").select(cols).in("team_id", teamIds).eq("short", true).order("published_at", { ascending: false }).limit(limit),
+    supabase.from("team_videos").select(cols).in("team_id", teamIds).eq("short", false).order("published_at", { ascending: false }).limit(limit),
+  ]);
+  if (shorts.error || videos.error) console.error("team videos lookup failed:", (shorts.error ?? videos.error)?.message);
+  // Shorts are vertical and fill the screen, so they lead: two Shorts, then one regular video
+  const s = shorts.data ?? [], v2 = videos.data ?? [], mixed: typeof s = [];
+  for (let i = 0, j = 0; mixed.length < limit && (i < s.length || j < v2.length);) {
+    if (i < s.length) mixed.push(s[i++]);
+    if (i < s.length && mixed.length < limit) mixed.push(s[i++]);
+    if (j < v2.length && mixed.length < limit) mixed.push(v2[j++]);
+  }
+  return mixed.map((v): FeedPost => ({
+    id: `team:${v.video_id}`, url: "", kind: "youtube", short: v.short, embedId: v.video_id, author: v.teams?.name ?? v.channel_title ?? "YouTube", goal: false,
     caption: v.title, created_at: v.published_at, team: true,
     user: { id: "", name: v.teams?.name ?? "", handle: "", tier: tierFor(0, false), level: 0, area: null, avatar: null },
     court: null, likes: 0, liked: false, comments: 0, mine: false, views: 0, following: false,

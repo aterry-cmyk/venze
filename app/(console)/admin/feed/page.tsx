@@ -12,11 +12,11 @@ export default async function Feed() {
   const posts = await supabase.from("posts").select("id,caption,embed_kind,embed_author,created_at,hidden,views").not("embed_kind", "is", null).order("created_at", { ascending: false }).limit(30);
   return (
     <>
-      <CHead title={t("Videos del feed")} sub={t("Videos oficiales de ligas, clubes y creadores, con el reproductor de TikTok o YouTube.")} />
+      <CHead title={t("Videos del feed")} sub={t("Videos oficiales de ligas, clubes y creadores, con el reproductor de TikTok, YouTube, Instagram o Facebook.")} />
       <div className="cgrid">
         <CBox title={t("Publicar un video")}>
       <Form action={postEmbed} className="stack">
-        <p className="t13 mut">{t("Pega el enlace de un video de TikTok o YouTube (de jugadores, creadores o canales oficiales de ligas). Se reproduce con el reproductor oficial; no se descarga nada.")}</p>
+        <p className="t13 mut">{t("Pega el enlace de un video de TikTok, YouTube, Instagram o Facebook (de jugadores, creadores o cuentas oficiales). Se reproduce con el reproductor oficial; no se descarga nada.")}</p>
         <div className="field"><label htmlFor="em-url">{t("Enlace")}</label><input className="input" id="em-url" name="url" type="url" placeholder={t("https://www.tiktok.com/@usuario/video/...")} required /></div>
         <div className="grid2">
           <div className="field"><label htmlFor="em-author">{t("Autor (opcional)")}</label><input className="input" id="em-author" name="author" maxLength={60} placeholder={t("@creador o canal")} /></div>
@@ -30,7 +30,7 @@ export default async function Feed() {
             <div className="ctable-wrap"><table className="ctable"><tbody>
               {posts.data!.map((p) => (
                 <tr key={p.id}>
-                  <td><span className="tag">{p.embed_kind === "tiktok" ? "TikTok" : "YouTube"}</span></td>
+                  <td><span className="tag">{{ tiktok: "TikTok", youtube: "YouTube", instagram: "Instagram", facebook: "Facebook" }[p.embed_kind ?? ""] ?? p.embed_kind}</span></td>
                   <td><Link href={`/p/${p.id}`}>{p.caption || p.embed_author || t("Sin texto")}</Link>{p.hidden ? <span className="tag bad" style={{ marginLeft: 6 }}>{t("oculto")}</span> : null}</td>
                   <td className="num">{t("{n} vistas", { n: p.views ?? 0 })}</td>
                   <td className="num mut">{ago(p.created_at, t)}</td>

@@ -130,7 +130,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
               <tr key={v.id}>
                 <td><Link href={`/p/${v.id}`}>{v.caption || t("Sin texto")}</Link></td>
                 <td><div className="chips">
-                  <span className="tag">{v.embed_kind ? (v.embed_kind === "tiktok" ? "TikTok" : "YouTube") : t(v.media_kind === "video" ? "Video" : "Foto")}</span>
+                  <span className="tag">{v.embed_kind ? ({ tiktok: "TikTok", youtube: "YouTube", instagram: "Instagram", facebook: "Facebook" }[v.embed_kind] ?? v.embed_kind) : t(v.media_kind === "video" ? "Video" : "Foto")}</span>
                   {v.is_goal && <span className="tag ok">{t("Gol")}</span>}
                   {v.hidden && <span className="tag bad">{t("oculto")}</span>}
                 </div></td>
