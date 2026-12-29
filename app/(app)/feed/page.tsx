@@ -6,7 +6,7 @@ import { Feed } from "@/components/Feed";
 import { Icon } from "@/components/Icon";
 import { Screen } from "@/components/motion/Screen";
 import { after } from "next/server";
-import { refreshTeams, teamFeed } from "@/lib/teams";
+import { feedTeams, refreshTeams, teamFeed } from "@/lib/teams";
 import { interleave } from "@/lib/youtube";
 import { getT } from "@/lib/i18n/server";
 import { FirstGamePrompt } from "@/components/FirstGamePrompt";
@@ -23,7 +23,7 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
   let userIds: string[] | undefined;
   if (tab === "following") userIds = ((await supabase.from("follows").select("followee").eq("follower", me.id)).data ?? []).map((f) => f.followee);
   if (tab === "crew") userIds = me.crew ? ((await supabase.from("crew_members").select("user_id").eq("crew_id", me.crew.id)).data ?? []).map((m) => m.user_id) : [];
-  const teams = [me.profile.fav_club, me.profile.fav_national].filter((x): x is string => !!x);
+  const teams = feedTeams(me.profile);
   const [local, team, organized, invites] = await Promise.all([
     loadFeed(supabase, me.id, { userIds, limit: tab === "trending" ? 60 : undefined, place: tab === "foryou" && me.profile.area && me.profile.state ? { state: me.profile.state, area: me.profile.area } : undefined }),
     tab === "foryou" ? teamFeed(supabase, teams) : Promise.resolve([]),

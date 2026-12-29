@@ -65,3 +65,17 @@ export async function resolveChannels(inputs: { id: string } | { handle: string 
   if ("id" in inputs) return inputs.id;
   return key ? channelIdFor(inputs.handle, key) : null;
 }
+
+/** Clubs whose official videos fill the feed of a player who hasn't picked teams yet: their country's main clubs
+ *  (only teams with a connected channel), plus two big international ones. */
+const COUNTRY_TEAMS: Record<string, string[]> = {
+  PE: ["alianza-lima", "universitario", "melgar", "cienciano", "sport-boys"],
+  CO: ["atletico-nacional", "millonarios", "america-de-cali", "deportivo-cali", "sel-colombia"],
+  BR: ["flamengo", "corinthians", "palmeiras", "sao-paulo", "sel-brasil"],
+  US: ["inter-miami", "la-galaxy", "lafc", "sel-eeuu"],
+  SV: ["fas"],
+};
+export function feedTeams(p: { fav_club: string | null; fav_national: string | null; country: string }): string[] {
+  const mine = [p.fav_club, p.fav_national].filter((x): x is string => !!x);
+  return mine.length ? mine : [...(COUNTRY_TEAMS[p.country] ?? []), "real-madrid", "barcelona"];
+}
