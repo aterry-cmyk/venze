@@ -23,7 +23,8 @@ function b64(key: string) {
 type Env = { push: boolean; standalone: boolean; ios: boolean; permission: string; canInstall: boolean };
 function readEnv(): string {
   const push = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && !!VAPID;
-  const standalone = matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  // the iPhone app counts as installed: no "add to home screen" inside it
+  const standalone = matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true || /\bVenzeApp\/\d+/.test(navigator.userAgent);
   const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const permission = "Notification" in window ? Notification.permission : "none";
   return JSON.stringify({ push, standalone, ios, permission, canInstall: !!window.__venzeInstall } satisfies Env);

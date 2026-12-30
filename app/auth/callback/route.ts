@@ -2,11 +2,15 @@ import { NextResponse, type NextRequest } from "next/server";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { db } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/safe-next";
+import { appReturnUrl, isApp } from "@/lib/native";
 
 /** Email links (confirm, magic link, password reset) land here. */
 export async function GET(request: NextRequest) {
   const url = request.nextUrl;
   const next = safeNext(url.searchParams.get("next"));
+  // a sign-in started in the iPhone app finished in the phone's browser: hand the code back to the app, which finishes it
+  if (url.searchParams.get("app") === "1" && !isApp(request.headers.get("user-agent")))
+    return NextResponse.redirect(appReturnUrl(url.searchParams));
   // Google/Apple send the player back with an error when they cancel or something fails
   if (url.searchParams.get("error")) {
     console.error("oauth callback error:", url.searchParams.get("error"), url.searchParams.get("error_description"));

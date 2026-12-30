@@ -11,6 +11,7 @@ import { normalizePhone } from "@/lib/phone";
 import { moderateText } from "@/lib/moderation";
 import { placeFrom } from "@/lib/areas/check";
 import { signInOnly } from "@/lib/sign-in-only";
+import { isApp } from "@/lib/native";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 async function origin() {
@@ -72,10 +73,13 @@ export async function oauth(_: FormState, f: FormData): Promise<FormState> {
   if (provider !== "google" && provider !== "apple" && provider !== "facebook") return { error: "Elige cómo entrar." };
   const supabase = await db();
   const next = safeNext(str(f, "next"));
+  // inside the iPhone app, sign-in opens in the phone's browser and comes back through venze:// (lib/native.ts)
+  const app = isApp((await headers()).get("user-agent"));
   const { data, error } = await supabase.auth.signInWithOAuth({
-    provider, options: { redirectTo: `${await origin()}/auth/callback?next=${encodeURIComponent(next)}` },
+    provider, options: { redirectTo: `${await origin()}/auth/callback?next=${encodeURIComponent(next)}${app ? "&app=1" : ""}` },
   });
   if (error || !data.url) return { error: "Ese inicio de sesión no está disponible ahora. Prueba otra forma." };
+  if (app) return { open: data.url };
   redirect(data.url);
 }
 
