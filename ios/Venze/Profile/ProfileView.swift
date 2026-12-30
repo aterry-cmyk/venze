@@ -1,0 +1,102 @@
+import SwiftUI
+import VenzeKit
+
+/// Perfil: who you are, your numbers, and settings. Editing and the 3D avatar open the website's screens for now.
+struct ProfileView: View {
+  @Environment(AppModel.self) private var app
+  @State private var confirmDelete = false
+  @State private var confirmSignOut = false
+  @State private var deleting = false
+  @State private var error: String?
+
+  var body: some View {
+    NavigationStack {
+      List {
+        if let me = app.me {
+          Section {
+            HStack(spacing: 16) {
+              Initials(name: me.profile.displayName, size: 72)
+              VStack(alignment: .leading, spacing: 4) {
+                Text(me.profile.displayName).font(Theme.display(28))
+                Text("@\(me.profile.handle)").foregroundStyle(Theme.muted)
+                Text([me.profile.area, me.region.name].compactMap { $0 }.joined(separator: " · ")).font(.caption).foregroundStyle(Theme.muted)
+              }
+            }
+            .padding(.vertical, 6)
+            .listRowBackground(Color.clear)
+          }
+
+          Section {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 3), spacing: 14) {
+              stat("Nivel", me.stats.level)
+              stat("Puntos", me.stats.points)
+              stat("Partidos", me.stats.games)
+              stat("Ganados", me.stats.wins)
+              stat("MVP", me.stats.mvps)
+              stat("Fair play", me.stats.fairPlay)
+            }
+            .padding(.vertical, 8)
+          }
+          .listRowBackground(Theme.s1)
+
+          Section("Tu cuenta") {
+            link("Editar perfil", "pencil", "/me/edit")
+            link("Mi avatar 3D", "figure.soccer", "/me/avatar")
+            link("Mi progreso", "chart.line.uptrend.xyaxis", "/path")
+            link("Mis goles", "soccerball", "/goals")
+          }
+          .listRowBackground(Theme.s1)
+
+          Section("Venze") {
+            link("Ranking", "chart.bar.fill", "/ranking")
+            link("Avisos", "bell.fill", "/notifications")
+            link("Cómo funciona", "questionmark.circle", "/how")
+            link("Términos", "doc.text", "/terms")
+            link("Privacidad", "hand.raised", "/privacy")
+          }
+          .listRowBackground(Theme.s1)
+
+          Section {
+            Button("Cerrar sesión") { confirmSignOut = true }.foregroundStyle(Theme.text)
+            Button(deleting ? "Eliminando…" : "Eliminar mi cuenta", role: .destructive) { confirmDelete = true }.disabled(deleting)
+            if let e = error { Notice(text: e) }
+          }
+          .listRowBackground(Theme.s1)
+        }
+      }
+      .venzeScreen()
+      .navigationTitle("Perfil")
+      .venzeRoutes()
+      .refreshable { await app.reload() }
+      .confirmationDialog("¿Cerrar sesión?", isPresented: $confirmSignOut, titleVisibility: .visible) {
+        Button("Cerrar sesión", role: .destructive) { Task { await app.signOut() } }
+      }
+      .alert("¿Eliminar tu cuenta?", isPresented: $confirmDelete) {
+        Button("Eliminar para siempre", role: .destructive, action: deleteAccount)
+        Button("Cancelar", role: .cancel) {}
+      } message: {
+        Text("Se borran tu perfil, tus videos y tus puntos. No se puede deshacer.")
+      }
+    }
+  }
+
+  private func stat(_ label: String, _ value: Int) -> some View {
+    VStack(spacing: 2) {
+      Text("\(value)").font(Theme.display(28, italic: false)).foregroundStyle(Theme.lime)
+      Text(label.uppercased()).font(.system(size: 10, weight: .bold)).tracking(1).foregroundStyle(Theme.muted)
+    }
+  }
+
+  private func link(_ title: String, _ icon: String, _ path: String) -> some View {
+    NavigationLink(value: Route.web(path, title)) { Label(title, systemImage: icon) }
+  }
+
+  private func deleteAccount() {
+    deleting = true
+    Task {
+      do { try await app.api.deleteAccount(); await app.signOut() }
+      catch { self.error = VenzeError.from(error).message }
+      deleting = false
+    }
+  }
+}

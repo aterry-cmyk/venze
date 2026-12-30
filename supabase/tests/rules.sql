@@ -890,6 +890,9 @@ select t.eq((select count(*)::int from public.profiles where not demo), 0, 'demo
 select t.eq((select count(*)::int from public.courts where not demo), 0, 'demo: the demo account sees no real courts');
 select t.eq((select count(*)::int from public.profiles where id = t.uid(302)), 1, 'demo: demo players see each other');
 select t.eq((select count(*)::int from public.nearby_courts(-12.12, -77.03, 5)), 1, 'demo: nearby courts show demo courts to the demo account');
+select t.eq((select count(*)::int from public.nearby_courts(-12.12, -77.03, 0.01)), 1, 'nearby: a tiny radius still finds the court you are on');
+select t.eq((select count(*)::int from public.nearby_courts(-12.30, -77.03, 5)), 0, 'nearby: courts outside the radius are left out');
+select t.eq((select count(*)::int from public.nearby_courts(-12.12, -77.03, null)), 1, 'nearby: no radius means the default');
 select t.fails($$insert into public.follows (follower, followee) values (t.uid(301), t.uid(5))$$, 'disponible', 'demo: the demo account can''t follow a real player');
 select t.fails($$update public.profiles set demo = false where id = t.uid(301)$$, 'can''t be changed', 'demo: the flag can''t be switched off from the app');
 select t.as_user(5);

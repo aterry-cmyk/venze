@@ -1,0 +1,60 @@
+import SwiftUI
+import VenzeKit
+
+/// Who's signed in, and what the app should show. One for the whole app.
+@MainActor @Observable
+final class AppModel {
+  enum Phase: Equatable { case loading, signedOut, needsSetup, ready }
+
+  let api = VenzeAPI.live()
+  private(set) var phase: Phase = .loading
+  private(set) var me: Me?
+  /// Sends the player to a tab from anywhere (e.g. "Organizar aquí" on a court opens Organizar).
+  var tab: Tab = .play
+  var organizeCourt: OrganizeCourt?
+
+  enum Tab: Hashable { case feed, play, organize, team, profile }
+  struct OrganizeCourt: Equatable { let id: UUID; let name: String }
+
+  init() {
+    Task { await watchSession() }
+  }
+
+  /// Follows the session for as long as the app runs: signing in, out, or a refreshed token.
+  private func watchSession() async {
+    for await (event, _) in api.client.auth.authStateChanges {
+      switch event {
+      case .initialSession, .signedIn, .userUpdated: await reload()
+      case .tokenRefreshed: await WebCookies.write(from: api)
+      case .signedOut, .userDeleted: me = nil; phase = .signedOut; WebCookies.clear()
+      default: break
+      }
+    }
+  }
+
+  /// Loads the player again (after signing in, finishing setup, or editing the profile on the website).
+  func reload() async {
+    guard api.currentUserId != nil else { me = nil; phase = .signedOut; return }
+    do {
+      me = try await api.me()
+      phase = me == nil ? .needsSetup : .ready
+      await WebCookies.write(from: api)
+    } catch {
+      // keep what we had when the network drops; a first launch without a connection shows sign-in
+      if me == nil { phase = .signedOut }
+    }
+  }
+
+  func signOut() async {
+    await api.signOut()
+    WebCookies.clear()
+    me = nil
+    phase = .signedOut
+    tab = .play
+  }
+
+  func organize(at court: UUID, name: String) {
+    organizeCourt = OrganizeCourt(id: court, name: name)
+    tab = .organize
+  }
+}

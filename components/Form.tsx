@@ -1,11 +1,9 @@
 "use client";
-import { useActionState, useEffect } from "react";
-import { openInBrowser } from "./NativeBridge";
+import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { useT } from "./I18n";
 
-/** `open`: a sign-in page the iPhone app shows in the phone's browser (see lib/native.ts). */
-export type FormState = { error?: string; ok?: string; open?: string } | undefined;
+export type FormState = { error?: string; ok?: string } | undefined;
 type Action = (prev: FormState, data: FormData) => Promise<FormState>;
 
 /** A form bound to a server action; shows the rule message the server returns. */
@@ -13,7 +11,6 @@ type Action = (prev: FormState, data: FormData) => Promise<FormState>;
 export function Form({ action, children, className = "stack", confirm: ask }: { action: Action; children: React.ReactNode; className?: string; confirm?: string }) {
   const [state, run] = useActionState(action, undefined);
   const t = useT(); // action messages are written in Spanish and shown in the player's language
-  useEffect(() => { if (state?.open) openInBrowser(state.open); }, [state]);
   return (
     <form action={run} className={className} onSubmit={ask ? (e) => { if (!window.confirm(t(ask))) e.preventDefault(); } : undefined}>
       {children}

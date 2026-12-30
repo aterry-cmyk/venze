@@ -7,7 +7,6 @@ import "@fontsource/ibm-plex-mono/600.css";
 import "./globals.css";
 import { LangRoot } from "@/components/LangRoot";
 import { Intro } from "@/components/motion/Intro";
-import { NativeBridge } from "@/components/NativeBridge";
 import { INTRO_SCRIPT } from "@/lib/intro";
 import { FX_SCRIPT } from "@/lib/fx";
 
@@ -38,7 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="es" suppressHydrationWarning>
       <body className="go">
         <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT + FX_SCRIPT }} />
-        <Suspense fallback={<div className="app t-rookie" style={{ minHeight: "100dvh" }} />}><LangRoot><Intro /><NativeBridge />{children}</LangRoot></Suspense>
+        <Suspense fallback={<div className="app t-rookie" style={{ minHeight: "100dvh" }} />}><LangRoot><Intro />{children}</LangRoot></Suspense>
       </body>
     </html>
   );
