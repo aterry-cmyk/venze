@@ -1,6 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/supabase/server";
+import { requireMe } from "@/lib/me";
 import type { FormState } from "@/components/Form";
 import { num, result, str } from "./run";
 
@@ -57,10 +58,38 @@ export async function setPostHidden(_: FormState, f: FormData): Promise<FormStat
 }
 
 /** Staff: paste an API key (or remove it). It is checked with the provider first; a refused key is not saved. */
+/** Staff: connect Venze's Instagram (the app's ID and secret and a Graph API Explorer token) so clubs' Reels reach the
+ *  feed by themselves. The secret is only used to make the token permanent and is never saved. */
+export async function connectInstagram(_: FormState, f: FormData): Promise<FormState> {
+  const me = await requireMe();
+  if (!me.staff) return { error: "Solo el equipo de Venze." };
+  const { connect } = await import("@/lib/instagram");
+  const r = await connect({ appId: str(f, "app_id"), appSecret: str(f, "app_secret"), token: str(f, "token") });
+  if (!r.ok) return { error: r.error };
+  const supabase = await db();
+  for (const [name, value] of [["META_ACCESS_TOKEN", r.c.token], ["META_IG_USER_ID", r.c.igUserId], ["META_IG_USERNAME", r.c.username]] as const) {
+    const { error } = await supabase.rpc("staff_set_app_key", { p_name: name, p_value: value });
+    if (error) return result(error);
+  }
+  refresh();
+  return { ok: `Conectado como @${r.c.username} (página ${r.c.page}). Los Reels de los clubes llegan al feed en minutos.` };
+}
+
+/** Staff: disconnect Instagram; clubs' Reels already in the feed stay until they're replaced. */
+export async function disconnectInstagram(_: FormState): Promise<FormState> {
+  const supabase = await db();
+  for (const name of ["META_ACCESS_TOKEN", "META_IG_USER_ID", "META_IG_USERNAME"]) {
+    const { error } = await supabase.rpc("staff_set_app_key", { p_name: name, p_value: "" });
+    if (error) return result(error);
+  }
+  refresh();
+  return { ok: "Instagram desconectado." };
+}
+
 export async function saveAppKey(_: FormState, f: FormData): Promise<FormState> {
   const { checkKey, isBoxKey } = await import("@/lib/keys");
   const name = str(f, "name"), value = str(f, "value"), remove = f.get("remove") === "1";
-  if (!isBoxKey(name)) return { error: "Esa clave no existe." };
+  if (!isBoxKey(name) || name.startsWith("META_")) return { error: "Esa clave no existe." };
   if (!remove && !value) return { error: "Pega la clave primero." };
   const verdict = remove ? "ok" : await checkKey(name, value);
   if (verdict === "bad") return { error: "El proveedor rechazó esta clave. Revisa que esté completa y activa." };

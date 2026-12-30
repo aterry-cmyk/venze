@@ -60,16 +60,32 @@ export async function saveTeam(_: FormState, f: FormData): Promise<FormState> {
     if (!id) return { error: `No encontré el canal ${raw} en YouTube.` };
     ids.push(id);
   }
+  // the club's Instagram: checked with Meta first (when Instagram is connected), so a typo never saves
+  const { parseHandle, checkClub } = await import("@/lib/instagram");
+  const igRaw = str(f, "instagram"), ig = igRaw ? parseHandle(igRaw) : null;
+  if (igRaw && !ig) return { error: `No reconozco «${igRaw}». Usa @usuario o el enlace del perfil de Instagram.` };
+  const { appKey } = await import("@/lib/keys");
+  const [igToken, igUser] = await Promise.all([appKey("META_ACCESS_TOKEN"), appKey("META_IG_USER_ID")]);
   const supabase = await db();
   const id = str(f, "id").toLowerCase();
+  const before = (await supabase.from("teams").select("instagram").eq("id", id).maybeSingle()).data?.instagram ?? null;
+  if (ig && ig !== before && igToken && igUser) {
+    const problem = await checkClub(igUser, igToken, ig);
+    if (problem) return { error: `@${ig}: ${problem}` };
+  }
   const { error } = await supabase.rpc("staff_save_team", {
     p_id: id, p_name: str(f, "name"), p_kind: str(f, "kind") === "national" ? "national" : "club", p_country: str(f, "country").toUpperCase(),
     p_league: str(f, "league"), p_color1: str(f, "color1"), p_color2: str(f, "color2"), p_channels: [...new Set(ids)], p_active: f.get("active") !== "0",
   });
   if (error) return result(error);
-  if (ids.length) await refreshTeams(supabase, [id]);
+  if (ig !== before) {
+    const r = await supabase.rpc("staff_set_team_instagram", { p_id: id, p_username: ig ?? "" });
+    if (r.error) return result(r.error);
+  }
+  if (ids.length || ig) await refreshTeams(supabase, [id]);
   revalidatePath("/admin/teams");
-  return { ok: ids.length ? (key ? "Guardado. Videos actualizados." : "Guardado. Los videos llegan cuando agregues la clave de YouTube.") : "Guardado." };
+  const notes = [ids.length && !key ? "Los videos de YouTube llegan cuando agregues su clave." : "", ig && !(igToken && igUser) ? "Los Reels llegan cuando conectes Instagram en Ajustes." : ""].filter(Boolean);
+  return { ok: notes.length ? `Guardado. ${notes.join(" ")}` : ids.length || ig ? "Guardado. Videos actualizados." : "Guardado." };
 }
 
 /** Staff: the first-game prize was sent (note says how, e.g. "Yape 10 dic"). */

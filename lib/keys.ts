@@ -5,7 +5,9 @@ import { createClient } from "@supabase/supabase-js";
 import { SUPABASE_KEY, SUPABASE_URL } from "./supabase/env";
 import type { Database } from "./database.types";
 
-export const BOX_KEYS = ["ANTHROPIC_API_KEY", "OPENAI_API_KEY", "YOUTUBE_API_KEY", "GOOGLE_MAPS_API_KEY"] as const;
+export const BOX_KEYS = ["ANTHROPIC_API_KEY", "OPENAI_API_KEY", "YOUTUBE_API_KEY", "GOOGLE_MAPS_API_KEY", "META_ACCESS_TOKEN", "META_IG_USER_ID", "META_IG_USERNAME"] as const;
+/** The Instagram connection: saved together by "Conectar Instagram", never pasted one by one. */
+export const META_KEYS = ["META_ACCESS_TOKEN", "META_IG_USER_ID", "META_IG_USERNAME"] as const;
 export type BoxKey = (typeof BOX_KEYS)[number];
 export const isBoxKey = (x: string): x is BoxKey => (BOX_KEYS as readonly string[]).includes(x);
 
@@ -33,6 +35,7 @@ export async function checkKey(name: BoxKey, key: string, fetcher: typeof fetch 
     OPENAI_API_KEY: ["https://api.openai.com/v1/models", { headers: { authorization: `Bearer ${key}` } }],
     YOUTUBE_API_KEY: [`https://www.googleapis.com/youtube/v3/i18nRegions?part=snippet&hl=es&key=${encodeURIComponent(key)}`, {}],
     GOOGLE_MAPS_API_KEY: null,   // every Places request is billed: no free check
+    META_ACCESS_TOKEN: null, META_IG_USER_ID: null, META_IG_USERNAME: null,   // checked as a set when connecting
   };
   const r = req[name];
   if (!r) return "unknown";

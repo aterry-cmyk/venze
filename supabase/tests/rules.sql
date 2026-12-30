@@ -821,6 +821,32 @@ select t.eq(public.app_keys('ingest-123')->>'OPENAI_API_KEY', 'sk-proj-aaaaaaaaa
 set role authenticated;
 select t.as_user(20), public.staff_set_app_key('OPENAI_API_KEY', '');
 select t.as_user(20), t.eq(public.staff_app_keys(), '{}'::text[], 'keys: staff can remove a key');
+-- ── clubs' Instagram Reels ──
+set role authenticated;
+select t.as_user(20), public.staff_set_app_key('META_IG_USER_ID', '17841400000000000');
+select t.as_user(20), t.fails($$select public.staff_set_app_key('META_IG_USER_ID', 'abc')$$, 'formato', 'instagram: the account id is digits');
+select t.as_user(20), public.staff_set_app_key('META_IG_USERNAME', 'venzeapp');
+select t.as_user(20), public.staff_set_app_key('META_ACCESS_TOKEN', 'EAAtesttesttesttesttesttest');
+select t.as_user(20), t.eq(public.staff_app_keys(), array['META_ACCESS_TOKEN','META_IG_USERNAME','META_IG_USER_ID'], 'instagram: the connection is saved like a key');
+select t.as_user(5), t.fails($$select public.staff_set_team_instagram((select id from public.teams limit 1), 'realmadrid')$$, 'Solo el equipo', 'instagram: players can''t set a club''s account');
+select t.as_user(20), t.fails($$select public.staff_set_team_instagram((select id from public.teams limit 1), 'has space')$$, 'no es válido', 'instagram: a bad username is refused');
+select t.as_user(20), public.staff_set_team_instagram((select id from public.teams order by id limit 1), 'RealMadrid');
+select t.as_user(20), t.eq((select instagram from public.teams order by id limit 1), 'realmadrid', 'instagram: staff set a club''s account');
+set role anon;
+select set_config('request.jwt.claim.sub', '', false);
+select t.fails($$select public.claim_team_reels('wrong', (select id from public.teams order by id limit 1))$$, 'No autorizado', 'instagram: only the server claims a refresh');
+select t.eq(public.claim_team_reels('ingest-123', (select id from public.teams order by id limit 1)), 'realmadrid', 'instagram: the server claims a club that is due');
+select t.eq(public.claim_team_reels('ingest-123', (select id from public.teams order by id limit 1)), null::text, 'instagram: and not again for 3 hours');
+select t.fails($$select public.ingest_team_reels('wrong', (select id from public.teams order by id limit 1), '[]')$$, 'No autorizado', 'instagram: only the server saves Reels');
+select t.eq(public.ingest_team_reels('ingest-123', (select id from public.teams order by id limit 1),
+  '[{"id":"DAbc123xyz_","caption":"Gol","author":"@realmadrid","published":"2026-12-28T20:00:00Z"},{"id":"bad id!","published":"2026-12-28T20:00:00Z"}]'), 1, 'instagram: Reels are saved, bad ids dropped');
+select t.eq(public.ingest_team_videos('ingest-123', (select id from public.teams order by id limit 1), '[]'), 0, 'instagram: a YouTube save runs');
+set role authenticated;
+select t.as_user(1), t.eq((select count(*)::int from public.team_videos where source = 'instagram'), 1, 'instagram: YouTube''s clean-up leaves the Reels alone');
+select t.as_user(1), t.eq((select short from public.team_videos where video_id = 'DAbc123xyz_'), true, 'instagram: players see the Reels, as vertical videos');
+select t.as_user(20), public.staff_set_team_instagram((select id from public.teams order by id limit 1), '');
+select t.as_user(20), t.eq((select count(*)::int from public.team_videos where source = 'instagram'), 0, 'instagram: removing the account removes its Reels');
+select t.as_user(20), public.staff_set_app_key(k, '') from unnest(array['META_ACCESS_TOKEN','META_IG_USER_ID','META_IG_USERNAME']) k;
 reset role;
 update public.app_private set value = 'test-key' where key = 'ingest_key';
 

@@ -2115,3 +2115,4 @@ html[data-fx=off] .cx-card{transition:none}
 .av-sw{align-items:center}
 .av-sw .av-sw{display:contents}
 .av-sw button.none{background:rgba(255,255,255,.06);color:var(--tx2,#bbb);font-size:14px;font-weight:800}
+.igsteps{padding-left:20px;margin:0}.igsteps li{line-height:1.45}

@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Row } from "./database.types";
 import { channelIdFor, latestUploads } from "./youtube";
+import { latestReels } from "./instagram";
 import type { FeedPost } from "./feed";
 import { tierFor } from "./tiers";
 import { appKey } from "./keys";
@@ -29,7 +30,7 @@ export async function teamGroups(supabase: DB, country = "PE") {
 /** The newest official videos of the player's teams, as feed items (no likes or comments: they're not posts). */
 export async function teamFeed(supabase: DB, teamIds: string[], limit = 12): Promise<FeedPost[]> {
   if (!teamIds.length) return [];
-  const cols = "video_id,title,channel_title,published_at,short,teams(id,name)";
+  const cols = "video_id,title,channel_title,published_at,short,source,teams(id,name)";
   const [shorts, videos] = await Promise.all([
     supabase.from("team_videos").select(cols).in("team_id", teamIds).eq("short", true).order("published_at", { ascending: false }).limit(limit),
     supabase.from("team_videos").select(cols).in("team_id", teamIds).eq("short", false).order("published_at", { ascending: false }).limit(limit),
@@ -43,7 +44,9 @@ export async function teamFeed(supabase: DB, teamIds: string[], limit = 12): Pro
     if (j < v2.length && mixed.length < limit) mixed.push(v2[j++]);
   }
   return mixed.map((v): FeedPost => ({
-    id: `team:${v.video_id}`, url: "", kind: "youtube", short: v.short, embedId: v.video_id, author: v.teams?.name ?? v.channel_title ?? "YouTube", goal: false,
+    id: `team:${v.video_id}`, url: v.source === "instagram" ? `https://www.instagram.com/reel/${v.video_id}/` : "",
+    kind: v.source === "instagram" ? "instagram" : "youtube", short: v.short, embedId: v.video_id,
+    author: v.teams?.name ?? v.channel_title ?? (v.source === "instagram" ? "Instagram" : "YouTube"), goal: false,
     caption: v.title, created_at: v.published_at, team: true,
     user: { id: "", name: v.teams?.name ?? "", handle: "", tier: tierFor(0, false), level: 0, area: null, avatar: null },
     court: null, likes: 0, liked: false, comments: 0, mine: false, views: 0, following: false,
@@ -52,19 +55,31 @@ export async function teamFeed(supabase: DB, teamIds: string[], limit = 12): Pro
 
 /**
  * Fetch new videos for teams that are due (every 3 hours). Runs after the page is sent, so the feed never waits.
- * Needs a YouTube key (console or Vercel) and INGEST_KEY; without them it does nothing.
+ * YouTube needs its key, Instagram needs the Meta connection (both in the console), and both need INGEST_KEY;
+ * whatever is missing is skipped.
  */
 export async function refreshTeams(supabase: DB, teamIds: string[]) {
-  const key = await appKey("YOUTUBE_API_KEY"), ingest = process.env.INGEST_KEY;
-  if (!key || !ingest) return;
+  const ingest = process.env.INGEST_KEY;
+  if (!ingest) return;
+  const [key, igToken, igUser] = await Promise.all([appKey("YOUTUBE_API_KEY"), appKey("META_ACCESS_TOKEN"), appKey("META_IG_USER_ID")]);
   for (const team of teamIds) {
-    try {
+    if (key) try {
       const { data: chans } = await supabase.rpc("claim_team_refresh", { p_key: ingest, p_team: team });
-      if (!chans?.length) continue;
-      const videos = await latestUploads(chans, key);
-      await supabase.rpc("ingest_team_videos", { p_key: ingest, p_team: team, p_videos: videos });
+      if (chans?.length) {
+        const videos = await latestUploads(chans, key);
+        await supabase.rpc("ingest_team_videos", { p_key: ingest, p_team: team, p_videos: videos });
+      }
     } catch (e) {
       console.error("team refresh failed:", team, e);
+    }
+    if (igToken && igUser) try {
+      const { data: username } = await supabase.rpc("claim_team_reels", { p_key: ingest, p_team: team });
+      if (username) {
+        const reels = await latestReels(igUser, igToken, username);
+        await supabase.rpc("ingest_team_reels", { p_key: ingest, p_team: team, p_reels: reels });
+      }
+    } catch (e) {
+      console.error("team reels failed:", team, e instanceof Error ? e.message : e);
     }
   }
 }

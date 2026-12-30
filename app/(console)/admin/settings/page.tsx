@@ -3,8 +3,8 @@ import { db } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/server";
 import { requireMe } from "@/lib/me";
 import { Form, Submit } from "@/components/Form";
-import { addStaff, removeStaff, saveAppKey } from "@/app/actions/console";
-import { isBoxKey } from "@/lib/keys";
+import { addStaff, connectInstagram, disconnectInstagram, removeStaff, saveAppKey } from "@/app/actions/console";
+import { appKey, isBoxKey, META_KEYS } from "@/lib/keys";
 import { AUDIT_VERBS, auditRows } from "@/lib/console";
 import { CBox, CHead, ago } from "@/components/console/ui";
 
@@ -33,6 +33,8 @@ export default async function Settings() {
   if (boxed.error) console.error("staff_app_keys failed:", boxed.error.code, boxed.error.message);
   const inBox = new Set(boxed.data ?? []);
   const isSet = (k: string) => inBox.has(k) || !!process.env[k];
+  const igOn = META_KEYS.every((k) => inBox.has(k));
+  const igName = igOn ? await appKey("META_IG_USERNAME") : undefined;
   const missing = KEYS.filter(([k]) => !isSet(k)).length;
   return (
     <>
@@ -65,6 +67,35 @@ export default async function Settings() {
           ))}</tbody>
         </table></div>
         <p className="t13 mut" style={{ marginTop: 10 }}>{t("Pega una clave y toca Guardar: se prueba con el proveedor y funciona al instante, sin desplegar. Nunca se vuelve a mostrar. Una clave pegada aquí reemplaza la de Vercel.")}</p>
+      </CBox>
+
+      <CBox title={t("Instagram: Reels de los clubes")} id="instagram" right={igOn ? <span className="tag ok">{t("Conectado como @{u}", { u: igName ?? "?" })}</span> : <span className="tag bad">{t("Sin conectar")}</span>}>
+        <p className="t14 mut">{t("La cuenta de Instagram de Venze le pide a Meta los Reels públicos de cada club (los que pones en Clubes → Instagram oficial) y el feed los muestra con el reproductor de Instagram. No se descarga nada. Solo funciona con cuentas profesionales de los clubes.")}</p>
+        {igOn ? (
+          <div className="row g8 mt12">
+            <Form action={disconnectInstagram} confirm="¿Desconectar Instagram? Los Reels nuevos dejan de llegar hasta que conectes otra vez.">
+              <Submit small kind="sec">{t("Desconectar")}</Submit>
+            </Form>
+            <Link href="/admin/teams" className="t13">{t("Poner el Instagram de cada club →")}</Link>
+          </div>
+        ) : (
+          <div className="cgrid mt12">
+            <ol className="t14 stack igsteps">
+              <li>{t("En la app de Instagram de Venze: Configuración → Tipo de cuenta → cámbiala a cuenta profesional (Empresa) y conéctala a la página de Facebook de Venze.")}</li>
+              <li>{t("Entra a developers.facebook.com con tu Facebook → Mis apps → Crear app → tipo «Empresa» (Business). Ponle de nombre Venze.")}</li>
+              <li>{t("En la app: Configuración de la app → Básica. Copia el «Identificador de la app» y la «Clave secreta» (toca Mostrar).")}</li>
+              <li>{t("Herramientas → Explorador de la API Graph. Elige tu app arriba a la derecha. En Permisos agrega: instagram_basic, instagram_manage_insights, pages_show_list, pages_read_engagement y business_management.")}</li>
+              <li>{t("Toca «Generate Access Token», elige la página de Venze y la cuenta de Instagram de Venze, acepta, y copia el token.")}</li>
+              <li>{t("Pega los tres aquí y toca Conectar. Venze hace el token permanente; la clave secreta no se guarda.")}</li>
+            </ol>
+            <Form action={connectInstagram} className="stack">
+              <div className="field"><label htmlFor="ig-app">{t("Identificador de la app")}</label><input id="ig-app" className="input" name="app_id" inputMode="numeric" autoComplete="off" required placeholder="1234567890123456" /></div>
+              <div className="field"><label htmlFor="ig-secret">{t("Clave secreta de la app")}</label><input id="ig-secret" className="input" name="app_secret" type="password" autoComplete="off" spellCheck={false} required /></div>
+              <div className="field"><label htmlFor="ig-token">{t("Token del Explorador de la API Graph")}</label><textarea id="ig-token" className="input" name="token" rows={3} autoComplete="off" spellCheck={false} required placeholder="EAA…" /></div>
+              <Submit small pending={t("Conectando…")}>{t("Conectar Instagram")}</Submit>
+            </Form>
+          </div>
+        )}
       </CBox>
 
       <div className="cgrid">

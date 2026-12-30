@@ -352,14 +352,14 @@ export type Database = {
         Relationships: [];
       };
       teams: {
-        Row: { active: boolean; color1: string | null; color2: string | null; country: string; fetched_at: string | null; id: string; kind: string; league: string | null; name: string; sort: number; youtube_channels: string[] };
-        Insert: { active?: boolean; color1?: string | null; color2?: string | null; country: string; fetched_at?: string | null; id: string; kind: string; league?: string | null; name: string; sort?: number; youtube_channels?: string[] };
+        Row: { active: boolean; color1: string | null; color2: string | null; country: string; fetched_at: string | null; id: string; kind: string; league: string | null; name: string; sort: number; youtube_channels: string[]; instagram: string | null; ig_fetched_at: string | null };
+        Insert: { active?: boolean; color1?: string | null; color2?: string | null; country: string; fetched_at?: string | null; id: string; kind: string; league?: string | null; name: string; sort?: number; youtube_channels?: string[]; instagram?: string | null; ig_fetched_at?: string | null };
         Update: Partial<Database["public"]["Tables"]["teams"]["Insert"]>;
         Relationships: [];
       };
       team_videos: {
-        Row: { added_at: string; channel_title: string | null; published_at: string; short: boolean; team_id: string; title: string; video_id: string };
-        Insert: { added_at?: string; channel_title?: string | null; published_at: string; short?: boolean; team_id: string; title: string; video_id: string };
+        Row: { added_at: string; channel_title: string | null; published_at: string; short: boolean; source: string; team_id: string; title: string; video_id: string };
+        Insert: { added_at?: string; channel_title?: string | null; published_at: string; short?: boolean; source?: string; team_id: string; title: string; video_id: string };
         Update: Partial<Database["public"]["Tables"]["team_videos"]["Insert"]>;
         Relationships: [
           { foreignKeyName: "team_videos_team_id_fkey"; columns: ["team_id"]; isOneToOne: false; referencedRelation: "teams"; referencedColumns: ["id"] },
@@ -447,6 +447,9 @@ export type Database = {
       };
       claim_team_refresh: { Args: { p_key: string; p_team: string }; Returns: string[] | null };
       ingest_team_videos: { Args: { p_key: string; p_team: string; p_videos: Json }; Returns: number };
+      claim_team_reels: { Args: { p_key: string; p_team: string }; Returns: string | null };
+      ingest_team_reels: { Args: { p_key: string; p_team: string; p_reels: Json }; Returns: number };
+      staff_set_team_instagram: { Args: { p_id: string; p_username: string }; Returns: undefined };
       crew_for_invite: { Args: { p_code: string }; Returns: Json };
       crew_invite: { Args: Record<PropertyKey, never>; Returns: string };
       join_crew_by_code: { Args: { p_code: string }; Returns: string };

@@ -4,8 +4,8 @@ import { BOX_KEYS, checkKey, isBoxKey } from "@/lib/keys";
 const reply = (status: number) => vi.fn(async (_url: string, _init?: RequestInit) => new Response("{}", { status }));
 
 describe("API keys pasted in the console", () => {
-  it("only the four box keys can be pasted", () => {
-    expect(BOX_KEYS).toEqual(["ANTHROPIC_API_KEY", "OPENAI_API_KEY", "YOUTUBE_API_KEY", "GOOGLE_MAPS_API_KEY"]);
+  it("only the four API keys and the Instagram connection can be saved (the same list as the database)", () => {
+    expect(BOX_KEYS).toEqual(["ANTHROPIC_API_KEY", "OPENAI_API_KEY", "YOUTUBE_API_KEY", "GOOGLE_MAPS_API_KEY", "META_ACCESS_TOKEN", "META_IG_USER_ID", "META_IG_USERNAME"]);
     expect(isBoxKey("OPENAI_API_KEY")).toBe(true);
     expect(isBoxKey("INGEST_KEY")).toBe(false);
     expect(isBoxKey("PUSH_KEY")).toBe(false);

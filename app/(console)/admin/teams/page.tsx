@@ -18,16 +18,17 @@ export default async function StaffTeams() {
   const t = await getT();
   const [teams, counts] = await Promise.all([
     supabase.from("teams").select("*").order("kind").order("sort").order("name"),
-    supabase.from("team_videos").select("team_id"),
+    supabase.from("team_videos").select("team_id,source"),
   ]);
   must(teams, "teams");
-  const n = (id: string) => (counts.data ?? []).filter((v) => v.team_id === id).length;
-  const yt = await appKey("YOUTUBE_API_KEY");
+  const n = (id: string, source: string) => (counts.data ?? []).filter((v) => v.team_id === id && v.source === source).length;
+  const [yt, ig] = await Promise.all([appKey("YOUTUBE_API_KEY"), appKey("META_ACCESS_TOKEN")]);
   const ready = !!yt && !!process.env.INGEST_KEY;
   return (
     <div className="cnarrow">
-      <CHead title={t("Clubes")} sub={t("Los clubes y selecciones que eligen los jugadores, con sus canales oficiales de YouTube.")} />
+      <CHead title={t("Clubes")} sub={t("Los clubes y selecciones que eligen los jugadores, con sus canales oficiales de YouTube e Instagram.")} />
       <p className="t14 mut">{t("Vincula cada equipo con su canal oficial de YouTube. Los hinchas ven sus videos en el feed con el reproductor de YouTube; no se descarga nada. Usa solo canales oficiales del club, la liga o la federación.")}</p>
+      {!ig && <p className="t13 mut mt8">{t("Instagram no está conectado: los Reels llegan cuando lo conectes en Ajustes → Instagram.")} <a href="/admin/settings#instagram">{t("Conectar")}</a></p>}
       {!ready && <p className="err mt12">{!yt ? t("Falta la clave de YouTube: pégala en Ajustes → Integraciones.") : t("Falta {k} en Vercel: los videos no se actualizan hasta agregarla.", { k: "INGEST_KEY" })}</p>}
       <details className="card pad mt16"><summary className="b t15">{t("Agregar un equipo")}</summary><div className="mt12"><TeamForm t={t} /></div></details>
       <div className="sec">{t("{n} equipos", { n: teams.data?.length ?? 0 })}</div>
@@ -35,7 +36,7 @@ export default async function StaffTeams() {
         {teams.data!.map((tm) => (
           <details key={tm.id} className="card pad">
             <summary className="row g8"><span className="b t15 grow">{tm.name}</span>
-              <span className="t12 mut">{tm.kind === "national" ? t("Selección") : tm.league ?? ""} · {tm.youtube_channels.length ? t("{n} videos", { n: n(tm.id) }) : t("sin canal")}{tm.active ? "" : ` · ${t("oculto")}`}</span></summary>
+              <span className="t12 mut">{tm.kind === "national" ? t("Selección") : tm.league ?? ""} · {tm.youtube_channels.length ? t("{n} videos", { n: n(tm.id, "youtube") }) : t("sin canal")}{tm.instagram ? ` · ${t("{n} Reels", { n: n(tm.id, "instagram") })}` : ""}{tm.active ? "" : ` · ${t("oculto")}`}</span></summary>
             <div className="mt12"><TeamForm tm={tm} t={t} /></div>
           </details>
         ))}
@@ -63,6 +64,9 @@ function TeamForm({ tm, t }: { tm?: Row<"teams">; t: T }) {
       <div className="field"><label>{t("Canales oficiales de YouTube")}</label>
         <input className="input" name="channels" defaultValue={tm?.youtube_channels.join(" ")} placeholder={t("@canaloficial o https://www.youtube.com/channel/UC…")} />
         <small className="t12 mut">{t("Separa varios con espacio. Se guardan como IDs de canal.")}</small></div>
+      <div className="field"><label>{t("Instagram oficial")}</label>
+        <input className="input" name="instagram" defaultValue={tm?.instagram ? `@${tm.instagram}` : ""} placeholder="@cluboficial" maxLength={80} />
+        <small className="t12 mut">{t("Su cuenta oficial (profesional). Sus Reels públicos aparecen en el feed de sus hinchas.")}</small></div>
       <label className="row g8 t14"><input type="checkbox" name="active" value="0" className="check" defaultChecked={tm ? !tm.active : false} /> {t("Ocultar de la lista")}</label>
       <Submit small pending={t("Guardando…")}>{t("Guardar")}</Submit>
     </Form>

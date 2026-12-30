@@ -137,7 +137,7 @@ function Post({ p: post, me, i, active, near, sound, setSound }: PostProps) {
       </div>}
       <div className="meta">
         {embed
-          ? <div className="row g8"><span className="b t16">{post.author ?? SITE[post.kind]}</span><span className={`pill${post.team ? " acc" : ""}`}>{post.team ? (post.short ? "Shorts" : t("Tu equipo")) : post.short ? "Shorts" : SITE[post.kind]}</span></div>
+          ? <div className="row g8"><span className="b t16">{post.author ?? SITE[post.kind]}</span><span className={`pill${post.team ? " acc" : ""}`}>{post.team ? (post.kind === "instagram" ? "Reels" : post.short ? "Shorts" : t("Tu equipo")) : post.short ? "Shorts" : SITE[post.kind]}</span></div>
           : <div className="row g8">
               <Link href={`/u/${post.user.handle}`} className={`fav${readAvatar(post.user.avatar) ? " block" : ""}`} aria-label={post.user.name}>{readAvatar(post.user.avatar) ? <AvatarBust cfg={readAvatar(post.user.avatar)!} size={40} /> : post.user.name.slice(0, 2).toUpperCase()}</Link>
               <Link href={`/u/${post.user.handle}`} className="b t16 ell">@{post.user.handle}</Link>
