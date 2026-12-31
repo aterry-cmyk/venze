@@ -18,7 +18,26 @@ final class AppModel {
 
   init() {
     Task { await watchSession() }
+    #if DEBUG
+    Task { await debugLaunch() }
+    #endif
   }
+
+  #if DEBUG
+  /// Only in debug builds (never TestFlight or the App Store): launch arguments the cloud build's screenshot script
+  /// uses: -VenzeTestEmail/-VenzeTestPassword sign in a test account, -VenzeTab opens a tab, -VenzeOpen map opens
+  /// the courts map.
+  var debugOpen: String? { UserDefaults.standard.string(forKey: "VenzeOpen") }
+  private func debugLaunch() async {
+    let d = UserDefaults.standard
+    if let t = d.string(forKey: "VenzeTab") {
+      tab = ["feed": .feed, "play": .play, "organize": .organize, "team": .team, "profile": .profile][t] ?? .play
+    }
+    if api.currentUserId == nil, let email = d.string(forKey: "VenzeTestEmail"), let password = d.string(forKey: "VenzeTestPassword") {
+      try? await api.signIn(email: email, password: password)
+    }
+  }
+  #endif
 
   /// Follows the session for as long as the app runs: signing in, out, or a refreshed token.
   private func watchSession() async {

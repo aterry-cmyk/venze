@@ -8,9 +8,10 @@ struct PlayView: View {
   @State private var open: [Game] = []
   @State private var loading = true
   @State private var error: String?
+  @State private var path: [Route] = []
 
   var body: some View {
-    NavigationStack {
+    NavigationStack(path: $path) {
       ScrollView {
         VStack(alignment: .leading, spacing: 14) {
           header
@@ -50,7 +51,12 @@ struct PlayView: View {
       .venzeScreen()
       .venzeRoutes()
     }
-    .task { await load() }
+    .task {
+      #if DEBUG
+      if app.debugOpen == "map", path.isEmpty { path = [.map] }
+      #endif
+      await load()
+    }
   }
 
   private var region: Region { app.me?.region ?? .of("PE") }

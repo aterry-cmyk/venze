@@ -1,0 +1,48 @@
+# Builds the iPhone app on one of GitHub's Macs, runs its core tests, opens it in an iPhone simulator and takes
+# screenshots of each screen. Results (build log, errors, screenshots) are saved with each run as "ios-results".
+name: iOS app
+on:
+  push:
+    branches: [preview-qc, main]
+    paths: ["ios/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - name: Newest Xcode on the machine
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | grep -v beta | sort -V | tail -1)"
+          xcodebuild -version
+      - name: Core tests (VenzeKit)
+        working-directory: ios/VenzeKit
+        run: swift test 2>&1 | tail -30
+      - name: Build the app for the simulator
+        run: |
+          xcodebuild -project ios/Venze.xcodeproj -scheme Venze -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || true
+          grep -E "error:" build.log | sort -u > errors.txt || true
+          echo "errors: $(wc -l < errors.txt)"; head -60 errors.txt
+          grep -q "BUILD SUCCEEDED" build.log
+      - name: Run it in an iPhone simulator and take screenshots
+        # the test account the website's screenshot script also uses (e2e/shots.mjs); a repository secret overrides it
+        env:
+          VENZE_TEST_EMAIL: ${{ secrets.VENZE_TEST_EMAIL || 'qa-alpha@venze.test' }}
+          VENZE_TEST_PASSWORD: ${{ secrets.VENZE_TEST_PASSWORD || 'VenzeQA-2026' }}
+        run: bash ios/scripts/screenshots.sh
+      - name: Save the results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-results
+          path: |
+            build.log
+            errors.txt
+            screens/
+          if-no-files-found: ignore
