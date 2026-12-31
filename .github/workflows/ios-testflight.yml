@@ -1,6 +1,6 @@
 # Signs the iPhone app and uploads it to TestFlight from one of GitHub's Macs. Start it from the Actions tab
 # ("Run workflow") or by pushing a tag like ios-v1.0. Needs four repository secrets (Settings → Secrets → Actions):
-#   APPLE_TEAM_ID       the 10-character Team ID (developer.apple.com → Account → Membership details)
+#   APPLE_TEAM_ID       optional: the 10-character Team ID (defaults to Venze's, WW6H53PH68)
 #   ASC_KEY_ID          the App Store Connect API key's ID
 #   ASC_ISSUER_ID       the Issuer ID shown above the list of keys
 #   ASC_KEY_P8          the whole contents of the downloaded AuthKey_XXXX.p8 file
@@ -18,7 +18,7 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 60
     env:
-      TEAM: ${{ secrets.APPLE_TEAM_ID }}
+      TEAM: ${{ secrets.APPLE_TEAM_ID || 'WW6H53PH68' }}   # Venze's Team ID (public: it's in every signed app)
       KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ISSUER: ${{ secrets.ASC_ISSUER_ID }}
       KEY_P8: ${{ secrets.ASC_KEY_P8 }}
