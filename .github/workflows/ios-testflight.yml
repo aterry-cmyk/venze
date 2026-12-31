@@ -1,5 +1,5 @@
-# Signs the iPhone app and uploads it to TestFlight from one of GitHub's Macs. Start it from the Actions tab
-# ("Run workflow") or by pushing a tag like ios-v1.0. Needs four repository secrets (Settings → Secrets → Actions):
+# Signs the iPhone app and uploads it to TestFlight from one of GitHub's Macs. Start it by changing ios/release.txt
+# (on preview-qc or main), from the Actions tab ("Run workflow"), or by pushing a tag like ios-v1.0. Needs four repository secrets (Settings → Secrets → Actions):
 #   APPLE_TEAM_ID       optional: the 10-character Team ID (defaults to Venze's, WW6H53PH68)
 #   ASC_KEY_ID          the App Store Connect API key's ID
 #   ASC_ISSUER_ID       the Issuer ID shown above the list of keys
@@ -10,6 +10,8 @@ on:
   workflow_dispatch:
   push:
     tags: ["ios-v*"]
+    branches: [preview-qc, main]
+    paths: ["ios/release.txt"]
 concurrency:
   group: ios-testflight
   cancel-in-progress: false
