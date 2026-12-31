@@ -9,6 +9,8 @@ on:
 concurrency:
   group: ios-${{ github.ref }}
   cancel-in-progress: true
+permissions:
+  contents: write   # to publish the screenshots on the ios-screens branch
 jobs:
   build:
     runs-on: macos-15
@@ -46,3 +48,13 @@ jobs:
             errors.txt
             screens/
           if-no-files-found: ignore
+      - name: Publish the screenshots on the ios-screens branch
+        if: always() && hashFiles('screens/*.png') != ''
+        run: |
+          mkdir -p out && cp -R screens out/ && cp errors.txt out/ 2>/dev/null || true
+          cd out
+          git init -q -b ios-screens
+          git config user.name "venze-ci"; git config user.email "ci@users.noreply.github.com"
+          echo "From ${GITHUB_SHA::7} (${GITHUB_REF_NAME}), run ${GITHUB_RUN_ID}" > README.md
+          git add -A && git commit -qm "Screenshots from ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ios-screens
