@@ -28,7 +28,7 @@ jobs:
         run: |
           xcodebuild -project ios/Venze.xcodeproj -scheme Venze -configuration Debug \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || true
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= build > build.log 2>&1 || true
           grep -E "error:" build.log | sort -u > errors.txt || true
           echo "errors: $(wc -l < errors.txt)"; head -60 errors.txt
           grep -q "BUILD SUCCEEDED" build.log

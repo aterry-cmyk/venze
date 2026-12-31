@@ -34,4 +34,6 @@ if [ -n "${VENZE_TEST_EMAIL:-}" ]; then
   shot 07-equipo 14 -VenzeTab team
 fi
 # anything the app printed while running, for debugging
-xcrun simctl spawn "$DEVICE" log show --last 5m --predicate 'process == "Venze"' --style compact 2>/dev/null | tail -200 > screens/app-log.txt || true
+xcrun simctl spawn "$DEVICE" log show --last 15m --predicate 'process == "Venze"' --style compact 2>/dev/null > /tmp/applog.txt || true
+grep -E "VenzeDebug|error|Error|denied|34018" /tmp/applog.txt | grep -v eligibility | tail -150 > screens/app-log.txt || true
+grep VenzeDebug /tmp/applog.txt || echo "no VenzeDebug lines"

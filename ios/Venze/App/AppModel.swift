@@ -34,7 +34,8 @@ final class AppModel {
       tab = ["feed": .feed, "play": .play, "organize": .organize, "team": .team, "profile": .profile][t] ?? .play
     }
     if api.currentUserId == nil, let email = d.string(forKey: "VenzeTestEmail"), let password = d.string(forKey: "VenzeTestPassword") {
-      try? await api.signIn(email: email, password: password)
+      do { try await api.signIn(email: email, password: password); NSLog("VenzeDebug: signed in as test account") }
+      catch { NSLog("VenzeDebug: test sign-in failed: %@", String(describing: (error as? VenzeError)?.detail ?? error.localizedDescription)) }
     }
   }
   #endif
@@ -57,6 +58,9 @@ final class AppModel {
     do {
       me = try await api.me()
       phase = me == nil ? .needsSetup : .ready
+      #if DEBUG
+      NSLog("VenzeDebug: phase %@", String(describing: phase))
+      #endif
       await WebCookies.write(from: api)
     } catch {
       // keep what we had when the network drops; a first launch without a connection shows sign-in
