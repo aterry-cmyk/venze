@@ -40,15 +40,16 @@ jobs:
           mkdir -p ~/.appstoreconnect/private_keys
           printf '%s' "$KEY_P8" > ~/.appstoreconnect/private_keys/AuthKey_$KEY_ID.p8
           echo "KEY_PATH=$HOME/.appstoreconnect/private_keys/AuthKey_$KEY_ID.p8" >> $GITHUB_ENV
-      - name: Archive (signed for the App Store)
+      # archived unsigned: signing here would ask Apple for a development profile, which needs a registered iPhone.
+      # The upload step signs it for the App Store (a distribution certificate needs no device).
+      - name: Archive
         run: |
           set -o pipefail
           xcodebuild archive -project ios/Venze.xcodeproj -scheme Venze -configuration Release \
             -destination 'generic/platform=iOS' -archivePath build/Venze.xcarchive \
-            -allowProvisioningUpdates -authenticationKeyPath "$KEY_PATH" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER" \
-            DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION=${{ github.run_number }} \
-            2>&1 | tee archive.log | grep -E "error:|warning: .*(sign|profile|certificate)|ARCHIVE (SUCCEEDED|FAILED)"
-      - name: Upload to TestFlight
+            DEVELOPMENT_TEAM="$TEAM" CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            2>&1 | tee archive.log | grep -E "error:|ARCHIVE (SUCCEEDED|FAILED)"
+      - name: Sign for the App Store and upload to TestFlight
         run: |
           set -o pipefail
           cat > ExportOptions.plist <<PLIST
