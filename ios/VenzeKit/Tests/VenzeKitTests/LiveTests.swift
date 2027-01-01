@@ -62,6 +62,30 @@ final class LiveTests: XCTestCase {
     XCTAssertEqual(court.name, courts[0].name)
     _ = try await api.games(at: court.id)
 
+    // first setup through the website's server: refusals come back in words, and nothing is saved for a bad answer
+    if ProcessInfo.processInfo.environment["VENZE_SITE"] != nil {
+      let states = try await api.states(country: "PE")
+      XCTAssertTrue(states.contains { $0.code == "LMA" }, "Peru's regions include Lima")
+      let cities = try await api.cities(country: "PE", state: "LMA")
+      XCTAssertTrue(cities.contains("Miraflores"))
+      let near = try await api.nearbyCities(country: "PE", state: "LMA", near: "Miraflores")
+      XCTAssertFalse(near.isEmpty)
+      let here = try await api.nearestPlace(lat: -12.1219, lng: -77.0297)
+      XCTAssertEqual(here?.area, "Miraflores")
+      let teams = try await api.teams()
+      XCTAssertTrue(teams.contains { $0.id == "alianza-lima" })
+      var young = SetupAnswers()
+      young.name = "Prueba"; young.birth = "2020-01-01"; young.state = "LMA"; young.area = "Miraflores"
+      young.category = "amateur"; young.position = "MF"; young.foot = "right"; young.playAreas = ["Miraflores"]
+      do { try await api.finishSetup(young); XCTFail("a 7-year-old was accepted") }
+      catch let e as VenzeError { XCTAssertEqual(e.message, "Necesitas tener 13 años o más para usar Venze.", e.detail ?? "") }
+      print("setup endpoint: refuses under-13 with the website's words; lists:", states.count, "regions,", cities.count, "Lima areas,", teams.count, "teams")
+    }
     await api.signOut()
+    // without a session the endpoint says so
+    if ProcessInfo.processInfo.environment["VENZE_SITE"] != nil {
+      do { try await api.finishSetup({ var a = SetupAnswers(); a.name = "x"; return a }()); XCTFail("signed out was accepted") }
+      catch let e as VenzeError { XCTAssertFalse(e.message.isEmpty) }
+    }
   }
 }

@@ -6,11 +6,10 @@ import { db } from "@/lib/supabase/server";
 import type { FormState } from "@/components/Form";
 import { passwordProblem } from "@/lib/password";
 import { safeNext } from "@/lib/safe-next";
-import { friendly } from "@/lib/errors";
 import { normalizePhone } from "@/lib/phone";
-import { moderateText } from "@/lib/moderation";
 import { placeFrom } from "@/lib/areas/check";
 import { signInOnly } from "@/lib/sign-in-only";
+import { finishSetup } from "@/lib/setup";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 async function origin() {
@@ -127,58 +126,23 @@ export async function confirmVerifyCode(_: PhoneState, f: FormData): Promise<Pho
   redirect(safeNext(str(f, "next"), "/onboarding"));
 }
 
-/** The name other players will see goes past the moderator first. Returns the message when it's refused. */
-async function nameOk(supabase: Awaited<ReturnType<typeof db>>, userId: string, name: string, birth: string) {
-  const age = (Date.now() - new Date(birth).getTime()) / (365.25 * 864e5);
-  const m = await moderateText(supabase, userId, name, { kind: "profile", minors: Number.isFinite(age) && age < 16 });
-  return m.ok ? null : m.error;
-}
-
-/** A username from the name: "Diego Ramos" → "diegoramos", with numbers when it's taken. */
-function handleFrom(name: string) {
-  const base = name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 14);
-  return base.length >= 3 ? base : `jugador${base}`;
-}
-
-/** The new onboarding: every answer at once, then the tutorial. */
+/** The new onboarding: every answer at once, then the tutorial. The checks and saving live in lib/setup.ts, shared
+ *  with the iPhone app's endpoint. */
 export async function onboardFlow(_: FormState, f: FormData): Promise<FormState> {
   const supabase = await db();
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) redirect("/welcome");
-  const name = str(f, "name");
-  if (name.length < 2) return { error: "Escribe tu nombre o apodo." };
-  const named = await nameOk(supabase, auth.user.id, name, str(f, "birth"));
-  if (named) return { error: named };
   const place = placeFrom(f);
   if (!place.ok) return { error: place.error };
-  const base = handleFrom(name);
-  let saved = false;
-  for (let i = 0; i < 6 && !saved; i++) {
-    const handle = i === 0 ? base : `${base}${Math.floor(10 + Math.random() * (i < 3 ? 90 : 9990))}`;
-    const { error } = await supabase.rpc("complete_onboarding", {
-      p_handle: handle, p_display_name: name, p_position: str(f, "position"),
-      p_foot: str(f, "foot"), p_area: place.area, p_birth_date: str(f, "birth"), p_country: place.country, p_state: place.state,
-    });
-    if (!error) saved = true;
-    else if (!/taken/i.test(error.message)) return { error: friendly(error, "No se guardó. Inténtalo de nuevo.") };
-  }
-  if (!saved) return { error: "No se guardó. Inténtalo de nuevo." };
-  const avatar = str(f, "avatar");
-  if (avatar && avatar.startsWith(`${auth.user.id}/avatar/`)) {
-    const { error } = await supabase.from("profiles").update({ avatar_path: avatar }).eq("id", auth.user.id);
-    if (error) console.error("avatar not saved:", error.code, error.message);
-  }
-  if (str(f, "fav_club") || str(f, "fav_national")) {
-    const { error } = await supabase.rpc("set_fav_teams", { p_club: str(f, "fav_club") || null, p_national: str(f, "fav_national") || null });
-    if (error) console.error("favourite teams not saved:", error.code, error.message);
-  }
   const list = (k: string) => f.getAll(k).map((v) => String(v).trim()).filter(Boolean);
   const jar = await cookies();
-  const { error: e3 } = await supabase.rpc("set_player_details", {
-    p_category: str(f, "category") || null, p_school_team: str(f, "school_team") || null,
-    p_fav_players: list("fav_players"), p_play_areas: list("play_areas"), p_invited_by: jar.get(REF_COOKIE)?.value ?? null,
+  const r = await finishSetup(supabase, auth.user.id, {
+    name: str(f, "name"), birth: str(f, "birth"), country: place.country, state: place.state, area: place.area,
+    position: str(f, "position"), foot: str(f, "foot"), category: str(f, "category") || null, schoolTeam: str(f, "school_team") || null,
+    favClub: str(f, "fav_club") || null, favNational: str(f, "fav_national") || null, favPlayers: list("fav_players"), playAreas: list("play_areas"),
+    avatarPath: str(f, "avatar") || null, invitedBy: jar.get(REF_COOKIE)?.value ?? null,
   });
-  if (e3) return { error: friendly(e3, "No se guardó. Inténtalo de nuevo.") };
+  if (!r.ok) return { error: r.error };
   jar.delete(REF_COOKIE);
   redirect("/feed?welcome=1");
 }

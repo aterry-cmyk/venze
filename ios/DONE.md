@@ -1,0 +1,55 @@
+# Native iPhone app: what "done" means
+
+The app is done when **no screen opens the website**. Every item below is a native SwiftUI screen, talks to the
+database or to Venze's own server endpoints (never a web page), and has been checked in the simulator as a real player
+would use it. Only outside links stay outside: email confirmation links, and the terms and privacy documents.
+
+Status: ☐ to do · ◐ built, not yet checked in the simulator · ☑ done and checked in the simulator
+
+## Account
+- ◐ Create account (email + password, same password rules as the website), "check your email" step, sign in after confirming
+- ◐ First setup, every step the website asks: name (checked by the moderator), birth date (13+, under-16 protected),
+  country / region / area, photo, level, position, foot, school team (under 20), favourite club and national team,
+  favourite players (up to 3), where you play (up to 3 areas)
+- ☑ Sign in, forgot password
+- ☐ Edit profile (same fields, name and bio checked by the moderator)
+- ☐ Delete account ☑ (done) · Sign out ☑ (done)
+
+## Feed
+- ☑ Full-screen feed, autoplay, likes, share
+- ☐ Comments: read, write (moderated), delete your own, report
+- ☐ Upload a clip or photo (camera or library, goal tag, court, caption; moderated; held for review when needed)
+- ☐ Player profile from a post (their clips, follow / unfollow)
+
+## Partidos
+- ☑ Your games, open games nearby, courts map, court sheet, directions
+- ☐ Game page complete: teams (make teams), payments (mark paid, pay-to), hand over the game, vote the result and MVP,
+  report score (tournament games), dispute, cancel
+- ☐ Ranking (season, your place)
+- ☐ Notifications (list, mark read, open what they're about)
+- ☐ Championships: list, detail, register a team, waivers, bracket, check-in
+
+## Organizar
+- ☑ Create a game
+
+## Equipo
+- ☐ My team: create, join by code or link, requests (accept / decline), roles, leave
+- ☐ Team chat (live, moderated)
+- ☐ Friends (follow list, invite link)
+- ☐ Challenge a team, zones
+
+## Perfil
+- ☑ Stats, sign out, delete account
+- ☐ Progress (levels, trophies, season)
+- ☐ My goals
+- ☐ 3D avatar: view and edit natively (same options and saved the same way as the website)
+
+## Everywhere
+- ☐ Push notifications (native, Apple's push service)
+- ☐ Spanish, English and Portuguese, following the phone's language (same texts as the website)
+- ☐ Titles in the Venze headline font on every screen
+
+## Server endpoints the app needs (website repository, `app/api/native/*`)
+- ◐ Finish setup (done, tested against the real database) and edit profile (moderator check, then the same database functions as the website)
+- ☐ Comment, post, team chat message (moderator check)
+- ☐ Save push device

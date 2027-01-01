@@ -58,13 +58,7 @@ struct WelcomeView: View {
     .background(alignment: .top) {
       RadialGradient(colors: [Theme.lime.opacity(0.16), .clear], center: .top, startRadius: 0, endRadius: 380).ignoresSafeArea()
     }
-    .sheet(isPresented: $signUp) {
-      NavigationStack {
-        WebScreen(path: "/signup", onSessionChange: { Task { await app.reload(); if app.phase != .signedOut { signUp = false } } })
-          .navigationTitle("Crear cuenta").navigationBarTitleDisplayMode(.inline)
-          .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cerrar") { signUp = false } } }
-      }
-    }
+    .sheet(isPresented: $signUp) { SignUpView() }
   }
 
   private func field(_ label: String, text: Binding<String>, field: Field) -> some View {

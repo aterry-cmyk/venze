@@ -29,6 +29,8 @@ struct VenzeApp: App {
         .environment(app)
         .preferredColorScheme(.dark)
         .tint(Theme.lime)
+        // venze://confirmed: the confirmation email's "Abrir Venze" button
+        .onOpenURL { url in if url.scheme == "venze", url.host == "confirmed" { app.confirmedLink = true } }
     }
   }
 }
@@ -42,7 +44,7 @@ struct RootView: View {
       switch app.phase {
       case .loading: Splash()
       case .signedOut: WelcomeView()
-      case .needsSetup: SetupView()
+      case .needsSetup: SetupFlow()
       case .ready: MainTabs()
       }
     }
@@ -53,26 +55,5 @@ struct RootView: View {
 private struct Splash: View {
   var body: some View {
     Image("Mark").resizable().scaledToFit().frame(width: 120)
-  }
-}
-
-/// A new account finishes its profile (name, birth date, area, position) on the website's setup screens for now,
-/// shown inside the app; the app picks the session back up when it's done.
-struct SetupView: View {
-  @Environment(AppModel.self) private var app
-  var body: some View {
-    NavigationStack {
-      WebScreen(path: "/onboarding", onSessionChange: { Task { await app.reload() } })
-        .navigationTitle("Tu perfil")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-          ToolbarItem(placement: .topBarTrailing) {
-            Button("Listo") { Task { await app.reload() } }
-          }
-          ToolbarItem(placement: .topBarLeading) {
-            Button("Salir") { Task { await app.signOut() } }.foregroundStyle(Theme.muted)
-          }
-        }
-    }
   }
 }

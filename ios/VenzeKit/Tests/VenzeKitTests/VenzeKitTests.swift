@@ -111,3 +111,33 @@ final class WebSessionTests: XCTestCase {
     XCTAssertEqual(VenzeConfig.authCookie, "sb-qlbfotjymkrdjjetefom-auth-token")
   }
 }
+
+final class SetupTests: XCTestCase {
+  func testPasswordAndEmailRulesMatchTheWebsite() {
+    XCTAssertEqual(SetupRules.passwordProblem("abc12"), "Usa al menos 8 caracteres.")
+    XCTAssertEqual(SetupRules.passwordProblem("abcdefgh"), "Usa letras y al menos un número.")
+    XCTAssertEqual(SetupRules.passwordProblem("12345678"), "Usa letras y al menos un número.")
+    XCTAssertNil(SetupRules.passwordProblem("golazo2026"))
+    XCTAssertEqual(SetupRules.emailProblem("diego"), "Ingresa tu correo.")
+    XCTAssertNil(SetupRules.emailProblem("diego@venze.pe"))
+  }
+
+  func testAge() {
+    let now = VenzeJSON.parseDate("2027-01-01T12:00:00Z")!
+    XCTAssertEqual(SetupRules.age(VenzeJSON.parseDate("2014-01-02T00:00:00Z")!, now: now), 12)
+    XCTAssertEqual(SetupRules.age(VenzeJSON.parseDate("2014-01-01T00:00:00Z")!, now: now), 13)
+    XCTAssertNil(SetupRules.age(VenzeJSON.parseDate("2028-01-01T00:00:00Z")!, now: now))
+  }
+
+  func testEveryRequiredStepIsChecked() {
+    var a = SetupAnswers()
+    XCTAssertEqual(a.problem, "Escribe tu nombre o apodo.")
+    a.name = "Diego Ramos"; XCTAssertEqual(a.problem, "Elige tu fecha de nacimiento.")
+    a.birth = "2001-05-20"; XCTAssertEqual(a.problem, "Elige dónde vives.")
+    a.state = "LMA"; a.area = "Miraflores"; XCTAssertEqual(a.problem, "Elige tu nivel.")
+    a.category = "amateur"; XCTAssertEqual(a.problem, "Elige tu posición.")
+    a.position = "MF"; XCTAssertEqual(a.problem, "Elige tu pierna buena.")
+    a.foot = "right"; XCTAssertEqual(a.problem, "Toca al menos una zona donde juegas.")
+    a.playAreas = ["Miraflores"]; XCTAssertNil(a.problem)
+  }
+}

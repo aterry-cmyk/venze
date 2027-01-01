@@ -6,7 +6,7 @@ public enum VenzeConfig {
   public static let supabaseURL = URL(string: "https://qlbfotjymkrdjjetefom.supabase.co")!
   public static let publishableKey = "sb_publishable_QKGrWaik_mDBwKPV_V08Kw_VCS6FzHR"
   /// The website. Screens not yet rebuilt natively open from here inside the app.
-  public static let site = URL(string: "https://venze-app.vercel.app")!
+  public static let site = URL(string: ProcessInfo.processInfo.environment["VENZE_SITE"] ?? "https://venze-app.vercel.app")!   // tests can point at a local copy
   /// Added to the web view's user agent; the site hides "add to home screen" when it sees it (lib/native.ts).
   public static let userAgentTag = "VenzeApp/1"
   public static let mediaBucket = "media"

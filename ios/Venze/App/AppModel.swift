@@ -12,6 +12,8 @@ final class AppModel {
   /// Sends the player to a tab from anywhere (e.g. "Organizar aquí" on a court opens Organizar).
   var tab: Tab = .play
   var organizeCourt: OrganizeCourt?
+  /// Set when the confirmation email's link opens the app, so the sign-up screen signs in by itself.
+  var confirmedLink = false
 
   enum Tab: Hashable { case feed, play, organize, team, profile }
   struct OrganizeCourt: Equatable { let id: UUID; let name: String }
