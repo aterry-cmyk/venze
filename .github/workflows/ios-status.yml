@@ -1,0 +1,18 @@
+# Asks App Store Connect about Venze's recent builds (runs when ios/status.txt changes). Uses the same key secrets.
+name: iOS TestFlight status
+on:
+  workflow_dispatch:
+  push:
+    branches: [preview-qc, main]
+    paths: ["ios/status.txt", "ios/scripts/asc_status.py"]
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pyjwt cryptography
+      - run: python3 ios/scripts/asc_status.py
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
