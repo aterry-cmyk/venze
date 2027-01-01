@@ -87,7 +87,7 @@ public final class VenzeAPI: Sendable {
     guard let uid = currentUserId else { return nil }
     do {
       let rows: [Profile] = try await decode(client.from("profiles")
-        .select("id,display_name,handle,country,state,area,position,foot,bio,avatar_path,is_minor,onboarded_at")
+        .select("id,display_name,handle,country,state,area,position,foot,bio,avatar_path,avatar_cfg,is_minor,onboarded_at")
         .eq("id", value: uid).limit(1))
       guard let profile = rows.first else { return nil }
       let stats: [PlayerStats] = try await decode(client.from("player_stats")
@@ -109,7 +109,7 @@ public final class VenzeAPI: Sendable {
     + "tournament_id,home_score,away_score,winner,tiebreak,settled_at,teams_at,"
     + "home:crews!games_home_crew_fkey(id,name,tag),away:crews!games_away_crew_fkey(id,name,tag),"
     + "courts(id,name,lat,lng,district,state,country,address,surface,lit,kind,price_hour),"
-    + "game_players(user_id,side,captain,checked_in_at,paid,profiles(display_name,handle))"
+    + "game_players(user_id,side,captain,checked_in_at,paid,profiles(display_name,handle,avatar_cfg))"
 
   /// Open pickup games in the player's country: their area first, then their state, then anywhere (like Home on the web).
   public func openGames(for me: Me, limit: Int = 20, now: Date = Date()) async throws -> [Game] {
@@ -240,7 +240,7 @@ public final class VenzeAPI: Sendable {
   // MARK: Feed
 
   static let postSelect = "id,user_id,views,media_path,media_kind,embed_kind,embed_id,embed_author,is_goal,caption,created_at,"
-    + "courts(name),profiles!posts_user_id_fkey!inner(display_name,handle,player_stats(level,platinum)),likes(count),comments(count)"
+    + "courts(name),profiles!posts_user_id_fkey!inner(display_name,handle,avatar_cfg,player_stats(level,platinum)),likes(count),comments(count)"
 
   /// The newest posts, with uploaded clips and photos signed for an hour and whether the player liked each one.
   public func feed(me uid: UUID, limit: Int = 20, before: Date? = nil, author: UUID? = nil) async throws -> [FeedPost] {
@@ -263,7 +263,7 @@ public final class VenzeAPI: Sendable {
         if !Self.isEmbed(kind), r.mediaPath.flatMap({ urls[$0] }) == nil { return nil }
         return FeedPost(id: r.id, userId: r.userId, kind: kind, mediaURL: r.mediaPath.flatMap { urls[$0] }, embedId: r.embedId,
                         embedAuthor: r.embedAuthor, caption: r.caption, isGoal: r.isGoal ?? false, createdAt: r.createdAt,
-                        courtName: r.courts?.name, author: PlayerRef(displayName: r.profiles.displayName, handle: r.profiles.handle),
+                        courtName: r.courts?.name, author: PlayerRef(displayName: r.profiles.displayName, handle: r.profiles.handle, avatar: r.profiles.avatar),
                         level: r.profiles.playerStats?.level ?? 0, likes: r.likes.first?.count ?? 0, liked: liked.contains(r.id),
                         comments: r.comments.first?.count ?? 0, views: r.views ?? 0)
       }

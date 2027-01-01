@@ -84,6 +84,39 @@ final class LiveTests: XCTestCase {
     XCTAssertEqual(court.name, courts[0].name)
     _ = try await api.games(at: court.id)
 
+    // progress, championships and the avatar (read-only)
+    let season = try await api.currentSeason()
+    let rank = try await api.ranking(for: me, season: season)
+    print("ranking:", season?.name ?? "all time", rank.rows.count, "players; with a block avatar:", rank.rows.filter { $0.avatar != nil }.count, "; my rank", rank.myRank.map(String.init) ?? "-")
+    let ever = try await api.ranking(for: me, season: nil)
+    print("all-time ranking:", ever.rows.count, "players; with a block avatar:", ever.rows.filter { $0.avatar != nil }.count)
+    let notes = try await api.notifications(me.id)
+    print("notifications:", notes.count, notes.prefix(3).map { $0.link ?? "-" })
+    let challenges = try await api.challenges(me.id)
+    print("challenges:", challenges.list.count, "sent:", challenges.status.count)
+    let cups = try await api.tournaments()
+    print("tournaments:", cups.count, cups.prefix(3).map { "\($0.name) \($0.entries)/\($0.size) \($0.status)\($0.official ? " official" : "")" })
+    if let t = cups.first {
+      let detail = try await api.tournament(t.id)
+      let d = try XCTUnwrap(detail)
+      XCTAssertEqual(d.t.id, t.id)
+      print("tournament:", d.t.name, "teams", d.teams.count, "games", d.games.count)
+      if d.t.official, let slug = d.t.slug {
+        let ev = try await api.officialEvent(slug: slug)
+        XCTAssertEqual(ev?.id, t.id)
+        _ = try await api.myRoster(t.id, me: me.id)
+        if d.t.isDraft { _ = try await api.draftBoard(slug: slug) }
+      }
+    }
+    let noEvent = try await api.officialEvent(slug: "no-such-event-\(Int.random(in: 1000...9999))")
+    XCTAssertNil(noEvent, "an unknown event reads as none")
+    let cab = try await api.cabinet(me.id)
+    print("trophies:", cab.cups.count, "cups,", cab.medals.count, "medals,", cab.earned.count, "achievements; organized", cab.organized)
+    let av = try await api.avatar(me.id)
+    print("my avatar:", av.cfg == nil ? "none saved" : "saved", "club:", av.club?.name ?? "-")
+    let feedAgain = try await api.feed(me: me.id, limit: 5)
+    XCTAssertFalse(feedAgain.isEmpty, "the feed still loads with avatars requested")
+
     // first setup through the website's server: refusals come back in words, and nothing is saved for a bad answer
     if ProcessInfo.processInfo.environment["VENZE_SITE"] != nil {
       let states = try await api.states(country: "PE")

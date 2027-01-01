@@ -172,7 +172,7 @@ struct PostView: View {
         } else {
           Button { onAuthor?(post.author.handle) } label: {
             HStack(spacing: 8) {
-              Initials(name: post.author.displayName, size: 34)
+              AvatarCircle(url: nil, name: post.author.displayName, size: 34, avatar: post.author.avatar)
               Text("@\(post.author.handle)").font(.headline)
             }
           }

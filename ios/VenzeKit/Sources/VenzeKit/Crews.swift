@@ -22,6 +22,7 @@ public struct CrewMember: Sendable, Identifiable, Equatable {
   public let name: String
   public let handle: String
   public let level: Int
+  public var avatar: AvatarConfig? = nil
   public var id: UUID { userId }
 }
 
@@ -32,6 +33,7 @@ public struct Friend: Sendable, Identifiable, Hashable {
   public let name: String
   public let handle: String
   public let area: String?
+  public var avatar: AvatarConfig? = nil
 }
 
 extension VenzeAPI {
@@ -50,21 +52,22 @@ extension VenzeAPI {
     struct Row: Decodable {
       let user_id: UUID; let role: String; let profiles: P?
       struct P: Decodable {
-        let display_name: String; let handle: String; let player_stats: S?
+        let display_name: String; let handle: String; let player_stats: S?; let avatar_cfg: SafeAvatar?
         struct S: Decodable { let level: Int? }
         init(from d: Decoder) throws {
           let c = try d.container(keyedBy: K.self)
           display_name = try c.decode(String.self, forKey: .display_name); handle = try c.decode(String.self, forKey: .handle)
           player_stats = (try? c.decodeIfPresent(S.self, forKey: .player_stats)) ?? (try? c.decodeIfPresent([S].self, forKey: .player_stats))?.first
+          avatar_cfg = try? c.decodeIfPresent(SafeAvatar.self, forKey: .avatar_cfg)
         }
-        enum K: String, CodingKey { case display_name, handle, player_stats }
+        enum K: String, CodingKey { case display_name, handle, player_stats, avatar_cfg }
       }
     }
     do {
-      let rows: [Row] = try await decode(client.from("crew_members").select("user_id,role,profiles(display_name,handle,player_stats(level,platinum))")
+      let rows: [Row] = try await decode(client.from("crew_members").select("user_id,role,profiles(display_name,handle,avatar_cfg,player_stats(level,platinum))")
         .eq("crew_id", value: crew).order("role").limit(30))
       return rows.map { CrewMember(userId: $0.user_id, role: $0.role, name: $0.profiles?.display_name ?? "Jugador",
-                                   handle: $0.profiles?.handle ?? "", level: $0.profiles?.player_stats?.level ?? 0) }
+                                   handle: $0.profiles?.handle ?? "", level: $0.profiles?.player_stats?.level ?? 0, avatar: $0.profiles?.avatar_cfg?.value) }
     } catch { throw VenzeError.from(error) }
   }
 
@@ -72,8 +75,8 @@ extension VenzeAPI {
   public func crewRequests(_ crew: UUID) async throws -> [Friend] {
     struct Row: Decodable { let user_id: UUID; let profiles: PlayerRef? }
     do {
-      let rows: [Row] = try await decode(client.from("crew_requests").select("user_id,profiles(display_name,handle)").eq("crew_id", value: crew))
-      return rows.map { Friend(id: $0.user_id, name: $0.profiles?.displayName ?? "Jugador", handle: $0.profiles?.handle ?? "", area: nil) }
+      let rows: [Row] = try await decode(client.from("crew_requests").select("user_id,profiles(display_name,handle,avatar_cfg)").eq("crew_id", value: crew))
+      return rows.map { Friend(id: $0.user_id, name: $0.profiles?.displayName ?? "Jugador", handle: $0.profiles?.handle ?? "", area: nil, avatar: $0.profiles?.avatar) }
     } catch { throw VenzeError.from(error) }
   }
 
@@ -165,38 +168,38 @@ extension VenzeAPI {
 
   /// People you follow.
   public func following(_ uid: UUID) async throws -> [Friend] {
-    struct Row: Decodable { let followee: UUID; let profiles: P?; struct P: Decodable { let display_name: String; let handle: String; let area: String? } }
+    struct Row: Decodable { let followee: UUID; let profiles: P?; struct P: Decodable { let display_name: String; let handle: String; let area: String?; let avatar_cfg: SafeAvatar? } }
     do {
-      let rows: [Row] = try await decode(client.from("follows").select("followee,profiles!follows_followee_fkey(display_name,handle,area)").eq("follower", value: uid).limit(200))
-      return rows.compactMap { r in r.profiles.map { Friend(id: r.followee, name: $0.display_name, handle: $0.handle, area: $0.area) } }
+      let rows: [Row] = try await decode(client.from("follows").select("followee,profiles!follows_followee_fkey(display_name,handle,area,avatar_cfg)").eq("follower", value: uid).limit(200))
+      return rows.compactMap { r in r.profiles.map { Friend(id: r.followee, name: $0.display_name, handle: $0.handle, area: $0.area, avatar: $0.avatar_cfg?.value) } }
     } catch { throw VenzeError.from(error) }
   }
 
   /// People you played with recently (checked in to the same games).
   public func playedWith(_ uid: UUID) async throws -> [Friend] {
     struct G: Decodable { let game_id: UUID }
-    struct Row: Decodable { let user_id: UUID; let profiles: P?; struct P: Decodable { let display_name: String; let handle: String; let area: String? } }
+    struct Row: Decodable { let user_id: UUID; let profiles: P?; struct P: Decodable { let display_name: String; let handle: String; let area: String?; let avatar_cfg: SafeAvatar? } }
     do {
       let games: [G] = try await decode(client.from("game_players").select("game_id").eq("user_id", value: uid)
         .not("checked_in_at", operator: .is, value: "null").order("joined_at", ascending: false).limit(10))
       guard !games.isEmpty else { return [] }
-      let rows: [Row] = try await decode(client.from("game_players").select("user_id,profiles(display_name,handle,area)")
+      let rows: [Row] = try await decode(client.from("game_players").select("user_id,profiles(display_name,handle,area,avatar_cfg)")
         .in("game_id", values: games.map { lower($0.game_id) }).not("checked_in_at", operator: .is, value: "null").neq("user_id", value: uid).limit(100))
       var seen = Set<UUID>()
       return rows.compactMap { r in
         guard seen.insert(r.user_id).inserted, let p = r.profiles else { return nil }
-        return Friend(id: r.user_id, name: p.display_name, handle: p.handle, area: p.area)
+        return Friend(id: r.user_id, name: p.display_name, handle: p.handle, area: p.area, avatar: p.avatar_cfg?.value)
       }
     } catch { throw VenzeError.from(error) }
   }
 
   public func searchPlayers(handle: String, me: UUID) async throws -> [Friend] {
-    struct Row: Decodable { let id: UUID; let display_name: String; let handle: String; let area: String? }
+    struct Row: Decodable { let id: UUID; let display_name: String; let handle: String; let area: String?; let avatar_cfg: SafeAvatar? }
     let q = handle.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "@", with: "").lowercased()
     guard q.count >= 2 else { return [] }
     do {
-      let rows: [Row] = try await decode(client.from("profiles").select("id,display_name,handle,area").ilike("handle", pattern: "\(q)%").neq("id", value: me).limit(10))
-      return rows.map { Friend(id: $0.id, name: $0.display_name, handle: $0.handle, area: $0.area) }
+      let rows: [Row] = try await decode(client.from("profiles").select("id,display_name,handle,area,avatar_cfg").ilike("handle", pattern: "\(q)%").neq("id", value: me).limit(10))
+      return rows.map { Friend(id: $0.id, name: $0.display_name, handle: $0.handle, area: $0.area, avatar: $0.avatar_cfg?.value) }
     } catch { throw VenzeError.from(error) }
   }
 

@@ -38,10 +38,10 @@ struct PlayView: View {
 
           SectionTitle(text: "Más")
           LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-            more("Campeonatos", "trophy.fill", "/championships")
-            more("Ranking", "chart.bar.fill", "/ranking")
-            more("Avisos", "bell.fill", "/notifications")
-            more("Cómo funciona", "questionmark.circle.fill", "/how")
+            more("Campeonatos", "trophy.fill") { ChampionshipsScreen() }
+            more("Ranking", "chart.bar.fill") { RankingScreen() }
+            more("Avisos", "bell.fill") { NotificationsScreen() }
+            more("Cómo funciona", "questionmark.circle.fill") { HowItWorksScreen() }
           }
         }
         .padding(.horizontal, 16)
@@ -98,8 +98,8 @@ struct PlayView: View {
     .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Color.white.opacity(0.12)))
   }
 
-  private func more(_ title: String, _ icon: String, _ path: String) -> some View {
-    NavigationLink(value: Route.web(path, title)) {
+  private func more<D: View>(_ title: String, _ icon: String, @ViewBuilder _ destination: @escaping () -> D) -> some View {
+    NavigationLink(destination: destination()) {
       Card(padding: 14) {
         VStack(alignment: .leading, spacing: 10) {
           Image(systemName: icon).font(.title3).foregroundStyle(Theme.lime)

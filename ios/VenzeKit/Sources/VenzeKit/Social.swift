@@ -67,7 +67,7 @@ extension VenzeAPI {
 
   public func comments(on post: UUID) async throws -> [Comment] {
     do {
-      return try await decode(client.from("comments").select("id,body,created_at,user_id,profiles(display_name,handle)")
+      return try await decode(client.from("comments").select("id,body,created_at,user_id,profiles(display_name,handle,avatar_cfg)")
         .eq("post_id", value: post).order("created_at").limit(200))
     } catch { throw VenzeError.from(error) }
   }
@@ -137,7 +137,7 @@ extension VenzeAPI {
   public func player(handle: String) async throws -> PlayerPage? {
     do {
       let rows: [Profile] = try await decode(client.from("profiles")
-        .select("id,display_name,handle,country,state,area,position,foot,bio,avatar_path,is_minor,onboarded_at")
+        .select("id,display_name,handle,country,state,area,position,foot,bio,avatar_path,avatar_cfg,is_minor,onboarded_at")
         .eq("handle", value: handle.lowercased()).limit(1))
       guard let p = rows.first, let me = currentUserId else { return nil }
       async let statsQ: [PlayerStats] = decode(client.from("player_stats")

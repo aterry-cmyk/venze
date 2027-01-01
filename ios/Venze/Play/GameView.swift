@@ -325,7 +325,7 @@ struct GameView: View {
       ForEach(players) { p in
         NavigationLink { PlayerView(handle: p.profiles?.handle ?? "") } label: {
           HStack(spacing: 12) {
-            Initials(name: p.profiles?.displayName ?? "?", size: 38)
+            AvatarCircle(url: nil, name: p.profiles?.displayName ?? "?", size: 38, avatar: p.profiles?.avatar)
             VStack(alignment: .leading, spacing: 2) {
               Text(p.profiles?.displayName ?? "Jugador").font(.subheadline.weight(.semibold))
               Text("@\(p.profiles?.handle ?? "")").font(.caption).foregroundStyle(Theme.muted)

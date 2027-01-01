@@ -25,9 +25,10 @@ Status: ☐ to do · ◐ built, not yet checked in the simulator · ☑ done and
 - ☑ Your games, open games nearby, courts map, court sheet, directions
 - ◐ Game page complete: teams (make teams), payments (mark paid, pay-to), hand over the game, vote the result and MVP,
   report score (tournament games), dispute, cancel
-- ☐ Ranking (season, your place)
-- ☐ Notifications (list, mark read, open what they're about)
-- ☐ Championships: list, detail, register a team, waivers, bracket, check-in
+- ◐ Ranking (season or all time, your place, block avatars)
+- ◐ Notifications (list, mark read, each opens its native screen or tab)
+- ◐ Championships: list, detail, create a tournament, enter a team, draw the bracket; official events: register a team with its players,
+  waiver (the website's text), withdraw, QR check-in with the camera (or type the code), table and games; draft: sign up, live draft room, captains pick
 
 ## Organizar
 - ☑ Create a game
@@ -40,9 +41,12 @@ Status: ☐ to do · ◐ built, not yet checked in the simulator · ☑ done and
 
 ## Perfil
 - ☑ Stats, sign out, delete account
-- ☐ Progress (levels, trophies, season)
-- ☐ My goals
-- ☐ 3D avatar: view and edit natively (same options and saved the same way as the website)
+- ◐ Progress (level, points to the next one, every tier and what it unlocks)
+- ◐ Trophy cabinet (cups, season medals, achievements with progress) on your profile and on other players' pages
+- ◐ Retos (challenges: list, what you sent, record or pick a video and send it)
+- ◐ 3D avatar: the website's 3D footballer rebuilt in SceneKit (spin, idle, kick, celebrate), every option, saved the same way;
+  the drawn bust shows wherever a player appears (feed, comments, game, team, friends, ranking, profiles), like the website
+- ◐ Cómo funciona (the website's tutorial slides)
 
 ## Everywhere
 - ☐ Push notifications (native, Apple's push service)

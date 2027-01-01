@@ -1,7 +1,7 @@
 import SwiftUI
 import VenzeKit
 
-/// Perfil: who you are, your numbers, and settings. Editing and the 3D avatar open the website's screens for now.
+/// Perfil: who you are, your numbers, your trophies, and settings.
 struct ProfileView: View {
   @Environment(AppModel.self) private var app
   @State private var confirmDelete = false
@@ -16,7 +16,7 @@ struct ProfileView: View {
         if let me = app.me {
           Section {
             HStack(spacing: 16) {
-              AvatarCircle(url: avatar, name: me.profile.displayName, size: 72)
+              AvatarCircle(url: avatar, name: me.profile.displayName, size: 72, avatar: me.profile.avatar)
               VStack(alignment: .leading, spacing: 4) {
                 Text(me.profile.displayName).font(Theme.display(28))
                 Text("@\(me.profile.handle)").foregroundStyle(Theme.muted)
@@ -40,21 +40,26 @@ struct ProfileView: View {
           }
           .listRowBackground(Theme.s1)
 
+          Section("Vitrina") {
+            TrophyCabinet(uid: me.id, stats: me.stats).padding(.vertical, 8)
+          }
+          .listRowBackground(Color.clear)
+
           Section("Tu cuenta") {
             NavigationLink { EditProfileView() } label: { Label("Editar perfil", systemImage: "pencil") }
             NavigationLink { PlayerView(handle: me.profile.handle) } label: { Label("Mis videos", systemImage: "play.rectangle") }
-            link("Mi avatar 3D", "figure.soccer", "/me/avatar")
-            link("Mi progreso", "chart.line.uptrend.xyaxis", "/path")
-            link("Mis goles", "soccerball", "/goals")
+            NavigationLink { AvatarEditorScreen() } label: { Label("Mi avatar 3D", systemImage: "figure.soccer") }
+            NavigationLink { ProgressScreen() } label: { Label("Mi progreso", systemImage: "chart.line.uptrend.xyaxis") }
+            NavigationLink { ChallengesScreen() } label: { Label("Retos", systemImage: "video.badge.checkmark") }
           }
           .listRowBackground(Theme.s1)
 
           Section("Venze") {
-            link("Ranking", "chart.bar.fill", "/ranking")
-            link("Avisos", "bell.fill", "/notifications")
-            link("Cómo funciona", "questionmark.circle", "/how")
-            link("Términos", "doc.text", "/terms")
-            link("Privacidad", "hand.raised", "/privacy")
+            NavigationLink { RankingScreen() } label: { Label("Ranking", systemImage: "chart.bar.fill") }
+            NavigationLink { NotificationsScreen() } label: { Label("Avisos", systemImage: "bell.fill") }
+            NavigationLink { HowItWorksScreen() } label: { Label("Cómo funciona", systemImage: "questionmark.circle") }
+            Link(destination: VenzeConfig.page("/terms")) { Label("Términos", systemImage: "doc.text") }
+            Link(destination: VenzeConfig.page("/privacy")) { Label("Privacidad", systemImage: "hand.raised") }
           }
           .listRowBackground(Theme.s1)
 
@@ -92,9 +97,7 @@ struct ProfileView: View {
     }
   }
 
-  private func link(_ title: String, _ icon: String, _ path: String) -> some View {
-    NavigationLink(value: Route.web(path, title)) { Label(title, systemImage: icon) }
-  }
+
 
   private func deleteAccount() {
     deleting = true

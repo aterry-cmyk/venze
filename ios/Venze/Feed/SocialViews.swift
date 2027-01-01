@@ -26,7 +26,7 @@ struct CommentsSheet: View {
           else if comments.isEmpty { Text("Sé el primero en comentar.").foregroundStyle(Theme.muted).listRowBackground(Color.clear) }
           ForEach(comments) { c in
             HStack(alignment: .top, spacing: 10) {
-              Initials(name: c.profiles?.displayName ?? "?", size: 32)
+              AvatarCircle(url: nil, name: c.profiles?.displayName ?? "?", size: 32, avatar: c.profiles?.avatar)
               VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                   Text("@\(c.profiles?.handle ?? "")").font(.subheadline.weight(.semibold))
@@ -283,7 +283,7 @@ struct PlayerView: View {
       if let p = page {
         VStack(alignment: .leading, spacing: 16) {
           HStack(spacing: 16) {
-            AvatarCircle(url: avatar, name: p.profile.displayName, size: 84)
+            AvatarCircle(url: avatar, name: p.profile.displayName, size: 84, avatar: p.profile.avatar)
             VStack(alignment: .leading, spacing: 4) {
               Text(p.profile.displayName).font(Theme.display(28))
               Text("@\(p.profile.handle)").foregroundStyle(Theme.muted)
@@ -299,6 +299,7 @@ struct PlayerView: View {
               .buttonStyle(p.iFollow ? AnyButtonStyle(SecondaryButton()) : AnyButtonStyle(PrimaryButton()))
           }
           if let e = error { Notice(text: e) }
+          TrophyCabinet(uid: p.profile.id, stats: p.stats)
           SectionTitle(text: "Videos · \(p.posts.count)")
           LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 3), spacing: 4) {
             ForEach(p.posts) { post in
@@ -410,16 +411,21 @@ struct VideoThumb: View {
 }
 
 /// A round photo, or initials when there's none.
+/// A player's picture. Like the website, a block avatar they built is shown before their photo; then the photo; then initials.
 struct AvatarCircle: View {
   let url: URL?
   let name: String
   var size: CGFloat = 44
+  var avatar: AvatarConfig? = nil
   var body: some View {
-    Group {
-      if let url { AsyncImage(url: url) { $0.resizable().scaledToFill() } placeholder: { Initials(name: name, size: size) } }
-      else { Initials(name: name, size: size) }
+    if let avatar { AvatarBust(cfg: avatar, size: size).accessibilityLabel(name) }
+    else {
+      Group {
+        if let url { AsyncImage(url: url) { $0.resizable().scaledToFill() } placeholder: { Initials(name: name, size: size) } }
+        else { Initials(name: name, size: size) }
+      }
+      .frame(width: size, height: size).clipShape(Circle())
     }
-    .frame(width: size, height: size).clipShape(Circle())
   }
 }
 

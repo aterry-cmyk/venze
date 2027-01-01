@@ -24,7 +24,7 @@
 		<string>whatsapp</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
-	<string>Venze usa la cámara para grabar tus goles y tomar tu foto de perfil.</string>
+	<string>Venze usa la cámara para grabar tus goles, tomar tu foto de perfil y escanear el código QR de check-in en los eventos.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Venze usa tu ubicación para mostrarte canchas cerca y para confirmar que llegaste al partido (check-in).</string>
 	<key>NSMicrophoneUsageDescription</key>

@@ -13,12 +13,23 @@ public struct Profile: Decodable, Sendable, Identifiable, Equatable {
   public let foot: String?
   public let bio: String?
   public let avatarPath: String?
+  public let avatar: AvatarConfig?
   public let isMinor: Bool
   public let onboardedAt: Date?
 
   enum CodingKeys: String, CodingKey {
     case id, handle, country, state, area, position, foot, bio
-    case displayName = "display_name", avatarPath = "avatar_path", isMinor = "is_minor", onboardedAt = "onboarded_at"
+    case displayName = "display_name", avatarPath = "avatar_path", isMinor = "is_minor", onboardedAt = "onboarded_at", avatar = "avatar_cfg"
+  }
+  public init(from d: Decoder) throws {
+    let c = try d.container(keyedBy: CodingKeys.self)
+    id = try c.decode(UUID.self, forKey: .id); displayName = try c.decode(String.self, forKey: .displayName); handle = try c.decode(String.self, forKey: .handle)
+    country = try c.decode(String.self, forKey: .country); state = try c.decodeIfPresent(String.self, forKey: .state)
+    area = try c.decodeIfPresent(String.self, forKey: .area); position = try c.decodeIfPresent(String.self, forKey: .position)
+    foot = try c.decodeIfPresent(String.self, forKey: .foot); bio = try c.decodeIfPresent(String.self, forKey: .bio)
+    avatarPath = try c.decodeIfPresent(String.self, forKey: .avatarPath)
+    avatar = (try? c.decodeIfPresent(SafeAvatar.self, forKey: .avatar))??.value
+    isMinor = try c.decode(Bool.self, forKey: .isMinor); onboardedAt = try c.decodeIfPresent(Date.self, forKey: .onboardedAt)
   }
 }
 
@@ -95,7 +106,15 @@ public struct NearbyCourt: Decodable, Sendable, Identifiable, Equatable, Hashabl
 public struct PlayerRef: Decodable, Sendable, Equatable, Hashable {
   public let displayName: String
   public let handle: String
-  enum CodingKeys: String, CodingKey { case handle; case displayName = "display_name" }
+  /// The block avatar, when the player made one and it's valid (the website shows it instead of the photo).
+  public let avatar: AvatarConfig?
+  public init(displayName: String, handle: String, avatar: AvatarConfig? = nil) { self.displayName = displayName; self.handle = handle; self.avatar = avatar }
+  enum CodingKeys: String, CodingKey { case handle; case displayName = "display_name", avatar = "avatar_cfg" }
+  public init(from d: Decoder) throws {
+    let c = try d.container(keyedBy: CodingKeys.self)
+    displayName = try c.decode(String.self, forKey: .displayName); handle = try c.decode(String.self, forKey: .handle)
+    avatar = (try? c.decodeIfPresent(SafeAvatar.self, forKey: .avatar))??.value
+  }
 }
 
 public struct GamePlayer: Decodable, Sendable, Identifiable, Equatable, Hashable {
@@ -238,12 +257,14 @@ struct PostRow: Decodable {
     let displayName: String
     let handle: String
     let playerStats: Stats?
+    let avatar: AvatarConfig?
     struct Stats: Decodable { let level: Int?; let platinum: Bool? }
-    enum CodingKeys: String, CodingKey { case handle; case displayName = "display_name", playerStats = "player_stats" }
+    enum CodingKeys: String, CodingKey { case handle; case displayName = "display_name", playerStats = "player_stats", avatar = "avatar_cfg" }
     init(from decoder: Decoder) throws {
       let c = try decoder.container(keyedBy: CodingKeys.self)
       displayName = try c.decode(String.self, forKey: .displayName)
       handle = try c.decode(String.self, forKey: .handle)
+      avatar = (try? c.decodeIfPresent(SafeAvatar.self, forKey: .avatar))??.value
       // one-to-one embeds come as an object, but older PostgREST versions send a one-item list
       playerStats = (try? c.decodeIfPresent(Stats.self, forKey: .playerStats)) ?? (try? c.decodeIfPresent([Stats].self, forKey: .playerStats))?.first
     }

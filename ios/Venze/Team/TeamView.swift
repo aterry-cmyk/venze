@@ -98,7 +98,7 @@ private struct MyTeamScreen: View {
       SectionTitle(text: "Quieren entrar · \(requests.count)")
       ForEach(requests) { r in
         HStack {
-          Initials(name: r.name, size: 36)
+          AvatarCircle(url: nil, name: r.name, size: 36, avatar: r.avatar)
           VStack(alignment: .leading) { Text(r.name).font(.subheadline.weight(.semibold)); Text("@\(r.handle)").font(.caption).foregroundStyle(Theme.muted) }
           Spacer()
           Button("Aceptar") { act { try await app.api.answerCrewRequest(m.crew.id, user: r.id, accept: true); return "\(r.name) entró al equipo." } }
@@ -113,7 +113,7 @@ private struct MyTeamScreen: View {
       HStack(spacing: 12) {
         NavigationLink { PlayerView(handle: p.handle) } label: {
           HStack(spacing: 12) {
-            Initials(name: p.name, size: 38)
+            AvatarCircle(url: nil, name: p.name, size: 38, avatar: p.avatar)
             VStack(alignment: .leading, spacing: 2) {
               Text(p.name).font(.subheadline.weight(.semibold))
               Text("@\(p.handle) · nivel \(p.level)").font(.caption).foregroundStyle(Theme.muted)
@@ -324,7 +324,7 @@ private struct FriendsScreen: View {
   private func row(_ f: Friend) -> some View {
     NavigationLink { PlayerView(handle: f.handle) } label: {
       HStack(spacing: 12) {
-        Initials(name: f.name, size: 36)
+        AvatarCircle(url: nil, name: f.name, size: 36, avatar: f.avatar)
         VStack(alignment: .leading, spacing: 2) {
           Text(f.name).font(.subheadline.weight(.semibold))
           Text(["@\(f.handle)", f.area].compactMap { $0 }.joined(separator: " · ")).font(.caption).foregroundStyle(Theme.muted)
