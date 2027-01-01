@@ -246,12 +246,12 @@ private struct CreateCrewSheet: View {
   var body: some View {
     NavigationStack {
       Form {
-        Section(t("El equipo")) {
+        Section {
           TextField(t("Nombre del equipo"), text: $name)
           TextField(t("Sigla (2 a 4 letras)"), text: $tag).textInputAutocapitalization(.characters)
             .onChange(of: tag) { tag = String(tag.uppercased().filter { $0.isLetter || $0.isNumber }.prefix(4)) }
           Toggle(t("Cualquiera puede unirse"), isOn: $open)
-        } footer: { Text(open ? t("Los jugadores entran directo.") : t("Tú aceptas a cada jugador.")) }
+        } header: { Text(t("El equipo")) } footer: { Text(open ? t("Los jugadores entran directo.") : t("Tú aceptas a cada jugador.")) }
         Section(t("Zona")) { AreaPickerView(country: $country, state: $state, area: $area) }
         Section {
           if let m = message { Notice(text: m) }
