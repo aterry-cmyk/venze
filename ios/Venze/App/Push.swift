@@ -40,17 +40,18 @@ final class PushDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCen
 }
 
 extension AppModel {
-  /// Asks once, after the player has finished setting up, then registers the phone with Apple every launch
-  /// (the token can change). Nothing is asked before there's a player to send notifications to.
+  /// Like the website: nothing is asked on its own. If the player already allowed notifications, the phone is
+  /// registered again (its token can change); otherwise the "Activa los avisos" card and the profile setting ask.
   func setUpPush() async {
-    let center = UNUserNotificationCenter.current()
-    var status = await center.notificationSettings().authorizationStatus
-    if status == .notDetermined {
-      _ = try? await center.requestAuthorization(options: [.alert, .sound, .badge])
-      status = await center.notificationSettings().authorizationStatus
-    }
-    guard status == .authorized || status == .provisional || status == .ephemeral else { return }
-    UIApplication.shared.registerForRemoteNotifications()
+    let status = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+    pushStatus = status
+    if [.authorized, .provisional, .ephemeral].contains(status) { UIApplication.shared.registerForRemoteNotifications() }
+  }
+
+  /// The player tapped "Activar": the iPhone's own question, then registering with Apple if they said yes.
+  func enablePush() async {
+    _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])
+    await setUpPush()
   }
 
   func savePushToken(_ token: Data) async {
@@ -62,6 +63,54 @@ extension AppModel {
     let env = PushEnv.production
     #endif
     do { try await api.saveDevice(token: token, env: env) } catch { NSLog("saving the push token failed: %@", String(describing: error)) }
+  }
+}
+
+/// "Activa los avisos" at the top of Partidos, the website's card: until the player answers or says not now.
+struct PushNudge: View {
+  @Environment(AppModel.self) private var app
+  @AppStorage("venze.pushNudgeSeen") private var seen = false
+  @State private var busy = false
+  var body: some View {
+    if !seen && app.pushStatus == .notDetermined {
+      Card {
+        HStack(alignment: .top, spacing: 12) {
+          Image(systemName: "bell.fill").font(.title3).foregroundStyle(Theme.lime).frame(width: 28)
+          VStack(alignment: .leading, spacing: 8) {
+            Text(t("Activa los avisos")).font(.headline)
+            Text(t("Entérate cuando alguien se une a tu partido y una hora antes de jugar.")).font(.subheadline).foregroundStyle(Theme.muted)
+            HStack {
+              Button(t("Activar")) { busy = true; Task { await app.enablePush(); seen = true; busy = false } }
+                .buttonStyle(PrimaryButton(busy: busy)).disabled(busy)
+              Button(t("Ahora no")) { seen = true }.buttonStyle(SecondaryButton())
+            }
+          }
+        }
+      }
+      .accessibilityElement(children: .contain)
+    }
+  }
+}
+
+/// Notifications on this phone, in the profile (the website's "Notificaciones" panel).
+struct PushSetting: View {
+  @Environment(AppModel.self) private var app
+  @State private var busy = false
+  var body: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      Label(t("Notificaciones"), systemImage: "bell.fill")
+      Text(t("Cuando alguien se une a tu partido, una hora antes de jugar, los resultados y el chat de tu equipo.")).font(.caption).foregroundStyle(Theme.muted)
+      switch app.pushStatus {
+      case .authorized, .provisional, .ephemeral:
+        Label(t("Activados en este dispositivo"), systemImage: "checkmark").font(.caption.weight(.semibold)).foregroundStyle(Theme.good)
+      case .denied:
+        Text(t("Bloqueaste los avisos para Venze. Actívalos en los ajustes del navegador o del teléfono.")).font(.caption).foregroundStyle(Theme.muted)
+        Button(t("Abrir Ajustes")) { if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) } }.font(.caption.weight(.semibold))
+      default:
+        Button(t("Activar")) { busy = true; Task { await app.enablePush(); busy = false } }.disabled(busy).font(.subheadline.weight(.semibold))
+      }
+    }
+    .padding(.vertical, 4)
   }
 }
 

@@ -27,5 +27,30 @@ struct MainTabs: View {
     .onChange(of: app.tab) { Haptic.tap() }
     // a tapped notification opens its screen here
     .sheet(item: $app.opened) { PushTarget(link: $0) }
+    #if DEBUG
+    // the cloud build's screenshot script opens a screen with -VenzeOpen <name>
+    .sheet(isPresented: .constant(DebugScreen.names.contains(app.debugOpen ?? ""))) { DebugScreen(name: app.debugOpen ?? "") }
+    #endif
   }
 }
+
+#if DEBUG
+/// Only in debug builds: screens the screenshot script opens directly.
+struct DebugScreen: View {
+  static let names: Set<String> = ["tournaments", "ranking", "notifications", "progress", "avatar", "howto", "goals"]
+  let name: String
+  var body: some View {
+    NavigationStack {
+      switch name {
+      case "tournaments": ChampionshipsScreen()
+      case "ranking": RankingScreen()
+      case "notifications": NotificationsScreen()
+      case "progress": ProgressScreen()
+      case "avatar": AvatarEditorScreen()
+      case "goals": ChallengesScreen()
+      default: HowItWorksScreen()
+      }
+    }
+  }
+}
+#endif

@@ -32,6 +32,16 @@ if [ -n "${VENZE_TEST_EMAIL:-}" ]; then
   shot 05-organizar 8 -VenzeTab organize
   shot 06-perfil 8 -VenzeTab profile
   shot 07-equipo 14 -VenzeTab team
+  shot 08-torneos 10 -VenzeOpen tournaments
+  shot 09-ranking 10 -VenzeOpen ranking
+  shot 10-avisos 8 -VenzeOpen notifications
+  shot 11-progreso 8 -VenzeOpen progress
+  shot 12-avatar 12 -VenzeOpen avatar
+  shot 13-retos 8 -VenzeOpen goals
+  shot 14-como-funciona 6 -VenzeOpen howto
+  # the same app in Spanish and Portuguese (the simulator itself runs in English)
+  shot 15-partidos-es 10 -VenzeTab play -AppleLanguages "(es)"
+  shot 16-perfil-pt 10 -VenzeTab profile -AppleLanguages "(pt-BR)"
 fi
 # anything the app printed while running, for debugging
 xcrun simctl spawn "$DEVICE" log show --last 15m --predicate 'process == "Venze"' --style compact 2>/dev/null > /tmp/applog.txt || true

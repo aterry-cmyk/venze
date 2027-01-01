@@ -1,4 +1,5 @@
 import SwiftUI
+import UserNotifications
 import VenzeKit
 
 /// Who's signed in, and what the app should show. One for the whole app.
@@ -18,6 +19,8 @@ final class AppModel {
   var opened: PushLink?
   /// This phone's Apple push token, once Apple gives it (see Push.swift).
   var pushToken: Data?
+  /// Whether the player allowed notifications on this phone (asked only from the card or the profile).
+  var pushStatus: UNAuthorizationStatus = .notDetermined
 
   enum Tab: Hashable { case feed, play, organize, team, profile }
   struct OrganizeCourt: Equatable { let id: UUID; let name: String }

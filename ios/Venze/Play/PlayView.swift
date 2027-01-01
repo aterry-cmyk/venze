@@ -15,6 +15,7 @@ struct PlayView: View {
       ScrollView {
         VStack(alignment: .leading, spacing: 14) {
           header
+          PushNudge()
           NavigationLink(value: Route.map) { mapCard }.buttonStyle(.plain)
 
           if !mine.isEmpty {

@@ -145,8 +145,8 @@ struct VenzeScreen: ViewModifier {
     content
       .scrollContentBackground(.hidden)
       .background(Theme.bg.ignoresSafeArea())
-      .toolbarBackground(Theme.bg, for: .navigationBar)
-      .toolbarColorScheme(.dark, for: .navigationBar)
+      // the bar's colour and title font come from the app-wide appearance (VenzeApp): a per-screen
+      // toolbarBackground would replace it and drop the Venze title face
   }
 }
 extension View {

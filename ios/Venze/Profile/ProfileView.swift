@@ -46,6 +46,7 @@ struct ProfileView: View {
           .listRowBackground(Color.clear)
 
           Section(t("Tu cuenta")) {
+            PushSetting()
             NavigationLink { EditProfileView() } label: { Label(t("Editar perfil"), systemImage: "pencil") }
             NavigationLink { PlayerView(handle: me.profile.handle) } label: { Label(t("Mis videos"), systemImage: "play.rectangle") }
             NavigationLink { AvatarEditorScreen() } label: { Label(t("Mi avatar 3D"), systemImage: "figure.soccer") }

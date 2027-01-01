@@ -1,6 +1,7 @@
 // Texts only the iPhone app shows (ios/). Keys are the exact Spanish text; {a}, {b}… are values, in order.
 // The app reads these through ios/VenzeKit/Sources/VenzeKit/Resources/i18n.json (npm run ios:i18n).
 export const APP: Record<string, string> = {
+  "Abrir Ajustes": "Open Settings",
   " Puedes recuperarlo cuando quieras.": " You can get it back any time.",
   " Ya los armaste; puedes volver a hacerlo.": " You already made them; you can do it again.",
   " {a} c/u.": " {a} each.",
