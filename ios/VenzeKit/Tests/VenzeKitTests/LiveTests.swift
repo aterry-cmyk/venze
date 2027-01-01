@@ -35,6 +35,18 @@ final class LiveTests: XCTestCase {
     print("feed:", feed.count, Dictionary(grouping: feed, by: \.kind.rawValue).mapValues(\.count))
     for p in feed where !p.isEmbed { XCTAssertNotNil(p.mediaURL, "uploaded posts get a signed link") }
 
+    // comments, a player's page, games you checked in to (read-only)
+    if let first = feed.first(where: { !$0.isEmbed }) {
+      let cs = try await api.comments(on: first.id)
+      print("comments on first post:", cs.count)
+      let page = try await api.player(handle: first.author.handle)
+      XCTAssertEqual(page?.profile.handle, first.author.handle)
+      print("player page:", page?.profile.handle ?? "-", "posts", page?.posts.count ?? 0, "followers", page?.followers ?? 0, "club", page?.favClub ?? "-")
+    }
+    _ = try await api.playedGames(me.id, region: me.region)
+    let details = try await api.profileDetails(me.id)
+    print("my favourite teams:", details.favClub ?? "-", details.favNational ?? "-")
+
     // the website accepts the app's session: its Home page opens instead of sending us to sign in
     let cookies = await api.webCookies()
     XCTAssertFalse(cookies.isEmpty)

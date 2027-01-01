@@ -12,14 +12,14 @@ Status: ☐ to do · ◐ built, not yet checked in the simulator · ☑ done and
   country / region / area, photo, level, position, foot, school team (under 20), favourite club and national team,
   favourite players (up to 3), where you play (up to 3 areas)
 - ☑ Sign in, forgot password
-- ☐ Edit profile (same fields, name and bio checked by the moderator)
+- ◐ Edit profile (same fields, name and bio checked by the moderator)
 - ☐ Delete account ☑ (done) · Sign out ☑ (done)
 
 ## Feed
 - ☑ Full-screen feed, autoplay, likes, share
-- ☐ Comments: read, write (moderated), delete your own, report
-- ☐ Upload a clip or photo (camera or library, goal tag, court, caption; moderated; held for review when needed)
-- ☐ Player profile from a post (their clips, follow / unfollow)
+- ◐ Comments: read, write (moderated), delete your own, report
+- ◐ Upload a clip or photo (camera or library, goal tag, court, caption; moderated; held for review when needed)
+- ◐ Player profile from a post (their clips, follow / unfollow)
 
 ## Partidos
 - ☑ Your games, open games nearby, courts map, court sheet, directions
@@ -51,5 +51,5 @@ Status: ☐ to do · ◐ built, not yet checked in the simulator · ☑ done and
 
 ## Server endpoints the app needs (website repository, `app/api/native/*`)
 - ◐ Finish setup (done, tested against the real database) and edit profile (moderator check, then the same database functions as the website)
-- ☐ Comment, post, team chat message (moderator check)
+- ◐ Comment, post, team chat message, edit profile (moderator check; built in lib/posting.ts, shared with the website)
 - ☐ Save push device

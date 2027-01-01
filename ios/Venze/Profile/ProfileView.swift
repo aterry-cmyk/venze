@@ -8,6 +8,7 @@ struct ProfileView: View {
   @State private var confirmSignOut = false
   @State private var deleting = false
   @State private var error: String?
+  @State private var avatar: URL?
 
   var body: some View {
     NavigationStack {
@@ -15,7 +16,7 @@ struct ProfileView: View {
         if let me = app.me {
           Section {
             HStack(spacing: 16) {
-              Initials(name: me.profile.displayName, size: 72)
+              AvatarCircle(url: avatar, name: me.profile.displayName, size: 72)
               VStack(alignment: .leading, spacing: 4) {
                 Text(me.profile.displayName).font(Theme.display(28))
                 Text("@\(me.profile.handle)").foregroundStyle(Theme.muted)
@@ -40,7 +41,8 @@ struct ProfileView: View {
           .listRowBackground(Theme.s1)
 
           Section("Tu cuenta") {
-            link("Editar perfil", "pencil", "/me/edit")
+            NavigationLink { EditProfileView() } label: { Label("Editar perfil", systemImage: "pencil") }
+            NavigationLink { PlayerView(handle: me.profile.handle) } label: { Label("Mis videos", systemImage: "play.rectangle") }
             link("Mi avatar 3D", "figure.soccer", "/me/avatar")
             link("Mi progreso", "chart.line.uptrend.xyaxis", "/path")
             link("Mis goles", "soccerball", "/goals")
@@ -68,6 +70,9 @@ struct ProfileView: View {
       .navigationTitle("Perfil")
       .venzeRoutes()
       .refreshable { await app.reload() }
+      .task(id: app.me?.profile.avatarPath) {
+        if let p = app.me?.profile.avatarPath { avatar = await app.api.signedURL(p) } else { avatar = nil }
+      }
       .confirmationDialog("¿Cerrar sesión?", isPresented: $confirmSignOut, titleVisibility: .visible) {
         Button("Cerrar sesión", role: .destructive) { Task { await app.signOut() } }
       }

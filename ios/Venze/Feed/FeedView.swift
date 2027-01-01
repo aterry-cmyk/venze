@@ -13,6 +13,8 @@ struct FeedView: View {
   @State private var error: String?
   @State private var comments: FeedPost?
   @State private var newPost = false
+  @State private var player: PlayerLink?
+  struct PlayerLink: Identifiable { let handle: String; var id: String { handle } }
 
   var body: some View {
     GeometryReader { geo in
@@ -27,7 +29,7 @@ struct FeedView: View {
             LazyVStack(spacing: 0) {
               ForEach($posts) { $post in
                 PostView(post: $post, active: active == post.id, sound: $sound,
-                         onComments: { comments = post })
+                         onComments: { comments = post }, onAuthor: { player = PlayerLink(handle: $0) })
                   .frame(width: geo.size.width, height: geo.size.height)
                   .id(post.id)
                   .onAppear { if post.id == posts.last?.id { Task { await more() } } }
@@ -62,18 +64,14 @@ struct FeedView: View {
       if let id { Task { await app.api.view(id) } }
     }
     .sheet(item: $comments) { post in
-      NavigationStack {
-        WebScreen(path: "/p/\(post.id.uuidString.lowercased())")
-          .navigationTitle("Comentarios").navigationBarTitleDisplayMode(.inline)
-          .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cerrar") { comments = nil } } }
-      }
-      .presentationDetents([.medium, .large])
+      CommentsSheet(post: post, onCount: { n in if let i = posts.firstIndex(where: { $0.id == post.id }) { posts[i].comments = n } })
+        .presentationDetents([.medium, .large])
     }
-    .sheet(isPresented: $newPost, onDismiss: { Task { await load() } }) {
+    .sheet(isPresented: $newPost) { NewPostView(done: { Task { await load() } }) }
+    .sheet(item: $player) { p in
       NavigationStack {
-        WebScreen(path: "/post/new")
-          .navigationTitle("Subir").navigationBarTitleDisplayMode(.inline)
-          .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cerrar") { newPost = false } } }
+        PlayerView(handle: p.handle)
+          .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cerrar") { player = nil } } }
       }
     }
   }
@@ -115,6 +113,7 @@ struct PostView: View {
   let active: Bool
   @Binding var sound: Bool
   var onComments: () -> Void
+  var onAuthor: ((String) -> Void)?
   @Environment(AppModel.self) private var app
   @State private var burst = 0
 
@@ -171,8 +170,13 @@ struct PostView: View {
           Text(post.embedAuthor ?? site).font(.headline)
           Pill(text: site)
         } else {
-          Initials(name: post.author.displayName, size: 34)
-          Text("@\(post.author.handle)").font(.headline)
+          Button { onAuthor?(post.author.handle) } label: {
+            HStack(spacing: 8) {
+              Initials(name: post.author.displayName, size: 34)
+              Text("@\(post.author.handle)").font(.headline)
+            }
+          }
+          .buttonStyle(.plain)
           if post.isGoal { Pill(text: "⚽ Gol", accent: true) }
         }
       }

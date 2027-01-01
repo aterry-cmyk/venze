@@ -172,7 +172,7 @@ public struct FeedPost: Sendable, Identifiable, Equatable {
   public let level: Int
   public var likes: Int
   public var liked: Bool
-  public let comments: Int
+  public var comments: Int
   public let views: Int
   public var isEmbed: Bool { [.tiktok, .youtube, .instagram, .facebook].contains(kind) }
   public var shareURL: URL { VenzeConfig.page("/p/\(id.uuidString.lowercased())") }

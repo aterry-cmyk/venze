@@ -241,10 +241,11 @@ public final class VenzeAPI: Sendable {
     + "courts(name),profiles!posts_user_id_fkey!inner(display_name,handle,player_stats(level,platinum)),likes(count),comments(count)"
 
   /// The newest posts, with uploaded clips and photos signed for an hour and whether the player liked each one.
-  public func feed(me uid: UUID, limit: Int = 20, before: Date? = nil) async throws -> [FeedPost] {
+  public func feed(me uid: UUID, limit: Int = 20, before: Date? = nil, author: UUID? = nil) async throws -> [FeedPost] {
     do {
       var q = client.from("posts").select(Self.postSelect)
       if let before { q = q.lt("created_at", value: VenzeJSON.isoString(before)) }
+      if let author { q = q.eq("user_id", value: author) }
       let rows: [PostRow] = try await decode(q.order("created_at", ascending: false).limit(limit))
       let paths = Array(Set(rows.compactMap(\.mediaPath)))
       var urls: [String: URL] = [:]
