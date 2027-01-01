@@ -47,6 +47,16 @@ final class LiveTests: XCTestCase {
     let details = try await api.profileDetails(me.id)
     print("my favourite teams:", details.favClub ?? "-", details.favNational ?? "-")
 
+    // team, zones, friends (read-only)
+    let crew = try await api.myCrew(me.id)
+    if let c = crew {
+      let members = try await api.crewMembers(c.crew.id)
+      let rec = try await api.crewRecord(c.crew.id)
+      print("my team:", c.crew.name, c.role, "members", members.count, "record", rec.won, rec.drawn, rec.lost, "zones", rec.zones)
+    } else { print("no team; open teams:", try await api.openCrews(minor: me.profile.isMinor).count) }
+    let zones = try await api.zoneStandings()
+    print("zones:", zones.count, "following:", try await api.following(me.id).count, "played with:", try await api.playedWith(me.id).count)
+
     // the website accepts the app's session: its Home page opens instead of sending us to sign in
     let cookies = await api.webCookies()
     XCTAssertFalse(cookies.isEmpty)

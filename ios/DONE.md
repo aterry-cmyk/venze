@@ -33,10 +33,10 @@ Status: ☐ to do · ◐ built, not yet checked in the simulator · ☑ done and
 - ☑ Create a game
 
 ## Equipo
-- ☐ My team: create, join by code or link, requests (accept / decline), roles, leave
-- ☐ Team chat (live, moderated)
-- ☐ Friends (follow list, invite link)
-- ☐ Challenge a team, zones
+- ◐ My team: create, join by code or link, requests (accept / decline), roles, leave
+- ◐ Team chat (live, moderated)
+- ◐ Friends (follow list, invite link)
+- ◐ Challenge a team, zones
 
 ## Perfil
 - ☑ Stats, sign out, delete account

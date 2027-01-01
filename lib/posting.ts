@@ -111,3 +111,17 @@ export async function editProfileAs(a: Actor, e: ProfileEdit): Promise<{ ok: tru
   if (e2) return { ok: false, error: friendly(e2, "No se guardó. Inténtalo de nuevo.") };
   return { ok: true };
 }
+
+export type NewCrew = { name: string; tag: string; country: string; state: string; area: string; open: boolean };
+
+/** Creating a team: its name and tag are read by the moderator, its area checked against the lists. Returns the team's id. */
+export async function createCrewAs(a: Actor, c: NewCrew): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
+  const m = await moderateText(a.supabase, a.id, `${c.name} (${c.tag})`, { kind: "team", minors: a.minor });
+  if (!m.ok) return { ok: false, error: m.error };
+  if (!isCountry(c.country)) return { ok: false, error: "Elige tu país." };
+  const place = findPlace(c.country, c.state, String(c.area ?? "").trim());
+  if (!place) return { ok: false, error: "Elige tu ciudad o distrito de la lista." };
+  const { data, error } = await a.supabase.rpc("create_crew", { p_name: c.name, p_tag: c.tag, p_area: place.area, p_open: c.open, p_country: place.country, p_state: place.state });
+  if (error) return { ok: false, error: friendly(error, "No se pudo crear el equipo.") };
+  return { ok: true, id: String(data) };
+}

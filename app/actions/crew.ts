@@ -4,20 +4,19 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/lib/supabase/server";
 import type { FormState } from "@/components/Form";
 import { result, str } from "./run";
-import { moderateText } from "@/lib/moderation";
+import { actorFor, createCrewAs } from "@/lib/posting";
 import { placeFrom } from "@/lib/areas/check";
 import { findPlace, distanceKm } from "@/lib/areas";
 
 export async function createCrew(_: FormState, f: FormData): Promise<FormState> {
   const supabase = await db();
   const { data: u } = await supabase.auth.getUser();
-  const { data: me } = await supabase.from("profiles").select("is_minor").eq("id", u.user!.id).maybeSingle();
-  const m = await moderateText(supabase, u.user!.id, `${str(f, "name")} (${str(f, "tag")})`, { kind: "team", minors: !!me?.is_minor });
-  if (!m.ok) return { error: m.error };
   const place = placeFrom(f);
   if (!place.ok) return { error: place.error };
-  const { error } = await supabase.rpc("create_crew", { p_name: str(f, "name"), p_tag: str(f, "tag"), p_area: place.area, p_open: str(f, "open") !== "0", p_country: place.country, p_state: place.state });
-  if (error) return result(error);
+  const r = await createCrewAs(await actorFor(supabase, u.user!.id), {
+    name: str(f, "name"), tag: str(f, "tag"), country: place.country, state: place.state, area: place.area, open: str(f, "open") !== "0",
+  });
+  if (!r.ok) return { error: r.error };
   redirect("/crew");
 }
 export async function requestCrew(_: FormState, f: FormData): Promise<FormState> {

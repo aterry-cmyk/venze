@@ -17,11 +17,7 @@ struct MainTabs: View {
       CreateGameView()
         .tabItem { Label("Organizar", systemImage: "plus.circle.fill") }
         .tag(AppModel.Tab.organize)
-      NavigationStack {
-        WebScreen(path: "/crew")
-          .navigationTitle("Equipo")
-          .navigationBarTitleDisplayMode(.inline)
-      }
+      TeamView()
       .tabItem { Label("Equipo", systemImage: "person.3.fill") }
       .tag(AppModel.Tab.team)
       ProfileView()
