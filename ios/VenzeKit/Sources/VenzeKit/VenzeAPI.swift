@@ -14,7 +14,7 @@ public struct VenzeError: LocalizedError, Sendable, Equatable {
   public static func from(_ error: Error, fallback: String = "No se pudo. Inténtalo de nuevo.") -> VenzeError {
     if let v = error as? VenzeError { return v }
     if let p = error as? PostgrestError {
-      if p.code == "P0001", !p.message.isEmpty { return VenzeError(p.message) }
+      if p.code == "P0001", !p.message.isEmpty { return VenzeError(dbToSpanish(p.message)) }
       if p.code == "23505" { return VenzeError("Eso ya existe.") }
       if p.code == "42501" { return VenzeError("No puedes hacer eso.") }
     }

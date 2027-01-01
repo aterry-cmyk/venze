@@ -1,6 +1,6 @@
 // Spanish for the rule messages that older database functions still raise in English.
 // Exact messages map directly; messages with values (names, numbers) use a pattern.
-const EXACT: Record<string, string> = {
+export const EXACT: Record<string, string> = {
   "A captain has to be in the draft pool.": "El capitán tiene que estar en el draft.",
   "A championship game needs a winner. Add who won on penalties.": "Un partido de torneo necesita ganador. Indica quién ganó en penales.",
   "A knockout game needs a winner. Add who won on penalties.": "Un partido de eliminación necesita ganador. Indica quién ganó en penales.",
@@ -108,7 +108,7 @@ const EXACT: Record<string, string> = {
   "This is a youth crew (under 16).": "Es un equipo juvenil (menores de 16).",
   "This crew is for players 16 and older.": "Este equipo es para jugadores de 16 años o más.",
 };
-const PATTERNS: [RegExp, (...m: string[]) => string][] = [
+export const PATTERNS: [RegExp, (...m: string[]) => string][] = [
   [/^(.+) is already on another roster\.$/, (n) => `${n} ya está en otra lista.`],
   [/^(.+) is under (\d+) on event day\.$/, (n, a) => `${n} tiene menos de ${a} años el día del evento.`],
   [/^A (\S+) team needs (\d+) to (\d+) players: pick (\d+) to (\d+) rounds\.$/, (f, a, b, c, d) => `Un equipo de ${f} necesita de ${a} a ${b} jugadores: elige de ${c} a ${d} rondas.`],
@@ -139,7 +139,7 @@ export function toSpanish(msg: string): string {
   return msg;
 }
 
-const NOTE_EXACT: Record<string, string> = {
+export const NOTE_EXACT: Record<string, string> = {
   "A captain joined the away side.": "Un capitán se unió al otro lado.",
   "A game was cancelled": "Se canceló un partido",
   "Accept the waiver so you can play.": "Acepta el deslinde para poder jugar.",
@@ -160,7 +160,7 @@ const NOTE_EXACT: Record<string, string> = {
   "Keep going.": "Sigue así.",
   "It counts once the other captain confirms, or automatically in 2 hours.": "Cuenta cuando el otro capitán confirme, o solo en 2 horas.",
 };
-const NOTE_PATTERNS: [RegExp, (...m: string[]) => string][] = [
+export const NOTE_PATTERNS: [RegExp, (...m: string[]) => string][] = [
   [/^Level (\d+)!$/, (n) => `¡Nivel ${n}!`],
   [/^(.+) liked your clip$/, (n) => `A ${n} le gustó tu clip`],
   [/^(.+) commented$/, (n) => `${n} comentó tu clip`],

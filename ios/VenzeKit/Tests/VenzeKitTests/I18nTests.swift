@@ -22,11 +22,20 @@ final class I18nTests: XCTestCase {
   /// Answers recorded from the website's own translator (lib/i18n translator()): the app must give the same.
   func testSameAnswersAsTheWebsite() throws {
     let url = try XCTUnwrap(Bundle.module.url(forResource: "i18n-golden", withExtension: "json"))
-    let golden = try JSONDecoder().decode([String: [String: String]].self, from: Data(contentsOf: url))
-    XCTAssertGreaterThan(golden.count, 10)
-    for (es, want) in golden {
+    let all = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+    let texts = all.filter { !$0.key.hasPrefix("__") }.compactMapValues { $0 as? [String: String] }
+    XCTAssertGreaterThan(texts.count, 10)
+    for (es, want) in texts {
       for lang in [Lang.en, .pt] { Lang.force(lang); XCTAssertEqual(tr(es), want[lang.rawValue], "\(lang) for \(es)") }
     }
+    // notices: older English ones go to Spanish first, then to the player's language
+    let notes = try XCTUnwrap(all["__notes"] as? [String: [String: String]])
+    XCTAssertGreaterThan(notes.count, 5)
+    for (raw, want) in notes {
+      for lang in Lang.allCases { Lang.force(lang); XCTAssertEqual(trNote(raw), want[lang.rawValue], "\(lang) for notice \(raw)") }
+    }
+    // database errors in Spanish, as the website's toSpanish gives them
+    for (raw, want) in try XCTUnwrap(all["__db"] as? [String: String]) { XCTAssertEqual(dbToSpanish(raw), want, raw) }
   }
 
   func testUnknownTextStaysSpanishNeverBlank() {

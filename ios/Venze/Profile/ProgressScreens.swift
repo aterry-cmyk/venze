@@ -17,7 +17,7 @@ struct RankingScreen: View {
     List {
       Section {
         Picker("", selection: $allTime) {
-          Text(season.map { t("Temporada \($0.name)") } ?? t("Temporada")).tag(false)
+          Text(season.map { tr($0.name) } ?? t("Temporada")).tag(false)
           Text(t("Histórico")).tag(true)
         }
         .pickerStyle(.segmented)
@@ -100,8 +100,8 @@ struct NotificationsScreen: View {
     HStack(alignment: .top, spacing: 12) {
       Circle().fill(n.readAt == nil ? Theme.lime : Color.clear).frame(width: 8, height: 8).padding(.top, 6)
       VStack(alignment: .leading, spacing: 3) {
-        Text(n.title).font(.subheadline.weight(.semibold))
-        if let b = n.body, !b.isEmpty { Text(b).font(.caption).foregroundStyle(Theme.muted) }
+        Text(trNote(n.title)).font(.subheadline.weight(.semibold))
+        if let b = n.body, !b.isEmpty { Text(trNote(b)).font(.caption).foregroundStyle(Theme.muted) }
         Text(n.createdAt, style: .relative).font(.caption2).foregroundStyle(Theme.muted2)
       }
     }
@@ -145,8 +145,8 @@ private struct NotificationDetail: View {
   let n: VenzeNotification
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
-      Text(n.title).font(Theme.display(28))
-      if let b = n.body { Text(b).foregroundStyle(Theme.muted) }
+      Text(trNote(n.title)).font(Theme.display(28))
+      if let b = n.body { Text(trNote(b)).foregroundStyle(Theme.muted) }
       Spacer()
     }
     .padding(20).frame(maxWidth: .infinity, alignment: .leading).venzeScreen()
@@ -219,8 +219,8 @@ struct ChallengesScreen: View {
             Image(systemName: locked ? "lock.fill" : st == "approved" ? "checkmark.circle.fill" : "video.fill")
               .foregroundStyle(st == "approved" ? Theme.good : Theme.lime).frame(width: 30)
             VStack(alignment: .leading, spacing: 3) {
-              Text(c.title).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
-              Text(locked ? t("Se desbloquea en el nivel \(c.tierMin)") : st == "pending" ? t("En revisión") : st == "approved" ? t("Hecho") : st == "rejected" ? t("No aprobado · inténtalo otra vez") : c.details)
+              Text(tr(c.title)).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
+              Text(locked ? t("Se desbloquea en el nivel \(c.tierMin)") : st == "pending" ? t("En revisión") : st == "approved" ? t("Hecho") : st == "rejected" ? t("No aprobado · inténtalo otra vez") : tr(c.details))
                 .font(.caption).foregroundStyle(Theme.muted)
             }
             Spacer()
@@ -255,8 +255,8 @@ private struct ChallengeUpload: View {
   var body: some View {
     NavigationStack {
       VStack(alignment: .leading, spacing: 16) {
-        Text(challenge.title.uppercased()).font(Theme.display(30))
-        Text(challenge.details).foregroundStyle(Theme.muted)
+        Text(tr(challenge.title).uppercased()).font(Theme.display(30))
+        Text(tr(challenge.details)).foregroundStyle(Theme.muted)
         PhotosPicker(selection: $item, matching: .videos) { Label(t("Elegir el video"), systemImage: "video.badge.plus") }
           .buttonStyle(PrimaryButton(busy: busy)).disabled(busy)
         if let m = message { Notice(text: m.text, ok: m.ok) }

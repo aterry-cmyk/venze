@@ -43,6 +43,8 @@ if [ -n "${VENZE_TEST_EMAIL:-}" ]; then
   shot 15-partidos-es 10 -VenzeTab play -AppleLanguages "(es)"
   shot 16-perfil-pt 10 -VenzeTab profile -AppleLanguages "(pt-BR)"
 fi
+# crash reports, if the app crashed on any screen
+for f in ~/Library/Logs/DiagnosticReports/Venze*.ips; do [ -f "$f" ] && cp "$f" screens/ && echo "crash report: $(basename "$f")"; done
 # anything the app printed while running, for debugging
 xcrun simctl spawn "$DEVICE" log show --last 15m --predicate 'process == "Venze"' --style compact 2>/dev/null > /tmp/applog.txt || true
 grep -E "VenzeDebug|error|Error|denied|34018" /tmp/applog.txt | grep -v eligibility | tail -150 > screens/app-log.txt || true

@@ -66,5 +66,46 @@
  "1 partido por jugar": {
   "en": "1 game coming up",
   "pt": "1 jogo por jogar"
+ },
+ "__notes": {
+  "El Bacan wants to join QA Night Shift": {
+   "es": "El Bacan quiere entrar a QA Night Shift",
+   "en": "El Bacan wants to join QA Night Shift",
+   "pt": "El Bacan quer entrar no QA Night Shift"
+  },
+  "Nuevo jugador en QA Night Shift": {
+   "es": "Nuevo jugador en QA Night Shift",
+   "en": "New player on QA Night Shift",
+   "pt": "Novo jogador no QA Night Shift"
+  },
+  "QA Bravo liked your clip": {
+   "es": "A QA Bravo le gustó tu clip",
+   "en": "QA Bravo liked your clip",
+   "pt": "QA Bravo curtiu seu clipe"
+  },
+  "Level 1!": {
+   "es": "¡Nivel 1!",
+   "en": "Level 1!",
+   "pt": "Nível 1!"
+  },
+  "Result confirmed: 2–1": {
+   "es": "Resultado confirmado: 2–1",
+   "en": "Result confirmed: 2–1",
+   "pt": "Resultado confirmado: 2–1"
+  },
+  "Points are in.": {
+   "es": "Tus puntos ya están.",
+   "en": "Your points are in.",
+   "pt": "Seus pontos já entraram."
+  },
+  "QA Bravo entró con tu enlace.": {
+   "es": "QA Bravo entró con tu enlace.",
+   "en": "QA Bravo joined with your link.",
+   "pt": "QA Bravo entrou pelo seu link."
+  }
+ },
+ "__db": {
+  "Bruno is already on another roster.": "Bruno ya está en otra lista.",
+  "Necesitas tener 13 años o más para usar Venze.": "Necesitas tener 13 años o más para usar Venze."
  }
 }
