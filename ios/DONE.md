@@ -53,6 +53,11 @@ Status: ☐ to do · ◐ built, not yet checked in the simulator · ☑ done and
 - ☐ Spanish, English and Portuguese, following the phone's language (same texts as the website)
 - ☐ Titles in the Venze headline font on every screen
 
+## No website inside the app
+- ◐ The website fallback screen is removed; nothing in the app can open a Venze web page. TikTok and YouTube clips in the
+  feed still play in those services' own embedded players (that's how their videos are allowed to be shown), and the
+  terms and privacy documents open in Safari.
+
 ## Server endpoints the app needs (website repository, `app/api/native/*`)
 - ◐ Finish setup (done, tested against the real database) and edit profile (moderator check, then the same database functions as the website)
 - ◐ Comment, post, team chat message, edit profile (moderator check; built in lib/posting.ts, shared with the website)

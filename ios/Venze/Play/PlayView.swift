@@ -123,7 +123,6 @@ struct PlayView: View {
 enum Route: Hashable {
   case map
   case game(UUID)
-  case web(String, String)
 }
 
 /// A game in a list: when, where, how many are in, and the share of the court.
@@ -174,9 +173,6 @@ struct VenzeRoutes: ViewModifier {
       switch r {
       case .map: CourtsMapView()
       case .game(let id): GameView(id: id)
-      case .web(let path, let title):
-        WebScreen(path: path, onSessionChange: { Task { await app.reload() } })
-          .navigationTitle(title).navigationBarTitleDisplayMode(.inline).venzeScreen()
       }
     }
   }
