@@ -17,7 +17,8 @@ struct VenzeApp: App {
     nav.configureWithOpaqueBackground()
     nav.backgroundColor = UIColor(Theme.bg)
     nav.shadowColor = .clear
-    nav.titleTextAttributes = [.foregroundColor: UIColor.white]
+    // every screen title in the Venze headline face, large or small
+    nav.titleTextAttributes = [.foregroundColor: UIColor.white, .font: UIFont(name: "VenzeDisplay-Italic", size: 21) ?? .boldSystemFont(ofSize: 17)]
     nav.largeTitleTextAttributes = [.foregroundColor: UIColor.white, .font: UIFont(name: "VenzeDisplay-Italic", size: 38) ?? .boldSystemFont(ofSize: 34)]
     UINavigationBar.appearance().standardAppearance = nav
     UINavigationBar.appearance().scrollEdgeAppearance = nav

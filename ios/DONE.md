@@ -54,7 +54,7 @@ Status: ☐ to do · ◐ built, not yet checked in the simulator · ☑ done and
   dictionaries and lookup rules (tested to give the website's answers); 236 texts only the app shows were added to the
   website's dictionaries (lib/i18n/{en,pt}/app.ts); dates in the player's language; permission prompts translated;
   the cloud build fails if a text has no translation
-- ☐ Titles in the Venze headline font on every screen
+- ◐ Titles in the Venze headline font on every screen (large and inline navigation titles)
 
 ## No website inside the app
 - ◐ The website fallback screen is removed; nothing in the app can open a Venze web page. TikTok and YouTube clips in the
