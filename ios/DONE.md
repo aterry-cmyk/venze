@@ -6,6 +6,12 @@ would use it. Only outside links stay outside: email confirmation links, and the
 
 Status: ☐ to do · ◐ built, not yet checked in the simulator · ☑ done and checked in the simulator
 
+## Simulator check so far (cloud build, test account, English/Spanish/Portuguese)
+Opened and showing real data, nothing crashing: launch, Partidos (with the notifications card), Feed, courts map,
+Organizar, Perfil (trophies), Equipo, tournaments list and a tournament page, leaderboard, notices, progress,
+3D avatar, challenges, Cómo funciona. Not yet tapped through as a player: creating an account and first setup,
+joining/voting in a game, chat, uploads, event registration, QR check-in, the draft, push. Those stay ◐ until they are.
+
 ## Account
 - ◐ Create account (email + password, same password rules as the website), "check your email" step, sign in after confirming
 - ◐ First setup, every step the website asks: name (checked by the moderator), birth date (13+, under-16 protected),
