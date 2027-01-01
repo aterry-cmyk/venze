@@ -1,2 +1,2 @@
 Change this file to send a new build to TestFlight.
-1.0 (retry: sign at upload) 2027-01-01T00:20
+1.0 (app created in App Store Connect) 2027-01-01T00:30
