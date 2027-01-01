@@ -106,6 +106,8 @@ public final class VenzeAPI: Sendable {
   // MARK: Games
 
   static let gameSelect = "id,mode,starts_at,duration_min,status,cost_total,private,ranked,notes,created_by,carrier,"
+    + "tournament_id,home_score,away_score,winner,tiebreak,settled_at,teams_at,"
+    + "home:crews!games_home_crew_fkey(id,name,tag),away:crews!games_away_crew_fkey(id,name,tag),"
     + "courts(id,name,lat,lng,district,state,country,address,surface,lit,kind,price_hour),"
     + "game_players(user_id,side,captain,checked_in_at,paid,profiles(display_name,handle))"
 

@@ -127,11 +127,64 @@ public struct Game: Decodable, Sendable, Identifiable, Equatable, Hashable {
   public let carrier: UUID?
   public let courts: Court?
   public let gamePlayers: [GamePlayer]
+  public var tournamentId: UUID? = nil
+  public var home: CrewRef? = nil
+  public var away: CrewRef? = nil
+  public var homeScore: Int? = nil
+  public var awayScore: Int? = nil
+  public var winner: String? = nil
+  public var tiebreak: String? = nil
+  public var settledAt: Date? = nil
+  public var teamsAt: Date? = nil
+
+  public struct CrewRef: Decodable, Sendable, Equatable, Hashable { public let id: UUID; public let name: String; public let tag: String? }
 
   enum CodingKeys: String, CodingKey {
-    case id, mode, status, ranked, notes, carrier, courts
+    case id, mode, status, ranked, notes, carrier, courts, home, away, winner, tiebreak
     case startsAt = "starts_at", durationMin = "duration_min", costTotal = "cost_total", isPrivate = "private"
-    case createdBy = "created_by", gamePlayers = "game_players"
+    case createdBy = "created_by", gamePlayers = "game_players", tournamentId = "tournament_id"
+    case homeScore = "home_score", awayScore = "away_score", settledAt = "settled_at", teamsAt = "teams_at"
+  }
+
+  public init(from d: Decoder) throws {
+    let c = try d.container(keyedBy: CodingKeys.self)
+    id = try c.decode(UUID.self, forKey: .id); mode = try c.decode(String.self, forKey: .mode)
+    startsAt = try c.decode(Date.self, forKey: .startsAt); durationMin = try c.decode(Int.self, forKey: .durationMin)
+    status = try c.decode(String.self, forKey: .status); costTotal = try c.decodeIfPresent(Double.self, forKey: .costTotal)
+    isPrivate = try c.decodeIfPresent(Bool.self, forKey: .isPrivate) ?? false; ranked = try c.decodeIfPresent(Bool.self, forKey: .ranked) ?? true
+    notes = try c.decodeIfPresent(String.self, forKey: .notes); createdBy = try c.decodeIfPresent(UUID.self, forKey: .createdBy)
+    carrier = try c.decodeIfPresent(UUID.self, forKey: .carrier); courts = try c.decodeIfPresent(Court.self, forKey: .courts)
+    gamePlayers = try c.decodeIfPresent([GamePlayer].self, forKey: .gamePlayers) ?? []
+    tournamentId = try c.decodeIfPresent(UUID.self, forKey: .tournamentId)
+    home = try c.decodeIfPresent(CrewRef.self, forKey: .home); away = try c.decodeIfPresent(CrewRef.self, forKey: .away)
+    homeScore = try c.decodeIfPresent(Int.self, forKey: .homeScore); awayScore = try c.decodeIfPresent(Int.self, forKey: .awayScore)
+    winner = try c.decodeIfPresent(String.self, forKey: .winner); tiebreak = try c.decodeIfPresent(String.self, forKey: .tiebreak)
+    settledAt = try c.decodeIfPresent(Date.self, forKey: .settledAt); teamsAt = try c.decodeIfPresent(Date.self, forKey: .teamsAt)
+  }
+
+  public var isPickup: Bool { tournamentId == nil }
+  public var isTraining: Bool { mode == "training" }
+  public var homeName: String { home?.name ?? (isTraining ? "Entrenamiento" : "Equipo A") }
+  public var awayName: String { away?.name ?? "Equipo B" }
+  public func side(_ s: String) -> [GamePlayer] { gamePlayers.filter { $0.side == s } }
+  /// Players who checked in at the court (they're the ones who vote).
+  public var checkedIn: [GamePlayer] { gamePlayers.filter { $0.checkedInAt != nil && $0.side != "scorekeeper" } }
+  /// The vote opens 15 minutes before the scheduled end (the database checks the same).
+  public func voteOpen(now: Date = Date()) -> Bool { now >= startsAt.addingTimeInterval(Double(durationMin - 15) * 60) }
+  public func voting(now: Date = Date()) -> Bool {
+    isPickup && !isTraining && settledAt == nil && ["scheduled", "awaiting", "confirmed"].contains(status) && voteOpen(now: now)
+  }
+  /// Votes needed for a decision: half of those checked in, at least two.
+  public var votesNeeded: Int { max(2, Int((Double(checkedIn.count) / 2).rounded(.up))) }
+  /// "home", "away", "draw", or nil while undecided.
+  public var result: String? {
+    if let winner { return winner }
+    guard let h = homeScore, let a = awayScore else { return nil }
+    return h > a ? "home" : a > h ? "away" : (tiebreak ?? "draw")
+  }
+  public var statusLabel: String {
+    ["scheduled": "Programado", "awaiting": "Esperando resultado", "confirmed": "Confirmado", "played": "Jugado",
+     "disputed": "En revisión", "cancelled": "Cancelado"][status] ?? status
   }
 
   public var sideSize: Int { Mode.sideSize(mode) }

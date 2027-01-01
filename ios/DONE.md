@@ -23,7 +23,7 @@ Status: ☐ to do · ◐ built, not yet checked in the simulator · ☑ done and
 
 ## Partidos
 - ☑ Your games, open games nearby, courts map, court sheet, directions
-- ☐ Game page complete: teams (make teams), payments (mark paid, pay-to), hand over the game, vote the result and MVP,
+- ◐ Game page complete: teams (make teams), payments (mark paid, pay-to), hand over the game, vote the result and MVP,
   report score (tournament games), dispute, cancel
 - ☐ Ranking (season, your place)
 - ☐ Notifications (list, mark read, open what they're about)
