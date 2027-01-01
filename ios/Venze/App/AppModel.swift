@@ -14,6 +14,10 @@ final class AppModel {
   var organizeCourt: OrganizeCourt?
   /// Set when the confirmation email's link opens the app, so the sign-up screen signs in by itself.
   var confirmedLink = false
+  /// A tapped notification's screen, shown over the tabs (team and profile notices switch tab instead).
+  var opened: PushLink?
+  /// This phone's Apple push token, once Apple gives it (see Push.swift).
+  var pushToken: Data?
 
   enum Tab: Hashable { case feed, play, organize, team, profile }
   struct OrganizeCourt: Equatable { let id: UUID; let name: String }
@@ -36,8 +40,8 @@ final class AppModel {
       tab = ["feed": .feed, "play": .play, "organize": .organize, "team": .team, "profile": .profile][tt] ?? .play
     }
     if api.currentUserId == nil, let email = d.string(forKey: "VenzeTestEmail"), let password = d.string(forKey: "VenzeTestPassword") {
-      do { try await api.signIn(email: email, password: password); NSLog(t("VenzeDebug: signed in as test account")) }
-      catch { NSLog(t("VenzeDebug: test sign-in failed: %@"), String(describing: (error as? VenzeError)?.detail ?? error.localizedDescription)) }
+      do { try await api.signIn(email: email, password: password); NSLog("VenzeDebug: signed in as test account") }
+      catch { NSLog("VenzeDebug: test sign-in failed: %@", String(describing: (error as? VenzeError)?.detail ?? error.localizedDescription)) }
     }
   }
   #endif
@@ -47,8 +51,7 @@ final class AppModel {
     for await (event, _) in api.client.auth.authStateChanges {
       switch event {
       case .initialSession, .signedIn, .userUpdated: await reload()
-      case .tokenRefreshed: await WebCookies.write(from: api)
-      case .signedOut, .userDeleted: me = nil; phase = .signedOut; WebCookies.clear()
+      case .signedOut, .userDeleted: me = nil; phase = .signedOut
       default: break
       }
     }
@@ -59,11 +62,15 @@ final class AppModel {
     guard api.currentUserId != nil else { me = nil; phase = .signedOut; return }
     do {
       me = try await api.me()
+      let wasReady = phase == .ready
       phase = me == nil ? .needsSetup : .ready
+      if phase == .ready && !wasReady {
+        Task { await setUpPush() }
+        if let token = pushToken { Task { await savePushToken(token) } }
+      }
       #if DEBUG
-      NSLog(t("VenzeDebug: phase %@"), String(describing: phase))
+      NSLog("VenzeDebug: phase %@", String(describing: phase))
       #endif
-      await WebCookies.write(from: api)
     } catch {
       // keep what we had when the network drops; a first launch without a connection shows sign-in
       if me == nil { phase = .signedOut }
@@ -71,11 +78,21 @@ final class AppModel {
   }
 
   func signOut() async {
+    // this phone stops getting the player's notifications
+    if let token = pushToken { await api.removeDevice(token: token) }
     await api.signOut()
-    WebCookies.clear()
     me = nil
     phase = .signedOut
     tab = .play
+  }
+
+  /// Opens what a notification is about: team and profile notices switch tab, the rest open over the tabs.
+  func open(_ link: PushLink) {
+    switch link {
+    case .team: tab = .team
+    case .profile: tab = .profile
+    default: opened = link
+    }
   }
 
   func organize(at court: UUID, name: String) {

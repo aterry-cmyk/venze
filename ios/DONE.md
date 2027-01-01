@@ -13,7 +13,7 @@ Status: ☐ to do · ◐ built, not yet checked in the simulator · ☑ done and
   favourite players (up to 3), where you play (up to 3 areas)
 - ☑ Sign in, forgot password
 - ◐ Edit profile (same fields, name and bio checked by the moderator)
-- ☐ Delete account ☑ (done) · Sign out ☑ (done)
+- ☑ Delete account · Sign out
 
 ## Feed
 - ☑ Full-screen feed, autoplay, likes, share
@@ -49,7 +49,11 @@ Status: ☐ to do · ◐ built, not yet checked in the simulator · ☑ done and
 - ◐ Cómo funciona (the website's tutorial slides)
 
 ## Everywhere
-- ☐ Push notifications (native, Apple's push service)
+- ◐ Push notifications (native, Apple's push service): asks once the player is set up, saves the phone for that player,
+  shows them while the app is open, a tap opens the right screen, signing out stops them. Same path as the website's pushes:
+  the database lists the player's iPhones with every push and the website's /api/push sends them through Apple in the
+  phone's language (migration 0033, tests in rules.sql and tests/apns.test.ts). **Needs from you:** an Apple push key
+  (.p8) in the console, Push Notifications turned on for com.venze.app, and 0033 applied live; checked on a real iPhone only
 - ◐ Spanish, English and Portuguese, following the phone's language (or iPhone Settings → Venze → Language): the website's own
   dictionaries and lookup rules (tested to give the website's answers); 236 texts only the app shows were added to the
   website's dictionaries (lib/i18n/{en,pt}/app.ts); dates in the player's language; permission prompts translated;
@@ -64,4 +68,4 @@ Status: ☐ to do · ◐ built, not yet checked in the simulator · ☑ done and
 ## Server endpoints the app needs (website repository, `app/api/native/*`)
 - ◐ Finish setup (done, tested against the real database) and edit profile (moderator check, then the same database functions as the website)
 - ◐ Comment, post, team chat message, edit profile (moderator check; built in lib/posting.ts, shared with the website)
-- ☐ Save push device
+- ◐ Save push device (database function save_ios_device, migration 0033; not live yet)

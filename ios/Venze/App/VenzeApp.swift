@@ -3,6 +3,7 @@ import VenzeKit
 
 @main
 struct VenzeApp: App {
+  @UIApplicationDelegateAdaptor(PushDelegate.self) private var push
   @State private var app = AppModel()
 
   init() {
@@ -32,6 +33,7 @@ struct VenzeApp: App {
         .tint(Theme.lime)
         // venze://confirmed: the confirmation email's "Abrir Venze" button
         .onOpenURL { url in if url.scheme == "venze", url.host == "confirmed" { app.confirmedLink = true } }
+        .task { PushDelegate.app = app }
     }
   }
 }

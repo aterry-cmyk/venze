@@ -196,6 +196,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Venze-Info.plist";
+				CODE_SIGN_ENTITLEMENTS = Venze.entitlements;
 				INFOPLIST_KEY_CFBundleDisplayName = Venze;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.sports";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -229,6 +230,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Venze-Info.plist";
+				CODE_SIGN_ENTITLEMENTS = Venze.entitlements;
 				INFOPLIST_KEY_CFBundleDisplayName = Venze;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.sports";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;

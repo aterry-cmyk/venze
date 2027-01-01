@@ -51,7 +51,7 @@ SKIP_BEFORE = [
     r"Color\(web:\s*$", r"shade\($", r"mat\($", r"custom\($", r"identifier:\s*$", r"print\($", r"verbatim:\s*$", r"\bt\($", r"\btr\($",
     r"URL\(string:\s*$", r"page\($", r"==\s*$", r"!=\s*$", r"case\s*$", r"forKey:\s*$", r"dateFormat\s*=\s*$", r"\bkey:\s*$",
     r"\bcase\s+\w+\s*=\s*$", r",\s*\w+\s*=\s*$", r"accessibilityIdentifier\($", r"Locale\(identifier:\s*$", r"queryItems.*name\s*==\s*$",
-    r"contains\($", r"hasPrefix\($", r"split\(separator:\s*$", r"NSRegularExpression", r"setValue\(", r"encode\(", r"Image\($", r"format:\s*$",
+    r"contains\($", r"hasPrefix\($", r"split\(separator:\s*$", r"NSRegularExpression", r"setValue\(", r"encode\(", r"Image\($", r"format:\s*$", r"NSLog\($",
 ]
 def reason(src, s, e, key):
     text = re.sub(r"\{\}", "", key)

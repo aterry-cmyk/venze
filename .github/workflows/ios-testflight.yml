@@ -49,6 +49,33 @@ jobs:
             -destination 'generic/platform=iOS' -archivePath build/Venze.xcarchive \
             DEVELOPMENT_TEAM="$TEAM" CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=${{ github.run_number }} \
             2>&1 | tee archive.log | grep -E "error:|ARCHIVE (SUCCEEDED|FAILED)"
+      - name: Carry the app's entitlements into the archive
+        # the archive is built unsigned (no development profile without a device); an ad-hoc signature stores the
+        # entitlements (push notifications) in the app, and signing for the App Store keeps them
+        run: |
+          codesign --force --sign - --entitlements ios/Venze.entitlements --timestamp=none build/Venze.xcarchive/Products/Applications/Venze.app
+          codesign -d --entitlements - build/Venze.xcarchive/Products/Applications/Venze.app 2>/dev/null | grep -q aps-environment
+      - name: Check the App Store signature keeps push notifications
+        run: |
+          set -o pipefail
+          cat > ExportLocal.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>export</string>
+            <key>teamID</key><string>$TEAM</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath build/Venze.xcarchive -exportOptionsPlist ExportLocal.plist -exportPath build/check \
+            -allowProvisioningUpdates -authenticationKeyPath "$KEY_PATH" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER" \
+            2>&1 | tee check.log | grep -E "error|EXPORT (SUCCEEDED|FAILED)"
+          cd build/check && unzip -q -o Venze.ipa && codesign -d --entitlements - Payload/Venze.app 2>/dev/null | tee ents.txt
+          if ! grep -q "aps-environment" ents.txt || ! grep -A1 "aps-environment" ents.txt | grep -q production; then
+            echo "::error::The signed app has no production push entitlement: turn on Push Notifications for com.venze.app in the Apple Developer account (Identifiers)"; exit 1
+          fi
       - name: Sign for the App Store and upload to TestFlight
         run: |
           set -o pipefail
@@ -70,7 +97,7 @@ jobs:
           echo "Build ${{ github.run_number }} uploaded. It shows in App Store Connect → TestFlight in 10–30 minutes."
       - name: Logs
         if: failure()
-        run: grep -hE "error|Error" archive.log export.log 2>/dev/null | sort -u | head -60
+        run: grep -hE "error|Error" archive.log check.log export.log 2>/dev/null | sort -u | head -60
       - name: Remove the key
         if: always()
         run: rm -rf ~/.appstoreconnect

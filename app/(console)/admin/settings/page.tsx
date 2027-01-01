@@ -18,6 +18,8 @@ const KEYS: [string, string][] = [
   ["NEXT_PUBLIC_VAPID_PUBLIC_KEY", "Avisos en el teléfono: clave pública para registrar dispositivos"],
   ["VAPID_PRIVATE_KEY", "Avisos en el teléfono: firma cada aviso"],
   ["PUSH_KEY", "Avisos en el teléfono: solo la base de datos puede pedir que se envíe un aviso"],
+  ["APNS_KEY_ID", "Avisos en la app de iPhone: el ID de la clave de Apple (10 letras y números)"],
+  ["APNS_KEY_P8", "Avisos en la app de iPhone: el archivo AuthKey_….p8 de Apple (pega todo su texto)"],
   ["GOOGLE_MAPS_API_KEY", "Buscador de canchas (Canchas → Buscar)"],
   ["SITE_URL", "Dirección de los enlaces de invitación (opcional, para tu dominio)"],
   ["MERCH_URL", "Botón de Merch en el perfil (opcional)"],

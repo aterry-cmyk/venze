@@ -25,5 +25,7 @@ struct MainTabs: View {
         .tag(AppModel.Tab.profile)
     }
     .onChange(of: app.tab) { Haptic.tap() }
+    // a tapped notification opens its screen here
+    .sheet(item: $app.opened) { PushTarget(link: $0) }
   }
 }

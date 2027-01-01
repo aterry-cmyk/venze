@@ -798,6 +798,36 @@ set role anon;
 select t.fails($$select public.push_gone('wrong', array['https://push.example/1'])$$, 'No autorizado', 'push: removing devices needs the push key');
 select t.eq(public.push_gone('k-123', array['https://push.example/1']), 1, 'push: the app removes devices the push service dropped');
 reset role;
+-- iPhones: saved through the app, only your own, and listed with every push for that player
+select set_config('request.jwt.claim.sub', '', false);
+set role authenticated;
+select t.as_user(1), public.save_ios_device(repeat('ab', 32), 'sandbox', 'pt');
+select t.as_user(2), t.eq((select count(*)::int from public.ios_devices), 0, 'iphone push: you see only your own phones');
+select t.fails($$insert into public.ios_devices (user_id, token) values (t.uid(2), repeat('cd', 32))$$, 'row-level security', 'iphone push: phones are saved through the app only');
+select t.fails($$select public.save_ios_device('not-a-token')$$, 'no se pudo', 'iphone push: only real device tokens');
+select t.as_user(4), public.save_ios_device(upper(repeat('ab', 32)), 'production', 'es');
+select t.as_user(4), t.eq((select env || ':' || lang from public.ios_devices), 'production:es', 'iphone push: a phone moves to whoever signs in on it');
+select t.as_user(1), public.save_ios_device(repeat('ab', 32), 'sandbox', 'pt');
+select t.as_user(1), t.eq((select count(*)::int from public.ios_devices), 1, 'iphone push: tokens are stored once, in lower case');
+reset role;
+select public.notify(t.uid(1), 'game', 'Ana joined your game', null, '/games/x');
+select t.eq((select body->'ios'->0->>'token' from net.calls order by id desc limit 1), repeat('ab', 32), 'iphone push: a notification lists the player''s iPhones');
+select t.eq((select body->'ios'->0->>'env' || ':' || (body->'ios'->0->>'lang') from net.calls order by id desc limit 1), 'sandbox:pt', 'iphone push: with its Apple server and language');
+select t.eq((select jsonb_array_length(body->'subs') from net.calls order by id desc limit 1), 0, 'iphone push: browsers the player removed aren''t listed');
+delete from public.push_subscriptions where user_id = t.uid(2);
+insert into public.messages (game_id, user_id, body) values ('aaaaaaaa-0000-4000-8000-000000000001', t.uid(3), 'Ya llegué');
+select t.eq((select body->'ios'->0->>'token' from net.calls order by id desc limit 1), repeat('ab', 32), 'iphone push: chat reaches players who only have the app');
+set role anon;
+select t.fails($$select public.ios_gone('wrong', array[repeat('ab', 32)])$$, 'No autorizado', 'iphone push: removing phones needs the push key');
+select t.eq(public.ios_gone('k-123', array[repeat('ab', 32)]), 1, 'iphone push: the app removes phones Apple dropped');
+reset role;
+-- the Apple push key can be pasted in the console, in its file's format
+set role authenticated;
+select t.as_user(20), public.staff_set_app_key('APNS_KEY_P8', '-----BEGIN PRIVATE KEY-----' || repeat('A', 180) || '-----END PRIVATE KEY-----');
+select t.as_user(20), t.fails($$select public.staff_set_app_key('APNS_KEY_ID', 'abc')$$, 'formato', 'iphone push: the Apple key id is 10 letters and digits');
+reset role;
+select t.eq((select value from public.app_private where key = 'key:APNS_KEY_P8'), repeat('A', 180), 'iphone push: the pasted .p8 keeps only the key itself');
+delete from public.app_private where key = 'key:APNS_KEY_P8';
 delete from public.app_private where key in ('push_url', 'push_key');
 delete from public.games where id = 'aaaaaaaa-0000-4000-8000-000000000001';
 

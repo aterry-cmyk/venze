@@ -233,6 +233,8 @@ export const ADMIN: Record<string, string> = {
   "Avisos en el teléfono: clave pública para registrar dispositivos": "Phone notifications: public key to register devices",
   "Avisos en el teléfono: firma cada aviso": "Phone notifications: signs every notification",
   "Avisos en el teléfono: solo la base de datos puede pedir que se envíe un aviso": "Phone notifications: only the database can ask for one to be sent",
+  "Avisos en la app de iPhone: el ID de la clave de Apple (10 letras y números)": "iPhone app notifications: the Apple key's ID (10 letters and digits)",
+  "Avisos en la app de iPhone: el archivo AuthKey_….p8 de Apple (pega todo su texto)": "iPhone app notifications: Apple's AuthKey_….p8 file (paste all of its text)",
   "Permite al servidor guardar los videos de los equipos": "Lets the server save team videos",
   "Por país": "By country",
   "Por revisar": "To review",

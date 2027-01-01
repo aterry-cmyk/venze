@@ -37,3 +37,24 @@ final class I18nTests: XCTestCase {
     XCTAssertEqual(tr(""), "")
   }
 }
+
+/// Links the database writes, opened as native screens.
+final class PushLinkTests: XCTestCase {
+  func testLinksOpenTheRightScreen() {
+    let id = UUID()
+    XCTAssertEqual(PushLink("/games/\(id.uuidString.lowercased())"), .game(id))
+    XCTAssertEqual(PushLink("/u/bruno.s"), .player("bruno.s"))
+    XCTAssertEqual(PushLink("/crew/chat"), .team)
+    XCTAssertEqual(PushLink("/crews/\(id.uuidString.lowercased())"), .team)
+    XCTAssertEqual(PushLink("/me"), .profile)
+    XCTAssertEqual(PushLink("/e/copa-lima/draft"), .event(slug: "copa-lima", draft: true))
+    XCTAssertEqual(PushLink("/championships/\(id.uuidString.lowercased())"), .tournament(id))
+    XCTAssertEqual(PushLink("/games/not-an-id"), .notifications)
+    XCTAssertEqual(PushLink(nil), .notifications)
+    XCTAssertEqual(PushLink("/ranking?season=1"), .ranking)
+  }
+
+  func testDeviceTokenAsText() {
+    XCTAssertEqual(VenzeAPI.tokenText(Data([0x00, 0xab, 0x10, 0xff])), "00ab10ff")
+  }
+}

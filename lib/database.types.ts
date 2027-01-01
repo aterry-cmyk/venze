@@ -415,6 +415,12 @@ export type Database = {
         Update: Partial<Database["public"]["Tables"]["push_subscriptions"]["Insert"]>;
         Relationships: [];
       };
+      ios_devices: {
+        Row: { id: string; user_id: string; token: string; env: string; lang: string; created_at: string };
+        Insert: { id?: string; user_id: string; token: string; env?: string; lang?: string; created_at?: string };
+        Update: Partial<Database["public"]["Tables"]["ios_devices"]["Insert"]>;
+        Relationships: [];
+      };
       zones: {
         Row: { created_at: string; id: string; lat: number; lng: number; name: string; radius_m: number };
         Insert: { created_at?: string; id?: string; lat: number; lng: number; name: string; radius_m?: number };
@@ -538,6 +544,9 @@ export type Database = {
       save_push_subscription: { Args: { p_endpoint: string; p_p256dh: string; p_auth: string; p_lang?: string }; Returns: undefined };
       remove_push_subscription: { Args: { p_endpoint: string }; Returns: undefined };
       push_gone: { Args: { p_key: string; p_endpoints: string[] }; Returns: number };
+      save_ios_device: { Args: { p_token: string; p_env?: string; p_lang?: string }; Returns: undefined };
+      remove_ios_device: { Args: { p_token: string }; Returns: undefined };
+      ios_gone: { Args: { p_key: string; p_tokens: string[] }; Returns: number };
       staff_set_app_key: { Args: { p_name: string; p_value: string }; Returns: undefined };
       staff_app_keys: { Args: Record<string, never>; Returns: string[] };
       app_keys: { Args: { p_key: string }; Returns: Json };

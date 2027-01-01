@@ -10,12 +10,18 @@ export const PushRequest = z.object({
     p256dh: z.string().min(20).max(200),
     auth: z.string().min(8).max(100),
     lang: z.enum(["es", "en", "pt"]).catch("es"),
-  })).min(1).max(500),
+  })).max(500).default([]),
+  /** iPhones with the app (0033): Apple device tokens, delivered through APNs by lib/apns.ts */
+  ios: z.array(z.object({
+    token: z.string().regex(/^[0-9a-f]{64,200}$/),
+    env: z.enum(["sandbox", "production"]).catch("production"),
+    lang: z.enum(["es", "en", "pt"]).catch("es"),
+  })).max(500).default([]),
   title: z.string().max(120),
   body: z.string().max(200).optional().default(""),
   link: z.string().regex(/^\/[A-Za-z0-9/_?=&.-]*$/).catch("/notifications"),
   tag: z.string().max(80).nullable().optional(),
-});
+}).refine((r) => r.subs.length + r.ios.length > 0, "no devices");
 export type PushRequest = z.infer<typeof PushRequest>;
 
 /** The notification a device shows: the database writes Spanish (and a few older English notes); each device gets its language. */
