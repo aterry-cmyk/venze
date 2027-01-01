@@ -33,6 +33,7 @@ if [ -n "${VENZE_TEST_EMAIL:-}" ]; then
   shot 06-perfil 8 -VenzeTab profile
   shot 07-equipo 14 -VenzeTab team
   shot 08-torneos 10 -VenzeOpen tournaments
+  shot 08b-torneo 12 -VenzeOpen tournament
   shot 09-ranking 10 -VenzeOpen ranking
   shot 10-avisos 8 -VenzeOpen notifications
   shot 11-progreso 8 -VenzeOpen progress

@@ -35,14 +35,25 @@ struct MainTabs: View {
 }
 
 #if DEBUG
+/// The first tournament's page (debug builds only, for the screenshot script).
+private struct FirstTournament: View {
+  @Environment(AppModel.self) private var app
+  @State private var id: UUID?
+  var body: some View {
+    Group { if let id { TournamentScreen(id: id) } else { ProgressView() } }
+      .task { id = (try? await app.api.tournaments())?.first?.id }
+  }
+}
+
 /// Only in debug builds: screens the screenshot script opens directly.
 struct DebugScreen: View {
-  static let names: Set<String> = ["tournaments", "ranking", "notifications", "progress", "avatar", "howto", "goals"]
+  static let names: Set<String> = ["tournaments", "tournament", "ranking", "notifications", "progress", "avatar", "howto", "goals"]
   let name: String
   var body: some View {
     NavigationStack {
       switch name {
       case "tournaments": ChampionshipsScreen()
+      case "tournament": FirstTournament()
       case "ranking": RankingScreen()
       case "notifications": NotificationsScreen()
       case "progress": ProgressScreen()

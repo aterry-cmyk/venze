@@ -346,7 +346,11 @@ final class Stage: NSObject, SCNSceneRendererDelegate {
     }
   }
 
-  private static func fmt() -> UIGraphicsImageRendererFormat { let f = UIGraphicsImageRendererFormat(); f.scale = 1; f.opaque = true; return f }
+  /// Plain 8-bit sRGB: the default "extended range" format draws 16-bit float images, which SceneKit can't turn into
+  /// a Metal texture on every device (it closed the app in the simulator).
+  private static func fmt() -> UIGraphicsImageRendererFormat {
+    let f = UIGraphicsImageRendererFormat(); f.scale = 1; f.opaque = true; f.preferredRange = .standard; return f
+  }
 
   private static func draw(_ s: String, size: CGFloat, center: CGPoint, fill: UIColor, outline: UIColor?, width: CGFloat) {
     let font = UIFont.systemFont(ofSize: size, weight: .black)
