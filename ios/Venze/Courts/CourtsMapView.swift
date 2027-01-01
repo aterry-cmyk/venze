@@ -29,12 +29,12 @@ struct CourtsMapView: View {
       }
       .padding(.bottom, 12)
     }
-    .navigationTitle("Canchas cerca")
+    .navigationTitle(t("Canchas cerca"))
     .navigationBarTitleDisplayMode(.inline)
     .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
     .toolbar {
       ToolbarItem(placement: .topBarTrailing) {
-        Button { Task { await locate() } } label: { Image(systemName: "location.fill") }.accessibilityLabel("Mi ubicación")
+        Button { Task { await locate() } } label: { Image(systemName: "location.fill") }.accessibilityLabel(t("Mi ubicación"))
       }
     }
     .overlay(alignment: .top) { if loading { ProgressView().tint(Theme.lime).padding(.top, 8) } }
@@ -71,7 +71,7 @@ struct CourtsMapView: View {
       focus = l.coordinate
       await load(at: l.coordinate, km: 6)
     } else {
-      note = Location.shared.denied ? "Activa la ubicación en Ajustes para ver las canchas cerca de ti." : nil
+      note = Location.shared.denied ? t("Activa la ubicación en Ajustes para ver las canchas cerca de ti.") : nil
       // Lima as a starting point; moving the map loads the courts there
       let fallback = CLLocationCoordinate2D(latitude: -12.0464, longitude: -77.0428)
       if focus == nil { focus = fallback; await load(at: fallback, km: 8) }
@@ -95,7 +95,7 @@ struct CourtsMapView: View {
       let found = try await app.api.nearbyCourts(lat: c.latitude, lng: c.longitude, km: min(max(km, 1), 25))
       courts = found
       if selected == nil || !found.contains(where: { $0.id == selected }) { selected = nil }
-      note = found.isEmpty ? "No hay canchas aquí todavía. Mueve el mapa." : nil
+      note = found.isEmpty ? t("No hay canchas aquí todavía. Mueve el mapa.") : nil
     } catch {
       note = VenzeError.from(error).message
     }
@@ -113,13 +113,13 @@ private struct CourtCard: View {
       VStack(alignment: .leading, spacing: 8) {
         HStack {
           Pill(text: Surface.name(court.surface))
-          if court.lit { Pill(text: "Con luz") }
+          if court.lit { Pill(text: t("Con luz")) }
           Spacer()
           Text(Distance.text(meters: court.distanceM)).font(.caption.weight(.bold)).foregroundStyle(Theme.lime)
         }
         Text(court.name).font(.headline).lineLimit(2).multilineTextAlignment(.leading)
         Spacer(minLength: 0)
-        Text(court.upcoming > 0 ? "\(court.upcoming) partido\(court.upcoming == 1 ? "" : "s") por jugar" : "Sin partidos todavía")
+        Text(court.upcoming == 1 ? t("1 partido por jugar") : court.upcoming > 1 ? t("\(court.upcoming) partidos por jugar") : t("Sin partidos todavía"))
           .font(.caption).foregroundStyle(court.upcoming > 0 ? Theme.text : Theme.muted)
       }
       .padding(14)
@@ -146,18 +146,18 @@ struct CourtSheet: View {
           Text(court.name).font(Theme.display(30))
           HStack(spacing: 6) {
             Pill(text: Surface.name(court.surface))
-            if court.lit { Pill(text: "Con luz") }
+            if court.lit { Pill(text: t("Con luz")) }
             Pill(text: Distance.text(meters: court.distanceM))
-            if full?.kind == "paid" { Pill(text: "Pagada") }
+            if full?.kind == "paid" { Pill(text: t("Pagada")) }
           }
           if let a = full?.address ?? full?.district { Text(a).foregroundStyle(Theme.muted) }
           HStack(spacing: 10) {
-            Button { directions() } label: { Label("Cómo llegar", systemImage: "arrow.triangle.turn.up.right.diamond.fill") }
+            Button { directions() } label: { Label(t("Cómo llegar"), systemImage: "arrow.triangle.turn.up.right.diamond.fill") }
               .buttonStyle(SecondaryButton())
-            Button { dismiss(); app.organize(at: court.id, name: court.name) } label: { Label("Organizar aquí", systemImage: "plus") }
+            Button { dismiss(); app.organize(at: court.id, name: court.name) } label: { Label(t("Organizar aquí"), systemImage: "plus") }
               .buttonStyle(PrimaryButton())
           }
-          SectionTitle(text: games.isEmpty ? "Sin partidos por jugar" : "Partidos por jugar")
+          SectionTitle(text: games.isEmpty ? t("Sin partidos por jugar") : t("Partidos por jugar"))
           ForEach(games) { g in
             NavigationLink(value: Route.game(g.id)) { GameRow(game: g, region: app.me?.region ?? .of("PE"), mine: false) }.buttonStyle(.plain)
           }
@@ -166,7 +166,7 @@ struct CourtSheet: View {
       }
       .venzeScreen()
       .venzeRoutes()
-      .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cerrar") { dismiss() } } }
+      .toolbar { ToolbarItem(placement: .cancellationAction) { Button(t("Cerrar")) { dismiss() } } }
     }
     .task {
       full = try? await app.api.court(court.id)

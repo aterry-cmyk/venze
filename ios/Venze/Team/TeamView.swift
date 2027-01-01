@@ -10,12 +10,12 @@ struct TeamView: View {
   var body: some View {
     NavigationStack {
       VStack(spacing: 0) {
-        Picker("", selection: $tab) { Text("Mi equipo").tag(0); Text("Amigos").tag(1) }
+        Picker("", selection: $tab) { Text(t("Mi equipo")).tag(0); Text(t("Amigos")).tag(1) }
           .pickerStyle(.segmented).padding(.horizontal, 16).padding(.vertical, 8)
         if tab == 0 { MyTeamScreen() } else { FriendsScreen() }
       }
       .venzeScreen()
-      .navigationTitle("Equipo")
+      .navigationTitle(t("Equipo"))
       .venzeRoutes()
     }
   }
@@ -45,8 +45,8 @@ private struct MyTeamScreen: View {
     }
     .refreshable { await load() }
     .task { await load() }
-    .confirmationDialog("¿Salir del equipo?", isPresented: $confirmLeave, titleVisibility: .visible) {
-      Button("Salir del equipo", role: .destructive) { act { try await app.api.leaveCrew(); return "Saliste del equipo." } }
+    .confirmationDialog(t("¿Salir del equipo?"), isPresented: $confirmLeave, titleVisibility: .visible) {
+      Button(t("Salir del equipo"), role: .destructive) { act { try await app.api.leaveCrew(); return t("Saliste del equipo.") } }
     }
   }
 
@@ -57,17 +57,17 @@ private struct MyTeamScreen: View {
           .frame(width: 68, height: 68).background(Theme.lime, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         VStack(alignment: .leading, spacing: 4) {
           Text(m.crew.name).font(Theme.display(28)).lineLimit(1)
-          Text([m.crew.area, m.crew.youth ? "juvenil" : nil, m.isCaptain ? "Capitán" : "Jugador"].compactMap { $0 }.joined(separator: " · "))
+          Text([m.crew.area, m.crew.youth ? "juvenil" : nil, m.isCaptain ? t("Capitán") : t("Jugador")].compactMap { $0 }.joined(separator: " · "))
             .font(.caption).foregroundStyle(Theme.muted)
         }
       }
     }
     if let r = record {
-      HStack(spacing: 10) { stat(r.won, "Ganados"); stat(r.drawn, "Empates"); stat(r.lost, "Perdidos"); stat(r.zones, "Zonas") }
+      HStack(spacing: 10) { stat(r.won, t("Ganados")); stat(r.drawn, t("Empates")); stat(r.lost, t("Perdidos")); stat(r.zones, t("Zonas")) }
     }
     NavigationLink { TeamChatScreen(crew: m.crew, members: members) } label: {
       HStack {
-        Label("Chat del equipo", systemImage: "bubble.left.and.bubble.right.fill").font(.headline)
+        Label(t("Chat del equipo"), systemImage: "bubble.left.and.bubble.right.fill").font(.headline)
         Spacer()
         if unread > 0 { Text("\(unread)").font(.caption.weight(.bold)).foregroundStyle(Theme.onLime).padding(.horizontal, 8).padding(.vertical, 3).background(Theme.lime, in: Capsule()) }
         Image(systemName: "chevron.right").foregroundStyle(Theme.muted)
@@ -78,37 +78,37 @@ private struct MyTeamScreen: View {
     if let invite {
       Card {
         VStack(alignment: .leading, spacing: 10) {
-          Text("Invita a tu equipo").font(.headline)
-          Text("Quien abra este enlace entra al equipo al instante.").font(.caption).foregroundStyle(Theme.muted)
+          Text(t("Invita a tu equipo")).font(.headline)
+          Text(t("Quien abra este enlace entra al equipo al instante.")).font(.caption).foregroundStyle(Theme.muted)
           HStack(spacing: 10) {
-            Link(destination: URL(string: "https://wa.me/?text=" + ("Únete a \(m.crew.name) en Venze: \(invite.absoluteString)".addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""))!) {
+            Link(destination: URL(string: "https://wa.me/?text=" + (t("Únete a \(m.crew.name) en Venze: \(invite.absoluteString)").addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""))!) {
               Label("WhatsApp", systemImage: "paperplane.fill")
             }
             .buttonStyle(PrimaryButton())
-            ShareLink(item: invite) { Label("Compartir", systemImage: "square.and.arrow.up") }.buttonStyle(SecondaryButton())
+            ShareLink(item: invite) { Label(t("Compartir"), systemImage: "square.and.arrow.up") }.buttonStyle(SecondaryButton())
           }
         }
       }
     }
     HStack(spacing: 10) {
-      Button(m.isCaptain ? "Retar a un equipo" : "Organizar") { app.tab = .organize }.buttonStyle(SecondaryButton())
-      NavigationLink { ZonesScreen() } label: { Text("Zonas") }.buttonStyle(SecondaryButton())
+      Button(m.isCaptain ? t("Retar a un equipo") : t("Organizar")) { app.tab = .organize }.buttonStyle(SecondaryButton())
+      NavigationLink { ZonesScreen() } label: { Text(t("Zonas")) }.buttonStyle(SecondaryButton())
     }
     if m.isCaptain, !requests.isEmpty {
-      SectionTitle(text: "Quieren entrar · \(requests.count)")
+      SectionTitle(text: t("Quieren entrar · \(requests.count)"))
       ForEach(requests) { r in
         HStack {
           AvatarCircle(url: nil, name: r.name, size: 36, avatar: r.avatar)
           VStack(alignment: .leading) { Text(r.name).font(.subheadline.weight(.semibold)); Text("@\(r.handle)").font(.caption).foregroundStyle(Theme.muted) }
           Spacer()
-          Button("Aceptar") { act { try await app.api.answerCrewRequest(m.crew.id, user: r.id, accept: true); return "\(r.name) entró al equipo." } }
+          Button(t("Aceptar")) { act { try await app.api.answerCrewRequest(m.crew.id, user: r.id, accept: true); return t("\(r.name) entró al equipo.") } }
             .font(.subheadline.weight(.bold)).foregroundStyle(Theme.onLime).padding(.horizontal, 12).padding(.vertical, 7).background(Theme.lime, in: Capsule())
-          Button("No") { act { try await app.api.answerCrewRequest(m.crew.id, user: r.id, accept: false); return "" } }
+          Button(t("No")) { act { try await app.api.answerCrewRequest(m.crew.id, user: r.id, accept: false); return "" } }
             .font(.subheadline.weight(.semibold)).padding(.horizontal, 12).padding(.vertical, 7).background(Theme.s2, in: Capsule())
         }
       }
     }
-    SectionTitle(text: "Jugadores · \(members.count)")
+    SectionTitle(text: t("Jugadores · \(members.count)"))
     ForEach(members) { p in
       HStack(spacing: 12) {
         NavigationLink { PlayerView(handle: p.handle) } label: {
@@ -116,24 +116,24 @@ private struct MyTeamScreen: View {
             AvatarCircle(url: nil, name: p.name, size: 38, avatar: p.avatar)
             VStack(alignment: .leading, spacing: 2) {
               Text(p.name).font(.subheadline.weight(.semibold))
-              Text("@\(p.handle) · nivel \(p.level)").font(.caption).foregroundStyle(Theme.muted)
+              Text(t("@\(p.handle) · nivel \(p.level)")).font(.caption).foregroundStyle(Theme.muted)
             }
           }
         }
         .buttonStyle(.plain)
         Spacer()
-        if p.role == "captain" { Pill(text: "Capitán", accent: true) }
+        if p.role == "captain" { Pill(text: t("Capitán"), accent: true) }
         if m.isCaptain, p.userId != app.me?.id {
           Menu {
-            Button(p.role == "captain" ? "Quitar capitán" : "Hacer capitán") {
+            Button(p.role == "captain" ? t("Quitar capitán") : t("Hacer capitán")) {
               act { try await app.api.setCrewRole(p.userId, role: p.role == "captain" ? "member" : "captain"); return "" }
             }
-            Button("Sacar del equipo", role: .destructive) { act { try await app.api.setCrewRole(p.userId, role: "remove"); return "\(p.name) ya no está en el equipo." } }
+            Button(t("Sacar del equipo"), role: .destructive) { act { try await app.api.setCrewRole(p.userId, role: "remove"); return t("\(p.name) ya no está en el equipo.") } }
           } label: { Image(systemName: "ellipsis.circle").font(.title3).foregroundStyle(Theme.muted) }
         }
       }
     }
-    Button("Salir del equipo", role: .destructive) { confirmLeave = true }.frame(maxWidth: .infinity).padding(.top, 14)
+    Button(t("Salir del equipo"), role: .destructive) { confirmLeave = true }.frame(maxWidth: .infinity).padding(.top, 14)
   }
 
   private func stat(_ n: Int, _ label: String) -> some View {
@@ -179,15 +179,15 @@ private struct FindTeam: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 14) {
-      Text("JUEGA CON TU EQUIPO").font(Theme.display(32))
-      Text("Crea tu equipo o únete a uno. Juntos retan a otros equipos y se pelean las zonas.").font(.subheadline).foregroundStyle(Theme.muted)
-      Button { creating = true } label: { Label("Crear un equipo", systemImage: "plus") }.buttonStyle(PrimaryButton())
+      Text(t("JUEGA CON TU EQUIPO")).font(Theme.display(32))
+      Text(t("Crea tu equipo o únete a uno. Juntos retan a otros equipos y se pelean las zonas.")).font(.subheadline).foregroundStyle(Theme.muted)
+      Button { creating = true } label: { Label(t("Crear un equipo"), systemImage: "plus") }.buttonStyle(PrimaryButton())
       Card {
         VStack(alignment: .leading, spacing: 10) {
-          Text("¿Tienes un código o enlace?").font(.headline)
-          TextField("Pega el código o el enlace", text: $code).textInputAutocapitalization(.never).autocorrectionDisabled()
+          Text(t("¿Tienes un código o enlace?")).font(.headline)
+          TextField(t("Pega el código o el enlace"), text: $code).textInputAutocapitalization(.never).autocorrectionDisabled()
             .padding(12).background(Theme.s2, in: RoundedRectangle(cornerRadius: 12))
-          Button("Entrar al equipo") {
+          Button(t("Entrar al equipo")) {
             Task {
               do { try await app.api.joinCrew(code: code); Haptic.success(); onJoined() }
               catch { message = (VenzeError.from(error).message, false); Haptic.error() }
@@ -197,22 +197,22 @@ private struct FindTeam: View {
         }
       }
       if let m = message { Notice(text: m.text, ok: m.ok) }
-      SectionTitle(text: "Equipos para unirte")
-      if crews.isEmpty { Text("Todavía no hay equipos abiertos. Crea el primero.").font(.subheadline).foregroundStyle(Theme.muted) }
+      SectionTitle(text: t("Equipos para unirte"))
+      if crews.isEmpty { Text(t("Todavía no hay equipos abiertos. Crea el primero.")).font(.subheadline).foregroundStyle(Theme.muted) }
       ForEach(crews) { c in
         HStack(spacing: 12) {
           Text(c.tag).font(.headline.weight(.heavy)).foregroundStyle(Theme.onLime).frame(width: 44, height: 44).background(Theme.lime, in: RoundedRectangle(cornerRadius: 12))
           VStack(alignment: .leading, spacing: 2) {
             Text(c.name).font(.subheadline.weight(.semibold))
-            Text([c.area, c.open ? "Abierto" : "Con solicitud"].compactMap { $0 }.joined(separator: " · ")).font(.caption).foregroundStyle(Theme.muted)
+            Text([c.area, c.open ? t("Abierto") : t("Con solicitud")].compactMap { $0 }.joined(separator: " · ")).font(.caption).foregroundStyle(Theme.muted)
           }
           Spacer()
-          Button(asked.contains(c.id) ? "Enviada" : (c.open ? "Unirme" : "Pedir")) {
+          Button(asked.contains(c.id) ? t("Enviada") : (c.open ? t("Unirme") : t("Pedir"))) {
             Task {
               do {
                 let r = try await app.api.requestCrew(c.id)
                 Haptic.success()
-                if r == "joined" { onJoined() } else { asked.insert(c.id); message = ("Solicitud enviada. El capitán decide.", true) }
+                if r == "joined" { onJoined() } else { asked.insert(c.id); message = (t("Solicitud enviada. El capitán decide."), true) }
               } catch { message = (VenzeError.from(error).message, false) }
             }
           }
@@ -246,13 +246,13 @@ private struct CreateCrewSheet: View {
   var body: some View {
     NavigationStack {
       Form {
-        Section("El equipo") {
-          TextField("Nombre del equipo", text: $name)
-          TextField("Sigla (2 a 4 letras)", text: $tag).textInputAutocapitalization(.characters)
+        Section(t("El equipo")) {
+          TextField(t("Nombre del equipo"), text: $name)
+          TextField(t("Sigla (2 a 4 letras)"), text: $tag).textInputAutocapitalization(.characters)
             .onChange(of: tag) { tag = String(tag.uppercased().filter { $0.isLetter || $0.isNumber }.prefix(4)) }
-          Toggle("Cualquiera puede unirse", isOn: $open)
-        } footer: { Text(open ? "Los jugadores entran directo." : "Tú aceptas a cada jugador.") }
-        Section("Zona") { AreaPickerView(country: $country, state: $state, area: $area) }
+          Toggle(t("Cualquiera puede unirse"), isOn: $open)
+        } footer: { Text(open ? t("Los jugadores entran directo.") : t("Tú aceptas a cada jugador.")) }
+        Section(t("Zona")) { AreaPickerView(country: $country, state: $state, area: $area) }
         Section {
           if let m = message { Notice(text: m) }
           Button {
@@ -262,14 +262,14 @@ private struct CreateCrewSheet: View {
               catch { message = VenzeError.from(error).message; Haptic.error() }
               busy = false
             }
-          } label: { Text("Crear equipo") }
+          } label: { Text(t("Crear equipo")) }
           .buttonStyle(PrimaryButton(busy: busy)).disabled(busy || name.count < 2 || tag.count < 2 || area.isEmpty)
           .listRowBackground(Color.clear).listRowInsets(EdgeInsets())
         }
       }
       .venzeScreen()
-      .navigationTitle("Crear equipo").navigationBarTitleDisplayMode(.inline)
-      .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cerrar") { dismiss() } } }
+      .navigationTitle(t("Crear equipo")).navigationBarTitleDisplayMode(.inline)
+      .toolbar { ToolbarItem(placement: .cancellationAction) { Button(t("Cerrar")) { dismiss() } } }
       .onAppear { if let p = app.me?.profile { country = p.country; state = p.state ?? ""; area = p.area ?? "" } }
     }
   }
@@ -300,22 +300,22 @@ private struct FriendsScreen: View {
     List {
       if let me = app.me {
         Section {
-          ShareLink(item: app.api.myInviteLink(handle: me.profile.handle), message: Text("Juega conmigo en Venze")) {
-            Label("Invitar amigos a Venze", systemImage: "person.badge.plus")
+          ShareLink(item: app.api.myInviteLink(handle: me.profile.handle), message: Text(t("Juega conmigo en Venze"))) {
+            Label(t("Invitar amigos a Venze"), systemImage: "person.badge.plus")
           }
         }
       }
       if !query.isEmpty {
-        Section("Resultados") { ForEach(found) { row($0) } }
+        Section(t("Resultados")) { ForEach(found) { row($0) } }
       }
-      Section("Sigues · \(following.count)") {
-        if following.isEmpty { Text("Todavía no sigues a nadie.").foregroundStyle(Theme.muted) }
+      Section(t("Sigues · \(following.count)")) {
+        if following.isEmpty { Text(t("Todavía no sigues a nadie.")).foregroundStyle(Theme.muted) }
         ForEach(following) { row($0) }
       }
-      if !played.isEmpty { Section("Jugaste con") { ForEach(played) { row($0) } } }
+      if !played.isEmpty { Section(t("Jugaste con")) { ForEach(played) { row($0) } } }
     }
     .scrollContentBackground(.hidden)
-    .searchable(text: $query, prompt: "Buscar por usuario")
+    .searchable(text: $query, prompt: t("Buscar por usuario"))
     .onChange(of: query) { Task { if let me = app.me { found = (try? await app.api.searchPlayers(handle: query, me: me.id)) ?? [] } } }
     .refreshable { await load() }
     .task { await load() }

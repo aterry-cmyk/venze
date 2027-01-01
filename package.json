@@ -15,7 +15,8 @@
     "typecheck": "tsc --noEmit",
     "check": "tsc --noEmit && eslint . && vitest run && next build",
     "test:smoke": "node e2e/smoke.mjs",
-    "ios:open": "open ios/Venze.xcodeproj"
+    "ios:open": "open ios/Venze.xcodeproj",
+    "ios:i18n": "npx -y tsx ios/scripts/i18n-export.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",

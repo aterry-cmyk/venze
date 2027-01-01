@@ -17,17 +17,17 @@ struct WelcomeView: View {
       VStack(spacing: 22) {
         Image("Mark").resizable().scaledToFit().frame(width: 92).padding(.top, 56)
         VStack(spacing: 6) {
-          Text("FÚTBOL CON TU GENTE").font(Theme.display(34)).multilineTextAlignment(.center)
-          Text("Canchas cerca, arma el partido, divide la cancha y muestra tus goles.")
+          Text(t("FÚTBOL CON TU GENTE")).font(Theme.display(34)).multilineTextAlignment(.center)
+          Text(t("Canchas cerca, arma el partido, divide la cancha y muestra tus goles."))
             .font(.subheadline).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
         }
         .padding(.bottom, 8)
 
         VStack(spacing: 12) {
-          field("Correo", text: $email, field: .email)
+          field(t("Correo"), text: $email, field: .email)
             .textContentType(.username).keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled()
             .submitLabel(.next).onSubmit { focus = .password }
-          SecureField("", text: $password, prompt: Text("Contraseña").foregroundStyle(Theme.muted2))
+          SecureField("", text: $password, prompt: Text(t("Contraseña")).foregroundStyle(Theme.muted2))
             .textContentType(.password).submitLabel(.go).onSubmit(signIn)
             .focused($focus, equals: .password)
             .modifier(FieldStyle(on: focus == .password))
@@ -35,20 +35,20 @@ struct WelcomeView: View {
 
         if let m = message { Notice(text: m.text, ok: m.ok) }
 
-        Button(action: signIn) { Text("Entrar") }
+        Button(action: signIn) { Text(t("Entrar")) }
           .buttonStyle(PrimaryButton(busy: busy))
           .disabled(busy)
 
         HStack {
-          Button("Olvidé mi contraseña", action: reset).font(.footnote.weight(.semibold)).foregroundStyle(Theme.muted)
+          Button(t("Olvidé mi contraseña"), action: reset).font(.footnote.weight(.semibold)).foregroundStyle(Theme.muted)
           Spacer()
         }
 
         Divider().overlay(Theme.line).padding(.vertical, 6)
 
-        Button { signUp = true } label: { Text("Crear una cuenta") }
+        Button { signUp = true } label: { Text(t("Crear una cuenta")) }
           .buttonStyle(SecondaryButton())
-        Text("Al entrar aceptas los términos y la política de privacidad de Venze.")
+        Text(t("Al entrar aceptas los términos y la política de privacidad de Venze."))
           .font(.caption).foregroundStyle(Theme.muted2).multilineTextAlignment(.center)
       }
       .padding(.horizontal, 24)
@@ -68,7 +68,7 @@ struct WelcomeView: View {
   }
 
   private func signIn() {
-    guard !email.isEmpty, !password.isEmpty else { message = ("Escribe tu correo y tu contraseña.", false); Haptic.error(); return }
+    guard !email.isEmpty, !password.isEmpty else { message = (t("Escribe tu correo y tu contraseña."), false); Haptic.error(); return }
     busy = true; message = nil; focus = nil
     Task {
       do { try await app.api.signIn(email: email, password: password); Haptic.success() }
@@ -78,9 +78,9 @@ struct WelcomeView: View {
   }
 
   private func reset() {
-    guard email.contains("@") else { message = ("Escribe tu correo arriba y vuelve a tocar «Olvidé mi contraseña».", false); return }
+    guard email.contains("@") else { message = (t("Escribe tu correo arriba y vuelve a tocar «Olvidé mi contraseña»."), false); return }
     Task {
-      do { try await app.api.sendPasswordReset(email: email); message = ("Te enviamos un enlace para cambiar tu contraseña.", true) }
+      do { try await app.api.sendPasswordReset(email: email); message = (t("Te enviamos un enlace para cambiar tu contraseña."), true) }
       catch { message = (VenzeError.from(error).message, false) }
     }
   }

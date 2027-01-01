@@ -23,7 +23,7 @@ struct CommentsSheet: View {
       VStack(spacing: 0) {
         List {
           if loading { ProgressView().tint(Theme.lime).frame(maxWidth: .infinity).listRowBackground(Color.clear) }
-          else if comments.isEmpty { Text("Sé el primero en comentar.").foregroundStyle(Theme.muted).listRowBackground(Color.clear) }
+          else if comments.isEmpty { Text(t("Sé el primero en comentar.")).foregroundStyle(Theme.muted).listRowBackground(Color.clear) }
           ForEach(comments) { c in
             HStack(alignment: .top, spacing: 10) {
               AvatarCircle(url: nil, name: c.profiles?.displayName ?? "?", size: 32, avatar: c.profiles?.avatar)
@@ -37,14 +37,14 @@ struct CommentsSheet: View {
             }
             .listRowBackground(Color.clear)
             .swipeActions {
-              if c.userId == app.me?.id { Button("Borrar", role: .destructive) { remove(c) } }
+              if c.userId == app.me?.id { Button(t("Borrar"), role: .destructive) { remove(c) } }
             }
           }
         }
         .listStyle(.plain)
         if let e = error { Notice(text: e).padding(.horizontal, 16).padding(.top, 6) }
         HStack(spacing: 10) {
-          TextField("", text: $text, prompt: Text("Escribe un comentario").foregroundStyle(Theme.muted2), axis: .vertical)
+          TextField("", text: $text, prompt: Text(t("Escribe un comentario")).foregroundStyle(Theme.muted2), axis: .vertical)
             .lineLimit(1...4).focused($typing)
             .padding(.horizontal, 14).padding(.vertical, 10)
             .background(Theme.s2, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
@@ -57,16 +57,17 @@ struct CommentsSheet: View {
         .padding(12)
       }
       .venzeScreen()
-      .navigationTitle("Comentarios").navigationBarTitleDisplayMode(.inline)
+      .navigationTitle(t("Comentarios")).navigationBarTitleDisplayMode(.inline)
       .toolbar {
-        ToolbarItem(placement: .cancellationAction) { Button("Cerrar") { dismiss() } }
+        ToolbarItem(placement: .cancellationAction) { Button(t("Cerrar")) { dismiss() } }
         ToolbarItem(placement: .primaryAction) {
-          Menu { Button("Reportar esta publicación", systemImage: "flag") { reporting = true } } label: { Image(systemName: "ellipsis.circle") }
+          Menu { Button(t("Reportar esta publicación"), systemImage: "flag") { reporting = true } } label: { Image(systemName: "ellipsis.circle") }
         }
       }
-      .confirmationDialog("¿Por qué la reportas?", isPresented: $reporting, titleVisibility: .visible) {
-        ForEach(["Contenido ofensivo", "Violencia", "Spam", "No es fútbol", "Otra razón"], id: \.self) { r in
-          Button(r) { Task { try? await app.api.report(post: post.id, reason: r); error = nil; Haptic.success() } }
+      .confirmationDialog(t("¿Por qué la reportas?"), isPresented: $reporting, titleVisibility: .visible) {
+        // the reason is saved in Spanish for the Venze team; only the button is translated
+        ForEach(["Contenido ofensivo", "Violencia", "Spam", "No es fútbol", "Otra razón"], id: \.self) { r in // i18n: keep
+          Button(tr(r)) { Task { try? await app.api.report(post: post.id, reason: r); error = nil; Haptic.success() } }
         }
       }
     }
@@ -125,7 +126,7 @@ struct NewPostView: View {
           PhotosPicker(selection: $item, matching: .any(of: [.videos, .images])) {
             ZStack {
               if let p = media?.preview { Image(uiImage: p).resizable().scaledToFill() }
-              else { Label("Elige un video o foto", systemImage: "plus.viewfinder").font(.headline).foregroundStyle(Theme.lime) }
+              else { Label(t("Elige un video o foto"), systemImage: "plus.viewfinder").font(.headline).foregroundStyle(Theme.lime) }
               if media?.video == true { Image(systemName: "play.circle.fill").font(.system(size: 44)).foregroundStyle(.white.opacity(0.9)) }
             }
             .frame(maxWidth: .infinity).frame(height: 240).clipped()
@@ -134,38 +135,38 @@ struct NewPostView: View {
           .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
         }
         Section {
-          TextField("Escribe algo (opcional)", text: $caption, axis: .vertical).lineLimit(2...4)
+          TextField(t("Escribe algo (opcional)"), text: $caption, axis: .vertical).lineLimit(2...4)
         }
         Section {
-          Toggle("Es un gol mío", isOn: $goal).disabled(games.isEmpty)
+          Toggle(t("Es un gol mío"), isOn: $goal).disabled(games.isEmpty)
           if goal {
-            Picker("Partido", selection: $game) {
+            Picker(t("Partido"), selection: $game) {
               ForEach(games) { Text($0.label).tag(Optional($0.id)) }
             }
           } else {
             Button { pickingCourt = true } label: {
-              HStack { Text("Cancha"); Spacer(); Text(court?.name ?? "Ninguna").foregroundStyle(Theme.muted) }
+              HStack { Text(t("Cancha")); Spacer(); Text(court?.name ?? t("Ninguna")).foregroundStyle(Theme.muted) }
             }
             .foregroundStyle(Theme.text)
           }
         } footer: {
-          Text(games.isEmpty ? "Para que un gol cuente en tu perfil, tiene que ser de un partido donde hiciste check-in." : "Un gol necesita video y el partido donde lo hiciste.")
+          Text(games.isEmpty ? t("Para que un gol cuente en tu perfil, tiene que ser de un partido donde hiciste check-in.") : t("Un gol necesita video y el partido donde lo hiciste."))
         }
         Section {
-          Toggle("Solo mi equipo", isOn: $crewOnly).disabled(app.me?.profile.isMinor == true)
+          Toggle(t("Solo mi equipo"), isOn: $crewOnly).disabled(app.me?.profile.isMinor == true)
         } footer: {
-          Text(app.me?.profile.isMinor == true ? "Tu cuenta es protegida: lo ven solo tus compañeros de equipo." : "Si lo activas, solo lo ven tus compañeros de equipo.")
+          Text(app.me?.profile.isMinor == true ? t("Tu cuenta es protegida: lo ven solo tus compañeros de equipo.") : t("Si lo activas, solo lo ven tus compañeros de equipo."))
         }
         Section {
           if let m = message { Notice(text: m.text, ok: m.ok) }
-          Button(action: publish) { Text(busy ? step : "Publicar") }
+          Button(action: publish) { Text(busy ? step : t("Publicar")) }
             .buttonStyle(PrimaryButton(busy: busy)).disabled(busy || media == nil)
             .listRowBackground(Color.clear).listRowInsets(EdgeInsets())
         }
       }
       .venzeScreen()
-      .navigationTitle("Subir").navigationBarTitleDisplayMode(.inline)
-      .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cerrar") { dismiss() } } }
+      .navigationTitle(t("Subir")).navigationBarTitleDisplayMode(.inline)
+      .toolbar { ToolbarItem(placement: .cancellationAction) { Button(t("Cerrar")) { dismiss() } } }
       .sheet(isPresented: $pickingCourt) { CourtPicker { id, name in court = (id, name) } }
       .onChange(of: item) { Task { await load() } }
       .task {
@@ -183,24 +184,24 @@ struct NewPostView: View {
     message = nil
     let video = item.supportedContentTypes.contains { $0.conforms(to: .movie) }
     if video {
-      guard let movie = try? await item.loadTransferable(type: Movie.self) else { message = ("No pudimos abrir ese video.", false); return }
-      guard let data = try? Data(contentsOf: movie.url) else { message = ("No pudimos abrir ese video.", false); return }
+      guard let movie = try? await item.loadTransferable(type: Movie.self) else { message = (t("No pudimos abrir ese video."), false); return }
+      guard let data = try? Data(contentsOf: movie.url) else { message = (t("No pudimos abrir ese video."), false); return }
       let ext = movie.url.pathExtension.lowercased() == "mp4" ? "mp4" : "mov"
       media = Picked(data: data, video: true, ext: ext, type: ext == "mp4" ? "video/mp4" : "video/quicktime", preview: await Frames.still(movie.url), file: movie.url)
     } else {
       guard let data = try? await item.loadTransferable(type: Data.self), let img = UIImage(data: data),
-            let jpeg = img.resized(maxSide: 2048).jpegData(compressionQuality: 0.85) else { message = ("No pudimos abrir esa foto.", false); return }
+            let jpeg = img.resized(maxSide: 2048).jpegData(compressionQuality: 0.85) else { message = (t("No pudimos abrir esa foto."), false); return }
       media = Picked(data: jpeg, video: false, ext: "jpg", type: "image/jpeg", preview: img, file: nil)
     }
   }
 
   private func publish() {
     guard let m = media else { return }
-    if goal && (!m.video || game == nil) { message = ("Un gol necesita video y el partido donde lo hiciste.", false); Haptic.error(); return }
+    if goal && (!m.video || game == nil) { message = (t("Un gol necesita video y el partido donde lo hiciste."), false); Haptic.error(); return }
     busy = true; message = nil
     Task {
       do {
-        step = "Subiendo…"
+        step = t("Subiendo…")
         let path = try await app.api.upload(m.data, folder: "posts", ext: m.ext, contentType: m.type)
         var p = NewPost(mediaPath: path, kind: m.video ? "video" : "image")
         p.caption = caption
@@ -208,8 +209,8 @@ struct NewPostView: View {
         if goal, let g = games.first(where: { $0.id == game }) { p.gameId = g.id.uuidString.lowercased(); p.courtId = g.courtId.uuidString.lowercased() }
         else { p.courtId = court?.id.uuidString.lowercased() }
         p.crewOnly = crewOnly
-        if let f = m.file { step = "Revisando…"; p.frames = await Frames.dataURLs(f) }
-        step = "Publicando…"
+        if let f = m.file { step = t("Revisando…"); p.frames = await Frames.dataURLs(f) }
+        step = t("Publicando…")
         switch try await app.api.publish(p) {
         case .published: Haptic.success(); done(); dismiss()
         case .held(let why): message = (why, true); Haptic.success(); media = nil
@@ -249,8 +250,8 @@ enum Frames {
     gen.maximumSize = CGSize(width: width, height: width * 2)
     var out: [String] = []
     for i in 0..<count {
-      let t = CMTime(seconds: min(duration - 0.05, duration * (Double(i) + 0.5) / Double(count)), preferredTimescale: 600)
-      if let cg = try? await gen.image(at: t).image, let jpeg = UIImage(cgImage: cg).jpegData(compressionQuality: 0.7) {
+      let tt = CMTime(seconds: min(duration - 0.05, duration * (Double(i) + 0.5) / Double(count)), preferredTimescale: 600)
+      if let cg = try? await gen.image(at: tt).image, let jpeg = UIImage(cgImage: cg).jpegData(compressionQuality: 0.7) {
         out.append("data:image/jpeg;base64," + jpeg.base64EncodedString())
       }
     }
@@ -292,15 +293,15 @@ struct PlayerView: View {
           }
           if let bio = p.profile.bio, !bio.isEmpty { Text(bio).font(.subheadline) }
           HStack(spacing: 24) {
-            count(p.followers, "Seguidores"); count(p.following, "Siguiendo"); count(p.stats.level, "Nivel"); count(p.stats.games, "Partidos")
+            count(p.followers, t("Seguidores")); count(p.following, t("Siguiendo")); count(p.stats.level, t("Nivel")); count(p.stats.games, t("Partidos"))
           }
           if p.profile.id != app.me?.id {
-            Button(action: toggleFollow) { Text(p.iFollow ? "Siguiendo" : "Seguir") }
+            Button(action: toggleFollow) { Text(p.iFollow ? t("Siguiendo") : t("Seguir")) }
               .buttonStyle(p.iFollow ? AnyButtonStyle(SecondaryButton()) : AnyButtonStyle(PrimaryButton()))
           }
           if let e = error { Notice(text: e) }
           TrophyCabinet(uid: p.profile.id, stats: p.stats)
-          SectionTitle(text: "Videos · \(p.posts.count)")
+          SectionTitle(text: t("Videos · \(p.posts.count)"))
           LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 3), spacing: 4) {
             ForEach(p.posts) { post in
               Button { opened = post } label: { PostThumb(post: post) }.buttonStyle(.plain)
@@ -317,17 +318,17 @@ struct PlayerView: View {
     .toolbar {
       if let p = page, p.profile.id != app.me?.id {
         Menu {
-          Button("Reportar", systemImage: "flag") { reporting = true }
-          Button("Bloquear", systemImage: "hand.raised", role: .destructive) { confirmBlock = true }
+          Button(t("Reportar"), systemImage: "flag") { reporting = true }
+          Button(t("Bloquear"), systemImage: "hand.raised", role: .destructive) { confirmBlock = true }
         } label: { Image(systemName: "ellipsis.circle") }
       }
     }
-    .confirmationDialog("¿Bloquear a @\(handle)?", isPresented: $confirmBlock, titleVisibility: .visible) {
-      Button("Bloquear", role: .destructive) { Task { if let id = page?.profile.id { try? await app.api.block(id); error = "Bloqueado. Ya no verán sus videos ni partidos." } } }
-    } message: { Text("Ya no verás sus videos ni partidos.") }
-    .confirmationDialog("¿Por qué lo reportas?", isPresented: $reporting, titleVisibility: .visible) {
-      ForEach(["Nombre o foto ofensivos", "Acoso", "Suplantación", "Otra razón"], id: \.self) { r in
-        Button(r) { Task { if let id = page?.profile.id { try? await app.api.report(user: id, reason: r); Haptic.success() } } }
+    .confirmationDialog(t("¿Bloquear a @\(handle)?"), isPresented: $confirmBlock, titleVisibility: .visible) {
+      Button(t("Bloquear"), role: .destructive) { Task { if let id = page?.profile.id { try? await app.api.block(id); error = t("Bloqueado. Ya no verán sus videos ni partidos.") } } }
+    } message: { Text(t("Ya no verás sus videos ni partidos.")) }
+    .confirmationDialog(t("¿Por qué lo reportas?"), isPresented: $reporting, titleVisibility: .visible) {
+      ForEach(["Nombre o foto ofensivos", "Acoso", "Suplantación", "Otra razón"], id: \.self) { r in // i18n: keep
+        Button(tr(r)) { Task { if let id = page?.profile.id { try? await app.api.report(user: id, reason: r); Haptic.success() } } }
       }
     }
     .fullScreenCover(item: $opened) { post in SinglePost(post: post) }

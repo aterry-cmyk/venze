@@ -32,8 +32,8 @@ struct AvatarBust: View {
         ctx.fill(Path(roundedRect: CGRect(x: x, y: y, width: w, height: h), cornerRadius: r), with: .color(c.opacity(opacity)))
       }
       func tilted(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat, deg: Double, about: CGPoint, _ c: Color) {
-        let t = CGAffineTransform(translationX: about.x, y: about.y).rotated(by: deg * .pi / 180).translatedBy(x: -about.x, y: -about.y)
-        ctx.fill(Path(roundedRect: CGRect(x: x, y: y, width: w, height: h), cornerRadius: 0.8).applying(t), with: .color(c))
+        let tt = CGAffineTransform(translationX: about.x, y: about.y).rotated(by: deg * .pi / 180).translatedBy(x: -about.x, y: -about.y)
+        ctx.fill(Path(roundedRect: CGRect(x: x, y: y, width: w, height: h), cornerRadius: 0.8).applying(tt), with: .color(c))
       }
       let shirt = Color(web: cfg.shirt), two = Color(web: cfg.shirt2), skin = Color(web: cfg.skin), hairC = Color(web: cfg.hairColor)
       ctx.fill(Path(CGRect(x: 0, y: 0, width: 64, height: 64)),

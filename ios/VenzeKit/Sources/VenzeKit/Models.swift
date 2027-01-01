@@ -183,8 +183,8 @@ public struct Game: Decodable, Sendable, Identifiable, Equatable, Hashable {
 
   public var isPickup: Bool { tournamentId == nil }
   public var isTraining: Bool { mode == "training" }
-  public var homeName: String { home?.name ?? (isTraining ? "Entrenamiento" : "Equipo A") }
-  public var awayName: String { away?.name ?? "Equipo B" }
+  public var homeName: String { home?.name ?? tr(isTraining ? "Entrenamiento" : "Equipo A") }
+  public var awayName: String { away?.name ?? tr("Equipo B") }
   public func side(_ s: String) -> [GamePlayer] { gamePlayers.filter { $0.side == s } }
   /// Players who checked in at the court (they're the ones who vote).
   public var checkedIn: [GamePlayer] { gamePlayers.filter { $0.checkedInAt != nil && $0.side != "scorekeeper" } }
@@ -202,8 +202,8 @@ public struct Game: Decodable, Sendable, Identifiable, Equatable, Hashable {
     return h > a ? "home" : a > h ? "away" : (tiebreak ?? "draw")
   }
   public var statusLabel: String {
-    ["scheduled": "Programado", "awaiting": "Esperando resultado", "confirmed": "Confirmado", "played": "Jugado",
-     "disputed": "En revisión", "cancelled": "Cancelado"][status] ?? status
+    tr(["scheduled": "Programado", "awaiting": "Esperando resultado", "confirmed": "Confirmado", "played": "Jugado",
+        "disputed": "En revisión", "cancelled": "Cancelado"][status] ?? status)
   }
 
   public var sideSize: Int { Mode.sideSize(mode) }

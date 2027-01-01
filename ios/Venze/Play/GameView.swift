@@ -35,7 +35,7 @@ struct GameView: View {
           organizerTools(g)
           rosters(g)
           if let me = app.me, g.has(me.id) {
-            SectionTitle(text: "Chat del partido")
+            SectionTitle(text: t("Chat del partido"))
             ChatView(game: g.id, names: names(g), initial: extras?.messages ?? [], compact: true)
           }
         }
@@ -46,20 +46,20 @@ struct GameView: View {
     }
     .refreshable { await load() }
     .venzeScreen()
-    .navigationTitle(game.map { Mode.name($0.mode) } ?? "Partido")
+    .navigationTitle(game.map { Mode.name($0.mode) } ?? t("Partido"))
     .navigationBarTitleDisplayMode(.inline)
     .toolbar {
       if let g = game {
-        ShareLink(item: VenzeConfig.page("/games/\(g.id.uuidString.lowercased())"), subject: Text("Partido en Venze"), message: Text(shareText(g)))
+        ShareLink(item: VenzeConfig.page("/games/\(g.id.uuidString.lowercased())"), subject: Text(t("Partido en Venze")), message: Text(shareText(g)))
       }
     }
     .task { await load() }
-    .confirmationDialog("¿Salir del partido?", isPresented: $confirmLeave, titleVisibility: .visible) {
-      Button("Salir del partido", role: .destructive) { run { try await app.api.leave(id); return "Te saliste del partido." } }
+    .confirmationDialog(t("¿Salir del partido?"), isPresented: $confirmLeave, titleVisibility: .visible) {
+      Button(t("Salir del partido"), role: .destructive) { run { try await app.api.leave(id); return t("Te saliste del partido.") } }
     }
-    .confirmationDialog("¿Cancelar el partido?", isPresented: $confirmCancel, titleVisibility: .visible) {
-      Button("Cancelar el partido", role: .destructive) { run { try await app.api.cancelGame(id); return "Partido cancelado. Avisamos a todos." } }
-    } message: { Text("Avisamos a todos los jugadores.") }
+    .confirmationDialog(t("¿Cancelar el partido?"), isPresented: $confirmCancel, titleVisibility: .visible) {
+      Button(t("Cancelar el partido"), role: .destructive) { run { try await app.api.cancelGame(id); return t("Partido cancelado. Avisamos a todos.") } }
+    } message: { Text(t("Avisamos a todos los jugadores.")) }
   }
 
   // MARK: Who and what
@@ -71,9 +71,9 @@ struct GameView: View {
     Dictionary(g.gamePlayers.compactMap { p in p.profiles.map { (p.userId, $0.displayName) } }, uniquingKeysWith: { a, _ in a })
   }
   private func shareText(_ g: Game) -> String {
-    var t = "⚽ Partido \(Mode.name(g.mode)) en \(g.courts?.name ?? "la cancha"), \(region.when(g.startsAt))."
-    if let each = region.money(g.perPlayer) { t += " \(each) c/u." }
-    return t + " ¿Te apuntas?"
+    var tt = t("⚽ Partido \(Mode.name(g.mode)) en \(g.courts?.name ?? t("la cancha")), \(region.when(g.startsAt)).")
+    if let each = region.money(g.perPlayer) { tt += t(" \(each) c/u.") }
+    return tt + t(" ¿Te apuntas?")
   }
 
   // MARK: Sections
@@ -83,19 +83,19 @@ struct GameView: View {
       HStack {
         Text(region.dayLabel(g.startsAt).uppercased()).font(.caption.weight(.bold)).tracking(1.4).foregroundStyle(Theme.lime)
         Spacer()
-        Pill(text: g.voting() && g.status != "confirmed" ? "Votando" : g.statusLabel, accent: g.status == "scheduled")
+        Pill(text: g.voting() && g.status != "confirmed" ? t("Votando") : g.statusLabel, accent: g.status == "scheduled")
       }
       Text(region.when(g.startsAt).components(separatedBy: " · ").last ?? "").font(Theme.display(54, italic: false))
-      Text(g.courts?.name ?? "Cancha").font(.title3.weight(.semibold))
+      Text(g.courts?.name ?? t("Cancha")).font(.title3.weight(.semibold))
       if let d = g.courts?.district { Text(d).font(.subheadline).foregroundStyle(Theme.muted) }
       if !g.isTraining, ["confirmed", "played"].contains(g.status) {
         let score = g.homeScore.flatMap { h in g.awayScore.map { "\(h)–\($0)" } }
         Card {
           VStack(alignment: .leading, spacing: 4) {
-            Text(score ?? (g.result == "draw" ? "EMPATE" : g.result == "home" ? "GANA \(g.homeName)" : g.result == "away" ? "GANA \(g.awayName)" : "SIN GANADOR"))
+            Text(score ?? (g.result == "draw" ? t("EMPATE") : g.result == "home" ? t("GANA \(g.homeName)") : g.result == "away" ? t("GANA \(g.awayName)") : t("SIN GANADOR")))
               .font(Theme.display(34, italic: false)).foregroundStyle(Theme.lime)
-            if g.status == "played" { Text("No hubo mayoría en la votación: el partido cuenta, sin ganador.").font(.caption).foregroundStyle(Theme.muted) }
-            if let e = extras?.earned, e != 0 { Text("Ganaste \(e) puntos en este partido.").font(.subheadline.weight(.semibold)) }
+            if g.status == "played" { Text(t("No hubo mayoría en la votación: el partido cuenta, sin ganador.")).font(.caption).foregroundStyle(Theme.muted) }
+            if let e = extras?.earned, e != 0 { Text(t("Ganaste \(e) puntos en este partido.")).font(.subheadline.weight(.semibold)) }
           }
         }
       }
@@ -107,28 +107,28 @@ struct GameView: View {
     VStack(spacing: 10) {
       if let me {
         if me.checkedInAt != nil {
-          Label("Check-in listo", systemImage: "checkmark.seal.fill").font(.headline).foregroundStyle(Theme.good)
+          Label(t("Check-in listo"), systemImage: "checkmark.seal.fill").font(.headline).foregroundStyle(Theme.good)
             .frame(maxWidth: .infinity, minHeight: 50).background(Theme.s2, in: Capsule())
         } else if ["scheduled", "awaiting"].contains(g.status) {
           if g.checkInOpen() {
-            Button { checkIn() } label: { Label("Hacer check-in en la cancha", systemImage: "location.fill") }
+            Button { checkIn() } label: { Label(t("Hacer check-in en la cancha"), systemImage: "location.fill") }
               .buttonStyle(PrimaryButton(busy: busy)).disabled(busy)
           } else {
-            Label("Estás dentro · el check-in abre 30 min antes", systemImage: "checkmark.circle.fill")
+            Label(t("Estás dentro · el check-in abre 30 min antes"), systemImage: "checkmark.circle.fill")
               .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.lime)
               .frame(maxWidth: .infinity, minHeight: 50).background(Theme.s2, in: Capsule())
           }
         }
         if g.status == "scheduled", g.inCharge != app.me?.id {
-          Button("Salir del partido") { confirmLeave = true }.font(.subheadline.weight(.semibold)).foregroundStyle(Theme.bad)
+          Button(t("Salir del partido")) { confirmLeave = true }.font(.subheadline.weight(.semibold)).foregroundStyle(Theme.bad)
         }
       } else if g.status == "scheduled" {
-        Button { run { try await app.api.join(id); return "¡Estás dentro!" } } label: { Text(g.isFull ? "Lleno" : "Unirme al partido") }
+        Button { run { try await app.api.join(id); return t("¡Estás dentro!") } } label: { Text(g.isFull ? t("Lleno") : t("Unirme al partido")) }
           .buttonStyle(PrimaryButton(busy: busy)).disabled(busy || g.isFull)
       }
       if g.status == "scheduled", me != nil || runsIt(g) {
         Link(destination: whatsapp(shareText(g) + " " + VenzeConfig.page("/games/\(g.id.uuidString.lowercased())").absoluteString)) {
-          Label("Compartir por WhatsApp", systemImage: "square.and.arrow.up")
+          Label(t("Compartir por WhatsApp"), systemImage: "square.and.arrow.up")
         }
         .buttonStyle(SecondaryButton())
       }
@@ -142,19 +142,19 @@ struct GameView: View {
   private func details(_ g: Game) -> some View {
     Card {
       VStack(alignment: .leading, spacing: 12) {
-        row("figure.soccer", "Tipo", "\(Mode.name(g.mode)) · \(g.ranked ? "Por puntos" : "Amistoso")")
-        row("clock", "Duración", "\(g.durationMin) min")
+        row("figure.soccer", t("Tipo"), "\(Mode.name(g.mode)) · \(g.ranked ? t("Por puntos") : t("Amistoso"))")
+        row("clock", t("Duración"), t("\(g.durationMin) min"))
         if let total = g.costTotal, total > 0 {
-          row("banknote", "Cancha", "\(region.money(total) ?? "") · \(region.money(g.perPlayer) ?? "") c/u")
+          row("banknote", t("Cancha"), t("\(region.money(total) ?? "") · \(region.money(g.perPlayer) ?? "") c/u"))
           if mine(g) != nil {
-            row("creditcard", "Pagar a", extras?.payTo.flatMap { $0.isEmpty ? nil : $0 } ?? "Coordina el pago con quien lleva el partido.")
+            row("creditcard", t("Pagar a"), extras?.payTo.flatMap { $0.isEmpty ? nil : $0 } ?? t("Coordina el pago con quien lleva el partido."))
           }
         } else {
-          row("gift", "Costo", "Gratis")
+          row("gift", t("Costo"), t("Gratis"))
         }
-        if let n = g.notes, !n.isEmpty { row("text.bubble", "Notas", n) }
+        if let n = g.notes, !n.isEmpty { row("text.bubble", t("Notas"), n) }
         if let c = g.courts {
-          Button { directions(c) } label: { Label("Cómo llegar", systemImage: "arrow.triangle.turn.up.right.diamond.fill").font(.subheadline.weight(.semibold)) }
+          Button { directions(c) } label: { Label(t("Cómo llegar"), systemImage: "arrow.triangle.turn.up.right.diamond.fill").font(.subheadline.weight(.semibold)) }
             .padding(.top, 4)
         }
       }
@@ -177,28 +177,28 @@ struct GameView: View {
         let myVote = extras?.votes.first { $0.userId == me.userId }
         Card {
           VStack(alignment: .leading, spacing: 12) {
-            Text(myVote == nil ? "¿Quién ganó?" : "Tu voto (puedes cambiarlo)").font(.headline)
-            Picker("Resultado", selection: $vote) {
-              Text(g.homeName).tag("home"); Text("Empate").tag("draw"); Text(g.awayName).tag("away")
+            Text(myVote == nil ? t("¿Quién ganó?") : t("Tu voto (puedes cambiarlo)")).font(.headline)
+            Picker(t("Resultado"), selection: $vote) {
+              Text(g.homeName).tag("home"); Text(t("Empate")).tag("draw"); Text(g.awayName).tag("away")
             }
             .pickerStyle(.segmented)
-            Picker("MVP del partido", selection: $mvp) {
-              Text("Nadie en especial").tag(UUID?.none)
-              ForEach(g.checkedIn.filter { $0.userId != me.userId }) { p in Text(p.profiles?.displayName ?? "Jugador").tag(Optional(p.userId)) }
+            Picker(t("MVP del partido"), selection: $mvp) {
+              Text(t("Nadie en especial")).tag(UUID?.none)
+              ForEach(g.checkedIn.filter { $0.userId != me.userId }) { p in Text(p.profiles?.displayName ?? t("Jugador")).tag(Optional(p.userId)) }
             }
             Button {
-              guard !vote.isEmpty else { message = ("Elige quién ganó.", false); return }
-              run { try await app.api.vote(id, result: vote, mvp: mvp) ? "¡Listo! La mayoría coincide: resultado definido." : "Voto guardado. Falta que vote más gente." }
-            } label: { Text(myVote == nil ? "Votar" : "Cambiar voto") }
+              guard !vote.isEmpty else { message = (t("Elige quién ganó."), false); return }
+              run { try await app.api.vote(id, result: vote, mvp: mvp) ? t("¡Listo! La mayoría coincide: resultado definido.") : t("Voto guardado. Falta que vote más gente.") }
+            } label: { Text(myVote == nil ? t("Votar") : t("Cambiar voto")) }
             .buttonStyle(PrimaryButton(busy: busy)).disabled(busy)
             if let x = extras {
-              Text("Votos: \(g.homeName) \(x.tally("home")) · Empate \(x.tally("draw")) · \(g.awayName) \(x.tally("away")). Se decide cuando \(g.votesNeeded) de \(g.checkedIn.count) coinciden.")
+              Text(t("Votos: \(g.homeName) \(x.tally("home")) · Empate \(x.tally("draw")) · \(g.awayName) \(x.tally("away")). Se decide cuando \(g.votesNeeded) de \(g.checkedIn.count) coinciden."))
                 .font(.caption).foregroundStyle(Theme.muted)
             }
           }
         }
       } else {
-        Text("Solo votan los que hicieron check-in en la cancha.").font(.footnote).foregroundStyle(Theme.muted).frame(maxWidth: .infinity)
+        Text(t("Solo votan los que hicieron check-in en la cancha.")).font(.footnote).foregroundStyle(Theme.muted).frame(maxWidth: .infinity)
       }
     }
   }
@@ -214,40 +214,40 @@ struct GameView: View {
         Card {
           VStack(alignment: .leading, spacing: 12) {
             if g.status == "awaiting", let first, myReport == nil {
-              Text("El otro capitán reportó \(first.homeScore)–\(first.awayScore)").font(.headline)
-              Button { report(first.homeScore, first.awayScore) } label: { Text("Confirmar \(first.homeScore)–\(first.awayScore)") }
+              Text(t("El otro capitán reportó \(first.homeScore)–\(first.awayScore)")).font(.headline)
+              Button { report(first.homeScore, first.awayScore) } label: { Text(t("Confirmar \(first.homeScore)–\(first.awayScore)")) }
                 .buttonStyle(PrimaryButton(busy: busy))
             } else {
-              Text(myReport.map { "Reportaste \($0.homeScore)–\($0.awayScore). ¿Cambiarlo?" } ?? "Reporta el marcador final").font(.headline)
+              Text(myReport.map { t("Reportaste \($0.homeScore)–\($0.awayScore). ¿Cambiarlo?") } ?? t("Reporta el marcador final")).font(.headline)
             }
             HStack {
               Stepper("\(g.homeName): \(home)", value: $home, in: 0...50)
             }
             Stepper("\(g.awayName): \(away)", value: $away, in: 0...50)
-            Button { report(home, away) } label: { Text("Enviar marcador") }.buttonStyle(SecondaryButton())
+            Button { report(home, away) } label: { Text(t("Enviar marcador")) }.buttonStyle(SecondaryButton())
           }
         }
         if g.status == "awaiting" {
           Card {
             VStack(alignment: .leading, spacing: 10) {
-              Text("¿El marcador reportado está mal?").font(.headline)
-              TextField("Cuéntanos qué pasó", text: $disputeReason, axis: .vertical).lineLimit(2...4)
-              Button("Enviar reclamo") { run { try await app.api.dispute(id, reason: disputeReason); return "Reclamo enviado." } }
+              Text(t("¿El marcador reportado está mal?")).font(.headline)
+              TextField(t("Cuéntanos qué pasó"), text: $disputeReason, axis: .vertical).lineLimit(2...4)
+              Button(t("Enviar reclamo")) { run { try await app.api.dispute(id, reason: disputeReason); return t("Reclamo enviado.") } }
                 .buttonStyle(SecondaryButton()).disabled(disputeReason.trimmingCharacters(in: .whitespaces).count < 5)
             }
           }
         }
       }
-      if g.status == "disputed" { Text("Los reportes no coinciden. El equipo de Venze lo revisa.").font(.footnote).foregroundStyle(Theme.muted) }
+      if g.status == "disputed" { Text(t("Los reportes no coinciden. El equipo de Venze lo revisa.")).font(.footnote).foregroundStyle(Theme.muted) }
     }
   }
 
   private func report(_ h: Int, _ a: Int) {
     run {
       switch try await app.api.reportScore(id, home: h, away: a, tiebreak: nil) {
-      case "confirmed": return "Confirmado. Los puntos ya están."
-      case "disputed": return "Los reportes no coinciden. Pasa a revisión."
-      default: return "Enviado. Falta que confirme el otro capitán."
+      case "confirmed": return t("Confirmado. Los puntos ya están.")
+      case "disputed": return t("Los reportes no coinciden. Pasa a revisión.")
+      default: return t("Enviado. Falta que confirme el otro capitán.")
       }
     }
   }
@@ -256,51 +256,51 @@ struct GameView: View {
   @ViewBuilder private func organizerTools(_ g: Game) -> some View {
     let founder = g.createdBy == app.me?.id
     if g.isPickup, g.status == "scheduled", runsIt(g) || (founder && g.carrier != nil) {
-      SectionTitle(text: "Lo llevas tú")
+      SectionTitle(text: t("Lo llevas tú"))
       if runsIt(g), !g.isTraining {
         Card {
           VStack(alignment: .leading, spacing: 10) {
-            Text("Reparte a los \(g.side("home").count + g.side("away").count) jugadores en dos equipos parejos según su nivel.\(g.teamsAt != nil ? " Ya los armaste; puedes volver a hacerlo." : "")")
+            Text(t("Reparte a los \(g.side("home").count + g.side("away").count) jugadores en dos equipos parejos según su nivel.\(g.teamsAt != nil ? t(" Ya los armaste; puedes volver a hacerlo.") : "")"))
               .font(.subheadline).foregroundStyle(Theme.muted)
-            Button(g.teamsAt != nil ? "Volver a armar" : "Armar equipos parejos") { run { try await app.api.makeTeams(id); return "Equipos armados por nivel." } }
+            Button(g.teamsAt != nil ? t("Volver a armar") : t("Armar equipos parejos")) { run { try await app.api.makeTeams(id); return t("Equipos armados por nivel.") } }
               .buttonStyle(SecondaryButton())
           }
         }
         if (g.costTotal ?? 0) > 0 {
           Card {
             VStack(alignment: .leading, spacing: 10) {
-              Text("Quién pagó").font(.headline)
+              Text(t("Quién pagó")).font(.headline)
               ForEach(g.gamePlayers.filter { $0.side != "scorekeeper" }) { p in
-                Toggle(p.profiles?.displayName ?? "Jugador", isOn: Binding(get: { p.paid == true }, set: { on in
+                Toggle(p.profiles?.displayName ?? t("Jugador"), isOn: Binding(get: { p.paid == true }, set: { on in
                   run { try await app.api.setPaid(id, user: p.userId, paid: on); return "" }
                 }))
               }
-              TextField("Cómo te pagan (Yape, Plin, número…)", text: $payTo)
+              TextField(t("Cómo te pagan (Yape, Plin, número…)"), text: $payTo)
                 .padding(10).background(Theme.s2, in: RoundedRectangle(cornerRadius: 12))
-              Button("Guardar dónde pagar") { run { try await app.api.setPayTo(id, payTo: payTo); return "Guardado." } }.buttonStyle(SecondaryButton())
+              Button(t("Guardar dónde pagar")) { run { try await app.api.setPayTo(id, payTo: payTo); return t("Guardado.") } }.buttonStyle(SecondaryButton())
             }
           }
         }
       }
       Card {
         VStack(alignment: .leading, spacing: 10) {
-          Text("Quién lleva el partido").font(.headline)
-          Text("Pásaselo a un jugador que esté en el partido: arma los equipos, dice dónde pagar y marca quién pagó.\(founder ? " Puedes recuperarlo cuando quieras." : "")")
+          Text(t("Quién lleva el partido")).font(.headline)
+          Text(t("Pásaselo a un jugador que esté en el partido: arma los equipos, dice dónde pagar y marca quién pagó.\(founder ? t(" Puedes recuperarlo cuando quieras.") : "")"))
             .font(.caption).foregroundStyle(Theme.muted)
-          Picker("Lo lleva", selection: $carrier) {
-            Text(founder ? "Yo (quien organizó)" : "Quien organizó").tag(UUID?.none)
+          Picker(t("Lo lleva"), selection: $carrier) {
+            Text(founder ? t("Yo (quien organizó)") : t("Quien organizó")).tag(UUID?.none)
             ForEach(g.gamePlayers.filter { $0.userId != g.createdBy && $0.side != "scorekeeper" }) { p in
-              Text(p.profiles?.displayName ?? "Jugador").tag(Optional(p.userId))
+              Text(p.profiles?.displayName ?? t("Jugador")).tag(Optional(p.userId))
             }
           }
-          Button("Guardar") {
-            run { try await app.api.setCarrier(id, user: carrier); return carrier == nil ? "Vuelves a llevar el partido." : "Listo: ahora lo lleva otro jugador." }
+          Button(t("Guardar")) {
+            run { try await app.api.setCarrier(id, user: carrier); return carrier == nil ? t("Vuelves a llevar el partido.") : t("Listo: ahora lo lleva otro jugador.") }
           }
           .buttonStyle(SecondaryButton())
         }
       }
       if runsIt(g) {
-        Button("Cancelar el partido", role: .destructive) { confirmCancel = true }.frame(maxWidth: .infinity)
+        Button(t("Cancelar el partido"), role: .destructive) { confirmCancel = true }.frame(maxWidth: .infinity)
       }
     }
   }
@@ -308,12 +308,12 @@ struct GameView: View {
   private func rosters(_ g: Game) -> some View {
     VStack(alignment: .leading, spacing: 10) {
       if g.isTraining {
-        roster("Jugadores · \(g.playerCount)", g.gamePlayers, g)
+        roster(t("Jugadores · \(g.playerCount)"), g.gamePlayers, g)
       } else {
         roster("\(g.homeName) · \(g.side("home").count)/\(g.sideSize)", g.side("home"), g)
         roster("\(g.awayName) · \(g.side("away").count)/\(g.sideSize)", g.side("away"), g)
         let rest = g.gamePlayers.filter { !["home", "away"].contains($0.side ?? "") }
-        if !rest.isEmpty { roster("Por repartir · \(rest.count)", rest, g) }
+        if !rest.isEmpty { roster(t("Por repartir · \(rest.count)"), rest, g) }
       }
     }
   }
@@ -321,18 +321,18 @@ struct GameView: View {
   private func roster(_ title: String, _ players: [GamePlayer], _ g: Game) -> some View {
     VStack(alignment: .leading, spacing: 8) {
       SectionTitle(text: title)
-      if players.isEmpty { Text("Todavía nadie.").font(.subheadline).foregroundStyle(Theme.muted) }
+      if players.isEmpty { Text(t("Todavía nadie.")).font(.subheadline).foregroundStyle(Theme.muted) }
       ForEach(players) { p in
         NavigationLink { PlayerView(handle: p.profiles?.handle ?? "") } label: {
           HStack(spacing: 12) {
             AvatarCircle(url: nil, name: p.profiles?.displayName ?? "?", size: 38, avatar: p.profiles?.avatar)
             VStack(alignment: .leading, spacing: 2) {
-              Text(p.profiles?.displayName ?? "Jugador").font(.subheadline.weight(.semibold))
+              Text(p.profiles?.displayName ?? t("Jugador")).font(.subheadline.weight(.semibold))
               Text("@\(p.profiles?.handle ?? "")").font(.caption).foregroundStyle(Theme.muted)
             }
             Spacer()
-            if p.captain == true { Pill(text: "Capitán") }
-            if p.userId == g.inCharge { Pill(text: "Lo lleva") }
+            if p.captain == true { Pill(text: t("Capitán")) }
+            if p.userId == g.inCharge { Pill(text: t("Lo lleva")) }
             if p.paid == true { Image(systemName: "banknote.fill").foregroundStyle(Theme.good) }
             if p.checkedInAt != nil { Image(systemName: "checkmark.seal.fill").foregroundStyle(Theme.good) }
           }
@@ -367,9 +367,9 @@ struct GameView: View {
 
   private func checkIn() {
     run {
-      guard let loc = await Location.shared.current() else { throw VenzeError("Permite la ubicación para hacer check-in. Se usa una sola vez, ahora.") }
+      guard let loc = await Location.shared.current() else { throw VenzeError(t("Permite la ubicación para hacer check-in. Se usa una sola vez, ahora.")) }
       let m = try await app.api.checkIn(id, lat: loc.coordinate.latitude, lng: loc.coordinate.longitude)
-      return "Check-in listo · a \(m) m de la cancha"
+      return t("Check-in listo · a \(m) m de la cancha")
     }
   }
 

@@ -6,10 +6,11 @@ public enum Tier: String, CaseIterable, Sendable {
 
   public var name: String { rawValue.prefix(1).uppercased() + rawValue.dropFirst() }
   public var range: String {
-    switch self {
+    let es = switch self {
     case .rookie: "Nivel 1–10"; case .street: "Nivel 11–20"; case .pro: "Nivel 21–30"
     case .elite: "Nivel 31–40"; case .legend: "Nivel 41–50"; case .major: "Major League Venze"
     }
+    return tr(es)
   }
   /// The tier's colour, as hex.
   public var hex: UInt32 {
@@ -20,10 +21,11 @@ public enum Tier: String, CaseIterable, Sendable {
   }
   /// Game types a tier unlocks.
   public var unlocks: [String] {
-    switch self {
+    let es: [String] = switch self {
     case .street: ["Penales", "Freestyle"]; case .pro: ["Torneo Pro", "Regional"]; case .elite: ["Nacional"]
     case .major: ["Major League Venze"]; default: []
     }
+    return es.map(tr)
   }
 
   public static let maxLevel = 50
@@ -131,7 +133,7 @@ extension VenzeAPI {
         ahead = try await client.from("player_stats").select("user_id,profiles!inner(country)", head: true, count: .exact)
           .eq("profiles.country", value: cc).gt("points", value: myPts).execute().count
       }
-      let list = rows.map { RankRow(userId: $0.user_id, name: $0.profiles?.displayName ?? "Jugador", handle: $0.profiles?.handle ?? "", points: $0.points, avatar: $0.profiles?.avatar) }
+      let list = rows.map { RankRow(userId: $0.user_id, name: $0.profiles?.displayName ?? tr("Jugador"), handle: $0.profiles?.handle ?? "", points: $0.points, avatar: $0.profiles?.avatar) }
       return (list, (myPts > 0 || season == nil) ? (ahead ?? 0) + 1 : nil, myPts)
     } catch { throw VenzeError.from(error) }
   }

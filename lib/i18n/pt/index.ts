@@ -8,4 +8,5 @@ import { AUTH } from "./auth";
 import { ADMIN } from "./admin";
 import { FLOW } from "./flow";
 import { DEMO } from "./demo";
-export const PT: Record<string, string> = { ...COMMON, ...PLAY, ...GAMES, ...EVENTS, ...SOCIAL, ...AUTH, ...ADMIN, ...FLOW, ...DEMO };
+import { APP } from "./app";
+export const PT: Record<string, string> = { ...COMMON, ...PLAY, ...GAMES, ...EVENTS, ...SOCIAL, ...AUTH, ...ADMIN, ...FLOW, ...DEMO, ...APP };

@@ -25,7 +25,7 @@ struct AvatarEditorScreen: View {
           AvatarStage(cfg: c, name: app.me?.profile.displayName ?? "", focus: tab.close ? .face : .body, cheer: cheer)
             .frame(height: 320)
           HStack {
-            Text("Desliza para girarlo").font(.caption2.weight(.semibold)).foregroundStyle(Theme.muted)
+            Text(t("Desliza para girarlo")).font(.caption2.weight(.semibold)).foregroundStyle(Theme.muted)
               .padding(.horizontal, 10).padding(.vertical, 5).background(.ultraThinMaterial, in: Capsule())
             Spacer()
             AvatarBust(cfg: c, size: 52)
@@ -34,11 +34,11 @@ struct AvatarEditorScreen: View {
         }
         ScrollView(.horizontal, showsIndicators: false) {
           HStack(spacing: 8) {
-            ForEach(Tab.allCases, id: \.self) { t in
-              Button(t.rawValue) { withAnimation(.snappy) { tab = t }; Haptic.tap() }
+            ForEach(Tab.allCases, id: \.self) { tt in
+              Button(tr(tt.rawValue)) { withAnimation(.snappy) { tab = tt }; Haptic.tap() }
                 .font(.subheadline.weight(.semibold)).padding(.horizontal, 14).padding(.vertical, 8)
-                .foregroundStyle(tab == t ? Theme.onLime : Theme.text)
-                .background(tab == t ? Theme.lime : Theme.s2, in: Capsule())
+                .foregroundStyle(tab == tt ? Theme.onLime : Theme.text)
+                .background(tab == tt ? Theme.lime : Theme.s2, in: Capsule())
             }
           }
           .padding(.horizontal, 16).padding(.vertical, 10)
@@ -52,7 +52,7 @@ struct AvatarEditorScreen: View {
           .id(tab)
           .transition(.opacity)
         }
-        Button { save() } label: { Text(saving ? "Guardando…" : saved ? "¡Guardado!" : "Guardar mi avatar") }
+        Button { save() } label: { Text(saving ? t("Guardando…") : saved ? t("¡Guardado!") : t("Guardar mi avatar")) }
           .buttonStyle(PrimaryButton(busy: saving)).disabled(saving)
           .padding(.horizontal, 16).padding(.bottom, 12)
       } else {
@@ -60,7 +60,7 @@ struct AvatarEditorScreen: View {
       }
     }
     .venzeScreen()
-    .navigationTitle("Mi avatar 3D").navigationBarTitleDisplayMode(.inline)
+    .navigationTitle(t("Mi avatar 3D")).navigationBarTitleDisplayMode(.inline)
     .task { await load() }
   }
 
@@ -76,39 +76,39 @@ struct AvatarEditorScreen: View {
       case .hair:
         Chips(options: AvatarConfig.hairs, names: AvatarConfig.hairNames, value: c.hair) { v in set { $0.hair = v } }
         if c.hair != "none" || c.beard != "none" {
-          Label2("Color del pelo"); Swatches(colors: AvatarConfig.hairColors, value: c.hairColor) { v in set { $0.hairColor = v } }
+          Label2(t("Color del pelo")); Swatches(colors: AvatarConfig.hairColors, value: c.hairColor) { v in set { $0.hairColor = v } }
         }
       case .face:
-        Label2("Expresión"); Chips(options: AvatarConfig.faces, names: AvatarConfig.faceNames, value: c.face) { v in set { $0.face = v } }
-        Label2("Barba"); Chips(options: AvatarConfig.beards, names: AvatarConfig.beardNames, value: c.beard) { v in set { $0.beard = v } }
-        Label2("Ojos"); Swatches(colors: AvatarConfig.eyeColors, value: c.eyes) { v in set { $0.eyes = v } }
+        Label2(t("Expresión")); Chips(options: AvatarConfig.faces, names: AvatarConfig.faceNames, value: c.face) { v in set { $0.face = v } }
+        Label2(t("Barba")); Chips(options: AvatarConfig.beards, names: AvatarConfig.beardNames, value: c.beard) { v in set { $0.beard = v } }
+        Label2(t("Ojos")); Swatches(colors: AvatarConfig.eyeColors, value: c.eyes) { v in set { $0.eyes = v } }
       case .shirt:
         if let club, let c1 = club.color1, let c2 = club.color2 {
-          Button("Colores de \(club.name)") {
+          Button(t("Colores de \(club.name)")) {
             set { $0.shirt = c1; $0.shirt2 = c2; $0.socks = c1; $0.shorts = c2 == "#FFFFFF" ? "#111111" : c1 }
           }
           .buttonStyle(SecondaryButton())
         }
-        Label2("Diseño"); Chips(options: AvatarConfig.patterns, names: AvatarConfig.patternNames, value: c.pattern) { v in set { $0.pattern = v } }
-        Label2("Color principal"); Swatches(colors: AvatarConfig.kitColors, value: c.shirt) { v in set { $0.shirt = v } }
-        Label2("Segundo color"); Swatches(colors: AvatarConfig.kitColors, value: c.shirt2) { v in set { $0.shirt2 = v } }
-        Label2("Cuello y mangas")
+        Label2(t("Diseño")); Chips(options: AvatarConfig.patterns, names: AvatarConfig.patternNames, value: c.pattern) { v in set { $0.pattern = v } }
+        Label2(t("Color principal")); Swatches(colors: AvatarConfig.kitColors, value: c.shirt) { v in set { $0.shirt = v } }
+        Label2(t("Segundo color")); Swatches(colors: AvatarConfig.kitColors, value: c.shirt2) { v in set { $0.shirt2 = v } }
+        Label2(t("Cuello y mangas"))
         Chips(options: AvatarConfig.collars, names: AvatarConfig.collarNames, value: c.collar) { v in set { $0.collar = v } }
-        Toggle("Manga larga", isOn: Binding(get: { c.longSleeves }, set: { v in set { $0.longSleeves = v } })).tint(Theme.lime)
+        Toggle(t("Manga larga"), isOn: Binding(get: { c.longSleeves }, set: { v in set { $0.longSleeves = v } })).tint(Theme.lime)
       case .shorts:
-        Label2("Short"); Swatches(colors: AvatarConfig.kitColors, value: c.shorts) { v in set { $0.shorts = v } }
-        Label2("Medias"); Swatches(colors: AvatarConfig.kitColors, value: c.socks) { v in set { $0.socks = v } }
+        Label2(t("Short")); Swatches(colors: AvatarConfig.kitColors, value: c.shorts) { v in set { $0.shorts = v } }
+        Label2(t("Medias")); Swatches(colors: AvatarConfig.kitColors, value: c.socks) { v in set { $0.socks = v } }
       case .boots: Swatches(colors: AvatarConfig.bootColors, value: c.boots) { v in set { $0.boots = v } }
       case .extras:
-        Toggle("Cinta de capitán", isOn: Binding(get: { c.armband }, set: { v in set { $0.armband = v } })).tint(Theme.lime)
-        Toggle("Guantes de arquero", isOn: Binding(get: { c.gloves }, set: { v in set { $0.gloves = v } })).tint(Theme.lime)
-        Label2("Vincha"); Swatches(colors: AvatarConfig.extraColors, value: c.headband, none: "Sin vincha") { v in set { $0.headband = v } }
-        Label2("Muñequeras"); Swatches(colors: AvatarConfig.extraColors, value: c.wrist, none: "Sin muñequeras") { v in set { $0.wrist = v } }
+        Toggle(t("Cinta de capitán"), isOn: Binding(get: { c.armband }, set: { v in set { $0.armband = v } })).tint(Theme.lime)
+        Toggle(t("Guantes de arquero"), isOn: Binding(get: { c.gloves }, set: { v in set { $0.gloves = v } })).tint(Theme.lime)
+        Label2(t("Vincha")); Swatches(colors: AvatarConfig.extraColors, value: c.headband, none: t("Sin vincha")) { v in set { $0.headband = v } }
+        Label2(t("Muñequeras")); Swatches(colors: AvatarConfig.extraColors, value: c.wrist, none: t("Sin muñequeras")) { v in set { $0.wrist = v } }
       case .number:
         HStack(spacing: 24) {
-          Button { set { $0.number = ($0.number + 99) % 100 } } label: { Image(systemName: "minus") }.buttonStyle(RoundIcon()).accessibilityLabel("Menos")
+          Button { set { $0.number = ($0.number + 99) % 100 } } label: { Image(systemName: "minus") }.buttonStyle(RoundIcon()).accessibilityLabel(t("Menos"))
           Text("\(c.number)").font(Theme.display(64)).monospacedDigit().frame(minWidth: 100)
-          Button { set { $0.number = ($0.number + 1) % 100 } } label: { Image(systemName: "plus") }.buttonStyle(RoundIcon()).accessibilityLabel("Más")
+          Button { set { $0.number = ($0.number + 1) % 100 } } label: { Image(systemName: "plus") }.buttonStyle(RoundIcon()).accessibilityLabel(t("Más"))
         }
         .frame(maxWidth: .infinity)
         HStack { ForEach([1, 7, 9, 10, 11, 23], id: \.self) { n in
@@ -144,7 +144,7 @@ struct AvatarEditorScreen: View {
 
 private struct Label2: View {
   let text: String
-  init(_ t: String) { text = t }
+  init(_ tt: String) { text = tt }
   var body: some View { Text(text).font(.caption.weight(.semibold)).foregroundStyle(Theme.muted).padding(.top, 4) }
 }
 
@@ -199,7 +199,7 @@ private struct Chips: View {
       ForEach(options, id: \.self) { k in
         let on = k == value
         Button { pick(k); Haptic.tap() } label: {
-          Text(names[k] ?? k).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
+          Text(tr(names[k] ?? k)).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
             .frame(maxWidth: .infinity).padding(.vertical, 9)
             .foregroundStyle(on ? Theme.onLime : Theme.text).background(on ? Theme.lime : Theme.s2, in: Capsule())
         }

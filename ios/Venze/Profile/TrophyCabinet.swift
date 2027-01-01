@@ -14,29 +14,29 @@ struct TrophyCabinet: View {
       if let cab {
         let done = Achievement.all.filter { cab.earned.contains($0.code) }.count
         HStack {
-          summary("\(cab.cups.count)", "Copas"); summary("\(cab.medals.count)", "Medallas"); summary("\(done)/\(Achievement.all.count)", "Logros")
+          summary("\(cab.cups.count)", t("Copas")); summary("\(cab.medals.count)", t("Medallas")); summary("\(done)/\(Achievement.all.count)", t("Logros"))
         }
-        SectionTitle(text: "Copas")
+        SectionTitle(text: t("Copas"))
         shelf {
-          if cab.cups.isEmpty { item(art: TrophyArt.cup(dim: true), title: "Tu primera copa", note: "Gana un torneo o termina Top 3 de tu distrito en una temporada.", locked: true) }
-          ForEach(cab.cups) { c in item(art: TrophyArt.cup(dim: false), title: c.title, note: c.detail ?? "\(Calendar.current.component(.year, from: c.earnedAt))") }
+          if cab.cups.isEmpty { item(art: TrophyArt.cup(dim: true), title: t("Tu primera copa"), note: t("Gana un torneo o termina Top 3 de tu distrito en una temporada."), locked: true) }
+          ForEach(cab.cups) { c in item(art: TrophyArt.cup(dim: false), title: tr(c.title), note: c.detail.map(tr) ?? "\(Calendar.current.component(.year, from: c.earnedAt))") }
         }
-        SectionTitle(text: "Medallas de temporada")
+        SectionTitle(text: t("Medallas de temporada"))
         shelf {
-          ForEach(cab.medals) { m in item(art: TrophyArt.medal(Metal.of(m.title), dim: false), title: m.title, note: nil) }
+          ForEach(cab.medals) { m in item(art: TrophyArt.medal(Metal.of(m.title), dim: false), title: tr(m.title), note: nil) }
           if cab.medals.isEmpty { ForEach(Metal.allCases, id: \.self) { m in item(art: TrophyArt.medal(m, dim: true), title: m.name, note: m.need, locked: true) } }
         }
         if cab.medals.isEmpty {
-          Text("Al cierre de cada temporada de dos meses recibes la medalla de los XP que sumaste en ella.").font(.caption).foregroundStyle(Theme.muted)
+          Text(t("Al cierre de cada temporada de dos meses recibes la medalla de los XP que sumaste en ella.")).font(.caption).foregroundStyle(Theme.muted)
         }
-        SectionTitle(text: "Logros")
+        SectionTitle(text: t("Logros"))
         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 14) {
           ForEach(Achievement.all) { a in
             let got = cab.earned.contains(a.code), n = cab.progress(a, games: stats.games, wins: stats.wins, mvps: stats.mvps)
             VStack(spacing: 6) {
               TrophyArt.badge(a.mark, dim: !got).frame(width: 56, height: 56)
               Text(a.title).font(.caption.weight(.semibold)).multilineTextAlignment(.center).lineLimit(2)
-              if got { Text("Logrado").font(.caption2.weight(.bold)).foregroundStyle(Theme.lime) }
+              if got { Text(t("Logrado")).font(.caption2.weight(.bold)).foregroundStyle(Theme.lime) }
               else {
                 ProgressView(value: Double(max(n, 0)), total: Double(a.goal)).tint(Theme.lime).frame(width: 56)
                 Text("\(n)/\(a.goal)").font(.caption2).foregroundStyle(Theme.muted).monospacedDigit()

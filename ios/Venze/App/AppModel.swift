@@ -32,12 +32,12 @@ final class AppModel {
   var debugOpen: String? { UserDefaults.standard.string(forKey: "VenzeOpen") }
   private func debugLaunch() async {
     let d = UserDefaults.standard
-    if let t = d.string(forKey: "VenzeTab") {
-      tab = ["feed": .feed, "play": .play, "organize": .organize, "team": .team, "profile": .profile][t] ?? .play
+    if let tt = d.string(forKey: "VenzeTab") {
+      tab = ["feed": .feed, "play": .play, "organize": .organize, "team": .team, "profile": .profile][tt] ?? .play
     }
     if api.currentUserId == nil, let email = d.string(forKey: "VenzeTestEmail"), let password = d.string(forKey: "VenzeTestPassword") {
-      do { try await api.signIn(email: email, password: password); NSLog("VenzeDebug: signed in as test account") }
-      catch { NSLog("VenzeDebug: test sign-in failed: %@", String(describing: (error as? VenzeError)?.detail ?? error.localizedDescription)) }
+      do { try await api.signIn(email: email, password: password); NSLog(t("VenzeDebug: signed in as test account")) }
+      catch { NSLog(t("VenzeDebug: test sign-in failed: %@"), String(describing: (error as? VenzeError)?.detail ?? error.localizedDescription)) }
     }
   }
   #endif
@@ -61,7 +61,7 @@ final class AppModel {
       me = try await api.me()
       phase = me == nil ? .needsSetup : .ready
       #if DEBUG
-      NSLog("VenzeDebug: phase %@", String(describing: phase))
+      NSLog(t("VenzeDebug: phase %@"), String(describing: phase))
       #endif
       await WebCookies.write(from: api)
     } catch {

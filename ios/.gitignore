@@ -2,3 +2,4 @@ xcuserdata/
 DerivedData/
 build/
 *.xcuserstate
+__pycache__/

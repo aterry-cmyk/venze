@@ -66,7 +66,7 @@ extension VenzeAPI {
     do {
       let rows: [Row] = try await decode(client.from("crew_members").select("user_id,role,profiles(display_name,handle,avatar_cfg,player_stats(level,platinum))")
         .eq("crew_id", value: crew).order("role").limit(30))
-      return rows.map { CrewMember(userId: $0.user_id, role: $0.role, name: $0.profiles?.display_name ?? "Jugador",
+      return rows.map { CrewMember(userId: $0.user_id, role: $0.role, name: $0.profiles?.display_name ?? tr("Jugador"),
                                    handle: $0.profiles?.handle ?? "", level: $0.profiles?.player_stats?.level ?? 0, avatar: $0.profiles?.avatar_cfg?.value) }
     } catch { throw VenzeError.from(error) }
   }
@@ -76,7 +76,7 @@ extension VenzeAPI {
     struct Row: Decodable { let user_id: UUID; let profiles: PlayerRef? }
     do {
       let rows: [Row] = try await decode(client.from("crew_requests").select("user_id,profiles(display_name,handle,avatar_cfg)").eq("crew_id", value: crew))
-      return rows.map { Friend(id: $0.user_id, name: $0.profiles?.displayName ?? "Jugador", handle: $0.profiles?.handle ?? "", area: nil, avatar: $0.profiles?.avatar) }
+      return rows.map { Friend(id: $0.user_id, name: $0.profiles?.displayName ?? tr("Jugador"), handle: $0.profiles?.handle ?? "", area: nil, avatar: $0.profiles?.avatar) }
     } catch { throw VenzeError.from(error) }
   }
 

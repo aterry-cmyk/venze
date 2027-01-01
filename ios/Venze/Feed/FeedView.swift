@@ -45,13 +45,13 @@ struct FeedView: View {
         }
         VStack {
           HStack {
-            Text("FEED").font(Theme.display(26)).shadow(radius: 6)
+            Text(t("FEED")).font(Theme.display(26)).shadow(radius: 6)
             Spacer()
             Button { newPost = true } label: {
               Image(systemName: "plus").font(.system(size: 17, weight: .bold)).foregroundStyle(Theme.onLime)
                 .frame(width: 38, height: 38).background(Theme.lime, in: Circle())
             }
-            .accessibilityLabel("Subir un video")
+            .accessibilityLabel(t("Subir un video"))
           }
           .padding(.horizontal, 18).padding(.top, 6)
           Spacer()
@@ -71,7 +71,7 @@ struct FeedView: View {
     .sheet(item: $player) { p in
       NavigationStack {
         PlayerView(handle: p.handle)
-          .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cerrar") { player = nil } } }
+          .toolbar { ToolbarItem(placement: .cancellationAction) { Button(t("Cerrar")) { player = nil } } }
       }
     }
   }
@@ -79,8 +79,8 @@ struct FeedView: View {
   private var empty: some View {
     VStack(spacing: 12) {
       Image(systemName: "play.rectangle").font(.system(size: 42)).foregroundStyle(Theme.muted)
-      Text(error ?? "Todavía no hay videos. Sube tu primer gol.").foregroundStyle(Theme.muted).multilineTextAlignment(.center)
-      Button("Reintentar") { Task { await load() } }.buttonStyle(SecondaryButton()).frame(width: 180)
+      Text(error.map(tr) ?? t("Todavía no hay videos. Sube tu primer gol.")).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
+      Button(t("Reintentar")) { Task { await load() } }.buttonStyle(SecondaryButton()).frame(width: 180)
     }
     .padding(32)
   }
@@ -177,7 +177,7 @@ struct PostView: View {
             }
           }
           .buttonStyle(.plain)
-          if post.isGoal { Pill(text: "⚽ Gol", accent: true) }
+          if post.isGoal { Pill(text: t("⚽ Gol"), accent: true) }
         }
       }
       if let c = post.caption, !c.isEmpty {
@@ -191,7 +191,7 @@ struct PostView: View {
   }
 
   private var site: String {
-    ["tiktok": "TikTok", "youtube": "YouTube", "instagram": "Instagram", "facebook": "Facebook"][post.kind.rawValue] ?? "Video"
+    ["tiktok": "TikTok", "youtube": "YouTube", "instagram": t("Instagram"), "facebook": t("Facebook")][post.kind.rawValue] ?? t("Video")
   }
 
   private var rail: some View {
@@ -203,12 +203,12 @@ struct PostView: View {
       ShareLink(item: post.shareURL) {
         VStack(spacing: 4) {
           Image(systemName: "arrowshape.turn.up.right.fill").font(.system(size: 26))
-          Text("Compartir").font(.caption2.weight(.semibold))
+          Text(t("Compartir")).font(.caption2.weight(.semibold))
         }
       }
       .foregroundStyle(.white)
       if post.kind == .video || post.kind == .youtube || post.kind == .tiktok {
-        railButton(sound ? "speaker.wave.2.fill" : "speaker.slash.fill", sound ? "Sonido" : "Silencio") { sound.toggle(); Haptic.tap() }
+        railButton(sound ? "speaker.wave.2.fill" : "speaker.slash.fill", sound ? t("Sonido") : t("Silencio")) { sound.toggle(); Haptic.tap() }
       }
     }
     .shadow(color: .black.opacity(0.5), radius: 4)

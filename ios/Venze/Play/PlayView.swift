@@ -18,7 +18,7 @@ struct PlayView: View {
           NavigationLink(value: Route.map) { mapCard }.buttonStyle(.plain)
 
           if !mine.isEmpty {
-            SectionTitle(text: "Tus partidos")
+            SectionTitle(text: t("Tus partidos"))
             ForEach(mine) { g in NavigationLink(value: Route.game(g.id)) { GameRow(game: g, region: region, mine: true) }.buttonStyle(.plain) }
           }
 
@@ -28,20 +28,20 @@ struct PlayView: View {
           } else if open.isEmpty {
             Card {
               VStack(alignment: .leading, spacing: 10) {
-                Text(error ?? "No hay partidos abiertos cerca todavía.").foregroundStyle(Theme.muted)
-                Button("Organiza el primero") { app.tab = .organize }.buttonStyle(PrimaryButton())
+                Text(error.map(tr) ?? t("No hay partidos abiertos cerca todavía.")).foregroundStyle(Theme.muted)
+                Button(t("Organiza el primero")) { app.tab = .organize }.buttonStyle(PrimaryButton())
               }
             }
           } else {
             ForEach(open) { g in NavigationLink(value: Route.game(g.id)) { GameRow(game: g, region: region, mine: false) }.buttonStyle(.plain) }
           }
 
-          SectionTitle(text: "Más")
+          SectionTitle(text: t("Más"))
           LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-            more("Campeonatos", "trophy.fill") { ChampionshipsScreen() }
-            more("Ranking", "chart.bar.fill") { RankingScreen() }
-            more("Avisos", "bell.fill") { NotificationsScreen() }
-            more("Cómo funciona", "questionmark.circle.fill") { HowItWorksScreen() }
+            more(t("Torneos"), "trophy.fill") { ChampionshipsScreen() }
+            more(t("Ranking"), "chart.bar.fill") { RankingScreen() }
+            more(t("Avisos"), "bell.fill") { NotificationsScreen() }
+            more(t("Cómo funciona"), "questionmark.circle.fill") { HowItWorksScreen() }
           }
         }
         .padding(.horizontal, 16)
@@ -61,20 +61,20 @@ struct PlayView: View {
 
   private var region: Region { app.me?.region ?? .of("PE") }
   private var placeTitle: String {
-    if let a = app.me?.profile.area { return "Abiertos en \(a)" }
-    return "Partidos abiertos"
+    if let a = app.me?.profile.area { return t("Abiertos en \(a)") }
+    return t("Partidos abiertos")
   }
 
   private var header: some View {
     HStack(alignment: .firstTextBaseline) {
       VStack(alignment: .leading, spacing: 2) {
-        Text("Hola, \(app.me?.profile.displayName.split(separator: " ").first.map(String.init) ?? "crack")").font(.subheadline).foregroundStyle(Theme.muted)
-        Text("PARTIDOS").font(Theme.display(40))
+        Text(t("Hola, \(app.me?.profile.displayName.split(separator: " ").first.map(String.init) ?? "crack")")).font(.subheadline).foregroundStyle(Theme.muted)
+        Text(t("PARTIDOS")).font(Theme.display(40))
       }
       Spacer()
       if let st = app.me?.stats {
         VStack(alignment: .trailing, spacing: 0) {
-          Text("NIVEL").font(.system(size: 10, weight: .bold)).tracking(1.4).foregroundStyle(Theme.muted)
+          Text(t("NIVEL")).font(.system(size: 10, weight: .bold)).tracking(1.4).foregroundStyle(Theme.muted)
           Text("\(st.level)").font(Theme.display(34, italic: false)).foregroundStyle(Theme.lime)
         }
       }
@@ -88,8 +88,8 @@ struct PlayView: View {
       Image(systemName: "map.fill").font(.system(size: 90)).foregroundStyle(Theme.lime.opacity(0.18))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing).padding(14)
       VStack(alignment: .leading, spacing: 4) {
-        Text("CANCHAS CERCA").font(Theme.display(28))
-        Text("Mira el mapa, elige una cancha y arma el partido.").font(.subheadline).foregroundStyle(Theme.muted)
+        Text(t("CANCHAS CERCA")).font(Theme.display(28))
+        Text(t("Mira el mapa, elige una cancha y arma el partido.")).font(.subheadline).foregroundStyle(Theme.muted)
       }
       .padding(18)
     }
@@ -140,11 +140,11 @@ struct GameRow: View {
         }
         .frame(width: 74)
         VStack(alignment: .leading, spacing: 6) {
-          Text(game.courts?.name ?? "Cancha").font(.headline).lineLimit(1)
+          Text(game.courts?.name ?? t("Cancha")).font(.headline).lineLimit(1)
           HStack(spacing: 6) {
             Pill(text: Mode.name(game.mode))
-            if let share = game.perPlayer.flatMap({ region.money($0) }) { Pill(text: "\(share) c/u") } else { Pill(text: "Gratis") }
-            if !game.ranked { Pill(text: "Amistoso") }
+            if let share = game.perPlayer.flatMap({ region.money($0) }) { Pill(text: t("\(share) c/u")) } else { Pill(text: t("Gratis")) }
+            if !game.ranked { Pill(text: t("Amistoso")) }
           }
         }
         Spacer(minLength: 0)

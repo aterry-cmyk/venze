@@ -4,8 +4,10 @@ import Foundation
 /// grant_achievements, close_seasons and cups_for_winners.
 public struct Achievement: Sendable, Identifiable, Equatable {
   public enum Stat: Sendable { case games, wins, mvps, organized, streaks }
-  public let code: String, title: String, stat: Stat, goal: Int, mark: String
+  public let code: String, es: String, stat: Stat, goal: Int, mark: String
+  public var title: String { tr(es) }
   public var id: String { code }
+  init(code: String, title: String, stat: Stat, goal: Int, mark: String) { self.code = code; es = title; self.stat = stat; self.goal = goal; self.mark = mark }
   public static let all: [Achievement] = [
     .init(code: "ach:first-game", title: "Primer partido", stat: .games, goal: 1, mark: "1"),
     .init(code: "ach:games-10", title: "10 partidos", stat: .games, goal: 10, mark: "10"),
@@ -23,12 +25,14 @@ public struct Achievement: Sendable, Identifiable, Equatable {
 }
 
 public enum Metal: String, Sendable, CaseIterable { case elite, diamond, gold, silver, bronze
-  public var name: String { ["elite": "Élite", "diamond": "Diamante", "gold": "Oro", "silver": "Plata", "bronze": "Bronce"][rawValue]! }
-  public var need: String { ["elite": "Top 10", "diamond": "3.000 XP", "gold": "1.800 XP", "silver": "900 XP", "bronze": "300 XP"][rawValue]! }
+  /// The Spanish name, which is how medal titles are written in the database.
+  public var es: String { ["elite": "Élite", "diamond": "Diamante", "gold": "Oro", "silver": "Plata", "bronze": "Bronce"][rawValue]! }
+  public var name: String { tr(es) }
+  public var need: String { tr(["elite": "Top 10", "diamond": "3.000 XP", "gold": "1.800 XP", "silver": "900 XP", "bronze": "300 XP"][rawValue]!) }
   /// A medal's title starts with its metal ("Oro · Temporada 1").
   public static func of(_ title: String) -> Metal {
     let head = title.split(separator: "·").first.map { $0.trimmingCharacters(in: .whitespaces) } ?? ""
-    return allCases.first { $0.name == head } ?? .bronze
+    return allCases.first { $0.es == head } ?? .bronze
   }
 }
 

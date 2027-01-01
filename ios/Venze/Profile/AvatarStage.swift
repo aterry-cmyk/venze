@@ -25,7 +25,7 @@ struct AvatarStage: UIViewRepresentable {
     v.delegate = context.coordinator
     v.isPlaying = true
     v.addGestureRecognizer(UIPanGestureRecognizer(target: context.coordinator, action: #selector(Stage.pan(_:))))
-    v.accessibilityLabel = "Tu avatar en 3D. Desliza para girarlo."
+    v.accessibilityLabel = t("Tu avatar en 3D. Desliza para girarlo.")
     context.coordinator.build(cfg, name: name)
     context.coordinator.view = focus
     return v
@@ -255,13 +255,13 @@ final class Stage: NSObject, SCNSceneRendererDelegate {
       p.birthRate = 800
       return p
     }
-    let t = SCNMatrix4MakeTranslation(0, 2.4, 0)
-    for p in confetti { scene.addParticleSystem(p, transform: t) }
+    let tt = SCNMatrix4MakeTranslation(0, 2.4, 0)
+    for p in confetti { scene.addParticleSystem(p, transform: tt) }
   }
 
   func renderer(_ r: SCNSceneRenderer, updateAtTime now: TimeInterval) {
     if start == nil { start = now }
-    let t = Float(now - start!)
+    let tt = Float(now - start!)
     lock.lock()
     let close = view == .face
     if !dragging { vel *= 0.94; spin += vel + (reduce || close ? 0 : 0.003) }
@@ -280,17 +280,17 @@ final class Stage: NSObject, SCNSceneRendererDelegate {
       armL?.eulerAngles = SCNVector3(0, 0, -2.6 * up); armR?.eulerAngles = SCNVector3(0, 0, 2.6 * up)
       head?.eulerAngles = SCNVector3(-0.25 * jump, 0, 0); legR?.eulerAngles.x = 0
     } else if !reduce {
-      root.position.y = abs(sin(t * 2.2)) * 0.03
-      armL?.eulerAngles = SCNVector3(sin(t * 2.2) * 0.16, 0, -0.06); armR?.eulerAngles = SCNVector3(-sin(t * 2.2) * 0.16, 0, 0.06)
-      head?.eulerAngles = SCNVector3(sin(t * 1.3) * 0.03, close ? 0 : sin(t * 0.7) * 0.12, 0)
-      let q = t.truncatingRemainder(dividingBy: 3.2) / 3.2, kick: Float = q < 0.12 ? sin((q / 0.12) * .pi) : 0
+      root.position.y = abs(sin(tt * 2.2)) * 0.03
+      armL?.eulerAngles = SCNVector3(sin(tt * 2.2) * 0.16, 0, -0.06); armR?.eulerAngles = SCNVector3(-sin(tt * 2.2) * 0.16, 0, 0.06)
+      head?.eulerAngles = SCNVector3(sin(tt * 1.3) * 0.03, close ? 0 : sin(tt * 0.7) * 0.12, 0)
+      let q = tt.truncatingRemainder(dividingBy: 3.2) / 3.2, kick: Float = q < 0.12 ? sin((q / 0.12) * .pi) : 0
       legR?.eulerAngles.x = -kick * 0.9; legL?.eulerAngles.x = 0
       let air: Float = q < 0.55 ? sin((q / 0.55) * .pi) : 0, a = sp + 0.9
       ball.position = SCNVector3(sin(a) * 0.62, 0.19 + air * 1.15, cos(a) * 0.62)
       ball.eulerAngles.x += 0.03 + air * 0.08
     }
     if reduce || cheering { let a = sp + 0.9; ball.position = SCNVector3(sin(a) * 0.62, 0.19, cos(a) * 0.62) }
-    for (i, n) in lights.childNodes.enumerated() { n.opacity = CGFloat(0.75 + sin(t * 1.5 + Float(i)) * 0.08) }
+    for (i, n) in lights.childNodes.enumerated() { n.opacity = CGFloat(0.75 + sin(tt * 1.5 + Float(i)) * 0.08) }
   }
 
   private func lerp(_ a: SCNVector3, _ b: SCNVector3, _ k: Float) -> SCNVector3 { SCNVector3(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, a.z + (b.z - a.z) * k) }

@@ -13,14 +13,14 @@ struct ChampionshipsScreen: View {
   var body: some View {
     List {
       if loading { ProgressView().tint(Theme.lime).frame(maxWidth: .infinity).listRowBackground(Color.clear) }
-      else if list.isEmpty { Text("Todavía no hay torneos.").foregroundStyle(Theme.muted).listRowBackground(Color.clear) }
-      ForEach(list) { t in
-        NavigationLink { TournamentScreen(id: t.id) } label: {
+      else if list.isEmpty { Text(t("Todavía no hay torneos.")).foregroundStyle(Theme.muted).listRowBackground(Color.clear) }
+      ForEach(list) { tt in
+        NavigationLink { TournamentScreen(id: tt.id) } label: {
           HStack(spacing: 12) {
-            Image(systemName: t.official ? "trophy.fill" : "person.3.sequence.fill").font(.title3).foregroundStyle(Theme.lime).frame(width: 34)
+            Image(systemName: tt.official ? "trophy.fill" : "person.3.sequence.fill").font(.title3).foregroundStyle(Theme.lime).frame(width: 34)
             VStack(alignment: .leading, spacing: 3) {
-              HStack { Text(t.name).font(.headline); if t.official { Pill(text: "Venze", accent: true) } }
-              Text([Mode.name(t.format), "\(t.entries)/\(t.size) equipos", t.courts?.name, t.prize].compactMap { $0 }.joined(separator: " · "))
+              HStack { Text(tt.name).font(.headline); if tt.official { Pill(text: "Venze", accent: true) } }
+              Text([Mode.name(tt.format), t("\(tt.entries)/\(tt.size) equipos"), tt.courts?.name, tt.prize].compactMap { $0 }.joined(separator: " · "))
                 .font(.caption).foregroundStyle(Theme.muted)
             }
           }
@@ -29,7 +29,7 @@ struct ChampionshipsScreen: View {
       }
     }
     .venzeScreen()
-    .navigationTitle("Campeonatos").navigationBarTitleDisplayMode(.inline)
+    .navigationTitle(t("Torneos")).navigationBarTitleDisplayMode(.inline)
     .toolbar { if captain { Button { creating = true } label: { Image(systemName: "plus") } } }
     .sheet(isPresented: $creating) { NewTournamentSheet { Task { await load() } } }
     .refreshable { await load() }
@@ -47,7 +47,7 @@ struct ChampionshipsScreen: View {
 struct TournamentScreen: View {
   let id: UUID
   @Environment(AppModel.self) private var app
-  @State private var t: Tournament?
+  @State private var tt: Tournament?
   @State private var teams: [TeamTag] = []
   @State private var games: [BracketGame] = []
   @State private var event: OfficialEvent?
@@ -67,53 +67,53 @@ struct TournamentScreen: View {
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 16) {
-        if let t {
-          header(t)
+        if let tt {
+          header(tt)
           if let m = message { Notice(text: m.text, ok: m.ok) }
-          if t.official, let e = event { official(t, e) } else { community(t) }
+          if tt.official, let e = event { official(tt, e) } else { community(tt) }
         } else { ProgressView().tint(Theme.lime).frame(maxWidth: .infinity).padding(.top, 60) }
       }
       .padding(16)
     }
     .venzeScreen()
-    .navigationTitle(t?.official == true ? "Evento" : "Torneo").navigationBarTitleDisplayMode(.inline)
+    .navigationTitle(tt?.official == true ? t("Evento") : t("Torneo")).navigationBarTitleDisplayMode(.inline)
     .refreshable { await load() }
     .task { await load() }
     .sheet(isPresented: $scanning) { QRScanner { found in scanning = false; handleScan(found) } }
   }
 
-  private func header(_ t: Tournament) -> some View {
+  private func header(_ tt: Tournament) -> some View {
     Card {
       VStack(alignment: .leading, spacing: 6) {
-        Text(t.name).font(Theme.display(30))
-        Text([Mode.name(t.format), "\(t.size) equipos", t.courts?.name ?? event?.venue?.name, t.kickoffAt.map { app.me?.region.when($0) ?? "" } ?? t.startsOn.map { "desde \($0)" }]
+        Text(tt.name).font(Theme.display(30))
+        Text([Mode.name(tt.format), t("\(tt.size) equipos"), tt.courts?.name ?? event?.venue?.name, tt.kickoffAt.map { app.me?.region.when($0) ?? "" } ?? tt.startsOn.map { t("desde \($0)") }]
           .compactMap { $0 }.joined(separator: " · ")).font(.caption).foregroundStyle(Theme.muted)
-        if let p = t.prize ?? event?.prize { Label(p, systemImage: "trophy.fill").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.lime) }
-        if let w = t.winner ?? event?.winner { Text("🏆 \(w.name)").font(Theme.display(24)).foregroundStyle(Theme.lime) }
+        if let p = tt.prize ?? event?.prize { Label(p, systemImage: "trophy.fill").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.lime) }
+        if let w = tt.winner ?? event?.winner { Text("🏆 \(w.name)").font(Theme.display(24)).foregroundStyle(Theme.lime) }
       }
     }
   }
 
   // MARK: Community tournaments
 
-  @ViewBuilder private func community(_ t: Tournament) -> some View {
-    if t.status == "registration" {
+  @ViewBuilder private func community(_ tt: Tournament) -> some View {
+    if tt.status == "registration" {
       if let m = mine, m.isCaptain, !teams.contains(where: { $0.name == m.crew.name }) {
-        Button("Inscribir a \(m.crew.name)") { act { try await app.api.enterTournament(id); return "¡Inscritos!" } }.buttonStyle(PrimaryButton())
+        Button(t("Inscribir a \(m.crew.name)")) { act { try await app.api.enterTournament(id); return t("¡Inscritos!") } }.buttonStyle(PrimaryButton())
       }
-      if t.createdBy == app.me?.id {
+      if tt.createdBy == app.me?.id {
         Card {
           VStack(alignment: .leading, spacing: 10) {
-            Text("Sortear las llaves").font(.headline)
-            DatePicker("Primer partido", selection: $firstKickoff, in: Date()...)
-            Text("Necesita los \(t.size) equipos. Los partidos van cada hora el primer día.").font(.caption).foregroundStyle(Theme.muted)
-            Button("Empezar torneo") { act { try await app.api.startTournament(id, firstKickoff: firstKickoff); return "Llaves sorteadas. Los partidos están programados." } }
+            Text(t("Sortear las llaves")).font(.headline)
+            DatePicker(t("Primer partido"), selection: $firstKickoff, in: Date()...)
+            Text(t("Necesita los \(tt.size) equipos. Los partidos van cada hora el primer día.")).font(.caption).foregroundStyle(Theme.muted)
+            Button(t("Empezar torneo")) { act { try await app.api.startTournament(id, firstKickoff: firstKickoff); return t("Llaves sorteadas. Los partidos están programados.") } }
               .buttonStyle(SecondaryButton())
           }
         }
       }
     }
-    SectionTitle(text: "Equipos · \(teams.count)/\(t.size)")
+    SectionTitle(text: t("Equipos · \(teams.count)/\(tt.size)"))
     LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
       ForEach(teams, id: \.self) { tm in
         HStack { Pill(text: tm.tag, accent: true); Text(tm.name).font(.subheadline.weight(.semibold)).lineLimit(1); Spacer() }
@@ -127,7 +127,7 @@ struct TournamentScreen: View {
     let rounds = Array(Set(games.compactMap(\.round))).sorted()
     return ForEach(rounds, id: \.self) { r in
       let inRound = games.filter { $0.round == r }
-      SectionTitle(text: inRound.count == 1 ? "Final" : inRound.count == 2 ? "Semifinales" : inRound.count == 4 ? "Cuartos de final" : "Ronda \(r)")
+      SectionTitle(text: inRound.count == 1 ? t("Final") : inRound.count == 2 ? t("Semifinales") : inRound.count == 4 ? t("Cuartos de final") : t("Ronda \(r)"))
       ForEach(inRound) { g in gameLine(g) }
     }
   }
@@ -135,7 +135,7 @@ struct TournamentScreen: View {
   private func gameLine(_ g: BracketGame) -> some View {
     NavigationLink { GameView(id: g.id) } label: {
       HStack {
-        Text("\(g.home?.name ?? "Por definir")  vs  \(g.away?.name ?? "Por definir")").font(.subheadline.weight(.semibold)).lineLimit(1)
+        Text(t("\(g.home?.name ?? t("Por definir"))  vs  \(g.away?.name ?? t("Por definir"))")).font(.subheadline.weight(.semibold)).lineLimit(1)
         Spacer()
         Text(g.score ?? "—").font(Theme.display(18, italic: false))
       }
@@ -146,108 +146,108 @@ struct TournamentScreen: View {
 
   // MARK: Official events
 
-  @ViewBuilder private func official(_ t: Tournament, _ e: OfficialEvent) -> some View {
+  @ViewBuilder private func official(_ tt: Tournament, _ e: OfficialEvent) -> some View {
     let open = e.status == "registration"
     if let d = e.description, !d.isEmpty { Text(d).font(.subheadline).foregroundStyle(Theme.muted) }
-    if t.isDraft {
-      draftSection(t, e, open: open)
+    if tt.isDraft {
+      draftSection(tt, e, open: open)
     } else {
-      if let r = myRoster, r.waiverAcceptedAt == nil { waiverCard { act { try await app.api.acceptWaiver(id); return "Deslinde aceptado. Ya estás en el equipo del evento." } } }
+      if let r = myRoster, r.waiverAcceptedAt == nil { waiverCard { act { try await app.api.acceptWaiver(id); return t("Deslinde aceptado. Ya estás en el equipo del evento.") } } }
       if let r = myRoster, r.waiverAcceptedAt != nil {
-        Label(r.checkedInAt != nil ? "Check-in listo" : "Estás inscrito · ese día escanea el QR de la cancha", systemImage: "checkmark.seal.fill")
+        Label(r.checkedInAt != nil ? t("Check-in listo") : t("Estás inscrito · ese día escanea el QR de la cancha"), systemImage: "checkmark.seal.fill")
           .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.good)
       }
-      if open, let m = mine, m.isCaptain { registration(t, m) }
+      if open, let m = mine, m.isCaptain { registration(tt, m) }
     }
     if myRoster?.waiverAcceptedAt != nil || inPool, ["registration", "bracket", "live"].contains(e.status) {
       Card {
         VStack(alignment: .leading, spacing: 10) {
-          Text("Check-in en la cancha").font(.headline)
-          Button { scanning = true } label: { Label("Escanear el QR", systemImage: "qrcode.viewfinder") }.buttonStyle(PrimaryButton())
+          Text(t("Check-in en la cancha")).font(.headline)
+          Button { scanning = true } label: { Label(t("Escanear el QR"), systemImage: "qrcode.viewfinder") }.buttonStyle(PrimaryButton())
           HStack {
-            TextField("O escribe el código", text: $code).textInputAutocapitalization(.characters)
+            TextField(t("O escribe el código"), text: $code).textInputAutocapitalization(.characters)
               .padding(10).background(Theme.s2, in: RoundedRectangle(cornerRadius: 10))
-            Button("Listo") { checkIn(code) }.buttonStyle(SecondaryButton()).frame(width: 90).disabled(code.isEmpty)
+            Button(t("Listo")) { checkIn(code) }.buttonStyle(SecondaryButton()).frame(width: 90).disabled(code.isEmpty)
           }
         }
       }
     }
     if !e.standings.isEmpty {
-      SectionTitle(text: "Tabla")
+      SectionTitle(text: t("Tabla"))
       ForEach(e.standings) { s in
         HStack {
           Pill(text: s.tag, accent: true); Text(s.name).font(.subheadline.weight(.semibold)).lineLimit(1); Spacer()
-          Text("\(s.played) PJ · \(s.gd >= 0 ? "+" : "")\(s.gd) · \(s.pts) pts").font(.caption.weight(.bold)).monospacedDigit()
+          Text(t("\(s.played) PJ · \(s.gd >= 0 ? "+" : "")\(s.gd) · \(s.pts) pts")).font(.caption.weight(.bold)).monospacedDigit()
         }
         .padding(10).background(Theme.s1, in: RoundedRectangle(cornerRadius: 12))
       }
     }
     if !e.crews.isEmpty {
-      SectionTitle(text: "Equipos · \(e.crews.count)/\(e.size)")
+      SectionTitle(text: t("Equipos · \(e.crews.count)/\(e.size)"))
       ForEach(e.crews, id: \.self) { c in
-        HStack { Pill(text: c.tag, accent: true); Text(c.name).font(.subheadline.weight(.semibold)); Spacer(); Text("\(c.players) listos").font(.caption).foregroundStyle(Theme.muted) }
+        HStack { Pill(text: c.tag, accent: true); Text(c.name).font(.subheadline.weight(.semibold)); Spacer(); Text(t("\(c.players) listos")).font(.caption).foregroundStyle(Theme.muted) }
       }
     }
-    if !e.games.isEmpty { SectionTitle(text: "Partidos"); ForEach(e.games) { gameLine($0) } }
+    if !e.games.isEmpty { SectionTitle(text: t("Partidos")); ForEach(e.games) { gameLine($0) } }
   }
 
   private func waiverCard(accept: @escaping () -> Void) -> some View {
     Card {
       VStack(alignment: .leading, spacing: 10) {
-        Text("Deslinde del evento").font(.headline)
-        ForEach(Array(Waiver.points.enumerated()), id: \.offset) { i, p in Text("\(i + 1). \(p)").font(.caption).foregroundStyle(Theme.muted) }
-        Button("Acepto el deslinde", action: accept).buttonStyle(PrimaryButton())
+        Text(t("Deslinde del evento")).font(.headline)
+        ForEach(Array(Waiver.points.enumerated()), id: \.offset) { i, p in Text("\(i + 1). \(tr(p))").font(.caption).foregroundStyle(Theme.muted) }
+        Button(t("Acepto el deslinde"), action: accept).buttonStyle(PrimaryButton())
       }
     }
   }
 
-  private func registration(_ t: Tournament, _ m: MyCrew) -> some View {
+  private func registration(_ tt: Tournament, _ m: MyCrew) -> some View {
     let entered = !roster.isEmpty
     return Card {
       VStack(alignment: .leading, spacing: 10) {
-        Text(entered ? "Tu equipo está inscrito" : "Inscribir a \(m.crew.name)").font(.headline)
+        Text(entered ? t("Tu equipo está inscrito") : t("Inscribir a \(m.crew.name)")).font(.headline)
         if entered {
           ForEach(roster, id: \.userId) { r in
-            Label(r.profiles?.displayName ?? "Jugador", systemImage: r.waiverAcceptedAt != nil ? "checkmark.circle.fill" : "clock")
+            Label(r.profiles?.displayName ?? t("Jugador"), systemImage: r.waiverAcceptedAt != nil ? "checkmark.circle.fill" : "clock")
               .foregroundStyle(r.waiverAcceptedAt != nil ? Theme.good : Theme.muted)
           }
-          Text("Cada jugador acepta el deslinde en la app antes de jugar.").font(.caption).foregroundStyle(Theme.muted)
-          Button("Retirar al equipo", role: .destructive) { act { try await app.api.withdrawCrew(id); return "Equipo retirado." } }
+          Text(t("Cada jugador acepta el deslinde en la app antes de jugar.")).font(.caption).foregroundStyle(Theme.muted)
+          Button(t("Retirar al equipo"), role: .destructive) { act { try await app.api.withdrawCrew(id); return t("Equipo retirado.") } }
         } else {
           ForEach(members) { p in
             Toggle(p.name, isOn: Binding(get: { picked.contains(p.userId) }, set: { on in if on { picked.insert(p.userId) } else { picked.remove(p.userId) } }))
           }
-          Text("Elige de \(t.rosterMin ?? 5) a \(t.rosterMax ?? 10) jugadores, todos con \(t.minAge ?? 16) años o más el día del evento. Cada uno acepta el deslinde en la app antes de jugar.")
+          Text(t("Elige de \(tt.rosterMin ?? 5) a \(tt.rosterMax ?? 10) jugadores, todos con \(tt.minAge ?? 16) años o más el día del evento. Cada uno acepta el deslinde en la app antes de jugar."))
             .font(.caption).foregroundStyle(Theme.muted)
-          Button("Inscribir al equipo") { act { try await app.api.registerCrew(id, players: Array(picked)); return "Equipo inscrito. Cada jugador debe aceptar el deslinde." } }
-            .buttonStyle(PrimaryButton()).disabled(picked.count < (t.rosterMin ?? 1))
+          Button(t("Inscribir al equipo")) { act { try await app.api.registerCrew(id, players: Array(picked)); return t("Equipo inscrito. Cada jugador debe aceptar el deslinde.") } }
+            .buttonStyle(PrimaryButton()).disabled(picked.count < (tt.rosterMin ?? 1))
         }
       }
     }
   }
 
-  @ViewBuilder private func draftSection(_ t: Tournament, _ e: OfficialEvent, open: Bool) -> some View {
+  @ViewBuilder private func draftSection(_ tt: Tournament, _ e: OfficialEvent, open: Bool) -> some View {
     NavigationLink { DraftRoomScreen(tournament: id, slug: e.slug) } label: {
-      Text(e.draftState == "live" ? "El draft está en vivo · míralo" : e.draftState == "done" ? "Ver resultados del draft" : "Sala del draft")
+      Text(e.draftState == "live" ? t("El draft está en vivo · míralo") : e.draftState == "done" ? t("Ver resultados del draft") : t("Sala del draft"))
     }
     .buttonStyle(e.draftState == "live" ? AnyButtonStyle(PrimaryButton()) : AnyButtonStyle(SecondaryButton()))
     if open {
       if inPool {
-        Label("Estás en el draft. Los capitanes te pueden elegir.", systemImage: "checkmark.seal.fill").foregroundStyle(Theme.good)
-        Button("Salir del draft", role: .destructive) { act { try await app.api.leaveDraft(id); return "Saliste del draft." } }
+        Label(t("Estás en el draft. Los capitanes te pueden elegir."), systemImage: "checkmark.seal.fill").foregroundStyle(Theme.good)
+        Button(t("Salir del draft"), role: .destructive) { act { try await app.api.leaveDraft(id); return t("Saliste del draft.") } }
       } else {
         Card {
           VStack(alignment: .leading, spacing: 10) {
-            Text("Inscríbete al draft").font(.headline)
-            Text("No necesitas equipo. Venze nombra \(e.size) capitanes; en la noche del draft eligen a sus jugadores en vivo. Debes tener \(e.minAge ?? 16) años o más. Es gratis.")
+            Text(t("Inscríbete al draft")).font(.headline)
+            Text(t("No necesitas equipo. Venze nombra \(e.size) capitanes; en la noche del draft eligen a sus jugadores en vivo. Debes tener \(e.minAge ?? 16) años o más. Es gratis."))
               .font(.caption).foregroundStyle(Theme.muted)
-            Picker("Posición", selection: $position) {
-              Text("Cualquiera").tag("")
+            Picker(t("Posición"), selection: $position) {
+              Text(t("Cualquiera")).tag("")
               ForEach(DraftPosition.all) { Text($0.name).tag($0.id) }
             }
-            TextField("Tu mensaje para los capitanes", text: $pitch).padding(10).background(Theme.s2, in: RoundedRectangle(cornerRadius: 10))
-            ForEach(Array(Waiver.points.enumerated()), id: \.offset) { i, p in Text("\(i + 1). \(p)").font(.caption2).foregroundStyle(Theme.muted) }
-            Button("Acepto el deslinde e inscribirme") { act { try await app.api.enterDraft(id, position: position, pitch: pitch); return "¡Estás en el draft!" } }
+            TextField(t("Tu mensaje para los capitanes"), text: $pitch).padding(10).background(Theme.s2, in: RoundedRectangle(cornerRadius: 10))
+            ForEach(Array(Waiver.points.enumerated()), id: \.offset) { i, p in Text("\(i + 1). \(tr(p))").font(.caption2).foregroundStyle(Theme.muted) }
+            Button(t("Acepto el deslinde e inscribirme")) { act { try await app.api.enterDraft(id, position: position, pitch: pitch); return t("¡Estás en el draft!") } }
               .buttonStyle(PrimaryButton())
           }
         }
@@ -264,7 +264,7 @@ struct TournamentScreen: View {
   }
 
   private func checkIn(_ c: String) {
-    guard let slug = t?.slug else { return }
+    guard let slug = tt?.slug else { return }
     act { try await app.api.eventCheckIn(slug: slug, code: c) }
   }
 
@@ -278,7 +278,7 @@ struct TournamentScreen: View {
 
   private func load() async {
     guard let me = app.me, let r = try? await app.api.tournament(id) else { return }
-    t = r.t; teams = r.teams; games = r.games
+    tt = r.t; teams = r.teams; games = r.games
     mine = try? await app.api.myCrew(me.id)
     if r.t.official, let slug = r.t.slug {
       event = try? await app.api.officialEvent(slug: slug)
@@ -302,7 +302,7 @@ struct EventLink: View {
   var body: some View {
     Group {
       if let id { if draft { DraftRoomScreen(tournament: id, slug: slug) } else { TournamentScreen(id: id) } }
-      else if missing { Text("Este evento ya no está disponible.").foregroundStyle(Theme.muted).frame(maxWidth: .infinity, maxHeight: .infinity).venzeScreen() }
+      else if missing { Text(t("Este evento ya no está disponible.")).foregroundStyle(Theme.muted).frame(maxWidth: .infinity, maxHeight: .infinity).venzeScreen() }
       else { ProgressView().tint(Theme.lime).frame(maxWidth: .infinity, maxHeight: .infinity).venzeScreen() }
     }
     .task { id = try? await app.api.officialEvent(slug: slug)?.id; missing = id == nil }
@@ -323,17 +323,17 @@ struct DraftRoomScreen: View {
       if let b = board {
         Section {
           VStack(alignment: .leading, spacing: 4) {
-            Text(b.state == "live" ? "EN VIVO" : b.state == "done" ? "TERMINADO" : "POR EMPEZAR").font(Theme.display(26)).foregroundStyle(Theme.lime)
+            Text(b.state == "live" ? t("EN VIVO") : b.state == "done" ? t("TERMINADO") : t("POR EMPEZAR")).font(Theme.display(26)).foregroundStyle(Theme.lime)
             if b.state == "live", let team = b.teams.first(where: { $0.id == b.onClock }) {
-              Text("Elige \(team.name) · pick \(b.pickNo + 1)").font(.headline)
+              Text(t("Elige \(team.name) · pick \(b.pickNo + 1)")).font(.headline)
               if let d = b.deadline { Text(d, style: .timer).font(.caption.monospacedDigit()).foregroundStyle(Theme.muted) }
             }
-            if b.myTurn { Text("¡Es tu turno! Elige un jugador abajo.").font(.subheadline.weight(.bold)).foregroundStyle(Theme.lime) }
+            if b.myTurn { Text(t("¡Es tu turno! Elige un jugador abajo.")).font(.subheadline.weight(.bold)).foregroundStyle(Theme.lime) }
           }
           .listRowBackground(Theme.s1)
         }
         if let m = message { Notice(text: m).listRowBackground(Color.clear) }
-        Section("Equipos") {
+        Section(t("Equipos")) {
           ForEach(b.teams) { team in
             VStack(alignment: .leading, spacing: 4) {
               HStack { Pill(text: team.tag, accent: true); Text(team.name).font(.subheadline.weight(.semibold)); Spacer(); Text(team.captain?.displayName ?? "").font(.caption).foregroundStyle(Theme.muted) }
@@ -344,17 +344,17 @@ struct DraftRoomScreen: View {
           }
         }
         if b.state != "done" {
-          Section("Jugadores disponibles · \(b.pool.count)") {
+          Section(t("Jugadores disponibles · \(b.pool.count)")) {
             ForEach(b.pool) { p in
               HStack {
                 VStack(alignment: .leading, spacing: 2) {
                   Text(p.name).font(.subheadline.weight(.semibold))
-                  Text([p.position.flatMap { pos in DraftPosition.all.first { $0.id == pos }?.name }, p.level.map { "nivel \($0)" }, p.pitch].compactMap { $0 }.joined(separator: " · "))
+                  Text([p.position.flatMap { pos in DraftPosition.all.first { $0.id == pos }?.name }, p.level.map { t("nivel \($0)") }, p.pitch].compactMap { $0 }.joined(separator: " · "))
                     .font(.caption).foregroundStyle(Theme.muted).lineLimit(2)
                 }
                 Spacer()
                 if b.myTurn {
-                  Button("Elegir") { pick(p) }.disabled(picking)
+                  Button(t("Elegir")) { pick(p) }.disabled(picking)
                     .font(.subheadline.weight(.bold)).foregroundStyle(Theme.onLime).padding(.horizontal, 12).padding(.vertical, 6).background(Theme.lime, in: Capsule())
                 }
               }
@@ -365,7 +365,7 @@ struct DraftRoomScreen: View {
       } else { ProgressView().tint(Theme.lime).frame(maxWidth: .infinity).listRowBackground(Color.clear) }
     }
     .venzeScreen()
-    .navigationTitle("Draft").navigationBarTitleDisplayMode(.inline)
+    .navigationTitle(t("Draft")).navigationBarTitleDisplayMode(.inline)
     .task {
       // the board advances by itself (each call runs the clock): refresh every 2 seconds while open
       while !Task.isCancelled {
@@ -406,18 +406,18 @@ struct NewTournamentSheet: View {
   var body: some View {
     NavigationStack {
       Form {
-        Section("El torneo") {
-          TextField("Nombre", text: $name)
-          Picker("Formato", selection: $format) { ForEach(["3v3", "5v5", "7v7", "11v11"], id: \.self) { Text(Mode.name($0)).tag($0) } }
-          Picker("Equipos", selection: $size) { ForEach([4, 8, 16], id: \.self) { Text("\($0)").tag($0) } }
-          Toggle("Torneo Pro (nivel 50)", isOn: $pro).disabled((app.me?.stats.level ?? 0) < 50)
-          DatePicker("Primer día", selection: $startsOn, in: Date()..., displayedComponents: .date)
-          Button { picking = true } label: { HStack { Text("Cancha"); Spacer(); Text(court?.name ?? "Elegir").foregroundStyle(Theme.muted) } }.foregroundStyle(Theme.text)
+        Section(t("El torneo")) {
+          TextField(t("Nombre"), text: $name)
+          Picker(t("Formato"), selection: $format) { ForEach(["3v3", "5v5", "7v7", "11v11"], id: \.self) { Text(Mode.name($0)).tag($0) } }
+          Picker(t("Equipos"), selection: $size) { ForEach([4, 8, 16], id: \.self) { Text("\($0)").tag($0) } }
+          Toggle(t("Torneo Pro (nivel 50)"), isOn: $pro).disabled((app.me?.stats.level ?? 0) < 50)
+          DatePicker(t("Primer día"), selection: $startsOn, in: Date()..., displayedComponents: .date)
+          Button { picking = true } label: { HStack { Text(t("Cancha")); Spacer(); Text(court?.name ?? t("Elegir")).foregroundStyle(Theme.muted) } }.foregroundStyle(Theme.text)
         }
         Section {
           if let m = message { Notice(text: m) }
           Button {
-            guard let c = court else { message = "Elige la cancha."; return }
+            guard let c = court else { message = t("Elige la cancha."); return }
             let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"
             busy = true
             Task {
@@ -425,14 +425,14 @@ struct NewTournamentSheet: View {
               catch { message = VenzeError.from(error).message; Haptic.error() }
               busy = false
             }
-          } label: { Text("Crear torneo") }
+          } label: { Text(t("Crear torneo")) }
           .buttonStyle(PrimaryButton(busy: busy)).disabled(busy || name.count < 3)
           .listRowBackground(Color.clear).listRowInsets(EdgeInsets())
         }
       }
       .venzeScreen()
-      .navigationTitle("Nuevo torneo").navigationBarTitleDisplayMode(.inline)
-      .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cerrar") { dismiss() } } }
+      .navigationTitle(t("Nuevo torneo")).navigationBarTitleDisplayMode(.inline)
+      .toolbar { ToolbarItem(placement: .cancellationAction) { Button(t("Cerrar")) { dismiss() } } }
       .sheet(isPresented: $picking) { CourtPicker { id, n in court = (id: id, name: n) } }
     }
   }
@@ -448,10 +448,10 @@ struct QRScanner: View {
         if DataScannerViewController.isSupported && DataScannerViewController.isAvailable {
           ScannerView(found: found).ignoresSafeArea()
         } else {
-          Text("Este iPhone no puede escanear aquí. Escribe el código que está debajo del QR.").padding(30).multilineTextAlignment(.center)
+          Text(t("Este iPhone no puede escanear aquí. Escribe el código que está debajo del QR.")).padding(30).multilineTextAlignment(.center)
         }
       }
-      .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cerrar") { dismiss() } } }
+      .toolbar { ToolbarItem(placement: .cancellationAction) { Button(t("Cerrar")) { dismiss() } } }
     }
   }
 }

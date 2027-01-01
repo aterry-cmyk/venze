@@ -29,63 +29,63 @@ struct ProfileView: View {
 
           Section {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 3), spacing: 14) {
-              stat("Nivel", me.stats.level)
-              stat("Puntos", me.stats.points)
-              stat("Partidos", me.stats.games)
-              stat("Ganados", me.stats.wins)
+              stat(t("Nivel"), me.stats.level)
+              stat(t("Puntos"), me.stats.points)
+              stat(t("Partidos"), me.stats.games)
+              stat(t("Ganados"), me.stats.wins)
               stat("MVP", me.stats.mvps)
-              stat("Fair play", me.stats.fairPlay)
+              stat(t("Fair play"), me.stats.fairPlay)
             }
             .padding(.vertical, 8)
           }
           .listRowBackground(Theme.s1)
 
-          Section("Vitrina") {
+          Section(t("Vitrina")) {
             TrophyCabinet(uid: me.id, stats: me.stats).padding(.vertical, 8)
           }
           .listRowBackground(Color.clear)
 
-          Section("Tu cuenta") {
-            NavigationLink { EditProfileView() } label: { Label("Editar perfil", systemImage: "pencil") }
-            NavigationLink { PlayerView(handle: me.profile.handle) } label: { Label("Mis videos", systemImage: "play.rectangle") }
-            NavigationLink { AvatarEditorScreen() } label: { Label("Mi avatar 3D", systemImage: "figure.soccer") }
-            NavigationLink { ProgressScreen() } label: { Label("Mi progreso", systemImage: "chart.line.uptrend.xyaxis") }
-            NavigationLink { ChallengesScreen() } label: { Label("Retos", systemImage: "video.badge.checkmark") }
+          Section(t("Tu cuenta")) {
+            NavigationLink { EditProfileView() } label: { Label(t("Editar perfil"), systemImage: "pencil") }
+            NavigationLink { PlayerView(handle: me.profile.handle) } label: { Label(t("Mis videos"), systemImage: "play.rectangle") }
+            NavigationLink { AvatarEditorScreen() } label: { Label(t("Mi avatar 3D"), systemImage: "figure.soccer") }
+            NavigationLink { ProgressScreen() } label: { Label(t("Mi progreso"), systemImage: "chart.line.uptrend.xyaxis") }
+            NavigationLink { ChallengesScreen() } label: { Label(t("Retos"), systemImage: "video.badge.checkmark") }
           }
           .listRowBackground(Theme.s1)
 
           Section("Venze") {
-            NavigationLink { RankingScreen() } label: { Label("Ranking", systemImage: "chart.bar.fill") }
-            NavigationLink { NotificationsScreen() } label: { Label("Avisos", systemImage: "bell.fill") }
-            NavigationLink { HowItWorksScreen() } label: { Label("Cómo funciona", systemImage: "questionmark.circle") }
-            Link(destination: VenzeConfig.page("/terms")) { Label("Términos", systemImage: "doc.text") }
-            Link(destination: VenzeConfig.page("/privacy")) { Label("Privacidad", systemImage: "hand.raised") }
+            NavigationLink { RankingScreen() } label: { Label(t("Ranking"), systemImage: "chart.bar.fill") }
+            NavigationLink { NotificationsScreen() } label: { Label(t("Avisos"), systemImage: "bell.fill") }
+            NavigationLink { HowItWorksScreen() } label: { Label(t("Cómo funciona"), systemImage: "questionmark.circle") }
+            Link(destination: VenzeConfig.page("/terms")) { Label(t("Términos"), systemImage: "doc.text") }
+            Link(destination: VenzeConfig.page("/privacy")) { Label(t("Privacidad"), systemImage: "hand.raised") }
           }
           .listRowBackground(Theme.s1)
 
           Section {
-            Button("Cerrar sesión") { confirmSignOut = true }.foregroundStyle(Theme.text)
-            Button(deleting ? "Eliminando…" : "Eliminar mi cuenta", role: .destructive) { confirmDelete = true }.disabled(deleting)
+            Button(t("Cerrar sesión")) { confirmSignOut = true }.foregroundStyle(Theme.text)
+            Button(deleting ? t("Eliminando…") : t("Eliminar mi cuenta"), role: .destructive) { confirmDelete = true }.disabled(deleting)
             if let e = error { Notice(text: e) }
           }
           .listRowBackground(Theme.s1)
         }
       }
       .venzeScreen()
-      .navigationTitle("Perfil")
+      .navigationTitle(t("Perfil"))
       .venzeRoutes()
       .refreshable { await app.reload() }
       .task(id: app.me?.profile.avatarPath) {
         if let p = app.me?.profile.avatarPath { avatar = await app.api.signedURL(p) } else { avatar = nil }
       }
-      .confirmationDialog("¿Cerrar sesión?", isPresented: $confirmSignOut, titleVisibility: .visible) {
-        Button("Cerrar sesión", role: .destructive) { Task { await app.signOut() } }
+      .confirmationDialog(t("¿Cerrar sesión?"), isPresented: $confirmSignOut, titleVisibility: .visible) {
+        Button(t("Cerrar sesión"), role: .destructive) { Task { await app.signOut() } }
       }
-      .alert("¿Eliminar tu cuenta?", isPresented: $confirmDelete) {
-        Button("Eliminar para siempre", role: .destructive, action: deleteAccount)
-        Button("Cancelar", role: .cancel) {}
+      .alert(t("¿Eliminar tu cuenta?"), isPresented: $confirmDelete) {
+        Button(t("Eliminar para siempre"), role: .destructive, action: deleteAccount)
+        Button(t("Cancelar"), role: .cancel) {}
       } message: {
-        Text("Se borran tu perfil, tus videos y tus puntos. No se puede deshacer.")
+        Text(t("Se borran tu perfil, tus videos y tus puntos. No se puede deshacer."))
       }
     }
   }

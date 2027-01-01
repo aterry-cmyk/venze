@@ -129,7 +129,8 @@ struct Notice: View {
   let text: String
   var ok = false
   var body: some View {
-    Label(text, systemImage: ok ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
+    // messages from the database and the server arrive in Spanish: shown in the player's language
+    Label(tr(text), systemImage: ok ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
       .font(.footnote.weight(.medium))
       .foregroundStyle(ok ? Theme.good : Theme.bad)
       .frame(maxWidth: .infinity, alignment: .leading)

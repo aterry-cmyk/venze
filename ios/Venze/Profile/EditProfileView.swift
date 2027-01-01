@@ -27,37 +27,37 @@ struct EditProfileView: View {
         AvatarPicker(path: $avatarPath, name: name)
           .listRowBackground(Color.clear)
       }
-      Section("Tú") {
-        TextField("Nombre o apodo", text: $name)
-        TextField("Algo sobre ti (opcional)", text: $bio, axis: .vertical).lineLimit(2...4)
+      Section(t("Tú")) {
+        TextField(t("Nombre o apodo"), text: $name)
+        TextField(t("Algo sobre ti (opcional)"), text: $bio, axis: .vertical).lineLimit(2...4)
           .onChange(of: bio) { if bio.count > 160 { bio = String(bio.prefix(160)) } }
       }
-      Section("Juegas") {
-        Picker("Posición", selection: $position) {
-          Text("Sin elegir").tag("")
+      Section(t("Juegas")) {
+        Picker(t("Posición"), selection: $position) {
+          Text(t("Sin elegir")).tag("")
           ForEach(SetupRules.positions) { Text($0.name).tag($0.id) }
         }
-        Picker("Pierna buena", selection: $foot) {
-          Text("Sin elegir").tag("")
+        Picker(t("Pierna buena"), selection: $foot) {
+          Text(t("Sin elegir")).tag("")
           ForEach(SetupRules.feet) { Text($0.name).tag($0.id) }
         }
       }
-      Section("Dónde vives") {
+      Section(t("Dónde vives")) {
         AreaPickerView(country: $country, state: $state, area: $area)
       }
-      Section("Tus equipos") {
+      Section(t("Tus equipos")) {
         TeamPickers(club: $club, national: $national, country: country)
           .listRowBackground(Color.clear)
       }
       Section {
         if let m = message { Notice(text: m) }
-        Button(action: save) { Text("Guardar") }
+        Button(action: save) { Text(t("Guardar")) }
           .buttonStyle(PrimaryButton(busy: busy)).disabled(busy || !loaded)
           .listRowBackground(Color.clear).listRowInsets(EdgeInsets())
       }
     }
     .venzeScreen()
-    .navigationTitle("Editar perfil").navigationBarTitleDisplayMode(.inline)
+    .navigationTitle(t("Editar perfil")).navigationBarTitleDisplayMode(.inline)
     .task { await load() }
   }
 

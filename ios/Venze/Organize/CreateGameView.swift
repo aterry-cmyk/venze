@@ -27,18 +27,18 @@ struct CreateGameView: View {
             HStack {
               Image(systemName: "mappin.circle.fill").font(.title2).foregroundStyle(Theme.lime)
               VStack(alignment: .leading, spacing: 2) {
-                Text(court?.name ?? "Elige la cancha").font(.headline).foregroundStyle(Theme.text)
-                Text(court == nil ? "Canchas cerca de ti" : "Toca para cambiarla").font(.caption).foregroundStyle(Theme.muted)
+                Text(court?.name ?? t("Elige la cancha")).font(.headline).foregroundStyle(Theme.text)
+                Text(court == nil ? t("Canchas cerca de ti") : t("Toca para cambiarla")).font(.caption).foregroundStyle(Theme.muted)
               }
               Spacer()
               Image(systemName: "chevron.right").foregroundStyle(Theme.muted)
             }
           }
-          DatePicker("Día y hora", selection: $day, in: Date()..., displayedComponents: [.date, .hourAndMinute])
-          Picker("Duración", selection: $duration) {
-            ForEach([60, 90, 120], id: \.self) { Text("\($0) min").tag($0) }
+          DatePicker(t("Día y hora"), selection: $day, in: Date()..., displayedComponents: [.date, .hourAndMinute])
+          Picker(t("Duración"), selection: $duration) {
+            ForEach([60, 90, 120], id: \.self) { Text(t("\($0) min")).tag($0) }
           }
-        } header: { Text("Dónde y cuándo") }
+        } header: { Text(t("Dónde y cuándo")) }
 
         Section {
           ScrollView(.horizontal) {
@@ -59,36 +59,36 @@ struct CreateGameView: View {
             .padding(.vertical, 4)
           }
           .scrollIndicators(.hidden)
-          Picker("Tipo", selection: $ranked) {
-            Text("Por puntos").tag(true)
-            Text("Amistoso").tag(false)
+          Picker(t("Tipo"), selection: $ranked) {
+            Text(t("Por puntos")).tag(true)
+            Text(t("Amistoso")).tag(false)
           }
           .pickerStyle(.segmented)
-          Toggle("Solo con invitación", isOn: $inviteOnly)
-        } header: { Text("El partido") } footer: {
-          Text(inviteOnly ? "Solo entra quien tenga el enlace." : "Aparece en Partidos para todos los de tu zona.")
+          Toggle(t("Solo con invitación"), isOn: $inviteOnly)
+        } header: { Text(t("El partido")) } footer: {
+          Text(inviteOnly ? t("Solo entra quien tenga el enlace.") : t("Aparece en Partidos para todos los de tu zona."))
         }
 
         Section {
-          Picker("Cancha", selection: $paid) {
-            Text("Sin pago").tag(false)
-            Text("Con pago").tag(true)
+          Picker(t("Cancha"), selection: $paid) {
+            Text(t("Sin pago")).tag(false)
+            Text(t("Con pago")).tag(true)
           }
           .pickerStyle(.segmented)
           if paid {
-            TextField("¿Cuánto cuesta la cancha?", text: $cost).keyboardType(.decimalPad)
-            TextField("¿A dónde le pagan? (Yape, Plin, número…)", text: $payTo)
-            if let share = share { Text("\(share) por jugador").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.lime) }
+            TextField(t("¿Cuánto cuesta la cancha?"), text: $cost).keyboardType(.decimalPad)
+            TextField(t("¿A dónde le pagan? (Yape, Plin, número…)"), text: $payTo)
+            if let share = share { Text(t("\(share) por jugador")).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.lime) }
           }
-        } header: { Text("Pago") }
+        } header: { Text(t("Pago")) }
 
         Section {
-          TextField("Notas para los jugadores (opcional)", text: $notes, axis: .vertical).lineLimit(2...4)
+          TextField(t("Notas para los jugadores (opcional)"), text: $notes, axis: .vertical).lineLimit(2...4)
         }
 
         Section {
           if let m = message { Notice(text: m) }
-          Button(action: create) { Text("Organizar partido") }
+          Button(action: create) { Text(t("Organizar partido")) }
             .buttonStyle(PrimaryButton(busy: busy))
             .disabled(busy)
             .listRowBackground(Color.clear)
@@ -96,7 +96,7 @@ struct CreateGameView: View {
         }
       }
       .venzeScreen()
-      .navigationTitle("Organizar")
+      .navigationTitle(t("Organizar"))
       .sheet(isPresented: $picking) { CourtPicker { id, name in court = (id, name) } }
       .navigationDestination(item: $created) { id in GameView(id: id) }
       .venzeRoutes()
@@ -119,7 +119,7 @@ struct CreateGameView: View {
   }
 
   private func create() {
-    guard let c = court else { message = "Elige la cancha."; Haptic.error(); return }
+    guard let c = court else { message = t("Elige la cancha."); Haptic.error(); return }
     var g = VenzeAPI.NewGame(court: c.id, startsAt: day)
     g.mode = mode; g.duration = duration; g.ranked = ranked; g.inviteOnly = inviteOnly
     g.paid = paid; g.cost = costValue; g.payTo = payTo; g.notes = notes
@@ -161,7 +161,7 @@ struct CourtPicker: View {
             HStack {
               VStack(alignment: .leading, spacing: 3) {
                 Text(c.name).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
-                Text("\(Surface.name(c.surface))\(c.lit ? " · con luz" : "")").font(.caption).foregroundStyle(Theme.muted)
+                Text("\(Surface.name(c.surface))\(c.lit ? t(" · con luz") : "")").font(.caption).foregroundStyle(Theme.muted)
               }
               Spacer()
               Text(Distance.text(meters: c.distanceM)).font(.caption.weight(.bold)).foregroundStyle(Theme.lime)
@@ -171,11 +171,11 @@ struct CourtPicker: View {
         }
       }
       .overlay { if loading { ProgressView().tint(Theme.lime) } }
-      .searchable(text: $query, prompt: "Buscar cancha")
+      .searchable(text: $query, prompt: t("Buscar cancha"))
       .venzeScreen()
-      .navigationTitle("Elige la cancha")
+      .navigationTitle(t("Elige la cancha"))
       .navigationBarTitleDisplayMode(.inline)
-      .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cerrar") { dismiss() } } }
+      .toolbar { ToolbarItem(placement: .cancellationAction) { Button(t("Cerrar")) { dismiss() } } }
     }
     .task { await load() }
   }
@@ -188,7 +188,7 @@ struct CourtPicker: View {
   private func load() async {
     defer { loading = false }
     guard let l = await Location.shared.current() else {
-      note = "Activa la ubicación para ver las canchas cerca de ti, o elige una en el mapa de Partidos."
+      note = t("Activa la ubicación para ver las canchas cerca de ti, o elige una en el mapa de Partidos.")
       return
     }
     do { courts = try await app.api.nearbyCourts(lat: l.coordinate.latitude, lng: l.coordinate.longitude, km: 15) }

@@ -3,10 +3,16 @@ import Foundation
 /// Each country Venze runs in: its money, its language for dates, and its time zone (same as lib/areas/countries.ts).
 public struct Region: Sendable, Equatable {
   public let code: String
-  public let name: String
+  /// The country's name in Spanish, as stored; `name` is in the player's language.
+  public let es: String
+  public var name: String { tr(es) }
   public let locale: String
   public let currency: String
   public let timeZone: String
+
+  init(code: String, name: String, locale: String, currency: String, timeZone: String) {
+    self.code = code; es = name; self.locale = locale; self.currency = currency; self.timeZone = timeZone
+  }
 
   public static let all: [String: Region] = [
     "PE": Region(code: "PE", name: "Perú", locale: "es-PE", currency: "PEN", timeZone: "America/Lima"),
@@ -30,10 +36,10 @@ public struct Region: Sendable, Equatable {
     return f.string(from: NSNumber(value: v))?.replacingOccurrences(of: "\u{00a0}", with: " ")
   }
 
-  /// "sáb 3 ene · 8:00 p. m." in the country's time zone, written in Spanish.
+  /// "sáb 3 ene · 8:00 p. m." in the country's time zone, written in the player's language (as on the website).
   public func when(_ date: Date) -> String {
     let f = DateFormatter()
-    f.locale = Locale(identifier: "es")
+    f.locale = Lang.current.locale
     f.timeZone = TimeZone(identifier: timeZone)
     f.setLocalizedDateFormatFromTemplate("EEE d MMM")
     let day = f.string(from: date).replacingOccurrences(of: ".", with: "")
@@ -45,10 +51,10 @@ public struct Region: Sendable, Equatable {
   public func dayLabel(_ date: Date, now: Date = Date()) -> String {
     var cal = Calendar(identifier: .gregorian)
     cal.timeZone = TimeZone(identifier: timeZone) ?? .current
-    if cal.isDate(date, inSameDayAs: now) { return "Hoy" }
-    if let tomorrow = cal.date(byAdding: .day, value: 1, to: now), cal.isDate(date, inSameDayAs: tomorrow) { return "Mañana" }
+    if cal.isDate(date, inSameDayAs: now) { return tr("Hoy") }
+    if let tomorrow = cal.date(byAdding: .day, value: 1, to: now), cal.isDate(date, inSameDayAs: tomorrow) { return tr("Mañana") }
     let f = DateFormatter()
-    f.locale = Locale(identifier: "es")
+    f.locale = Lang.current.locale
     f.timeZone = cal.timeZone
     f.setLocalizedDateFormatFromTemplate("EEEE d MMMM")
     return f.string(from: date).capitalizedFirst
@@ -57,7 +63,13 @@ public struct Region: Sendable, Equatable {
 
 /// Game types (same list and sizes as lib/tiers.ts).
 public enum Mode {
-  public struct Option: Sendable, Identifiable, Hashable { public let id: String; public let name: String; public let sub: String }
+  public struct Option: Sendable, Identifiable, Hashable {
+    public let id: String
+    let esName: String, esSub: String
+    public var name: String { tr(esName) }
+    public var sub: String { tr(esSub) }
+    init(id: String, name: String, sub: String) { self.id = id; esName = name; esSub = sub }
+  }
   /// The ones a player can organize from the app.
   public static let pickup: [Option] = [
     Option(id: "5v5", name: "5 vs 5", sub: "Fútbol 5"),
@@ -71,7 +83,7 @@ public enum Mode {
     "1v1": "1 vs 1", "3v3": "3 vs 3", "5v5": "5 vs 5", "7v7": "7 vs 7", "11v11": "11 vs 11", "training": "Entrenamiento",
     "penalties": "Penales", "freestyle": "Freestyle", "championship": "Torneo", "championship_pro": "Torneo Pro",
   ]
-  public static func name(_ id: String) -> String { names[id] ?? id }
+  public static func name(_ id: String) -> String { tr(names[id] ?? id) }
   public static func sideSize(_ id: String) -> Int {
     ["1v1": 1, "freestyle": 1, "3v3": 3, "5v5": 5, "penalties": 5, "7v7": 7, "11v11": 11, "training": 30][id] ?? 7
   }
@@ -89,7 +101,7 @@ public enum Distance {
 
 public enum Surface {
   public static func name(_ s: String?) -> String {
-    ["grass": "Pasto natural", "turf": "Sintético", "futsal": "Losa / futsal", "concrete": "Cemento", "sand": "Arena"][s ?? ""] ?? "Cancha"
+    tr(["grass": "Pasto natural", "turf": "Sintético", "futsal": "Losa / futsal", "concrete": "Cemento", "sand": "Arena"][s ?? ""] ?? "Cancha")
   }
 }
 

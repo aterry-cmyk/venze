@@ -23,7 +23,14 @@ public enum SetupRules {
     return Calendar(identifier: .gregorian).dateComponents([.year], from: birth, to: now).year
   }
 
-  public struct Choice: Sendable, Hashable, Identifiable { public let id: String; public let name: String; public let sub: String }
+  public struct Choice: Sendable, Hashable, Identifiable {
+    public let id: String
+    let esName: String, esSub: String
+    /// In the player's language.
+    public var name: String { tr(esName) }
+    public var sub: String { tr(esSub) }
+    init(id: String, name: String, sub: String) { self.id = id; esName = name; esSub = sub }
+  }
   public static let categories: [Choice] = [
     Choice(id: "beginner", name: "Principiante", sub: "Recién empiezo o juego de vez en cuando."),
     Choice(id: "amateur", name: "Amateur", sub: "Juego seguido con amigos o en liga de barrio."),

@@ -1,0 +1,5 @@
+/* The iPhone's permission prompts in this language (the Spanish ones are in Venze-Info.plist). */
+"NSCameraUsageDescription" = "Venze uses the camera to record your goals, take your profile photo and scan the check-in QR code at events.";
+"NSLocationWhenInUseUsageDescription" = "Venze uses your location to show courts nearby and to confirm you got to the game (check-in).";
+"NSMicrophoneUsageDescription" = "Venze uses the microphone for the sound of the videos you record.";
+"NSPhotoLibraryUsageDescription" = "Venze opens your photos and videos so you can post your goals and your profile photo.";

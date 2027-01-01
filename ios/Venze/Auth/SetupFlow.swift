@@ -51,7 +51,7 @@ struct SetupFlow: View {
         Image(systemName: step > 0 ? "chevron.left" : "xmark").font(.headline).foregroundStyle(Theme.text)
           .frame(width: 40, height: 40).background(Theme.s2, in: Circle())
       }
-      .accessibilityLabel(step > 0 ? "Atrás" : "Salir")
+      .accessibilityLabel(step > 0 ? t("Atrás") : t("Salir"))
       ProgressView(value: Double(step + 1), total: Double(steps.count)).tint(Theme.lime)
       Text("\(step + 1)/\(steps.count)").font(.caption.weight(.bold)).foregroundStyle(Theme.muted).monospacedDigit()
     }
@@ -60,10 +60,10 @@ struct SetupFlow: View {
 
   private var footer: some View {
     VStack(spacing: 8) {
-      Button(action: next) { Text(last ? "Listo, entrar" : "Seguir") }
+      Button(action: next) { Text(last ? t("Listo, entrar") : t("Seguir")) }
         .buttonStyle(PrimaryButton(busy: busy)).disabled(busy)
       if optional(current) {
-        Button("Saltar") { message = nil; step += 1 }.font(.subheadline.weight(.semibold)).foregroundStyle(Theme.muted)
+        Button(t("Saltar")) { message = nil; step += 1 }.font(.subheadline.weight(.semibold)).foregroundStyle(Theme.muted)
       }
     }
     .padding(.horizontal, 24).padding(.bottom, 12).padding(.top, 8)
@@ -72,9 +72,9 @@ struct SetupFlow: View {
 
   private func optional(_ s: Step) -> Bool { [.photo, .school, .teams, .players].contains(s) }
 
-  private func title(_ t: String, _ sub: String? = nil) -> some View {
+  private func title(_ tt: String, _ sub: String? = nil) -> some View {
     VStack(alignment: .leading, spacing: 6) {
-      Text(t.uppercased()).font(Theme.display(34))
+      Text(tt.uppercased()).font(Theme.display(34))
       if let sub { Text(sub).font(.subheadline).foregroundStyle(Theme.muted) }
     }
     .padding(.bottom, 6)
@@ -85,45 +85,45 @@ struct SetupFlow: View {
   @ViewBuilder private var page: some View {
     switch current {
     case .name:
-      title("¿Cómo te llamamos?", "Tu nombre completo o tu apodo de cancha.")
-      TextField("", text: $a.name, prompt: Text("Nombre o apodo").foregroundStyle(Theme.muted2))
+      title(t("¿Cómo te llamamos?"), t("Tu nombre completo o tu apodo de cancha."))
+      TextField("", text: $a.name, prompt: Text(t("Nombre o apodo")).foregroundStyle(Theme.muted2))
         .textContentType(.name).submitLabel(.next).onSubmit(next).modifier(FieldStyle(on: true))
     case .birth:
-      title("¿Cuándo naciste?", "Menores de 16 tienen una cuenta protegida. Necesitas 13 años o más.")
-      DatePicker("Fecha de nacimiento", selection: $birth, in: ...Date(), displayedComponents: .date)
+      title(t("¿Cuándo naciste?"), t("Menores de 16 tienen una cuenta protegida. Necesitas 13 años o más."))
+      DatePicker(t("Fecha de nacimiento"), selection: $birth, in: ...Date(), displayedComponents: .date)
         .datePickerStyle(.wheel).labelsHidden().frame(maxWidth: .infinity)
         .onChange(of: birth) { birthSet = true }
-      if let age { Text(age < 16 ? "\(age) años · cuenta protegida" : "\(age) años").font(.subheadline.weight(.semibold)).foregroundStyle(age < 13 ? Theme.bad : Theme.lime) }
+      if let age { Text(age < 16 ? t("\(age) años · cuenta protegida") : t("\(age) años")).font(.subheadline.weight(.semibold)).foregroundStyle(age < 13 ? Theme.bad : Theme.lime) }
     case .area:
-      title("¿Dónde vives?", "Solo tu zona. Nunca compartimos tu ubicación exacta.")
+      title(t("¿Dónde vives?"), t("Solo tu zona. Nunca compartimos tu ubicación exacta."))
       AreaPickerView(country: $a.country, state: $a.state, area: $a.area)
     case .photo:
-      title("Tu foto", "Sale en tu tarjeta de jugador. Si no subes una, usamos tus iniciales.")
+      title(t("Tu foto"), t("Sale en tu tarjeta de jugador. Si no subes una, usamos tus iniciales."))
       AvatarPicker(path: $a.avatarPath, name: a.name)
     case .category:
-      title("¿Cuál es tu nivel?")
+      title(t("¿Cuál es tu nivel?"))
       choices(SetupRules.categories, selection: $a.category)
     case .position:
-      title("¿Tu posición?")
+      title(t("¿Tu posición?"))
       choices(SetupRules.positions, selection: $a.position)
     case .foot:
-      title("¿Tu pierna buena?")
+      title(t("¿Tu pierna buena?"))
       choices(SetupRules.feet, selection: $a.foot)
     case .school:
-      title("¿Juegas en algún equipo o colegio?", "Opcional. Ayuda a que te encuentren tus compañeros.")
-      TextField("", text: $a.schoolTeam, prompt: Text("Nombre del equipo o colegio").foregroundStyle(Theme.muted2)).modifier(FieldStyle(on: true))
+      title(t("¿Juegas en algún equipo o colegio?"), t("Opcional. Ayuda a que te encuentren tus compañeros."))
+      TextField("", text: $a.schoolTeam, prompt: Text(t("Nombre del equipo o colegio")).foregroundStyle(Theme.muted2)).modifier(FieldStyle(on: true))
     case .teams:
-      title("¿De qué equipo eres?", "Tu feed empieza con sus goles y resúmenes.")
+      title(t("¿De qué equipo eres?"), t("Tu feed empieza con sus goles y resúmenes."))
       TeamPickers(club: $a.favClub, national: $a.favNational, country: a.country)
     case .players:
-      title("¿Jugadores favoritos?", "Hasta tres. Opcional.")
+      title(t("¿Jugadores favoritos?"), t("Hasta tres. Opcional."))
       ForEach(0..<3, id: \.self) { i in
         TextField("", text: Binding(get: { i < a.favPlayers.count ? a.favPlayers[i] : "" }, set: { setPlayer(i, $0) }),
-                  prompt: Text("Jugador \(i + 1)").foregroundStyle(Theme.muted2))
+                  prompt: Text(t("Jugador \(i + 1)")).foregroundStyle(Theme.muted2))
           .modifier(FieldStyle(on: false))
       }
     case .plays:
-      title("Toca dónde juegas", "Hasta tres zonas. Te mostramos partidos y canchas ahí.")
+      title(t("Toca dónde juegas"), t("Hasta tres zonas. Te mostramos partidos y canchas ahí."))
       PlayAreas(country: a.country, state: a.state, home: a.area, picked: $a.playAreas)
     }
   }
@@ -163,14 +163,14 @@ struct SetupFlow: View {
   private func next() {
     message = nil
     switch current {
-    case .name where a.name.trimmingCharacters(in: .whitespaces).count < 2: message = "Escribe tu nombre o apodo."
-    case .birth where !birthSet: message = "Elige tu fecha de nacimiento."
-    case .birth where (age ?? 0) < 13: message = "Necesitas tener 13 años o más para usar Venze."
-    case .area where a.state.isEmpty || a.area.isEmpty: message = "Elige tu región y tu ciudad o distrito."
-    case .category where a.category.isEmpty: message = "Elige tu nivel."
-    case .position where a.position.isEmpty: message = "Elige tu posición."
-    case .foot where a.foot.isEmpty: message = "Elige tu pierna buena."
-    case .plays where a.playAreas.isEmpty: message = "Toca al menos una zona donde juegas."
+    case .name where a.name.trimmingCharacters(in: .whitespaces).count < 2: message = t("Escribe tu nombre o apodo.")
+    case .birth where !birthSet: message = t("Elige tu fecha de nacimiento.")
+    case .birth where (age ?? 0) < 13: message = t("Necesitas tener 13 años o más para usar Venze.")
+    case .area where a.state.isEmpty || a.area.isEmpty: message = t("Elige tu región y tu ciudad o distrito.")
+    case .category where a.category.isEmpty: message = t("Elige tu nivel.")
+    case .position where a.position.isEmpty: message = t("Elige tu posición.")
+    case .foot where a.foot.isEmpty: message = t("Elige tu pierna buena.")
+    case .plays where a.playAreas.isEmpty: message = t("Toca al menos una zona donde juegas.")
     default: break
     }
     if message != nil { Haptic.error(); return }
@@ -211,20 +211,20 @@ struct AreaPickerView: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
       Button { Task { await locate() } } label: {
-        Label(locating ? "Buscando…" : "Usar mi ubicación", systemImage: "location.fill")
+        Label(locating ? t("Buscando…") : t("Usar mi ubicación"), systemImage: "location.fill")
       }
       .buttonStyle(SecondaryButton()).disabled(locating)
       if let n = note { Text(n).font(.caption).foregroundStyle(Theme.muted) }
 
-      Picker("País", selection: $country) {
+      Picker(t("País"), selection: $country) {
         ForEach(Region.all.values.sorted { $0.name < $1.name }, id: \.code) { Text($0.name).tag($0.code) }
       }
       .pickerStyle(.menu).tint(Theme.lime)
       .onChange(of: country) { state = ""; area = ""; Task { await loadStates() } }
 
       if !states.isEmpty {
-        Picker("Región", selection: $state) {
-          Text("Elige tu región").tag("")
+        Picker(t("Región"), selection: $state) {
+          Text(t("Elige tu región")).tag("")
           ForEach(states) { Text($0.name).tag($0.code) }
         }
         .pickerStyle(.menu).tint(Theme.lime)
@@ -235,7 +235,7 @@ struct AreaPickerView: View {
         if !area.isEmpty {
           Label(area, systemImage: "checkmark.circle.fill").font(.headline).foregroundStyle(Theme.lime)
         }
-        TextField("", text: $query, prompt: Text("Busca tu ciudad o distrito").foregroundStyle(Theme.muted2)).modifier(FieldStyle(on: false))
+        TextField("", text: $query, prompt: Text(t("Busca tu ciudad o distrito")).foregroundStyle(Theme.muted2)).modifier(FieldStyle(on: false))
         LazyVStack(spacing: 0) {
           ForEach(shown, id: \.self) { c in
             Button { area = c; Haptic.tap() } label: {
@@ -268,9 +268,9 @@ struct AreaPickerView: View {
   private func locate() async {
     locating = true; note = nil
     defer { locating = false }
-    guard let l = await Location.shared.current() else { note = "Permite la ubicación, o elige tu zona en la lista."; return }
+    guard let l = await Location.shared.current() else { note = t("Permite la ubicación, o elige tu zona en la lista."); return }
     guard let p = try? await app.api.nearestPlace(lat: l.coordinate.latitude, lng: l.coordinate.longitude) else {
-      note = "No encontramos tu zona. Elígela en la lista."; return
+      note = t("No encontramos tu zona. Elígela en la lista."); return
     }
     country = p.country
     await loadStates()
@@ -300,7 +300,7 @@ struct AvatarPicker: View {
       .frame(width: 140, height: 140).clipShape(Circle())
       .overlay(Circle().strokeBorder(Theme.lime, lineWidth: 3))
       PhotosPicker(selection: $item, matching: .images) {
-        Label(image == nil ? "Elegir una foto" : "Cambiar la foto", systemImage: "photo.on.rectangle")
+        Label(image == nil ? t("Elegir una foto") : t("Cambiar la foto"), systemImage: "photo.on.rectangle")
       }
       .buttonStyle(SecondaryButton())
       if let e = error { Notice(text: e) }
@@ -313,14 +313,14 @@ struct AvatarPicker: View {
     guard let item else { return }
     busy = true; error = nil
     defer { busy = false }
-    guard let data = try? await item.loadTransferable(type: Data.self), let picked = UIImage(data: data) else { error = "No pudimos abrir esa foto."; return }
+    guard let data = try? await item.loadTransferable(type: Data.self), let picked = UIImage(data: data) else { error = t("No pudimos abrir esa foto."); return }
     // a square crop, 800 px, as JPEG: small and sharp on a player card
     let side = min(picked.size.width, picked.size.height)
     let crop = CGRect(x: (picked.size.width - side) / 2, y: (picked.size.height - side) / 2, width: side, height: side)
     let square = UIGraphicsImageRenderer(size: CGSize(width: 800, height: 800)).image { _ in
       picked.draw(in: CGRect(x: -crop.minX * 800 / side, y: -crop.minY * 800 / side, width: picked.size.width * 800 / side, height: picked.size.height * 800 / side))
     }
-    guard let jpeg = square.jpegData(compressionQuality: 0.85) else { error = "No pudimos abrir esa foto."; return }
+    guard let jpeg = square.jpegData(compressionQuality: 0.85) else { error = t("No pudimos abrir esa foto."); return }
     do { path = try await app.api.upload(jpeg, folder: "avatar", ext: "jpg", contentType: "image/jpeg"); image = square; Haptic.success() }
     catch { self.error = VenzeError.from(error).message }
   }
@@ -336,8 +336,8 @@ struct TeamPickers: View {
 
   var body: some View {
     VStack(spacing: 12) {
-      picker("Club", kind: "club", selection: $club)
-      picker("Selección", kind: "national", selection: $national)
+      picker(t("Club"), kind: "club", selection: $club)
+      picker(t("Selección"), kind: "national", selection: $national)
     }
     .task { if teams.isEmpty { teams = (try? await app.api.teams()) ?? [] } }
   }
@@ -349,7 +349,7 @@ struct TeamPickers: View {
       Text(label).foregroundStyle(Theme.muted)
       Spacer()
       Picker(label, selection: selection) {
-        Text("Ninguno").tag("")
+        Text(t("Ninguno")).tag("")
         ForEach(ordered) { Text($0.name).tag($0.id) }
       }
       .pickerStyle(.menu).tint(Theme.lime)

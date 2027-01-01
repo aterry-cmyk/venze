@@ -2,6 +2,18 @@ import XCTest
 @testable import VenzeKit
 
 final class FormatTests: XCTestCase {
+  // these check the Spanish texts; I18nTests and LanguageTests check the other languages
+  override func setUp() { Lang.force(.es) }
+  override func tearDown() { Lang.force(nil) }
+
+  func testDatesAndNamesInEnglish() {
+    Lang.force(.en)
+    let r = Region.of("PE")
+    XCTAssertEqual(r.dayLabel(Date(), now: Date()), "Today")
+    XCTAssertEqual(Mode.name("championship"), tr("Torneo"))
+    XCTAssertFalse(r.when(Date(timeIntervalSince1970: 1_800_000_000)).contains("p. m."), "English times don't use the Spanish p. m.")
+  }
+
   func testDatesFromTheDatabase() throws {
     let a = try XCTUnwrap(VenzeJSON.parseDate("2026-12-29T01:00:00+00:00"))
     XCTAssertEqual(VenzeJSON.parseDate("2026-12-29T01:00:00.123456+00:00")!.timeIntervalSince(a), 0.123, accuracy: 0.001)

@@ -99,6 +99,7 @@
 			knownRegions = (
 				es,
 				en,
+				pt,
 				Base,
 			);
 			mainGroup = A10000000000000000001001;

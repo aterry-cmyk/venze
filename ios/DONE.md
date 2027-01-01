@@ -50,7 +50,10 @@ Status: ☐ to do · ◐ built, not yet checked in the simulator · ☑ done and
 
 ## Everywhere
 - ☐ Push notifications (native, Apple's push service)
-- ☐ Spanish, English and Portuguese, following the phone's language (same texts as the website)
+- ◐ Spanish, English and Portuguese, following the phone's language (or iPhone Settings → Venze → Language): the website's own
+  dictionaries and lookup rules (tested to give the website's answers); 236 texts only the app shows were added to the
+  website's dictionaries (lib/i18n/{en,pt}/app.ts); dates in the player's language; permission prompts translated;
+  the cloud build fails if a text has no translation
 - ☐ Titles in the Venze headline font on every screen
 
 ## No website inside the app

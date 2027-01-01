@@ -19,7 +19,7 @@ struct ChatView: View {
       ScrollViewReader { proxy in
         ScrollView {
           LazyVStack(alignment: .leading, spacing: 8) {
-            if messages.isEmpty { Text("Todavía no hay mensajes.").font(.subheadline).foregroundStyle(Theme.muted).frame(maxWidth: .infinity).padding(.vertical, 20) }
+            if messages.isEmpty { Text(t("Todavía no hay mensajes.")).font(.subheadline).foregroundStyle(Theme.muted).frame(maxWidth: .infinity).padding(.vertical, 20) }
             ForEach(messages) { m in bubble(m).id(m.id) }
           }
           .padding(.vertical, 6)
@@ -30,7 +30,7 @@ struct ChatView: View {
       }
       if let e = error { Notice(text: e) }
       HStack(spacing: 10) {
-        TextField("", text: $text, prompt: Text("Escribe un mensaje").foregroundStyle(Theme.muted2), axis: .vertical)
+        TextField("", text: $text, prompt: Text(t("Escribe un mensaje")).foregroundStyle(Theme.muted2), axis: .vertical)
           .lineLimit(1...4)
           .padding(.horizontal, 14).padding(.vertical, 10)
           .background(Theme.s2, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
@@ -54,7 +54,7 @@ struct ChatView: View {
   private func bubble(_ m: ChatMessage) -> some View {
     let mine = m.userId == app.me?.id
     return VStack(alignment: mine ? .trailing : .leading, spacing: 2) {
-      if !mine { Text(names[m.userId] ?? "Jugador").font(.caption2.weight(.semibold)).foregroundStyle(Theme.muted) }
+      if !mine { Text(names[m.userId] ?? t("Jugador")).font(.caption2.weight(.semibold)).foregroundStyle(Theme.muted) }
       Text(m.body)
         .padding(.horizontal, 12).padding(.vertical, 8)
         .foregroundStyle(mine ? Theme.onLime : Theme.text)

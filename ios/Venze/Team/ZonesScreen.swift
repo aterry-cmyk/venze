@@ -28,23 +28,23 @@ struct ZonesScreen: View {
       }
       .listRowBackground(Color.clear)
       if let e = error { Notice(text: e).listRowBackground(Color.clear) }
-      Section("Zonas") {
+      Section(t("Zonas")) {
         ForEach(zones) { z in
           HStack {
             VStack(alignment: .leading, spacing: 2) {
               Text(z.name).font(.subheadline.weight(.semibold))
-              Text(z.crewName.map { "Controla \($0) · \(Int((z.share * 100).rounded()))% · \(z.wins) victorias" } ?? "Libre: nadie la controla todavía")
+              Text(z.crewName.map { t("Controla \($0) · \(Int((z.share * 100).rounded()))% · \(z.wins) victorias") } ?? t("Libre: nadie la controla todavía"))
                 .font(.caption).foregroundStyle(Theme.muted)
             }
             Spacer()
-            if let t = z.crewTag { Pill(text: t, accent: true) }
+            if let tt = z.crewTag { Pill(text: tt, accent: true) }
           }
           .listRowBackground(Theme.s1)
         }
       }
     }
     .venzeScreen()
-    .navigationTitle("Zonas").navigationBarTitleDisplayMode(.inline)
+    .navigationTitle(t("Zonas")).navigationBarTitleDisplayMode(.inline)
     .task {
       do { zones = try await app.api.zoneStandings() } catch { self.error = VenzeError.from(error).message }
     }

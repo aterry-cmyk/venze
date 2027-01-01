@@ -160,7 +160,9 @@ public struct DraftBoard: Decodable, Sendable, Equatable {
 
 public struct DraftPosition: Sendable, Identifiable, Hashable {
   public let id: String
-  public let name: String
+  let es: String
+  public var name: String { tr(es) }
+  init(id: String, name: String) { self.id = id; es = name }
   public static let all = [DraftPosition(id: "GK", name: "Arquero"), DraftPosition(id: "DF", name: "Defensa"),
                            DraftPosition(id: "MF", name: "Medio"), DraftPosition(id: "FW", name: "Delantero")]
 }

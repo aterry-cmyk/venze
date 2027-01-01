@@ -9,7 +9,7 @@ let package = Package(
   products: [.library(name: "VenzeKit", targets: ["VenzeKit"])],
   dependencies: [.package(url: "https://github.com/supabase/supabase-swift.git", from: "2.56.0")],
   targets: [
-    .target(name: "VenzeKit", dependencies: [.product(name: "Supabase", package: "supabase-swift")]),
-    .testTarget(name: "VenzeKitTests", dependencies: ["VenzeKit"], resources: [.copy("web-session-golden.json")]),
+    .target(name: "VenzeKit", dependencies: [.product(name: "Supabase", package: "supabase-swift")], resources: [.copy("Resources/i18n.json")]),
+    .testTarget(name: "VenzeKitTests", dependencies: ["VenzeKit"], resources: [.copy("web-session-golden.json"), .copy("i18n-golden.json")]),
   ]
 )
