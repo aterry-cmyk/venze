@@ -141,7 +141,7 @@ extension VenzeAPI {
         .eq("handle", value: handle.lowercased()).limit(1))
       guard let p = rows.first, let me = currentUserId else { return nil }
       async let statsQ: [PlayerStats] = decode(client.from("player_stats")
-        .select("level,points,games,wins,draws,losses,mvps,goals_done,fair_play,platinum,verified").eq("user_id", value: p.id).limit(1))
+        .select("level,points,games,wins,draws,losses,mvps,goals_done,fair_play,platinum,verified,no_shows").eq("user_id", value: p.id).limit(1))
       async let followersQ = client.from("follows").select("follower", head: true, count: .exact).eq("followee", value: p.id).execute().count
       async let followingQ = client.from("follows").select("followee", head: true, count: .exact).eq("follower", value: p.id).execute().count
       async let mineQ = client.from("follows").select("followee", head: true, count: .exact).eq("follower", value: me).eq("followee", value: p.id).execute().count

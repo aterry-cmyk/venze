@@ -47,3 +47,20 @@ final class AvatarTests: XCTestCase {
     XCTAssertEqual(Waiver.version, "2026-12-v1"); XCTAssertEqual(Waiver.points.count, 6)
   }
 }
+
+/// The profile's numbers follow the website's arithmetic.
+final class ProfileExtrasTests: XCTestCase {
+  func testPointsPerWeekLikeTheWebsite() {
+    let now = Date(timeIntervalSince1970: 1_800_000_000), day: TimeInterval = 86400
+    let w = ProfileExtras.weekly([(30, now.addingTimeInterval(-1 * day)), (50, now.addingTimeInterval(-2 * day)), (30, now.addingTimeInterval(-40 * day)),
+                                  (99, now.addingTimeInterval(-70 * day))], now: now)
+    XCTAssertEqual(w.per, [0, 0, 30, 0, 0, 0, 0, 80])   // the 70-day-old row is outside the 8 weeks
+    XCTAssertEqual(w.recent, 80)
+    XCTAssertEqual(w.change, 167)                        // (80 − 30) / 30
+    XCTAssertNil(ProfileExtras.weekly([(10, now)], now: now).change, "no change without points before")
+  }
+  func testStreak() {
+    let e = ProfileExtras(views: 0, followers: 0, perWeek: [], recent: 0, change: nil, form: ["W", "W", "L", "W"], goals: 0, invites: 0, duelPlayed: false, rewardPaid: nil, scoutHandled: nil)
+    XCTAssertEqual(e.streak?.n, 2); XCTAssertEqual(e.streak?.kind, "W")
+  }
+}

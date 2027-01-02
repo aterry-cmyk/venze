@@ -102,6 +102,8 @@ struct CommentsSheet: View {
 /// choose who sees it. The caption and picture are checked on Venze's server before anyone sees them.
 struct NewPostView: View {
   var done: () -> Void
+  /// Opened from "Subir un gol": starts with the goal option on.
+  var startAsGoal = false
   @Environment(AppModel.self) private var app
   @Environment(\.dismiss) private var dismiss
   @State private var item: PhotosPickerItem?
@@ -174,6 +176,7 @@ struct NewPostView: View {
           games = (try? await app.api.playedGames(me.id, region: me.region)) ?? []
           game = games.first?.id
           crewOnly = me.profile.isMinor
+          if startAsGoal && !games.isEmpty { goal = true }
         }
       }
     }

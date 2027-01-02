@@ -91,7 +91,7 @@ public final class VenzeAPI: Sendable {
         .eq("id", value: uid).limit(1))
       guard let profile = rows.first else { return nil }
       let stats: [PlayerStats] = try await decode(client.from("player_stats")
-        .select("level,points,games,wins,draws,losses,mvps,goals_done,fair_play,platinum,verified").eq("user_id", value: uid).limit(1))
+        .select("level,points,games,wins,draws,losses,mvps,goals_done,fair_play,platinum,verified,no_shows,suspended_until").eq("user_id", value: uid).limit(1))
       return Me(profile: profile, stats: stats.first ?? .empty)
     } catch { throw VenzeError.from(error) }
   }

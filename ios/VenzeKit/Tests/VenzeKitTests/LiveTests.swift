@@ -110,6 +110,13 @@ final class LiveTests: XCTestCase {
     }
     let noEvent = try await api.officialEvent(slug: "no-such-event-\(Int.random(in: 1000...9999))")
     XCTAssertNil(noEvent, "an unknown event reads as none")
+    let extras = try await api.profileExtras(me.id)
+    print("profile:", extras.views, "views,", extras.followers, "followers, weeks", extras.perWeek, "form", extras.form, "goals", extras.goals, "invites", extras.invites, "duel", extras.duelPlayed, "reward", String(describing: extras.rewardPaid), "scout", String(describing: extras.scoutHandled))
+    let queue = try await api.reviewQueue()
+    print("review queue:", queue.count)
+    let fans = await api.fanTeams(["alianza-lima", "sel-peru"])
+    XCTAssertEqual(fans.count, 2)
+    if let c = try await api.myCrew(me.id) { _ = try await api.challengeableCrews(mine: c) }
     let cab = try await api.cabinet(me.id)
     print("trophies:", cab.cups.count, "cups,", cab.medals.count, "medals,", cab.earned.count, "achievements; organized", cab.organized)
     let av = try await api.avatar(me.id)

@@ -45,10 +45,13 @@ public struct PlayerStats: Decodable, Sendable, Equatable {
   public let fairPlay: Int
   public let platinum: Bool
   public let verified: Bool
+  /// Games missed, and a suspension for missing too many (fair play).
+  public var noShows: Int? = nil
+  public var suspendedUntil: Date? = nil
 
   enum CodingKeys: String, CodingKey {
     case level, points, games, wins, draws, losses, mvps, platinum, verified
-    case goalsDone = "goals_done", fairPlay = "fair_play"
+    case goalsDone = "goals_done", fairPlay = "fair_play", noShows = "no_shows", suspendedUntil = "suspended_until"
   }
 
   public static let empty = PlayerStats(level: 0, points: 0, games: 0, wins: 0, draws: 0, losses: 0, mvps: 0, goalsDone: 0, fairPlay: 100, platinum: false, verified: false)
