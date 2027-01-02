@@ -22,7 +22,7 @@ Status: ☐ to do · ◐ built, not yet checked in the simulator · ☑ done and
   when they're switched on in Supabase (today only email is on, so the website doesn't ask for them either)
 - ☐ Links that open the app: team invite (/join/[code]), friend invite (/i/[handle]), games (/games/[id]), events (/e/[slug])
   as universal links (needs the website to publish apple-app-site-association)
-- ☐ Merch link in the profile (when MERCH_URL is set)
+- ◐ Merch link in the profile (when MERCH_URL is set): needs the website's new /api/native/config live
 - ◐ Feed: Para ti (your area first, your teams' official videos mixed in) · Siguiendo · Tendencias · Equipo, search,
   and the "Arma tu primer 1v1" invitation until the first game you organize
 - ◐ Organizar: adding a court (Agrégala) and playing as your team / challenging a team

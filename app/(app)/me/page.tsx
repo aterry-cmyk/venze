@@ -24,6 +24,7 @@ import { Performance } from "@/components/Performance";
 import { ProfileTabs } from "@/components/ProfileTabs";
 import { Trophies } from "@/components/Trophies";
 import { loadCabinet } from "@/lib/trophies";
+import { merchUrl } from "@/lib/merch";
 
 const POS: Record<string, string> = { GK: "Arquero", DF: "Defensa", MF: "Medio", FW: "Delantero" };
 
@@ -55,7 +56,7 @@ export default async function Me() {
   const h = await headers();
   const link = inviteLink(siteUrl(h), me.profile.handle);
   const friends = invites.data ?? 0, played = !!duel.data;
-  const merch = !!process.env.MERCH_URL;
+  const merch = !!merchUrl();
   const tier = tierFor(me.stats.level, me.stats.platinum), pr = progress(me.stats.points, me.stats.platinum);
   const until = me.stats.suspended_until ? new Date(me.stats.suspended_until) : null;
   // eslint-disable-next-line react-hooks/purity -- a server render: the time is read once per request

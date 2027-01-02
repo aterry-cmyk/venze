@@ -193,6 +193,18 @@ extension VenzeAPI {
     throw VenzeError(r?.error ?? "No se pudo. Inténtalo de nuevo.", detail: "HTTP \(code) \(String(decoding: data.prefix(300), as: UTF8.self))")
   }
 
+  /// The store's address when the Venze team has set one (the website's /api/native/config); nil otherwise,
+  /// including while the website doesn't have that endpoint yet.
+  public func merchURL() async -> URL? {
+    struct C: Decodable { let merchUrl: String? }
+    guard let token = try? await client.auth.session.accessToken else { return nil }
+    var req = URLRequest(url: VenzeConfig.page("/api/native/config"))
+    req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+    guard let (data, res) = try? await URLSession.shared.data(for: req), (res as? HTTPURLResponse)?.statusCode == 200,
+          let s = (try? JSONDecoder().decode(C.self, from: data))?.merchUrl, s.hasPrefix("https://") else { return nil }
+    return URL(string: s)
+  }
+
   /// GETs a public JSON list from the website.
   func siteJSON<T: Decodable>(_ type: T.Type, _ path: String, _ query: [String: String]) async throws -> T {
     var c = URLComponents(url: VenzeConfig.page(path), resolvingAgainstBaseURL: false)!

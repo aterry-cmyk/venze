@@ -8,3 +8,15 @@ describe("the iPhone app's web view", () => {
     expect(isApp(null)).toBe(false);
   });
 });
+
+import { merchUrl } from "@/lib/merch";
+
+describe("the store address the app is given", () => {
+  it("is only an https address", () => {
+    expect(merchUrl("https://tienda.venze.app")).toBe("https://tienda.venze.app");
+    expect(merchUrl("http://tienda.venze.app")).toBeNull();
+    expect(merchUrl("javascript:alert(1)")).toBeNull();
+    expect(merchUrl("")).toBeNull();
+    expect(merchUrl(undefined)).toBeNull();
+  });
+});

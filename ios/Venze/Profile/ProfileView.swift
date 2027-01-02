@@ -1,4 +1,5 @@
 import SwiftUI
+import SafariServices
 import AVKit
 import VenzeKit
 
@@ -7,6 +8,8 @@ import VenzeKit
 struct ProfileView: View {
   @Environment(AppModel.self) private var app
   @State private var extras: ProfileExtras?
+  @State private var merch: URL?
+  @State private var store: URL?
   @State private var posts: [FeedPost] = []
   @State private var fans: [FanTeam] = []
   @State private var crew: MyCrew?
@@ -53,6 +56,7 @@ struct ProfileView: View {
         if let p = app.me?.profile.avatarPath { photo = await app.api.signedURL(p) } else { photo = nil }
       }
       .task { await load() }
+      .sheet(item: Binding(get: { store.map(StoreLink.init) }, set: { store = $0?.url })) { StoreView(url: $0.url).ignoresSafeArea() }
       .sheet(item: Binding(get: { posting.map { PostingKind(goal: $0) } }, set: { posting = $0?.goal })) { k in
         NewPostView(done: { Task { await load() } }, startAsGoal: k.goal)
       }
@@ -216,6 +220,11 @@ struct ProfileView: View {
         NavigationLink { HowItWorksScreen() } label: { ListRow(icon: "play", title: t("Cómo funciona Venze")) }.buttonStyle(.plain)
         Divider().overlay(Theme.line)
         NavigationLink { NotificationsScreen() } label: { ListRow(icon: "bell", title: t("Avisos")) }.buttonStyle(.plain)
+        // the Venze store, only when the team has set its address (the website's /merch)
+        if let m = merch {
+          Divider().overlay(Theme.line)
+          Button { store = m } label: { ListRow(icon: "flame", title: t("Merch"), sub: t("La tienda de Venze")) }.buttonStyle(.plain)
+        }
       }
     }
   }
@@ -342,6 +351,7 @@ struct ProfileView: View {
     async let d = app.api.profileDetails(me.id)
     async let c = app.api.myCrew(me.id)
     extras = try? await e
+    merch = await app.api.merchURL()
     posts = (try? await p) ?? []
     let ids = ((try? await d).map { [$0.favClub, $0.favNational] } ?? []).compactMap { $0 }
     fans = await app.api.fanTeams(ids)
@@ -589,4 +599,17 @@ struct ReviewScreen: View {
     }
   }
   private func load() async { queue = (try? await app.api.reviewQueue()) ?? []; loading = false }
+}
+
+/// The Venze store opens in Safari's in-app browser, like the website shows it inside the app.
+struct StoreLink: Identifiable { let url: URL; var id: String { url.absoluteString } }
+struct StoreView: UIViewControllerRepresentable {
+  let url: URL
+  func makeUIViewController(context: Context) -> SFSafariViewController {
+    let c = SFSafariViewController(url: url)
+    c.preferredControlTintColor = UIColor(Theme.lime)
+    c.preferredBarTintColor = UIColor(Theme.bg)
+    return c
+  }
+  func updateUIViewController(_ c: SFSafariViewController, context: Context) {}
 }
