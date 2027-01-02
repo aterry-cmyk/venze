@@ -344,18 +344,24 @@ struct GlowBar: View {
   }
 }
 
-/// A text field in the website's style: 54pt, glass, a lime ring while typing.
+/// A text field in the website's style: 54pt, glass, a lime ring while typing (`on`).
 struct FieldStyle: ViewModifier {
-  @FocusState private var focused: Bool
+  var on = false
   func body(content: Content) -> some View {
     content
-      .focused($focused)
       .font(.system(size: 16))
       .padding(.horizontal, 16).frame(minHeight: 54)
       .background(Color.white.opacity(0.04), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-      .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(focused ? Theme.lime : Theme.edge))
-      .shadow(color: focused ? Theme.lime.opacity(0.18) : .clear, radius: 6)
+      .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(on ? Theme.lime : Theme.edge, lineWidth: on ? 1.5 : 1))
+      .shadow(color: on ? Theme.lime.opacity(0.18) : .clear, radius: 6)
+      .animation(.easeOut(duration: 0.15), value: on)
   }
+}
+
+/// The same, following its own focus (for fields that don't track focus themselves).
+struct SelfFocusedField: ViewModifier {
+  @FocusState private var focused: Bool
+  func body(content: Content) -> some View { content.focused($focused).modifier(FieldStyle(on: focused)) }
 }
 
 /// A round initials badge.
@@ -397,7 +403,7 @@ struct VenzeScreen: ViewModifier {
 }
 extension View {
   func venzeScreen() -> some View { modifier(VenzeScreen()) }
-  func venzeField() -> some View { modifier(FieldStyle()) }
+  func venzeField() -> some View { modifier(SelfFocusedField()) }
   /// A List or Form row in dark glass.
   func glassRow() -> some View { listRowBackground(GlassFill()) }
 }

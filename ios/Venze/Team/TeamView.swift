@@ -304,7 +304,7 @@ struct TeamChatScreen: View {
 }
 
 /// People you follow, people you played with, and search by username.
-private struct FriendsScreen: View {
+struct FriendsScreen: View {
   @Environment(AppModel.self) private var app
   @State private var following: [Friend] = []
   @State private var played: [Friend] = []

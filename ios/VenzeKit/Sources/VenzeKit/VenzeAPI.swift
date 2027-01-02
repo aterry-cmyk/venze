@@ -248,12 +248,21 @@ public final class VenzeAPI: Sendable {
     + "courts(name),profiles!posts_user_id_fkey!inner(display_name,handle,avatar_cfg,player_stats(level,platinum)),likes(count),comments(count)"
 
   /// The newest posts, with uploaded clips and photos signed for an hour and whether the player liked each one.
-  public func feed(me uid: UUID, limit: Int = 20, before: Date? = nil, author: UUID? = nil) async throws -> [FeedPost] {
+  public func feed(me uid: UUID, limit: Int = 20, before: Date? = nil, author: UUID? = nil,
+                   authors: [UUID]? = nil, place: (state: String, area: String)? = nil) async throws -> [FeedPost] {
     do {
       var q = client.from("posts").select(Self.postSelect)
       if let before { q = q.lt("created_at", value: VenzeJSON.isoString(before)) }
       if let author { q = q.eq("user_id", value: author) }
-      let rows: [PostRow] = try await decode(q.order("created_at", ascending: false).limit(limit))
+      if let authors { q = q.in("user_id", values: authors.isEmpty ? ["00000000-0000-0000-0000-000000000000"] : authors.map { $0.uuidString.lowercased() }) }
+      var rows: [PostRow] = try await decode(q.order("created_at", ascending: false).limit(limit))
+      // "Para ti": the player's own area first (the website's loadFeed place), only on the first page
+      if let place, before == nil, author == nil, authors == nil {
+        let near: [PostRow] = (try? await decode(client.from("posts").select(Self.postSelect).eq("profiles.state", value: place.state)
+          .eq("profiles.area", value: place.area).is("embed_kind", value: nil).order("created_at", ascending: false).limit(12))) ?? []
+        var seen = Set<UUID>()
+        rows = (near + rows).filter { seen.insert($0.id).inserted }
+      }
       let paths = Array(Set(rows.compactMap(\.mediaPath)))
       var urls: [String: URL] = [:]
       if !paths.isEmpty {

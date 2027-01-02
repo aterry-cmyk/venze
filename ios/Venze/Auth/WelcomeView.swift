@@ -1,7 +1,7 @@
 import SwiftUI
 import VenzeKit
 
-/// Sign in with email and password. A new account is made on the website's sign-up screens, shown inside the app.
+/// Entrar, the website's sign-in: email and password, forgot password, and "Crear cuenta" for new players.
 struct WelcomeView: View {
   @Environment(AppModel.self) private var app
   @State private var email = ""
@@ -13,53 +13,65 @@ struct WelcomeView: View {
   enum Field { case email, password }
 
   var body: some View {
-    ScrollView {
-      VStack(spacing: 22) {
-        Image("Mark").resizable().scaledToFit().frame(width: 92).padding(.top, 56)
-        VStack(spacing: 6) {
-          Text(t("FÚTBOL CON TU GENTE")).font(Theme.display(34)).multilineTextAlignment(.center)
-          Text(t("Canchas cerca, arma el partido, divide la cancha y muestra tus goles."))
-            .font(.subheadline).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
-        }
-        .padding(.bottom, 8)
+    ZStack(alignment: .top) {
+      // the website's sign-in: the photo fading into the dark, light beams, the mark and wordmark
+      VenzeBackground()
+      Image("Welcome").resizable().scaledToFill()
+        .frame(height: 560).frame(maxWidth: .infinity).clipped()
+        .overlay(LinearGradient(stops: [.init(color: Theme.bg.opacity(0.25), location: 0), .init(color: Theme.bg.opacity(0.35), location: 0.4), .init(color: Theme.bg, location: 0.96)],
+                                startPoint: .top, endPoint: .bottom))
+        .ignoresSafeArea()
+      ScrollView {
+        VStack(alignment: .leading, spacing: 14) {
+          VStack(spacing: 4) {
+            Image("Mark").resizable().scaledToFit().frame(width: 74).shadow(color: Theme.lime.opacity(0.5), radius: 16)
+            Text("VENZE").font(Theme.display(62)).foregroundStyle(Theme.lime).shadow(color: Theme.lime.opacity(0.35), radius: 14)
+            Text(t("Juega. Graba. Compite.").uppercased()).font(.system(size: 12, weight: .bold)).tracking(3).foregroundStyle(.white.opacity(0.85))
+          }
+          .frame(maxWidth: .infinity)
+          .padding(.top, 70)
 
-        VStack(spacing: 12) {
+          Text(t("ENTRAR")).font(Theme.display(44)).padding(.top, 18)
+          label(t("Correo"))
           field(t("Correo"), text: $email, field: .email)
             .textContentType(.username).keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled()
             .submitLabel(.next).onSubmit { focus = .password }
+          label(t("Contraseña"))
           SecureField("", text: $password, prompt: Text(t("Contraseña")).foregroundStyle(Theme.muted2))
             .textContentType(.password).submitLabel(.go).onSubmit(signIn)
             .focused($focus, equals: .password)
             .modifier(FieldStyle(on: focus == .password))
+
+          if let m = message { Notice(text: m.text, ok: m.ok) }
+
+          Button(action: signIn) { Text(t("Entrar")) }
+            .buttonStyle(PrimaryButton(busy: busy, arrow: true))
+            .disabled(busy)
+            .padding(.top, 6)
+
+          HStack {
+            Spacer()
+            Button(t("¿Olvidaste tu contraseña?"), action: reset).font(.footnote).foregroundStyle(Theme.muted)
+          }
+          HStack(spacing: 4) {
+            Text(t("¿Eres nuevo?")).foregroundStyle(Theme.muted)
+            Button(t("Crear cuenta")) { signUp = true }.foregroundStyle(Theme.lime).fontWeight(.bold)
+          }
+          .font(.subheadline)
+          .frame(maxWidth: .infinity)
+          .padding(.top, 6)
+          Text(t("Al entrar aceptas los términos y la política de privacidad de Venze."))
+            .font(.caption).foregroundStyle(Theme.muted2).multilineTextAlignment(.center).frame(maxWidth: .infinity)
         }
-
-        if let m = message { Notice(text: m.text, ok: m.ok) }
-
-        Button(action: signIn) { Text(t("Entrar")) }
-          .buttonStyle(PrimaryButton(busy: busy))
-          .disabled(busy)
-
-        HStack {
-          Button(t("Olvidé mi contraseña"), action: reset).font(.footnote.weight(.semibold)).foregroundStyle(Theme.muted)
-          Spacer()
-        }
-
-        Divider().overlay(Theme.line).padding(.vertical, 6)
-
-        Button { signUp = true } label: { Text(t("Crear una cuenta")) }
-          .buttonStyle(SecondaryButton())
-        Text(t("Al entrar aceptas los términos y la política de privacidad de Venze."))
-          .font(.caption).foregroundStyle(Theme.muted2).multilineTextAlignment(.center)
+        .padding(.horizontal, 24)
+        .padding(.bottom, 40)
       }
-      .padding(.horizontal, 24)
-      .padding(.bottom, 40)
-    }
-    .scrollDismissesKeyboard(.interactively)
-    .background(alignment: .top) {
-      RadialGradient(colors: [Theme.lime.opacity(0.16), .clear], center: .top, startRadius: 0, endRadius: 380).ignoresSafeArea()
+      .scrollDismissesKeyboard(.interactively)
     }
     .sheet(isPresented: $signUp) { SignUpView() }
   }
+
+  private func label(_ s: String) -> some View { Text(s).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.muted).padding(.top, 4) }
 
   private func field(_ label: String, text: Binding<String>, field: Field) -> some View {
     TextField("", text: text, prompt: Text(label).foregroundStyle(Theme.muted2))
@@ -83,19 +95,5 @@ struct WelcomeView: View {
       do { try await app.api.sendPasswordReset(email: email); message = (t("Te enviamos un enlace para cambiar tu contraseña."), true) }
       catch { message = (VenzeError.from(error).message, false) }
     }
-  }
-}
-
-/// Text fields with the lime glow when focused.
-struct FieldStyle: ViewModifier {
-  var on = false
-  func body(content: Content) -> some View {
-    content
-      .font(.body)
-      .padding(.horizontal, 16)
-      .frame(minHeight: 54)
-      .background(Theme.s1, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-      .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(on ? Theme.lime.opacity(0.7) : Theme.line2, lineWidth: on ? 1.5 : 1))
-      .animation(.easeOut(duration: 0.15), value: on)
   }
 }

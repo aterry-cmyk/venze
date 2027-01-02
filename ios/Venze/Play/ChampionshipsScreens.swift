@@ -11,29 +11,50 @@ struct ChampionshipsScreen: View {
   @State private var loading = true
 
   var body: some View {
-    List {
-      if loading { ProgressView().tint(Theme.lime).frame(maxWidth: .infinity).listRowBackground(Color.clear) }
-      else if list.isEmpty { Text(t("Todavía no hay torneos.")).foregroundStyle(Theme.muted).listRowBackground(Color.clear) }
-      ForEach(list) { tt in
-        NavigationLink { TournamentScreen(id: tt.id) } label: {
-          HStack(spacing: 12) {
-            Image(systemName: tt.official ? "trophy.fill" : "person.3.sequence.fill").font(.title3).foregroundStyle(Theme.lime).frame(width: 34)
-            VStack(alignment: .leading, spacing: 3) {
-              HStack { Text(tt.name).font(.headline); if tt.official { Pill(text: "Venze", accent: true) } }
-              Text([Mode.name(tt.format), t("\(tt.entries)/\(tt.size) equipos"), tt.courts?.name, tt.prize].compactMap { $0 }.joined(separator: " · "))
-                .font(.caption).foregroundStyle(Theme.muted)
+    ScrollView {
+      VStack(alignment: .leading, spacing: 12) {
+        HStack {
+          Text(t("Torneos").uppercased()).font(Theme.display(44)).accessibilityAddTraits(.isHeader)
+          Spacer()
+          if captain { Button { creating = true } label: { Image(systemName: "plus") }.buttonStyle(IconButton()).accessibilityLabel(t("Nuevo torneo")) }
+        }
+        Text(t("Torneos por llaves. El capitán inscribe al equipo; el que gana avanza hasta que uno levanta la copa.")).font(.subheadline).foregroundStyle(Theme.muted)
+        if loading { ProgressView().tint(Theme.lime).frame(maxWidth: .infinity).padding(.top, 20) }
+        else if list.isEmpty { Card { Text(t("Todavía no hay torneos.")).foregroundStyle(Theme.muted) } }
+        ForEach(list) { tt in
+          NavigationLink { TournamentScreen(id: tt.id) } label: {
+            Card(padding: 14, tier: tt.official) {
+              HStack(spacing: 12) {
+                Image(systemName: tt.official ? "trophy.fill" : "trophy").font(.title3).foregroundStyle(Theme.lime).frame(width: 34)
+                VStack(alignment: .leading, spacing: 3) {
+                  Text(tt.name).font(.system(size: 16, weight: .bold)).foregroundStyle(Theme.text).lineLimit(1)
+                  Text([Mode.name(tt.mode), Mode.name(tt.format), t("\(tt.entries)/\(tt.size) equipos"), tt.courts?.name, tt.prize].compactMap { $0 }.joined(separator: " · "))
+                    .font(.caption).foregroundStyle(Theme.muted).lineLimit(2)
+                }
+                Spacer()
+                Pill(text: statusName(tt.status), accent: tt.status == "registration")
+              }
             }
           }
+          .buttonStyle(.plain)
         }
-        .listRowBackground(Theme.s1)
       }
+      .padding(.horizontal, 16).padding(.bottom, 24)
     }
     .venzeScreen()
-    .navigationTitle(t("Torneos")).navigationBarTitleDisplayMode(.inline)
-    .toolbar { if captain { Button { creating = true } label: { Image(systemName: "plus") } } }
+    .navigationBarTitleDisplayMode(.inline)
     .sheet(isPresented: $creating) { NewTournamentSheet { Task { await load() } } }
     .refreshable { await load() }
     .task { await load() }
+  }
+
+  private func statusName(_ s: String) -> String {
+    switch s {
+    case "registration": t("Abierto")
+    case "bracket", "live": t("En juego")
+    case "done", "finished": t("Terminado")
+    default: tr(s)
+    }
   }
 
   private func load() async {

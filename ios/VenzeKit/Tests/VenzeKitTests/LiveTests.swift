@@ -124,6 +124,10 @@ final class LiveTests: XCTestCase {
     print("trophies:", cab.cups.count, "cups,", cab.medals.count, "medals,", cab.earned.count, "achievements; organized", cab.organized)
     let av = try await api.avatar(me.id)
     print("my avatar:", av.cfg == nil ? "none saved" : "saved", "club:", av.club?.name ?? "-")
+    for tab in FeedTab.allCases {
+      let page = try await api.feed(tab: tab, me: me)
+      print("feed \(tab):", page.count, "posts,", page.filter(\.isTeam).count, "team videos")
+    }
     let feedAgain = try await api.feed(me: me.id, limit: 5)
     XCTAssertFalse(feedAgain.isEmpty, "the feed still loads with avatars requested")
 

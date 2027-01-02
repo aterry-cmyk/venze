@@ -14,6 +14,13 @@ struct FeedView: View {
   @State private var comments: FeedPost?
   @State private var newPost = false
   @State private var player: PlayerLink?
+  @State private var tab = FeedTab.forYou
+  @State private var firstGame = false
+  @State private var invites = 0
+  @State private var searching = false
+  @State private var hasCrew = false
+  /// "Ahora no" on the first-1v1 invitation lasts until the app is closed, like the website's session.
+  @SceneStorage("venze.firstGameLater") private var later = false
   struct PlayerLink: Identifiable { let handle: String; var id: String { handle } }
 
   var body: some View {
@@ -44,25 +51,49 @@ struct FeedView: View {
           .refreshable { await load() }
         }
         VStack {
-          HStack {
-            Text(t("FEED")).font(Theme.display(26)).shadow(radius: 6)
-            Spacer()
+          // the website's feed tabs
+          HStack(spacing: 16) {
+            ForEach([(FeedTab.forYou, t("Para ti")), (.following, t("Siguiendo")), (.trending, t("Tendencias")), (.team, t("Equipo"))], id: \.0) { item in
+              let on = tab == item.0
+              Button { tab = item.0; Haptic.tap() } label: {
+                VStack(spacing: 4) {
+                  Text(item.1).font(.system(size: 15, weight: on ? .heavy : .semibold)).foregroundStyle(on ? .white : .white.opacity(0.65)).lineLimit(1)
+                  Capsule().fill(on ? Theme.lime : .clear).frame(width: 22, height: 3)
+                }
+              }
+              .buttonStyle(.plain)
+              .accessibilityAddTraits(on ? .isSelected : [])
+            }
+            Spacer(minLength: 0)
+            Button { searching = true } label: { Image(systemName: "magnifyingglass") }.buttonStyle(IconButton(size: 38)).accessibilityLabel(t("Buscar jugadores"))
             Button { newPost = true } label: {
               Image(systemName: "plus").font(.system(size: 17, weight: .bold)).foregroundStyle(Theme.onLime)
-                .frame(width: 38, height: 38).background(Theme.lime, in: Circle())
+                .frame(width: 38, height: 38).background(Theme.lime, in: Circle()).shadow(color: Theme.lime.opacity(0.6), radius: 8)
             }
             .accessibilityLabel(t("Subir un video"))
           }
-          .padding(.horizontal, 18).padding(.top, 6)
+          .shadow(color: .black.opacity(0.6), radius: 6)
+          .padding(.horizontal, 16).padding(.top, 6)
           Spacer()
         }
+        if firstGame && !later { FirstGamePrompt(invites: invites, create: { later = true; app.tab = .organize }, notNow: { withAnimation(.snappy) { later = true } }) }
       }
     }
-    .task { if posts.isEmpty { await load() } }
+    .task {
+      if posts.isEmpty { await load() }
+      if let me = app.me {
+        firstGame = await app.api.organizedCount(me.id) == 0
+        if firstGame { invites = await app.api.myInvites() }
+        hasCrew = ((try? await app.api.myCrew(me.id)) ?? nil) != nil
+      }
+    }
+    .onChange(of: tab) { Task { posts = []; await load() } }
     .onChange(of: active) { _, id in
       Haptic.tap()
-      if let id { Task { await app.api.view(id) } }
+      if let id, posts.first(where: { $0.id == id })?.isTeam != true { Task { await app.api.view(id) } }
     }
+    .sheet(isPresented: $searching) { NavigationStack { FriendsScreen().venzeScreen().navigationTitle(t("Buscar jugadores")).navigationBarTitleDisplayMode(.inline)
+      .toolbar { ToolbarItem(placement: .cancellationAction) { Button(t("Cerrar")) { searching = false } } } } }
     .sheet(item: $comments) { post in
       CommentsSheet(post: post, onCount: { n in if let i = posts.firstIndex(where: { $0.id == post.id }) { posts[i].comments = n } })
         .presentationDetents([.medium, .large])
@@ -76,11 +107,21 @@ struct FeedView: View {
     }
   }
 
+  private var emptyText: String {
+    switch tab {
+    case .following: t("Sigue a jugadores para ver sus videos aquí.")
+    case .trending: t("Aún no hay videos en tendencia esta semana.")
+    case .team: hasCrew ? t("Tu equipo aún no sube videos.") : t("Únete a un equipo para ver sus videos.")
+    default: t("Todavía no hay videos. Sube tu primer gol.")
+    }
+  }
+
   private var empty: some View {
     VStack(spacing: 12) {
       Image(systemName: "play.rectangle").font(.system(size: 42)).foregroundStyle(Theme.muted)
-      Text(error.map(tr) ?? t("Todavía no hay videos. Sube tu primer gol.")).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
-      Button(t("Reintentar")) { Task { await load() } }.buttonStyle(SecondaryButton()).frame(width: 180)
+      Text(error.map(tr) ?? emptyText).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
+      Button(t("Subir un video")) { newPost = true }.buttonStyle(PrimaryButton()).frame(width: 220)
+      if error != nil { Button(t("Reintentar")) { Task { await load() } }.buttonStyle(SecondaryButton()).frame(width: 180) }
     }
     .padding(32)
   }
@@ -89,7 +130,7 @@ struct FeedView: View {
     guard let me = app.me else { return }
     loading = true
     do {
-      posts = try await app.api.feed(me: me.id)
+      posts = try await app.api.feed(tab: tab, me: me)
       active = posts.first?.id
       error = nil
     } catch { self.error = VenzeError.from(error).message }
@@ -99,7 +140,7 @@ struct FeedView: View {
   private func more() async {
     guard let me = app.me, let last = posts.last, !loading else { return }
     loading = true
-    if let next = try? await app.api.feed(me: me.id, before: last.createdAt) {
+    if let next = try? await app.api.feed(tab: tab, me: me, before: posts.last(where: { !$0.isTeam })?.createdAt ?? last.createdAt) {
       let have = Set(posts.map(\.id))
       posts += next.filter { !have.contains($0.id) }
     }
@@ -276,5 +317,48 @@ struct LoopingVideo: UIViewRepresentable {
       get { (layer as? AVPlayerLayer)?.player }
       set { (layer as? AVPlayerLayer)?.player = newValue; (layer as? AVPlayerLayer)?.videoGravity = .resizeAspect }
     }
+  }
+}
+
+/// Until a new player organizes a game, the feed opens on this: start with a 1v1 (the website's FirstGamePrompt).
+struct FirstGamePrompt: View {
+  let invites: Int
+  var create: () -> Void
+  var notNow: () -> Void
+  var body: some View {
+    ZStack {
+      Color.black.opacity(0.55).ignoresSafeArea().onTapGesture(perform: notNow)
+      VStack(alignment: .leading, spacing: 12) {
+        HStack(alignment: .top) {
+          VStack(alignment: .leading, spacing: 10) {
+            Pill(text: t("Tu primer reto"), accent: true)
+            Text(t("Arma tu primer 1v1").uppercased()).font(Theme.display(44)).fixedSize(horizontal: false, vertical: true)
+          }
+          Spacer(minLength: 0)
+          Image("Trophy").resizable().scaledToFit().frame(width: 96).shadow(color: .black.opacity(0.6), radius: 10, y: 10)
+        }
+        Text(t("Elige la cancha y la hora, y reta a alguien. Así empiezas a sumar.")).font(.system(size: 15)).foregroundStyle(.white.opacity(0.85))
+        HStack(spacing: 14) {
+          Text(ProfileExtras.promoAmount).font(Theme.display(46)).foregroundStyle(Theme.lime)
+          VStack(alignment: .leading, spacing: 6) {
+            Text(t("Gana \(ProfileExtras.promoAmount): juega tu 1v1 e invita a \(ProfileExtras.promoInvites) amigos que verifiquen su número.")).font(.system(size: 13))
+            Text(t("Llevas \(min(invites, ProfileExtras.promoInvites)) de \(ProfileExtras.promoInvites).")).font(.caption).foregroundStyle(Theme.muted)
+          }
+        }
+        .padding(14)
+        .background(GlassFill(tier: true), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.lime.opacity(0.4)))
+        Button(action: create) { Text(t("Crear mi 1v1")) }.buttonStyle(PrimaryButton(arrow: true)).padding(.top, 4)
+        Button(t("Ahora no"), action: notNow).font(.system(size: 14, weight: .bold)).foregroundStyle(Theme.muted).frame(maxWidth: .infinity)
+        Label(t("El equipo de Venze revisa cada premio y te contacta para pagarte."), systemImage: "lock").font(.caption).foregroundStyle(Theme.muted2).frame(maxWidth: .infinity)
+      }
+      .padding(22)
+      .background(GlassFill(), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+      .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(Theme.lime.opacity(0.45)))
+      .shadow(color: Theme.lime.opacity(0.3), radius: 24)
+      .padding(16)
+    }
+    .transition(.opacity.combined(with: .move(edge: .bottom)))
+    .accessibilityAddTraits(.isModal)
   }
 }

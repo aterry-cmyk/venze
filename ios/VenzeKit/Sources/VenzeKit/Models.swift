@@ -249,6 +249,8 @@ public struct FeedPost: Sendable, Identifiable, Equatable {
   public var liked: Bool
   public var comments: Int
   public let views: Int
+  /// An official video of the player's club or national team (team_videos), mixed into the feed.
+  public var isTeam = false
   public var isEmbed: Bool { [.tiktok, .youtube, .instagram, .facebook].contains(kind) }
   public var shareURL: URL { VenzeConfig.page("/p/\(id.uuidString.lowercased())") }
 }

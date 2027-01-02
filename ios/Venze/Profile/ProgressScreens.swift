@@ -240,9 +240,12 @@ private struct NotificationDetail: View {
   }
 }
 
-/// Mi progreso: level, points to the next level, and every tier with what it unlocks.
+/// Tu camino, the website's /path: your level, how you score points, and every tier with what it asks and unlocks.
 struct ProgressScreen: View {
   @Environment(AppModel.self) private var app
+  private static let scoring: [(String, String)] = [("+30", "Jugaste*"), ("+25–50", "Ganaste"), ("+30", "MVP"), ("+60", "Racha"),
+                                                    ("+20", "Organizaste"), ("+50", "Reto"), ("+25/h", "Entreno"), ("+15", "Empate")]
+  private static let perLevel: [Tier: (from: Int, per: Int)] = [.rookie: (0, 150), .street: (11, 250), .pro: (21, 350), .elite: (31, 350), .legend: (41, 500)]
 
   var body: some View {
     ScrollView {
@@ -251,40 +254,92 @@ struct ProgressScreen: View {
         let p = Tier.progress(points: st.points, platinum: st.platinum)
         let mine = Tier.forLevel(st.level, platinum: st.platinum)
         VStack(alignment: .leading, spacing: 16) {
-          Card {
+          Text(t("TU CAMINO")).font(Theme.display(44)).accessibilityAddTraits(.isHeader)
+          Card(tier: true) {
             VStack(alignment: .leading, spacing: 10) {
               HStack(alignment: .firstTextBaseline) {
                 Text(t("NIVEL \(st.level)")).font(Theme.display(44, italic: false)).foregroundStyle(Color(hex: mine.hex))
                 Spacer()
                 Text(mine.name).font(.headline).foregroundStyle(Color(hex: mine.hex))
               }
-              ProgressView(value: Double(p.into), total: Double(max(p.need, 1))).tint(Color(hex: mine.hex))
+              GlowBar(value: Double(max(p.into, 0)), total: Double(max(p.need, 1)), height: 8)
               Text(st.platinum ? t("Eres Major.") : st.level >= Tier.maxLevel ? t("\(p.into) de \(p.need) puntos para la invitación Major.") : t("\(p.into) de \(p.need) puntos para el nivel \(st.level + 1)."))
                 .font(.caption).foregroundStyle(Theme.muted)
               Text(t("\(st.points) puntos en total")).font(.subheadline.weight(.semibold))
             }
           }
-          ForEach(Tier.allCases, id: \.self) { tt in
+          Card {
+            VStack(alignment: .leading, spacing: 12) {
+              Text(t("Cómo sumas")).font(.system(size: 18, weight: .bold))
+              LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 14) {
+                ForEach(Self.scoring, id: \.1) { v, l in
+                  VStack(spacing: 2) {
+                    Text(v).font(.system(size: 20, weight: .heavy)).foregroundStyle(Theme.lime).lineLimit(1).minimumScaleFactor(0.7)
+                    Text(tr(l)).font(.caption).foregroundStyle(Theme.muted).lineLimit(1).minimumScaleFactor(0.8)
+                  }
+                }
+              }
+              Text(t("*Por cada partido con check-in, ganes o pierdas. Victoria: +25 en 1v1, 3v3 y penales; +40 en 5v5; +50 en 7v7 y 11v11. Cuenta solo en partidos competitivos con el equipo completo en cancha, hasta 3 victorias al día y 2 por semana contra el mismo grupo. Racha: tu 3.er partido de la semana. Organizador: si llegan 6 o más y juegas. En eventos oficiales: +100 por victoria."))
+                .font(.caption).foregroundStyle(Theme.muted)
+            }
+          }
+          // highest first, like the website
+          ForEach(Tier.allCases.reversed(), id: \.self) { tt in
+            let here = tt == mine
             let reached = Tier.allCases.firstIndex(of: tt)! <= Tier.allCases.firstIndex(of: mine)!
             HStack(alignment: .top, spacing: 14) {
-              Text(String(tt.name.prefix(1))).font(Theme.display(26, italic: false)).foregroundStyle(Theme.onLime)
-                .frame(width: 52, height: 52).background(Color(hex: tt.hex), in: RoundedRectangle(cornerRadius: 14))
-              VStack(alignment: .leading, spacing: 3) {
-                Text(tt.name).font(.headline)
-                Text(tt.range).font(.caption).foregroundStyle(Theme.muted)
-                if !tt.unlocks.isEmpty { Text(t("Desbloquea \(tt.unlocks.joined(separator: ", "))")).font(.caption).foregroundStyle(Color(hex: tt.hex)) }
+              TierBadge(tier: tt, size: 56)
+              VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 8) {
+                  Text(tt.name.uppercased()).font(Theme.display(24)).foregroundStyle(Color(hex: tt.hex))
+                  Text(tt.range).font(.caption).foregroundStyle(Theme.muted)
+                  if here { Pill(text: t("Tú"), accent: true) }
+                }
+                Text(tt == .major ? t("2.000 puntos después del nivel 50, o una invitación. Major League Venze: torneos locales, regionales e internacionales desde 2028.")
+                     : Self.perLevel[tt].map { t("\($0.per) puntos por nivel · empieza en \(pointsFor(level: $0.from)) pts") } ?? "")
+                  .font(.caption).foregroundStyle(Theme.muted)
+                if !tt.unlocks.isEmpty { Text(t("Desbloquea \(tt.unlocks.joined(separator: ", "))")).font(.caption.weight(.semibold)).foregroundStyle(Color(hex: tt.hex)) }
               }
-              Spacer()
-              if tt == mine { Pill(text: t("Estás aquí"), accent: true) }
+              Spacer(minLength: 0)
             }
-            .padding(14).background(Theme.s1, in: RoundedRectangle(cornerRadius: 18)).opacity(reached ? 1 : 0.6)
+            .padding(16)
+            .background(GlassFill(), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(here ? Color(hex: tt.hex).opacity(0.7) : Theme.edge))
+            .shadow(color: here ? Color(hex: tt.hex).opacity(0.35) : .clear, radius: 14)
+            .opacity(here || reached ? 1 : 0.7)
           }
         }
         .padding(16)
       }
     }
     .venzeScreen()
-    .navigationTitle(t("Mi progreso")).navigationBarTitleDisplayMode(.inline)
+    .navigationBarTitleDisplayMode(.inline)
+  }
+
+  /// The website's pointsForLevel (lib/tiers.ts).
+  private func pointsFor(level l: Int) -> Int {
+    if l <= 0 { return 0 }
+    if l <= 10 { return 150 * l }
+    if l <= 20 { return 1500 + 250 * (l - 10) }
+    if l <= 30 { return 4000 + 350 * (l - 20) }
+    if l <= 40 { return 7500 + 350 * (l - 30) }
+    return 11000 + 500 * (min(l, 50) - 40)
+  }
+}
+
+/// A tier's badge: a shield in its colour with the initial (the website's TierBadge).
+struct TierBadge: View {
+  let tier: Tier
+  var size: CGFloat = 56
+  var body: some View {
+    ZStack {
+      Image(systemName: "shield.fill").resizable().scaledToFit()
+        .foregroundStyle(LinearGradient(colors: [Color(hex: tier.hex), Color(hex: tier.hex).opacity(0.55)], startPoint: .top, endPoint: .bottom))
+        .shadow(color: Color(hex: tier.hex).opacity(0.5), radius: 8)
+      Text(String(tier.name.prefix(1))).font(Theme.display(size * 0.42, italic: false)).foregroundStyle(Theme.bg).offset(y: -size * 0.03)
+    }
+    .frame(width: size, height: size)
+    .accessibilityHidden(true)
   }
 }
 

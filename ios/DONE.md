@@ -7,12 +7,12 @@ would use it. Only outside links stay outside: email confirmation links, and the
 Status: ☐ to do · ◐ built, not yet checked in the simulator · ☑ done and checked in the simulator
 
 ## Website features the app still lacks (found comparing every website page, Jan 2)
-- ☐ Perfil: performance chart (points per week), best videos, fan badges (club, national team), your team row, quick
+- ◐ Perfil: performance chart (points per week), best videos, fan badges (club, national team), your team row, quick
   actions (Subir un gol, Subir video, Retos, Ranking), the "Gana $10" invite reward (first 1v1 + 10 verified friends,
   claim the prize), scouting request after 50 games, player card with recent form (Estadísticas tab)
-- ☐ Revisar retos: the review queue for verified players and level 21+ (approve or reject goal videos)
-- ☐ Ranking: Clubes and Distritos tabs
-- ☐ Tu camino: "Cómo sumas" points table and the Major card (the website's /path)
+- ◐ Revisar retos: the review queue for verified players and level 21+ (approve or reject goal videos)
+- ◐ Ranking: Clubes and Distritos tabs
+- ◐ Tu camino: "Cómo sumas" points table and the Major card (the website's /path)
 - ☐ Major League page (/league) and its invitation (/league/invite), the level-up page (/levelup)
 - ☐ Cerca (/nearby): games, courts and events near you in tabs; a court's own page (/courts/[id]); another team's page (/crews/[id])
 - ☐ First run like the website: the tutorial before setup (/tutorial); phone verification and Apple/Google/Facebook sign-in
@@ -20,6 +20,11 @@ Status: ☐ to do · ◐ built, not yet checked in the simulator · ☑ done and
 - ☐ Links that open the app: team invite (/join/[code]), friend invite (/i/[handle]), games (/games/[id]), events (/e/[slug])
   as universal links (needs the website to publish apple-app-site-association)
 - ☐ Merch link in the profile (when MERCH_URL is set)
+- ◐ Feed: Para ti (your area first, your teams' official videos mixed in) · Siguiendo · Tendencias · Equipo, search,
+  and the "Arma tu primer 1v1" invitation until the first game you organize
+- ◐ Organizar: adding a court (Agrégala) and playing as your team / challenging a team
+- ◐ Partidos home: first steps checklist, clips of the moment, competitions
+- ☐ "Entrar con un enlace" (email link sign-in): needs venze:// added to Supabase's allowed redirect addresses
 
 ## Simulator check so far (cloud build, test account, English/Spanish/Portuguese)
 Opened and showing real data, nothing crashing: launch, Partidos (with the notifications card), Feed, courts map,

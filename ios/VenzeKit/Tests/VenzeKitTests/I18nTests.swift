@@ -67,3 +67,17 @@ final class PushLinkTests: XCTestCase {
     XCTAssertEqual(VenzeAPI.tokenText(Data([0x00, 0xab, 0x10, 0xff])), "00ab10ff")
   }
 }
+
+final class FeedMixTests: XCTestCase {
+  func testTeamVideosEveryThreePostsLikeTheWebsite() {
+    func post(_ n: Int, team: Bool = false) -> FeedPost {
+      var p = FeedPost(id: VenzeAPI.stableId("\(team ? "t" : "p")\(n)"), userId: UUID(), kind: .image, mediaURL: nil, embedId: nil, embedAuthor: nil, caption: nil,
+                       isGoal: false, createdAt: Date(), courtName: nil, author: PlayerRef(displayName: "", handle: ""), level: 0, likes: 0, liked: false, comments: 0, views: 0)
+      p.isTeam = team; return p
+    }
+    let mixed = VenzeAPI.interleave((1...7).map { post($0) }, (1...3).map { post($0, team: true) })
+    XCTAssertEqual(mixed.map(\.isTeam), [false, false, false, true, false, false, false, true, false])
+    XCTAssertEqual(VenzeAPI.interleave([post(1)], (1...8).map { post($0, team: true) }).count, 7, "with almost no posts, six team videos carry the feed")
+    XCTAssertEqual(VenzeAPI.stableId("team:abc"), VenzeAPI.stableId("team:abc"))
+  }
+}
