@@ -238,13 +238,6 @@ struct CourtSheet: View {
   }
 }
 
-/// Lets one button switch between the two button styles.
-struct AnyButtonStyle: ButtonStyle {
-  private let make: (Configuration) -> AnyView
-  init<S: ButtonStyle>(_ s: S) { make = { AnyView(s.makeBody(configuration: $0)) } }
-  func makeBody(configuration: Configuration) -> some View { make(configuration) }
-}
-
 /// MapKit's own map view: SwiftUI's Map can't group pins into clusters yet.
 private struct CourtsMap: UIViewRepresentable {
   let courts: [NearbyCourt]
