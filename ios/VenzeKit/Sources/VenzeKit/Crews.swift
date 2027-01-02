@@ -243,3 +243,13 @@ extension VenzeAPI {
     } catch { throw VenzeError.from(error) }
   }
 }
+
+extension VenzeAPI {
+  /// Teams a captain can challenge: not their own, not event teams, youth with youth (the website's create page).
+  public func challengeableCrews(mine: MyCrew) async throws -> [Crew] {
+    do {
+      return try await decode(client.from("crews").select("id,name,tag,area,open,youth").is("event_id", value: nil)
+        .neq("id", value: mine.crew.id).eq("youth", value: mine.crew.youth).order("name").limit(200))
+    } catch { throw VenzeError.from(error) }
+  }
+}

@@ -182,6 +182,9 @@ public final class VenzeAPI: Sendable {
     public var cost: Double?
     public var payTo = ""
     public var notes = ""
+    /// A game of the captain's team (p_home_crew), optionally challenging one team (p_away_crew).
+    public var homeCrew: UUID?
+    public var awayCrew: UUID?
     public init(court: UUID, startsAt: Date) { self.court = court; self.startsAt = startsAt }
 
     /// The same checks the website makes before asking the database.
@@ -198,11 +201,13 @@ public final class VenzeAPI: Sendable {
     struct P: Encodable {
       let p_mode: String; let p_ranked: Bool; let p_private: Bool; let p_court: String; let p_starts_at: String
       let p_duration: Int; let p_level_min: Int; let p_level_max: Int; let p_notes: String?; let p_cost: Double?; let p_pay_to: String?
+      let p_home_crew: String?; let p_away_crew: String?
     }
     let notes = g.notes.trimmingCharacters(in: .whitespacesAndNewlines), payTo = g.payTo.trimmingCharacters(in: .whitespacesAndNewlines)
     let params = P(p_mode: g.mode, p_ranked: g.ranked, p_private: g.inviteOnly, p_court: g.court.uuidString.lowercased(),
                    p_starts_at: VenzeJSON.isoString(g.startsAt), p_duration: g.duration, p_level_min: 0, p_level_max: 100,
-                   p_notes: notes.isEmpty ? nil : notes, p_cost: g.paid ? g.cost : nil, p_pay_to: g.paid && !payTo.isEmpty ? payTo : nil)
+                   p_notes: notes.isEmpty ? nil : notes, p_cost: g.paid ? g.cost : nil, p_pay_to: g.paid && !payTo.isEmpty ? payTo : nil,
+                   p_home_crew: g.homeCrew?.uuidString.lowercased(), p_away_crew: g.homeCrew == nil ? nil : g.awayCrew?.uuidString.lowercased())
     do {
       let data = try await client.rpc("create_game", params: params).execute().data
       let id = try VenzeJSON.decoder.decode(String.self, from: data)

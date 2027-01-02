@@ -205,3 +205,48 @@ extension VenzeAPI {
     catch { throw VenzeError("Sin conexión. Revisa tu internet e intenta de nuevo.", detail: String(describing: error)) }
   }
 }
+
+/// A court a player shares (the website's /courts/new). It shows as "por confirmar" until the Venze team checks it.
+public struct NewCourt: Sendable {
+  public var name = ""
+  public var lat: Double
+  public var lng: Double
+  public var paid = true
+  public var price = ""
+  public var sizes: Set<String> = []
+  public var surface = "turf"
+  public var contact = ""
+  public var address = ""
+  public var lit = false
+  public init(lat: Double, lng: Double) { self.lat = lat; self.lng = lng }
+  public static let surfaces: [(id: String, name: String)] = [("turf", "Sintético"), ("concrete", "Cemento"), ("grass", "Pasto natural"),
+                                                               ("futsal", "Futsal / parquet"), ("sand", "Arena"), ("indoor", "Techada")]
+  public var problem: String? {
+    let n = name.trimmingCharacters(in: .whitespaces)
+    if n.count < 3 || n.count > 50 { return "Ponle un nombre a la cancha (3 a 50 letras)." }
+    return nil
+  }
+}
+
+extension VenzeAPI {
+  /// Adds the court where its pin is; the pin's own place (country, region, area) is used, so the two always match.
+  public func addCourt(_ c: NewCourt) async throws -> UUID {
+    if let p = c.problem { throw VenzeError(p) }
+    guard let place = try await nearestPlace(lat: c.lat, lng: c.lng) else { throw VenzeError("El pin está lejos de ese lugar. Revisa dónde pusiste el pin o el distrito/ciudad.") }
+    struct P: Encodable {
+      let p_name: String; let p_lat: Double; let p_lng: Double; let p_surface: String; let p_lit: Bool; let p_district: String
+      let p_country: String; let p_state: String; let p_kind: String; let p_price: Double?; let p_contact: String?; let p_address: String?; let p_sizes: [String]
+    }
+    let price = Double(c.price.replacingOccurrences(of: ",", with: "."))
+    let contact = c.contact.trimmingCharacters(in: .whitespaces), address = c.address.trimmingCharacters(in: .whitespaces)
+    let params = P(p_name: c.name.trimmingCharacters(in: .whitespaces), p_lat: c.lat, p_lng: c.lng, p_surface: c.surface, p_lit: c.lit,
+                   p_district: place.area, p_country: place.country, p_state: place.state, p_kind: c.paid ? "paid" : "free",
+                   p_price: (price ?? 0) > 0 ? price : nil, p_contact: contact.isEmpty ? nil : String(contact.prefix(40)),
+                   p_address: address.isEmpty ? nil : String(address.prefix(120)), p_sizes: c.sizes.sorted())
+    do {
+      let data = try await client.rpc("add_court", params: params).execute().data
+      guard let id = UUID(uuidString: (try? VenzeJSON.decoder.decode(String.self, from: data)) ?? "") else { throw VenzeError("No se pudo agregar la cancha.") }
+      return id
+    } catch { throw VenzeError.from(error) }
+  }
+}
