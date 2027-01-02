@@ -9,13 +9,13 @@ struct TeamView: View {
 
   var body: some View {
     NavigationStack {
-      VStack(spacing: 0) {
-        Picker("", selection: $tab) { Text(t("Mi equipo")).tag(0); Text(t("Amigos")).tag(1) }
-          .pickerStyle(.segmented).padding(.horizontal, 16).padding(.vertical, 8)
+      VStack(alignment: .leading, spacing: 12) {
+        Text(t("Equipo").uppercased()).font(Theme.display(44)).padding(.horizontal, 16).padding(.top, 8).accessibilityAddTraits(.isHeader)
+        Segmented(options: [(0, t("Mi equipo")), (1, t("Amigos"))], selection: $tab).padding(.horizontal, 16)
         if tab == 0 { MyTeamScreen() } else { FriendsScreen() }
       }
       .venzeScreen()
-      .navigationTitle(t("Equipo"))
+      .toolbar(.hidden, for: .navigationBar)
       .venzeRoutes()
     }
   }
@@ -30,6 +30,7 @@ private struct MyTeamScreen: View {
   @State private var record: CrewRecord?
   @State private var invite: URL?
   @State private var unread = 0
+  @State private var last: ChatMessage?
   @State private var message: (text: String, ok: Bool)?
   @State private var confirmLeave = false
 
@@ -51,12 +52,31 @@ private struct MyTeamScreen: View {
   }
 
   @ViewBuilder private func team(_ m: MyCrew) -> some View {
-    Card {
+    NavigationLink { TeamChatScreen(crew: m.crew, members: members) } label: {
+      Card(padding: 14) {
+        HStack(spacing: 14) {
+          Image(systemName: "bubble.left").font(.system(size: 17)).frame(width: 42, height: 42)
+            .background(Color.white.opacity(0.06), in: Circle()).overlay(Circle().strokeBorder(Theme.edge))
+          VStack(alignment: .leading, spacing: 2) {
+            Text(t("Chat del equipo")).font(.system(size: 16, weight: .bold)).foregroundStyle(Theme.text)
+            if let l = last {
+              Text((l.userId == app.me?.id ? t("Tú") + ": " : "") + l.body).font(.caption).foregroundStyle(Theme.muted).lineLimit(1)
+            }
+          }
+          Spacer()
+          if unread > 0 { Text("\(unread)").font(.caption.weight(.heavy)).foregroundStyle(Theme.onLime).padding(.horizontal, 8).frame(height: 22).background(Theme.lime, in: Capsule()) }
+          Image(systemName: "chevron.right").foregroundStyle(Theme.muted)
+        }
+      }
+    }
+    .buttonStyle(.plain)
+    Card(tier: true) {
       HStack(spacing: 14) {
         Text(m.crew.tag).font(Theme.display(26, italic: false)).foregroundStyle(Theme.onLime)
           .frame(width: 68, height: 68).background(Theme.lime, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+          .shadow(color: Theme.lime.opacity(0.5), radius: 10)
         VStack(alignment: .leading, spacing: 4) {
-          Text(m.crew.name).font(Theme.display(28)).lineLimit(1)
+          Text(m.crew.name.uppercased()).font(Theme.display(30)).lineLimit(1).minimumScaleFactor(0.6)
           Text([m.crew.area, m.crew.youth ? "juvenil" : nil, m.isCaptain ? t("Capitán") : t("Jugador")].compactMap { $0 }.joined(separator: " · "))
             .font(.caption).foregroundStyle(Theme.muted)
         }
@@ -65,34 +85,26 @@ private struct MyTeamScreen: View {
     if let r = record {
       HStack(spacing: 10) { stat(r.won, t("Ganados")); stat(r.drawn, t("Empates")); stat(r.lost, t("Perdidos")); stat(r.zones, t("Zonas")) }
     }
-    NavigationLink { TeamChatScreen(crew: m.crew, members: members) } label: {
-      HStack {
-        Label(t("Chat del equipo"), systemImage: "bubble.left.and.bubble.right.fill").font(.headline)
-        Spacer()
-        if unread > 0 { Text("\(unread)").font(.caption.weight(.bold)).foregroundStyle(Theme.onLime).padding(.horizontal, 8).padding(.vertical, 3).background(Theme.lime, in: Capsule()) }
-        Image(systemName: "chevron.right").foregroundStyle(Theme.muted)
-      }
-      .padding(16).background(Theme.s1, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-    }
-    .buttonStyle(.plain)
     if let invite {
       Card {
         VStack(alignment: .leading, spacing: 10) {
           Text(t("Invita a tu equipo")).font(.headline)
           Text(t("Quien abra este enlace entra al equipo al instante.")).font(.caption).foregroundStyle(Theme.muted)
-          HStack(spacing: 10) {
-            Link(destination: URL(string: "https://wa.me/?text=" + (t("Únete a \(m.crew.name) en Venze: \(invite.absoluteString)").addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""))!) {
-              Label("WhatsApp", systemImage: "paperplane.fill")
-            }
-            .buttonStyle(PrimaryButton())
-            ShareLink(item: invite) { Label(t("Compartir"), systemImage: "square.and.arrow.up") }.buttonStyle(SecondaryButton())
+          Link(destination: URL(string: "https://wa.me/?text=" + (t("Únete a \(m.crew.name) en Venze: \(invite.absoluteString)").addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""))!) {
+            Label(t("Invitar por WhatsApp"), systemImage: "paperplane.fill")
+          }
+          .buttonStyle(PrimaryButton(arrow: true))
+          HStack {
+            Text(invite.absoluteString).font(.caption).foregroundStyle(Theme.muted2).lineLimit(1)
+            Spacer()
+            ShareLink(item: invite) { Image(systemName: "square.and.arrow.up") }.buttonStyle(IconButton(size: 36)).accessibilityLabel(t("Compartir"))
           }
         }
       }
     }
     HStack(spacing: 10) {
       Button(m.isCaptain ? t("Retar a un equipo") : t("Organizar")) { app.tab = .organize }.buttonStyle(SecondaryButton())
-      NavigationLink { ZonesScreen() } label: { Text(t("Zonas")) }.buttonStyle(SecondaryButton())
+      NavigationLink { ZonesScreen() } label: { Label(t("Zonas"), systemImage: "map") }.buttonStyle(SecondaryButton())
     }
     if m.isCaptain, !requests.isEmpty {
       SectionTitle(text: t("Quieren entrar · \(requests.count)"))
@@ -138,10 +150,12 @@ private struct MyTeamScreen: View {
 
   private func stat(_ n: Int, _ label: String) -> some View {
     VStack(spacing: 2) {
-      Text("\(n)").font(Theme.display(26, italic: false)).foregroundStyle(Theme.lime)
-      Text(label.uppercased()).font(.system(size: 9, weight: .bold)).tracking(1).foregroundStyle(Theme.muted)
+      Text("\(n)").font(.system(size: 28, weight: .heavy)).foregroundStyle(Theme.text)
+      Text(label.uppercased()).font(.system(size: 9.5, weight: .bold)).tracking(0.8).foregroundStyle(Theme.muted).lineLimit(1).minimumScaleFactor(0.8)
     }
-    .frame(maxWidth: .infinity).padding(.vertical, 10).background(Theme.s1, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    .frame(maxWidth: .infinity).padding(.vertical, 14)
+    .background(GlassFill(), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+    .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.edge))
   }
 
   private func load() async {
@@ -153,6 +167,7 @@ private struct MyTeamScreen: View {
       record = try? await app.api.crewRecord(m.crew.id)
       invite = try? await app.api.crewInviteLink()
       unread = await app.api.teamChatUnread()
+      last = await app.api.lastMessage(crew: m.crew.id)
     }
     loaded = true
   }

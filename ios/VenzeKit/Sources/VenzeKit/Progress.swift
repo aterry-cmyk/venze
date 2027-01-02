@@ -173,3 +173,72 @@ extension VenzeAPI {
     catch { throw VenzeError.from(error) }
   }
 }
+
+/// A row of the club or district ranking (the website's ranking tabs).
+public struct RankEntry: Sendable, Identifiable, Hashable {
+  public let id: String
+  public let name: String
+  public let players: Int
+  public let score: Int
+  public let mine: Bool
+  public let crewId: UUID?
+}
+
+extension VenzeAPI {
+  /// Points per player this season (or all time), in batches of 300 like the website.
+  private func points(of ids: [UUID], season: Season?) async -> [UUID: Int] {
+    struct R: Decodable { let user_id: UUID; let points: Int }
+    var out: [UUID: Int] = [:]
+    var i = 0
+    while i < ids.count {
+      let chunk = ids[i..<min(i + 300, ids.count)].map { $0.uuidString.lowercased() }
+      let rows: [R]
+      if let s = season { rows = (try? await decode(client.from("season_points").select("user_id,points").eq("season_id", value: s.id).in("user_id", values: chunk))) ?? [] }
+      else { rows = (try? await decode(client.from("player_stats").select("user_id,points").in("user_id", values: chunk))) ?? [] }
+      for r in rows { out[r.user_id] = r.points }
+      i += 300
+    }
+    return out
+  }
+
+  /// Clubs by their players' points (youth and event teams never appear). Returns the top 50 and your team's place.
+  public func rankingTeams(for me: Me, myCrew: UUID?, season: Season?) async throws -> (rows: [RankEntry], myRank: Int?, myScore: Int) {
+    struct M: Decodable { let user_id: UUID }
+    struct C: Decodable { let id: UUID; let name: String; let crew_members: [M] }
+    do {
+      let crews: [C] = try await decode(client.from("crews").select("id,name,tag,crew_members(user_id)").eq("country", value: me.profile.country)
+        .is("event_id", value: nil).eq("youth", value: false).limit(500))
+      let pts = await points(of: Array(Set(crews.flatMap { $0.crew_members.map(\.user_id) })), season: season)
+      let rows = crews.map { c in RankEntry(id: c.id.uuidString, name: c.name, players: c.crew_members.count,
+                                            score: c.crew_members.reduce(0) { $0 + (pts[$1.user_id] ?? 0) }, mine: c.id == myCrew, crewId: c.id) }
+        .sorted { $0.score > $1.score }
+      let at = rows.firstIndex { $0.mine }
+      return (Array(rows.prefix(50)), at.map { $0 + 1 }, at.map { rows[$0].score } ?? 0)
+    } catch { throw VenzeError.from(error) }
+  }
+
+  /// Districts (cities outside Peru) by their players' points; an area is a place within a state.
+  public func rankingAreas(for me: Me, season: Season?) async throws -> (rows: [RankEntry], myRank: Int?, myScore: Int) {
+    struct P: Decodable { let area: String?; let state: String? }
+    struct R: Decodable { let points: Int; let profiles: P? }
+    do {
+      let cc = me.profile.country
+      let data: [R]
+      if let s = season {
+        data = try await decode(client.from("season_points").select("points,profiles!inner(area,state,country)").eq("profiles.country", value: cc)
+          .eq("season_id", value: s.id).gt("points", value: 0).limit(5000))
+      } else {
+        data = try await decode(client.from("player_stats").select("points,profiles!inner(area,state,country)").eq("profiles.country", value: cc).gt("points", value: 0).limit(5000))
+      }
+      var sum: [String: (score: Int, n: Int)] = [:]
+      for r in data { guard let a = r.profiles?.area, let s = r.profiles?.state else { continue }; let k = "\(s)|\(a)"; let x = sum[k] ?? (0, 0); sum[k] = (x.score + r.points, x.n + 1) }
+      let myKey = "\(me.profile.state ?? "")|\(me.profile.area ?? "")"
+      let rows = sum.map { k, x -> RankEntry in
+        let parts = k.split(separator: "|", maxSplits: 1).map(String.init)
+        return RankEntry(id: k, name: cc == "PE" ? parts[1] : "\(parts[1]), \(parts[0])", players: x.n, score: x.score, mine: k == myKey, crewId: nil)
+      }.sorted { $0.score > $1.score || ($0.score == $1.score && $0.name < $1.name) }
+      let at = rows.firstIndex { $0.mine }
+      return (Array(rows.prefix(50)), at.map { $0 + 1 }, at.map { rows[$0].score } ?? 0)
+    } catch { throw VenzeError.from(error) }
+  }
+}

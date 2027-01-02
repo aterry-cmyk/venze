@@ -106,6 +106,11 @@ extension VenzeAPI {
 
   // MARK: Chat (games and teams)
 
+  /// The team chat's newest message, for the "Chat del equipo" row.
+  public func lastMessage(crew: UUID) async -> ChatMessage? {
+    ((try? await decode(client.from("messages").select("id,user_id,body,created_at").eq("crew_id", value: crew).order("id", ascending: false).limit(1))) as [ChatMessage]?)?.first
+  }
+
   public func messages(crew: UUID) async throws -> [ChatMessage] {
     do {
       let newest: [ChatMessage] = try await decode(client.from("messages").select("id,user_id,body,created_at").eq("crew_id", value: crew).order("id", ascending: false).limit(100))

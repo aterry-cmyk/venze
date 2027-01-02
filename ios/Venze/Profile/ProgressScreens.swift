@@ -2,66 +2,153 @@ import SwiftUI
 import PhotosUI
 import VenzeKit
 
-/// Ranking of the player's country: this season or all time, top 50, and where you stand.
+/// Ranking, the website's: players, clubs and districts (cities outside Peru), this season or all time, a podium for the
+/// top three, the rest as rows, and your own place at the bottom.
 struct RankingScreen: View {
   @Environment(AppModel.self) private var app
+  @State private var tab = 0
   @State private var season: Season?
   @State private var allTime = false
-  @State private var rows: [RankRow] = []
+  @State private var players: [RankRow] = []
+  @State private var others: [RankEntry] = []
   @State private var myRank: Int?
-  @State private var myPoints = 0
+  @State private var myScore = 0
+  @State private var myCrew: MyCrew?
   @State private var loading = true
   @State private var error: String?
 
+  private struct Row: Identifiable { let id: String; let name: String; let sub: String; let score: Int; let avatar: AvatarConfig?; let handle: String?; let mine: Bool }
+
   var body: some View {
-    List {
-      Section {
-        Picker("", selection: $allTime) {
-          Text(season.map { tr($0.name) } ?? t("Temporada")).tag(false)
-          Text(t("Histórico")).tag(true)
-        }
-        .pickerStyle(.segmented)
-        .listRowBackground(Color.clear)
-        if let me = app.me {
-          HStack {
-            Text(myRank.map { "#\($0)" } ?? "—").font(Theme.display(30, italic: false)).foregroundStyle(Theme.lime).frame(width: 80, alignment: .leading)
-            VStack(alignment: .leading) {
-              Text(t("Tú · \(me.profile.displayName)")).font(.headline)
-              Text(myRank == nil ? t("Juega esta temporada para entrar al ranking.") : t("\(myPoints) puntos en \(me.region.name)")).font(.caption).foregroundStyle(Theme.muted)
+    ScrollView {
+      VStack(alignment: .leading, spacing: 14) {
+        Text(t("Ranking")).font(.system(size: 34, weight: .heavy)).padding(.top, 4)
+        Segmented(options: [(0, t("Jugadores")), (1, t("Clubes")), (2, app.me?.profile.country == "PE" ? t("Distritos") : t("Ciudades"))], selection: $tab)
+        if let s = season {
+          HStack(spacing: 8) {
+            Chip(text: tr(s.name), on: !allTime) { allTime = false }
+            Chip(text: t("Histórico"), on: allTime) { allTime = true }
+            Spacer()
+            if !allTime, let e = s.endsOn, e.count >= 10 {
+              Text(t("Termina el \(String(e.dropFirst(8).prefix(2)) + "/" + String(e.dropFirst(5).prefix(2)))")).font(.caption).foregroundStyle(Theme.muted)
             }
           }
-          .listRowBackground(Theme.s1)
+        }
+        if let e = error { Notice(text: e) }
+        if loading { ProgressView().tint(Theme.lime).frame(maxWidth: .infinity).padding(.top, 30) }
+        else if rows.isEmpty {
+          Text(allTime ? t("Aún no hay nadie en el ranking. Juega un partido y suma tus primeros puntos.") : t("La temporada recién empieza. Juega un partido y sé el primero del ranking."))
+            .font(.subheadline).foregroundStyle(Theme.muted)
+        } else {
+          podium
+          if rows.count > 3 {
+            Card(padding: 0) {
+              VStack(spacing: 0) {
+                ForEach(Array(rows.dropFirst(3).enumerated()), id: \.element.id) { i, r in
+                  row(r, place: i + 4)
+                  if i < rows.count - 4 { Divider().overlay(Theme.line) }
+                }
+              }
+            }
+          }
+        }
+        if let label = mineLabel {
+          HStack(spacing: 12) {
+            AvatarCircle(url: nil, name: label, size: 44, avatar: tab == 0 ? app.me?.profile.avatar : nil)
+            VStack(alignment: .leading, spacing: 2) {
+              Text(tab == 0 ? t("Tu puesto") : tab == 1 ? t("Tu equipo") : t("Tu distrito")).font(.caption).foregroundStyle(Theme.muted)
+              Text(label).font(.system(size: 15, weight: .bold)).lineLimit(1)
+            }
+            Spacer()
+            Text(myRank.map { "#\($0)" } ?? "—").font(.system(size: 22, weight: .heavy)).foregroundStyle(Theme.lime)
+            Text("\(compact(myScore)) \(t("pts"))").font(.subheadline.weight(.bold)).foregroundStyle(Theme.muted)
+          }
+          .padding(14)
+          .background(GlassFill(tier: true), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+          .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Theme.lime.opacity(0.5)))
         }
       }
-      if let e = error { Notice(text: e).listRowBackground(Color.clear) }
-      Section {
-        if loading { ProgressView().tint(Theme.lime).frame(maxWidth: .infinity).listRowBackground(Color.clear) }
-        ForEach(Array(rows.enumerated()), id: \.element.id) { i, r in
-          NavigationLink { PlayerView(handle: r.handle) } label: {
-            HStack(spacing: 12) {
-              Text("\(i + 1)").font(Theme.display(20, italic: false)).foregroundStyle(i < 3 ? Theme.lime : Theme.muted).frame(width: 32)
-              AvatarCircle(url: nil, name: r.name, size: 34, avatar: r.avatar)
-              VStack(alignment: .leading, spacing: 2) { Text(r.name).font(.subheadline.weight(.semibold)); Text("@\(r.handle)").font(.caption).foregroundStyle(Theme.muted) }
-              Spacer()
-              Text("\(r.points)").font(.subheadline.weight(.bold)).monospacedDigit()
+      .padding(.horizontal, 16).padding(.bottom, 24)
+    }
+    .venzeScreen()
+    .navigationBarTitleDisplayMode(.inline)
+    .task { season = try? await app.api.currentSeason(); if let me = app.me { myCrew = try? await app.api.myCrew(me.id) }; await load() }
+    .onChange(of: allTime) { Task { await load() } }
+    .onChange(of: tab) { Task { await load() } }
+  }
+
+  private var rows: [Row] {
+    if tab == 0 {
+      return players.map { Row(id: $0.id.uuidString, name: $0.name, sub: "@\($0.handle)", score: $0.points, avatar: $0.avatar, handle: $0.handle, mine: $0.userId == app.me?.id) }
+    }
+    return others.map { Row(id: $0.id, name: $0.name, sub: t("\($0.players) jugadores"), score: $0.score, avatar: nil, handle: nil, mine: $0.mine) }
+  }
+
+  private var mineLabel: String? {
+    switch tab {
+    case 0: return app.me?.profile.displayName
+    case 1: return myCrew?.crew.name
+    default: return app.me?.profile.area
+    }
+  }
+
+  // second, first, third, the first raised with a crown
+  private var podium: some View {
+    HStack(alignment: .bottom, spacing: 10) {
+      ForEach([1, 0, 2].filter { $0 < rows.count }, id: \.self) { i in
+        let r = rows[i], first = i == 0
+        who(r) {
+          VStack(spacing: 6) {
+            if i != 1 { Image(systemName: "crown.fill").font(.system(size: first ? 26 : 18)).foregroundStyle(first ? Color(hex: 0xF5C542) : Color(hex: 0xC9CED6)) }
+            ZStack(alignment: .bottom) {
+              AvatarCircle(url: nil, name: r.name, size: first ? 92 : 70, avatar: r.avatar)
+                .overlay(Circle().strokeBorder(first ? Theme.lime : Theme.edge, lineWidth: first ? 3 : 1.5))
+                .shadow(color: first ? Theme.lime.opacity(0.6) : .clear, radius: 14)
+              Text("\(i + 1)").font(.system(size: 12, weight: .heavy)).foregroundStyle(Theme.onLime).frame(width: 22, height: 22).background(Theme.lime, in: Circle()).offset(y: 10)
             }
+            Text(r.name).font(.system(size: 13.5, weight: .bold)).lineLimit(1).padding(.top, 6)
+            Text(compact(r.score)).font(.system(size: 17, weight: .heavy)).foregroundStyle(Theme.lime)
           }
-          .listRowBackground(r.userId == app.me?.id ? Theme.lime.opacity(0.12) : Theme.s1)
+          .frame(maxWidth: .infinity)
+          .padding(.vertical, 12)
+          .background(GlassFill(tier: first), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+          .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(first ? Theme.lime.opacity(0.5) : Theme.edge))
+          .offset(y: first ? -12 : 0)
         }
       }
     }
-    .venzeScreen()
-    .navigationTitle(t("Ranking")).navigationBarTitleDisplayMode(.inline)
-    .task { season = try? await app.api.currentSeason(); await load() }
-    .onChange(of: allTime) { Task { await load() } }
+    .padding(.top, 16)
+  }
+
+  private func row(_ r: Row, place: Int) -> some View {
+    who(r) {
+      HStack(spacing: 12) {
+        Text("\(place)").font(.system(size: 15, weight: .heavy)).foregroundStyle(Theme.muted).frame(width: 28)
+        AvatarCircle(url: nil, name: r.name, size: 38, avatar: r.avatar)
+        VStack(alignment: .leading, spacing: 2) { Text(r.name).font(.system(size: 15, weight: .bold)).lineLimit(1); Text(r.sub).font(.caption).foregroundStyle(Theme.muted).lineLimit(1) }
+        Spacer()
+        Text(compact(r.score)).font(.system(size: 15, weight: .heavy)).monospacedDigit()
+      }
+      .padding(.horizontal, 14).padding(.vertical, 10)
+      .background(r.mine ? Theme.lime.opacity(0.1) : .clear)
+    }
+  }
+
+  @ViewBuilder private func who<C: View>(_ r: Row, @ViewBuilder _ c: () -> C) -> some View {
+    if let h = r.handle { NavigationLink { PlayerView(handle: h) } label: { c() }.buttonStyle(.plain) } else { c() }
   }
 
   private func load() async {
     guard let me = app.me else { return }
     loading = true
+    let s = allTime ? nil : season
     do {
-      let r = try await app.api.ranking(for: me, season: allTime ? nil : season)
-      rows = r.rows; myRank = r.myRank; myPoints = r.myPoints; error = nil
+      switch tab {
+      case 0: let r = try await app.api.ranking(for: me, season: s); players = r.rows; myRank = r.myRank; myScore = r.myPoints
+      case 1: let r = try await app.api.rankingTeams(for: me, myCrew: myCrew?.crew.id, season: s); others = r.rows; myRank = r.myRank; myScore = r.myScore
+      default: let r = try await app.api.rankingAreas(for: me, season: s); others = r.rows; myRank = r.myRank; myScore = r.myScore
+      }
+      error = nil
     } catch { self.error = VenzeError.from(error).message }
     loading = false
   }
