@@ -186,7 +186,7 @@ struct CreateGameView: View {
       .foregroundStyle(on ? Theme.onLime : Theme.text)
       .frame(maxWidth: .infinity, minHeight: 92, alignment: .topLeading)
       .padding(14)
-      .background(on ? AnyShapeStyle(Theme.lime) : AnyShapeStyle(GlassFill()), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+      .background { if on { RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Theme.lime) } else { GlassFill().clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous)) } }
       .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(on ? Theme.lime : Theme.edge))
       .shadow(color: on ? Theme.lime.opacity(0.5) : .clear, radius: 12)
     }

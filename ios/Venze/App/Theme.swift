@@ -207,6 +207,13 @@ struct GlassFill: View {
   }
 }
 
+extension View {
+  /// The glass fill behind a view, clipped to a shape (GlassFill is a view, not a colour, so it needs its own form).
+  func background<S: Shape>(_ glass: GlassFill, in shape: S) -> some View {
+    background { glass.clipShape(shape) }
+  }
+}
+
 /// A photo card: the image, a dark fade to the bottom and a thin accent beam across it (the website's .hero).
 struct PhotoCard<Content: View>: View {
   let image: String
