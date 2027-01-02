@@ -150,6 +150,19 @@ extension VenzeAPI {
     _ = try? await client.from("notifications").update(U(read_at: VenzeJSON.isoString(Date()))).eq("user_id", value: uid).is("read_at", value: nil).execute()
   }
 
+  /// The newest unread level-up notice, which the app celebrates once (the website's LevelUpMoment).
+  public func pendingLevelUp(_ uid: UUID) async -> VenzeNotification? {
+    let rows: [VenzeNotification] = (try? await decode(client.from("notifications").select("*").eq("user_id", value: uid).eq("kind", value: "level_up")
+      .is("read_at", value: nil).order("created_at", ascending: false).limit(1))) ?? []
+    return rows.first
+  }
+
+  /// Marks one notice read (after its celebration has played).
+  public func markNotificationRead(_ id: Int) async {
+    struct U: Encodable { let read_at: String }
+    _ = try? await client.from("notifications").update(U(read_at: VenzeJSON.isoString(Date()))).eq("id", value: id).execute()
+  }
+
   public func unreadNotifications(_ uid: UUID) async -> Int {
     (try? await client.from("notifications").select("id", head: true, count: .exact).eq("user_id", value: uid).is("read_at", value: nil).execute().count) ?? 0
   }

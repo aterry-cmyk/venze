@@ -161,63 +161,97 @@ struct NotificationsScreen: View {
   @State private var loading = true
 
   var body: some View {
-    List {
-      if loading { ProgressView().tint(Theme.lime).frame(maxWidth: .infinity).listRowBackground(Color.clear) }
-      else if items.isEmpty { Text(t("No tienes avisos todavía.")).foregroundStyle(Theme.muted).listRowBackground(Color.clear) }
-      ForEach(items) { n in
-        Group {
-          // team and profile notices open their tab; everything else opens its screen here
-          if let tab = tabFor(n) {
-            Button { app.tab = tab; Haptic.tap() } label: { HStack { row(n); Spacer(); Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(Theme.muted2) } }
-              .foregroundStyle(Theme.text)
-          } else {
-            NavigationLink { destination(n) } label: { row(n) }
+    ScrollView {
+      VStack(alignment: .leading, spacing: 10) {
+        Text(t("Avisos").uppercased()).font(Theme.display(44)).accessibilityAddTraits(.isHeader)
+        if loading { ProgressView().tint(Theme.lime).frame(maxWidth: .infinity).padding(.top, 20) }
+        else if items.isEmpty {
+          Card {
+            VStack(spacing: 10) {
+              Image(systemName: "bell.slash").font(.system(size: 34)).foregroundStyle(Theme.muted)
+              Text(t("No tienes avisos todavía.")).foregroundStyle(Theme.muted)
+            }
+            .frame(maxWidth: .infinity)
           }
         }
-        .listRowBackground(Theme.s1)
+        ForEach(items) { n in
+          Group {
+            // team and profile notices open their tab; everything else opens its screen here
+            if let tab = tabFor(n) {
+              Button { app.tab = tab; Haptic.tap() } label: { row(n) }
+            } else {
+              NavigationLink { destination(n) } label: { row(n) }
+            }
+          }
+          .buttonStyle(.plain)
+        }
       }
+      .padding(.horizontal, 16).padding(.bottom, 24)
     }
     .venzeScreen()
-    .navigationTitle(t("Avisos")).navigationBarTitleDisplayMode(.inline)
+    .navigationBarTitleDisplayMode(.inline)
     .refreshable { await load() }
     .task { await load() }
   }
 
   private func row(_ n: VenzeNotification) -> some View {
     HStack(alignment: .top, spacing: 12) {
-      Circle().fill(n.readAt == nil ? Theme.lime : Color.clear).frame(width: 8, height: 8).padding(.top, 6)
+      Image(systemName: icon(n.kind)).font(.system(size: 15, weight: .bold)).foregroundStyle(n.readAt == nil ? Theme.onLime : Theme.lime)
+        .frame(width: 36, height: 36).background(n.readAt == nil ? Theme.lime : Theme.lime.opacity(0.12), in: Circle())
       VStack(alignment: .leading, spacing: 3) {
-        Text(trNote(n.title)).font(.subheadline.weight(.semibold))
+        Text(trNote(n.title)).font(.system(size: 15, weight: .bold)).foregroundStyle(Theme.text)
         if let b = n.body, !b.isEmpty { Text(trNote(b)).font(.caption).foregroundStyle(Theme.muted) }
         Text(n.createdAt, style: .relative).font(.caption2).foregroundStyle(Theme.muted2)
       }
+      Spacer(minLength: 0)
+      Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(Theme.muted2).padding(.top, 10)
     }
+    .padding(14)
+    .background(GlassFill(), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+    .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(n.readAt == nil ? Theme.lime.opacity(0.4) : Theme.edge))
   }
 
-  private func parts(_ n: VenzeNotification) -> [String] {
-    (n.link ?? "").split(separator: "?").first.map { $0.split(separator: "/").map(String.init) } ?? []
+  private func icon(_ kind: String) -> String {
+    switch kind {
+    case "level_up", "points": "arrow.up.circle.fill"
+    case "game", "reminder", "confirm", "vote", "result", "dispute": "sportscourt.fill"
+    case "mvp", "trophy", "platinum": "crown.fill"
+    case "goal", "challenge", "post": "video.fill"
+    case "crew": "person.3.fill"
+    case "event": "trophy.fill"
+    case "follow": "person.badge.plus"
+    case "like", "comment": "heart.fill"
+    case "fair_play": "hand.raised.fill"
+    case "promo": "gift.fill"
+    default: "bell.fill"
+    }
   }
 
   /// Links the database sends that belong to a tab: /crew, /crew/chat, /crews/<id> (a join request) and /me.
   private func tabFor(_ n: VenzeNotification) -> AppModel.Tab? {
-    switch parts(n).first {
-    case "crew", "crews": return .team
-    case "me": return .profile
-    default: return nil
+    switch PushLink(n.link) {
+    case .team: .team
+    case .profile: .profile
+    default: nil
     }
   }
 
-  /// The native screen a notification's link points to.
+  /// The native screen a notification's link points to (the same links a tapped push opens).
   @ViewBuilder private func destination(_ n: VenzeNotification) -> some View {
-    let p = parts(n)
-    if p.count >= 2, p[0] == "games", let id = UUID(uuidString: p[1]) { GameView(id: id) }
-    else if p.count >= 2, p[0] == "u" { PlayerView(handle: p[1]) }
-    else if p.first == "ranking" { RankingScreen() }
-    else if p.first == "goals" { ChallengesScreen() }
-    else if p.count >= 2, p[0] == "championships", let id = UUID(uuidString: p[1]) { TournamentScreen(id: id) }
-    else if p.count >= 2, p[0] == "e" { EventLink(slug: p[1], draft: p.count >= 3 && p[2] == "draft") }
-    else if p.first == "championships" { ChampionshipsScreen() }
-    else { NotificationDetail(n: n) }
+    switch PushLink(n.link) {
+    case .game(let id): GameView(id: id)
+    case .player(let handle): PlayerView(handle: handle)
+    case .ranking: RankingScreen()
+    case .goals: ChallengesScreen()
+    case .tournament(let id): TournamentScreen(id: id)
+    case .event(let slug, let draft): EventLink(slug: slug, draft: draft)
+    case .tournaments: ChampionshipsScreen()
+    case .levelUp: LevelUpScreen()
+    case .path: ProgressScreen()
+    case .league: MajorLeagueScreen()
+    case .nearby: NearbyScreen()
+    case .notifications, .team, .profile: NotificationDetail(n: n)
+    }
   }
 
   private func load() async {
@@ -225,6 +259,36 @@ struct NotificationsScreen: View {
     items = (try? await app.api.notifications(me.id)) ?? []
     loading = false
     await app.api.markNotificationsRead(me.id)
+  }
+}
+
+/// Subiste, the website's /levelup: your level on your tier's shield.
+struct LevelUpScreen: View {
+  @Environment(AppModel.self) private var app
+  @Environment(\.dismiss) private var dismiss
+  var body: some View {
+    if let st = app.me?.stats {
+      let tier = Tier.forLevel(st.level, platinum: st.platinum)
+      VStack(spacing: 12) {
+        Spacer()
+        Text(t("SUBISTE")).font(.system(size: 13, weight: .bold)).tracking(4).foregroundStyle(Theme.muted)
+        ZStack {
+          Image(LevelUpMoment.shield(for: tier).0).resizable().scaledToFit().frame(width: 280).hueRotation(.degrees(LevelUpMoment.shield(for: tier).1))
+            .shadow(color: Color(hex: tier.hex).opacity(0.6), radius: 40)
+          Text(st.platinum ? "∞" : "\(st.level)").font(.system(size: 96, weight: .black, design: .rounded))
+            .foregroundStyle(LinearGradient(colors: [.white, Color(hex: tier.hex)], startPoint: .top, endPoint: .bottom)).offset(y: 30)
+        }
+        Text(t("Nivel \(tier.name)")).font(Theme.display(30))
+        Text(t("Tu tarjeta toma los colores de tu nivel. Se abren formatos nuevos mientras subes.")).font(.subheadline).foregroundStyle(Theme.muted)
+          .multilineTextAlignment(.center).frame(maxWidth: 300)
+        Spacer()
+        Button { app.tab = .feed; dismiss() } label: { Text(t("Seguir jugando")) }.buttonStyle(PrimaryButton(arrow: true))
+        NavigationLink { ProgressScreen() } label: { Text(t("Ver tu camino")).font(.subheadline).foregroundStyle(Theme.muted) }.padding(.bottom, 12)
+      }
+      .padding(.horizontal, 24)
+      .frame(maxWidth: .infinity)
+      .venzeScreen()
+    }
   }
 }
 

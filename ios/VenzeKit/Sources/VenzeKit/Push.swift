@@ -23,6 +23,7 @@ extension VenzeAPI {
 /// Where a notification's link leads (the same links the database writes for the website).
 public enum PushLink: Equatable, Sendable {
   case game(UUID), player(String), team, profile, ranking, goals, tournament(UUID), event(slug: String, draft: Bool), tournaments, notifications
+  case levelUp, path, league, nearby
 
   public init(_ link: String?) {
     let p = (link ?? "").split(separator: "?").first.map { $0.split(separator: "/").map(String.init) } ?? []
@@ -36,6 +37,10 @@ public enum PushLink: Equatable, Sendable {
     case "championships" where p.count >= 2: self = UUID(uuidString: p[1]).map { .tournament($0) } ?? .tournaments
     case "championships": self = .tournaments
     case "e" where p.count >= 2: self = .event(slug: p[1], draft: p.count >= 3 && p[2] == "draft")
+    case "levelup": self = .levelUp
+    case "path": self = .path
+    case "league": self = .league
+    case "nearby": self = .nearby
     default: self = .notifications
     }
   }

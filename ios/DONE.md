@@ -14,7 +14,7 @@ Status: ☐ to do · ◐ built, not yet checked in the simulator · ☑ done and
 - ◐ Ranking: Clubes and Distritos tabs
 - ◐ Tu camino: "Cómo sumas" points table and the Major card (the website's /path)
 - ◐ Major League page (/league) and its invitation (/league/invite)
-- ☐ The level-up page (/levelup)
+- ◐ The level-up page (/levelup) and the level-up celebration (shield, rays, the level counting up) when a level-up notice is unread
 - ◐ Cerca (/nearby): courts (paid/free), games and events in an area, in tabs
 - ☐ A court's own page (/courts/[id]); another team's page (/crews/[id])
 - ◐ First run like the website: the tutorial before setup (/tutorial)

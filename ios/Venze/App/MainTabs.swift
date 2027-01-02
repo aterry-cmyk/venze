@@ -4,6 +4,8 @@ import VenzeKit
 /// The five tabs, the same as the website's bar.
 struct MainTabs: View {
   @Environment(AppModel.self) private var app
+  @Environment(\.scenePhase) private var phase
+  @State private var levelUp: VenzeNotification?
 
   var body: some View {
     @Bindable var app = app
@@ -18,12 +20,95 @@ struct MainTabs: View {
     .overlay(alignment: .bottom) { VenzeTabBar(tab: $app.tab) }
     .ignoresSafeArea(.keyboard)
     .onChange(of: app.tab) { Haptic.tap() }
+    // a level-up celebrates itself once, like the website's LevelUpMoment
+    .overlay { if let up = levelUp, let me = app.me { LevelUpMoment(notice: up, stats: me.stats) { withAnimation { levelUp = nil }; Task { await app.api.markNotificationRead(up.id) } } } }
+    .task(id: app.me?.stats.level) { await checkLevelUp() }
+    .onChange(of: phase) { _, p in if p == .active { Task { await checkLevelUp() } } }
     // a tapped notification opens its screen here
     .sheet(item: $app.opened) { PushTarget(link: $0) }
     #if DEBUG
     // the cloud build's screenshot script opens a screen with -VenzeOpen <name>
     .sheet(isPresented: .constant(DebugScreen.names.contains(app.debugOpen ?? ""))) { DebugScreen(name: app.debugOpen ?? "") }
     #endif
+  }
+
+  private func checkLevelUp() async {
+    guard levelUp == nil, let me = app.me, let up = await app.api.pendingLevelUp(me.id) else { return }
+    withAnimation(.spring(response: 0.5, dampingFraction: 0.7)) { levelUp = up }
+  }
+}
+
+/// Level up: the tier shield pops in with a shockwave and rays, the new level counts up (the website's LevelUpMoment).
+struct LevelUpMoment: View {
+  let notice: VenzeNotification
+  let stats: PlayerStats
+  var close: () -> Void
+  @Environment(\.accessibilityReduceMotion) private var still
+  @State private var shown = false
+  @State private var spin = false
+  @State private var count = 0
+
+  private var tier: Tier { Tier.forLevel(stats.level, platinum: stats.platinum) }
+  private var newTier: Bool { (notice.body ?? "").contains("tier") }
+  /// The website's shield per tier: which image and how far its colour is turned.
+  private var shield: (String, Double) { Self.shield(for: tier) }
+  static func shield(for tier: Tier) -> (String, Double) {
+    switch tier {
+    case .rookie: ("ShieldGraphite", 0)
+    case .street: ("ShieldFire", 62)
+    case .pro: ("ShieldFire", 195)
+    case .elite: ("ShieldFire", 0)
+    case .legend: ("ShieldFire", 28)
+    case .major: ("ShieldChrome", 0)
+    }
+  }
+
+  var body: some View {
+    ZStack {
+      Color.black.opacity(0.82).ignoresSafeArea()
+      // turning rays in the tier colour
+      AngularGradient(colors: Array(repeating: [Color(hex: tier.hex).opacity(0.35), .clear], count: 12).flatMap { $0 }, center: .center)
+        .frame(width: 900, height: 900).mask(RadialGradient(colors: [.white, .clear], center: .center, startRadius: 40, endRadius: 420))
+        .rotationEffect(.degrees(spin ? 360 : 0)).opacity(shown ? 1 : 0).allowsHitTesting(false)
+      VStack(spacing: 14) {
+        ZStack {
+          Circle().strokeBorder(Color(hex: tier.hex), lineWidth: 3).frame(width: 240, height: 240)
+            .scaleEffect(shown ? 1.8 : 0.4).opacity(shown ? 0 : 0.9)
+          Image(shield.0).resizable().scaledToFit().frame(width: 260).hueRotation(.degrees(shield.1))
+            .shadow(color: Color(hex: tier.hex).opacity(0.6), radius: 40)
+          VStack(spacing: 0) {
+            Text(t("NIVEL")).font(Theme.display(36))
+            Text(stats.platinum ? "∞" : "\(count)").font(.system(size: 76, weight: .black, design: .rounded)).monospacedDigit()
+              .foregroundStyle(LinearGradient(colors: [.white, Color(hex: tier.hex)], startPoint: .top, endPoint: .bottom))
+              .contentTransition(.numericText(value: Double(count)))
+          }
+          .offset(y: 24)
+        }
+        .scaleEffect(shown ? 1 : 0.3).opacity(shown ? 1 : 0)
+        Text(newTier ? t("Desbloqueaste \(tier.name)") : t("Nivel \(stats.level)")).font(Theme.display(28))
+          .opacity(shown ? 1 : 0).offset(y: shown ? 0 : 20)
+        if newTier { Text(t("Tu tarjeta cambia de color. Hay formatos nuevos.")).font(.subheadline).foregroundStyle(Theme.muted).opacity(shown ? 1 : 0) }
+        Text(t("Toca para seguir")).font(.caption).foregroundStyle(Theme.muted2).padding(.top, 20).opacity(shown ? 1 : 0)
+      }
+      .padding(24)
+    }
+    .contentShape(Rectangle())
+    .onTapGesture(perform: close)
+    .accessibilityElement(children: .combine)
+    .accessibilityLabel(t("Subiste de nivel"))
+    .accessibilityAddTraits(.isModal)
+    .accessibilityAction(named: t("Cerrar"), close)
+    .transition(.opacity)
+    .task {
+      count = max(0, stats.level - 1)
+      Haptic.success()
+      withAnimation(still ? nil : .spring(response: 0.6, dampingFraction: 0.6)) { shown = true }
+      if !still { withAnimation(.linear(duration: 30).repeatForever(autoreverses: false)) { spin = true } }
+      try? await Task.sleep(for: .milliseconds(still ? 0 : 500))
+      withAnimation(.easeOut(duration: 0.7)) { count = stats.level }
+      try? await Task.sleep(for: .seconds(4.2))
+      if !Task.isCancelled { close() }
+    }
   }
 }
 

@@ -130,6 +130,10 @@ struct PushTarget: View {
         case .event(let slug, let draft): EventLink(slug: slug, draft: draft)
         case .tournaments: ChampionshipsScreen()
         case .notifications, .team, .profile: NotificationsScreen()
+        case .levelUp: LevelUpScreen()
+        case .path: ProgressScreen()
+        case .league: MajorLeagueScreen()
+        case .nearby: NearbyScreen()
         }
       }
       .toolbar { ToolbarItem(placement: .cancellationAction) { Button(t("Cerrar")) { dismiss() } } }
