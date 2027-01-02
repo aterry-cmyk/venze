@@ -1,0 +1,12 @@
+{
+  "images": [
+    {
+      "filename": "ShieldChrome.png",
+      "idiom": "universal"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

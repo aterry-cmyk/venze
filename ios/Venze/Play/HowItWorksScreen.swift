@@ -19,6 +19,8 @@ struct HowItWorksScreen: View {
           body: t("+30 por jugar, hasta +50 si ganas, +30 si te votan MVP. De Rookie a Legend en 50 niveles; Major abre la Major League Venze en 2028. Cada nivel cambia el color de tu tarjeta."), icon: "chart.line.uptrend.xyaxis"),
   ]
   @State private var page = 0
+  /// Counts as the "Mira cómo funciona Venze" first step, like the website's tour cookie.
+  @AppStorage("venze.tourSeen") private var tourSeen = false
   @Environment(\.dismiss) private var dismiss
 
   var body: some View {
@@ -45,5 +47,6 @@ struct HowItWorksScreen: View {
     }
     .venzeScreen()
     .navigationTitle(t("Cómo funciona")).navigationBarTitleDisplayMode(.inline)
+    .onAppear { tourSeen = true }
   }
 }

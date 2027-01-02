@@ -222,3 +222,10 @@ extension VenzeAPI {
     catch { throw VenzeError("No se pudo. Inténtalo de nuevo.", detail: String(decoding: data.prefix(300), as: UTF8.self)) }
   }
 }
+
+extension VenzeAPI {
+  /// How many clips and photos a player has posted (the first-steps checklist).
+  public func postCount(_ uid: UUID) async -> Int {
+    (try? await client.from("posts").select("id", head: true, count: .exact).eq("user_id", value: uid).execute().count) ?? 0
+  }
+}

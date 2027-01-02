@@ -65,6 +65,7 @@ final class AppModel {
     guard api.currentUserId != nil else { me = nil; phase = .signedOut; return }
     do {
       me = try await api.me()
+      if let me { Accent.shared.set(level: me.stats.level, platinum: me.stats.platinum) }
       let wasReady = phase == .ready
       phase = me == nil ? .needsSetup : .ready
       if phase == .ready && !wasReady {
