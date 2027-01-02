@@ -138,30 +138,65 @@ struct CourtSheet: View {
   var showDistance = true
   @Environment(AppModel.self) private var app
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.openURL) private var openURL
   @State private var games: [Game] = []
   @State private var full: Court?
+  @State private var leaders: [ZoneLeader] = []
 
+  /// The court page, like the website's /courts/[id]: what it is and costs, booking, directions, games there, who rules the zone.
   var body: some View {
     NavigationStack {
       ScrollView {
         VStack(alignment: .leading, spacing: 14) {
-          Text(court.name).font(Theme.display(30))
-          HStack(spacing: 6) {
-            Pill(text: Surface.name(court.surface))
-            if court.lit { Pill(text: t("Con luz")) }
-            if showDistance { Pill(text: Distance.text(meters: court.distanceM)) }
-            if full?.kind == "paid" { Pill(text: t("Pagada")) }
+          PhotoCard(image: courtPhoto(court.id.uuidString.lowercased()), height: 150) {
+            HStack(spacing: 6) {
+              if let k = full?.kind { Pill(text: k == "paid" ? t("Pagada") : t("Gratis"), accent: k == "free") }
+              if let v = full?.verified { Pill(text: v ? t("Confirmada por Venze") : t("Por confirmar"), accent: v) }
+            }
           }
-          if let a = full?.address ?? full?.district { Text(a).foregroundStyle(Theme.muted) }
+          Text(court.name).font(Theme.display(32))
+          Text(facts).font(.subheadline).foregroundStyle(Theme.muted)
+          if let a = full?.address, !a.isEmpty { Text(a).font(.subheadline) }
+          if full?.kind == "paid" { Text(priceText).font(.system(size: 16, weight: .bold)).foregroundStyle(Theme.lime) }
           HStack(spacing: 10) {
+            Button { dismiss(); app.organize(at: court.id, name: court.name) } label: { Label(t("Organizar aquí"), systemImage: "plus") }
+              .buttonStyle(booking == nil ? AnyButtonStyle(PrimaryButton()) : AnyButtonStyle(SecondaryButton()))
             Button { directions() } label: { Label(t("Cómo llegar"), systemImage: "arrow.triangle.turn.up.right.diamond.fill") }
               .buttonStyle(SecondaryButton())
-            Button { dismiss(); app.organize(at: court.id, name: court.name) } label: { Label(t("Organizar aquí"), systemImage: "plus") }
-              .buttonStyle(PrimaryButton())
           }
-          SectionTitle(text: games.isEmpty ? t("Sin partidos por jugar") : t("Partidos por jugar"))
+          if let b = booking {
+            Button { openURL(b) } label: { Label(t("Reservar por WhatsApp"), systemImage: "message.fill") }.buttonStyle(PrimaryButton())
+            Text(t("Se abre WhatsApp con el mensaje listo. El pago se hace directo con la cancha.")).font(.caption).foregroundStyle(Theme.muted).frame(maxWidth: .infinity)
+          } else if let tel = full?.phoneURL, let c = full?.contact {
+            let call = t("Llamar")
+            Button { openURL(tel) } label: { Text(t("\(call) para reservar") + " · " + c) }.buttonStyle(SecondaryButton())
+          } else if full?.kind == "paid" {
+            Text(t("Aún no tenemos el contacto para reservar.")).font(.caption).foregroundStyle(Theme.muted)
+          }
+          SectionTitle(text: t("Partidos aquí"))
+          if games.isEmpty { Card { Text(t("No hay partidos programados aquí. Organiza uno.")).foregroundStyle(Theme.muted) } }
           ForEach(games) { g in
             NavigationLink(value: Route.game(g.id)) { GameRow(game: g, region: app.me?.region ?? .of("PE"), mine: false) }.buttonStyle(.plain)
+          }
+          if !leaders.isEmpty {
+            SectionTitle(text: t("Quién domina esta zona"))
+            Card(padding: 0) {
+              VStack(spacing: 0) {
+                ForEach(leaders) { l in
+                  NavigationLink { CrewScreen(id: l.id) } label: {
+                  HStack(spacing: 12) {
+                    Initials(name: l.name, size: 36)
+                    Text(l.name).font(.system(size: 15, weight: .bold))
+                    Spacer()
+                    Text("\(l.share)%").font(Theme.display(22)).foregroundStyle(Theme.lime)
+                  }
+                  .padding(12)
+                  }
+                  .buttonStyle(.plain)
+                  if l.id != leaders.last?.id { Divider().overlay(Theme.edge) }
+                }
+              }
+            }
           }
         }
         .padding(18)
@@ -173,7 +208,27 @@ struct CourtSheet: View {
     .task {
       full = try? await app.api.court(court.id)
       games = (try? await app.api.games(at: court.id)) ?? []
+      if let z = full?.zoneId { leaders = await app.api.zoneLeaders(z) }
     }
+  }
+
+  private var facts: String {
+    var f: [String] = []
+    if let d = full?.district { f.append(d) }
+    f.append(Surface.name(full?.surface ?? court.surface))
+    if full?.lit ?? court.lit { f.append(t("con luz")) }
+    if let sz = full?.sizes, !sz.isEmpty { f.append(sz.map(Mode.name).joined(separator: ", ")) }
+    if showDistance { f.append(Distance.text(meters: court.distanceM)) }
+    return f.joined(separator: " · ")
+  }
+
+  private var priceText: String {
+    guard let p = full?.priceHour, let m = Region.of(full?.country ?? "PE").money(p) else { return t("Precio por confirmar") }
+    return t("\(m) por hora") + (full?.verified == true ? "" : " " + t("(precio por confirmar)"))
+  }
+
+  private var booking: URL? {
+    full?.bookingURL(text: t("Hola, vi la cancha \(court.name) en Venze. Quisiera reservar para el día ___ a las ___ (fútbol ___). ¿Está disponible y cuánto sería?"))
   }
 
   private func directions() {
@@ -181,6 +236,13 @@ struct CourtSheet: View {
     item.name = court.name
     item.openInMaps(launchOptions: [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeDefault])
   }
+}
+
+/// Lets one button switch between the two button styles.
+struct AnyButtonStyle: ButtonStyle {
+  private let make: (Configuration) -> AnyView
+  init<S: ButtonStyle>(_ s: S) { make = { AnyView(s.makeBody(configuration: $0)) } }
+  func makeBody(configuration: Configuration) -> some View { make(configuration) }
 }
 
 /// MapKit's own map view: SwiftUI's Map can't group pins into clusters yet.

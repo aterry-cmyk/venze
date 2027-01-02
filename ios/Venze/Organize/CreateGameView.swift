@@ -20,6 +20,7 @@ struct CreateGameView: View {
   @State private var notes = ""
   @State private var crew: MyCrew?
   @State private var asTeam = false
+  @State private var teamOpen = false
   @State private var challenge: UUID?
   @State private var rivals: [Crew] = []
   @State private var busy = false
@@ -118,7 +119,7 @@ struct CreateGameView: View {
 
           if let c = crew, c.isCaptain {
             Card {
-              DisclosureGroup(t("Jugar como \(c.crew.name) (opcional)")) {
+              DisclosureGroup(t("Jugar como \(c.crew.name) (opcional)"), isExpanded: $teamOpen) {
                 VStack(alignment: .leading, spacing: 12) {
                   Toggle(t("Es un partido de mi equipo"), isOn: $asTeam).tint(Theme.lime)
                   if asTeam {
@@ -155,7 +156,8 @@ struct CreateGameView: View {
       .venzeRoutes()
       .onAppear(perform: takeCourtFromMap)
       .onChange(of: app.organizeCourt) { takeCourtFromMap() }
-      .task { await loadCrew() }
+      .task { await loadCrew(); takeChallenge() }
+      .onChange(of: app.organizeChallenge) { takeChallenge() }
     }
   }
 
@@ -203,6 +205,13 @@ struct CreateGameView: View {
   /// "Organizar aquí" from a court on the map.
   private func takeCourtFromMap() {
     if let c = app.organizeCourt { court = (c.id, c.name); app.organizeCourt = nil }
+  }
+
+  /// "Retar a <team>" from a team's page.
+  private func takeChallenge() {
+    guard let id = app.organizeChallenge, crew?.isCaptain == true else { return }
+    app.organizeChallenge = nil
+    asTeam = true; challenge = id; teamOpen = true
   }
 
   private func loadCrew() async {

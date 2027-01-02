@@ -119,6 +119,12 @@ final class LiveTests: XCTestCase {
     let areaGames = try await api.games(country: me.profile.country, state: me.profile.state, district: me.profile.area)
     print("cerca:", areaCourts.count, "courts,", areaGames.count, "games in", me.profile.area ?? "-")
     print("major: invited", await api.majorInvited(me.id), "seasons", try await api.leagueSeasons().count)
+    if let c0 = areaCourts.first, let full = try await api.court(c0.id) {
+      print("court:", full.name, "verified", full.verified ?? false, "whatsapp", full.whatsApp != nil, "zone leaders", full.zoneId == nil ? -1 : await api.zoneLeaders(full.zoneId!).count)
+    }
+    if let top = try await api.rankingTeams(for: me, myCrew: nil, season: nil).rows.first, let cid = top.crewId, let cp = try await api.crewPage(cid) {
+      print("crew page:", cp.crew.name, "titles", cp.titles.count, "zones", cp.zones.map { "\($0.name) \($0.share)%" })
+    }
     let queue = try await api.reviewQueue()
     print("review queue:", queue.count)
     let fans = await api.fanTeams(["alianza-lima", "sel-peru"])

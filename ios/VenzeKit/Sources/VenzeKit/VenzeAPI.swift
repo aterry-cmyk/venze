@@ -229,9 +229,23 @@ public final class VenzeAPI: Sendable {
 
   public func court(_ id: UUID) async throws -> Court? {
     do {
-      let rows: [Court] = try await decode(client.from("courts").select("id,name,lat,lng,district,state,country,address,surface,lit,kind,price_hour").eq("id", value: id).limit(1))
+      let rows: [Court] = try await decode(client.from("courts").select("id,name,lat,lng,district,state,country,address,surface,lit,kind,price_hour,verified,contact,sizes,zone_id").eq("id", value: id).limit(1))
       return rows.first
     } catch { throw VenzeError.from(error) }
+  }
+
+  /// The three teams with the biggest share of a zone.
+  public func zoneLeaders(_ zone: UUID) async -> [ZoneLeader] {
+    struct Z: Decodable { let share: Double?; let crew_id: UUID? }
+    struct C: Decodable { let id: UUID; let name: String; let tag: String? }
+    let z: [Z] = (try? await decode(client.from("zone_control").select("share,crew_id").eq("zone_id", value: zone).order("share", ascending: false).limit(3))) ?? []
+    let ids = z.compactMap(\.crew_id)
+    guard !ids.isEmpty else { return [] }
+    let crews: [C] = (try? await decode(client.from("crews").select("id,name,tag").in("id", values: ids.map { $0.uuidString.lowercased() }))) ?? []
+    return z.compactMap { row in
+      guard let id = row.crew_id, let c = crews.first(where: { $0.id == id }) else { return nil }
+      return ZoneLeader(id: id, name: c.name, tag: c.tag, share: Int((row.share ?? 0).rounded()))
+    }
   }
 
   /// Upcoming open games at one court.

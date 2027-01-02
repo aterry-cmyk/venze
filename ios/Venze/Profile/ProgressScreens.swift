@@ -17,7 +17,7 @@ struct RankingScreen: View {
   @State private var loading = true
   @State private var error: String?
 
-  private struct Row: Identifiable { let id: String; let name: String; let sub: String; let score: Int; let avatar: AvatarConfig?; let handle: String?; let mine: Bool }
+  private struct Row: Identifiable { let id: String; let name: String; let sub: String; let score: Int; let avatar: AvatarConfig?; let handle: String?; let mine: Bool; var crew: UUID? = nil }
 
   var body: some View {
     ScrollView {
@@ -81,7 +81,7 @@ struct RankingScreen: View {
     if tab == 0 {
       return players.map { Row(id: $0.id.uuidString, name: $0.name, sub: "@\($0.handle)", score: $0.points, avatar: $0.avatar, handle: $0.handle, mine: $0.userId == app.me?.id) }
     }
-    return others.map { Row(id: $0.id, name: $0.name, sub: t("\($0.players) jugadores"), score: $0.score, avatar: nil, handle: nil, mine: $0.mine) }
+    return others.map { Row(id: $0.id, name: $0.name, sub: t("\($0.players) jugadores"), score: $0.score, avatar: nil, handle: nil, mine: $0.mine, crew: $0.crewId) }
   }
 
   private var mineLabel: String? {
@@ -135,7 +135,9 @@ struct RankingScreen: View {
   }
 
   @ViewBuilder private func who<C: View>(_ r: Row, @ViewBuilder _ c: () -> C) -> some View {
-    if let h = r.handle { NavigationLink { PlayerView(handle: h) } label: { c() }.buttonStyle(.plain) } else { c() }
+    if let h = r.handle { NavigationLink { PlayerView(handle: h) } label: { c() }.buttonStyle(.plain) }
+    else if let crew = r.crew { NavigationLink { CrewScreen(id: crew) } label: { c() }.buttonStyle(.plain) }
+    else { c() }
   }
 
   private func load() async {

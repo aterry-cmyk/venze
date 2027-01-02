@@ -16,7 +16,7 @@ Status: ☐ to do · ◐ built, not yet checked in the simulator · ☑ done and
 - ◐ Major League page (/league) and its invitation (/league/invite)
 - ◐ The level-up page (/levelup) and the level-up celebration (shield, rays, the level counting up) when a level-up notice is unread
 - ◐ Cerca (/nearby): courts (paid/free), games and events in an area, in tabs
-- ☐ A court's own page (/courts/[id]); another team's page (/crews/[id])
+- ◐ A court's own page (/courts/[id]): tags, price, sizes, booking by WhatsApp, games, zone leaders; another team's page (/crews/[id]): record, titles, zones, players, challenge or ask to join
 - ◐ First run like the website: the tutorial before setup (/tutorial)
 - ☐ Phone verification and Apple/Google/Facebook sign-in (only email sign-in is switched on in Supabase today)
   when they're switched on in Supabase (today only email is on, so the website doesn't ask for them either)

@@ -82,11 +82,41 @@ public struct Court: Decodable, Sendable, Identifiable, Equatable, Hashable {
   public let lit: Bool?
   public let kind: String?
   public let priceHour: Double?
+  public var verified: Bool? = nil
+  public var contact: String? = nil
+  public var sizes: [String]? = nil
+  public var zoneId: UUID? = nil
 
   enum CodingKeys: String, CodingKey {
-    case id, name, lat, lng, district, state, country, address, surface, lit, kind
-    case priceHour = "price_hour"
+    case id, name, lat, lng, district, state, country, address, surface, lit, kind, verified, contact, sizes
+    case priceHour = "price_hour", zoneId = "zone_id"
   }
+
+  /// A Peruvian WhatsApp number from the court's contact, or nil (lib/share.ts waNumber).
+  public var whatsApp: String? {
+    let d = (contact ?? "").filter(\.isNumber)
+    if d.count == 9 && d.hasPrefix("9") { return "51" + d }
+    if d.count == 11 && d.hasPrefix("519") { return d }
+    return nil
+  }
+  /// Booking by WhatsApp with the request already written (Venze doesn't take the payment).
+  public func bookingURL(text: String) -> URL? {
+    guard let n = whatsApp, let q = text.addingPercentEncoding(withAllowedCharacters: .alphanumerics) else { return nil }
+    return URL(string: "https://wa.me/\(n)?text=\(q)")
+  }
+  /// A phone link for any other contact with at least six digits.
+  public var phoneURL: URL? {
+    let d = (contact ?? "").filter(\.isNumber)
+    return d.count >= 6 ? URL(string: "tel:\(d)") : nil
+  }
+}
+
+/// A team's share of a zone (the zone_control view), for "Quién domina esta zona".
+public struct ZoneLeader: Sendable, Identifiable, Equatable {
+  public let id: UUID
+  public let name: String
+  public let tag: String?
+  public let share: Int
 }
 
 /// A court from `nearby_courts`: the court, how far it is, and how many games are coming up there.

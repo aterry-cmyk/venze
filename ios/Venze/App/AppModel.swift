@@ -13,6 +13,8 @@ final class AppModel {
   /// Sends the player to a tab from anywhere (e.g. "Organizar aquí" on a court opens Organizar).
   var tab: Tab = .play
   var organizeCourt: OrganizeCourt?
+  /// "Retar a <team>" from another team's page: Organizar opens as a team game against them.
+  var organizeChallenge: UUID?
   /// Set when the confirmation email's link opens the app, so the sign-up screen signs in by itself.
   var confirmedLink = false
   /// A tapped notification's screen, shown over the tabs (team and profile notices switch tab instead).
@@ -97,6 +99,11 @@ final class AppModel {
     case .profile: tab = .profile
     default: opened = link
     }
+  }
+
+  func challenge(_ crew: UUID) {
+    organizeChallenge = crew
+    tab = .organize
   }
 
   func organize(at court: UUID, name: String) {

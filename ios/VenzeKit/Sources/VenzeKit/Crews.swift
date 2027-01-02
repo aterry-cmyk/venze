@@ -253,3 +253,36 @@ extension VenzeAPI {
     } catch { throw VenzeError.from(error) }
   }
 }
+
+/// Another team's page (the website's /crews/[id]).
+public struct CrewPage: Sendable, Equatable {
+  public let crew: Crew
+  /// Set for teams made in an official event's draft; they have no player list and can't be challenged.
+  public let eventId: UUID?
+  public let titles: [Title]
+  public let zones: [Zone]
+  public struct Title: Sendable, Equatable, Identifiable { public let id: UUID; public let name: String; public let official: Bool }
+  public struct Zone: Sendable, Equatable, Identifiable { public let id: UUID; public let name: String; public let share: Int }
+}
+
+extension VenzeAPI {
+  public func crewPage(_ id: UUID) async throws -> CrewPage? {
+    struct C: Decodable { let id: UUID; let name: String; let tag: String; let area: String?; let open: Bool; let youth: Bool; let event_id: UUID? }
+    struct T: Decodable { let id: UUID; let name: String; let official: Bool? }
+    struct Z: Decodable { let zone_id: UUID?; let share: Double? }
+    struct N: Decodable { let id: UUID; let name: String }
+    do {
+      let rows: [C] = try await decode(client.from("crews").select("id,name,tag,area,open,youth,event_id").eq("id", value: id).limit(1))
+      guard let c = rows.first else { return nil }
+      async let tq: [T] = decode(client.from("tournaments").select("id,name,official").eq("winner_crew", value: id).eq("status", value: "finished")
+        .order("official", ascending: false).limit(12))
+      async let zq: [Z] = decode(client.from("zone_control").select("zone_id,share").eq("crew_id", value: id).order("share", ascending: false))
+      let titles = (try? await tq) ?? [], zs = (try? await zq) ?? []
+      let zoneIds = zs.compactMap(\.zone_id)
+      let names: [N] = zoneIds.isEmpty ? [] : ((try? await decode(client.from("zones").select("id,name").in("id", values: zoneIds.map(lower)))) ?? [])
+      return CrewPage(crew: Crew(id: c.id, name: c.name, tag: c.tag, area: c.area, open: c.open, youth: c.youth), eventId: c.event_id,
+                      titles: titles.map { .init(id: $0.id, name: $0.name, official: $0.official ?? false) },
+                      zones: zs.compactMap { z in z.zone_id.map { zid in .init(id: zid, name: names.first { $0.id == zid }?.name ?? tr("Zona"), share: Int((z.share ?? 0).rounded())) } })
+    } catch { throw VenzeError.from(error) }
+  }
+}
