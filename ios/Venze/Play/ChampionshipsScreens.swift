@@ -137,8 +137,10 @@ struct TournamentScreen: View {
     SectionTitle(text: t("Equipos · \(teams.count)/\(tt.size)"))
     LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
       ForEach(teams, id: \.self) { tm in
-        HStack { Pill(text: tm.tag, accent: true); Text(tm.name).font(.subheadline.weight(.semibold)).lineLimit(1); Spacer() }
-          .padding(10).background(Theme.s1, in: RoundedRectangle(cornerRadius: 12))
+        HStack { Pill(text: tm.tag, accent: true); Text(tm.name).font(.subheadline.weight(.semibold)).lineLimit(2).minimumScaleFactor(0.85); Spacer(minLength: 0) }
+          .padding(10).frame(maxHeight: .infinity)
+          .background(GlassFill(), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+          .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.edge))
       }
     }
     bracket(games)

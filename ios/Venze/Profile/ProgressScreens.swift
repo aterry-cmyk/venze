@@ -22,7 +22,7 @@ struct RankingScreen: View {
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 14) {
-        Text(t("Ranking")).font(.system(size: 34, weight: .heavy)).padding(.top, 4)
+        Text(t("Ranking").uppercased()).font(Theme.display(44)).padding(.top, 4).accessibilityAddTraits(.isHeader)
         Segmented(options: [(0, t("Jugadores")), (1, t("Clubes")), (2, app.me?.profile.country == "PE" ? t("Distritos") : t("Ciudades"))], selection: $tab)
         if let s = season {
           HStack(spacing: 8) {

@@ -52,19 +52,25 @@ struct FeedView: View {
         }
         VStack {
           // the website's feed tabs
-          HStack(spacing: 16) {
-            ForEach([(FeedTab.forYou, t("Para ti")), (.following, t("Siguiendo")), (.trending, t("Tendencias")), (.team, t("Equipo"))], id: \.0) { item in
-              let on = tab == item.0
-              Button { tab = item.0; Haptic.tap() } label: {
-                VStack(spacing: 4) {
-                  Text(item.1).font(.system(size: 15, weight: on ? .heavy : .semibold)).foregroundStyle(on ? .white : .white.opacity(0.65)).lineLimit(1)
-                  Capsule().fill(on ? Theme.lime : .clear).frame(width: 22, height: 3)
+          HStack(spacing: 10) {
+            // the tabs keep their full names and slide sideways when a language makes them longer
+            ScrollView(.horizontal, showsIndicators: false) {
+              HStack(spacing: 14) {
+                ForEach([(FeedTab.forYou, t("Para ti")), (.following, t("Siguiendo")), (.trending, t("Tendencias")), (.team, t("Equipo"))], id: \.0) { item in
+                  let on = tab == item.0
+                  Button { tab = item.0; Haptic.tap() } label: {
+                    VStack(spacing: 4) {
+                      Text(item.1).font(.system(size: 15, weight: on ? .heavy : .semibold)).foregroundStyle(on ? .white : .white.opacity(0.65))
+                        .lineLimit(1).fixedSize()
+                      Capsule().fill(on ? Theme.lime : .clear).frame(width: 22, height: 3)
+                    }
+                  }
+                  .buttonStyle(.plain)
+                  .accessibilityAddTraits(on ? .isSelected : [])
                 }
               }
-              .buttonStyle(.plain)
-              .accessibilityAddTraits(on ? .isSelected : [])
+              .padding(.vertical, 2)
             }
-            Spacer(minLength: 0)
             Button { searching = true } label: { Image(systemName: "magnifyingglass") }.buttonStyle(IconButton(size: 38)).accessibilityLabel(t("Buscar jugadores"))
             Button { newPost = true } label: {
               Image(systemName: "plus").font(.system(size: 17, weight: .bold)).foregroundStyle(Theme.onLime)
