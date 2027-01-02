@@ -142,3 +142,21 @@ extension VenzeAPI {
     } catch { throw VenzeError.from(error) }
   }
 }
+
+extension VenzeAPI {
+  /// Whether Venze has invited this player to Major (platinum_invites).
+  public func majorInvited(_ uid: UUID) async -> Bool {
+    struct R: Decodable { let user_id: UUID }
+    let rows: [R] = (try? await decode(client.from("platinum_invites").select("user_id").eq("user_id", value: uid).limit(1))) ?? []
+    return !rows.isEmpty
+  }
+  /// Accepts the Major invitation (rpc accept_platinum).
+  public func acceptMajor() async throws {
+    do { _ = try await client.rpc("accept_platinum").execute() } catch { throw VenzeError.from(error) }
+  }
+  /// Major League seasons (tournaments with mode "league"), newest first.
+  public func leagueSeasons() async throws -> [Tournament] {
+    do { return try await decode(client.from("tournaments").select(Self.tournamentSelect).eq("mode", value: "league").order("starts_on", ascending: false).limit(20)) }
+    catch { throw VenzeError.from(error) }
+  }
+}

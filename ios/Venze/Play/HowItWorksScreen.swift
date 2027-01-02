@@ -18,13 +18,29 @@ struct HowItWorksScreen: View {
     Slide(id: "tiers", kicker: t("05 · Sube de nivel"), title: t("SUMA Y SUBE."),
           body: t("+30 por jugar, hasta +50 si ganas, +30 si te votan MVP. De Rookie a Legend en 50 niveles; Major abre la Major League Venze en 2028. Cada nivel cambia el color de tu tarjeta."), icon: "chart.line.uptrend.xyaxis"),
   ]
+  /// Shown to a new player before their first setup, like the website's /tutorial; `done` carries on to the setup.
+  var first = false
+  var done: (() -> Void)?
   @State private var page = 0
   /// Counts as the "Mira cómo funciona Venze" first step, like the website's tour cookie.
   @AppStorage("venze.tourSeen") private var tourSeen = false
   @Environment(\.dismiss) private var dismiss
 
+  private func finish() {
+    tourSeen = true
+    if let done { done() } else { dismiss() }
+  }
+
   var body: some View {
     VStack(spacing: 20) {
+      if first {
+        HStack {
+          Image("Mark").resizable().scaledToFit().frame(width: 34)
+          Spacer()
+          Button(t("Saltar"), action: finish).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.muted)
+        }
+        .padding(.horizontal, 24).padding(.top, 8)
+      }
       TabView(selection: $page) {
         ForEach(Array(Self.slides.enumerated()), id: \.element.id) { i, s in
           VStack(alignment: .leading, spacing: 16) {
@@ -40,13 +56,18 @@ struct HowItWorksScreen: View {
       }
       .tabViewStyle(.page(indexDisplayMode: .always))
       Button(page == Self.slides.count - 1 ? t("¡A jugar!") : t("Siguiente")) {
-        if page < Self.slides.count - 1 { withAnimation { page += 1 } } else { dismiss() }
+        if page < Self.slides.count - 1 { withAnimation { page += 1 } } else { finish() }
         Haptic.tap()
       }
       .buttonStyle(PrimaryButton()).padding(.horizontal, 24).padding(.bottom, 16)
     }
+    .background {
+      // the website's tour sits on the tunnel plate
+      Image("PlateTunnel").resizable().scaledToFill().opacity(0.35).ignoresSafeArea()
+        .overlay(LinearGradient(colors: [Theme.bg.opacity(0.2), Theme.bg], startPoint: .top, endPoint: .bottom).ignoresSafeArea())
+    }
     .venzeScreen()
-    .navigationTitle(t("Cómo funciona")).navigationBarTitleDisplayMode(.inline)
-    .onAppear { tourSeen = true }
+    .navigationTitle(first ? "" : t("Cómo funciona")).navigationBarTitleDisplayMode(.inline)
+    .onAppear { if !first { tourSeen = true } }
   }
 }

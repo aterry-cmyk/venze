@@ -170,10 +170,12 @@ public struct DraftPosition: Sendable, Identifiable, Hashable {
 extension VenzeAPI {
   private func tid(_ t: UUID) -> String { t.uuidString.lowercased() }
 
+  static let tournamentSelect = "id,name,mode,format,size,status,starts_on,official,prize,kickoff_at,slug,entry,created_by,roster_min,roster_max,min_age,tournament_entries(count),courts(name)"
+
   public func tournaments() async throws -> [Tournament] {
     do {
       return try await decode(client.from("tournaments")
-        .select("id,name,mode,format,size,status,starts_on,official,prize,kickoff_at,slug,entry,created_by,roster_min,roster_max,min_age,tournament_entries(count),courts(name)")
+        .select(Self.tournamentSelect)
         .neq("mode", value: "league").order("official", ascending: false).order("created_at", ascending: false).limit(40))
     } catch { throw VenzeError.from(error) }
   }

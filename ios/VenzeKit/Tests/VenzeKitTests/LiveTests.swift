@@ -118,6 +118,7 @@ final class LiveTests: XCTestCase {
     let areaCourts = try await api.courts(country: me.profile.country, state: me.profile.state, district: me.profile.area, kind: nil)
     let areaGames = try await api.games(country: me.profile.country, state: me.profile.state, district: me.profile.area)
     print("cerca:", areaCourts.count, "courts,", areaGames.count, "games in", me.profile.area ?? "-")
+    print("major: invited", await api.majorInvited(me.id), "seasons", try await api.leagueSeasons().count)
     let queue = try await api.reviewQueue()
     print("review queue:", queue.count)
     let fans = await api.fanTeams(["alianza-lima", "sel-peru"])

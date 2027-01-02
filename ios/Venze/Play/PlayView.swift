@@ -64,7 +64,7 @@ struct PlayView: View {
           NavigationLink { RankingScreen() } label: { Tile(title: t("Ranking"), sub: t("Los que más suman en Venze"), prop: "Trophy", height: 120) }.buttonStyle(.plain)
           HStack(spacing: 12) {
             NavigationLink { ChallengesScreen() } label: { Tile(title: t("Retos"), sub: t("Grábalo · sube de nivel"), prop: "Ball", height: 140) }.buttonStyle(.plain)
-            NavigationLink { ProgressScreen() } label: {
+            NavigationLink { MajorLeagueScreen() } label: {
               Tile(title: t("Major League"), sub: app.me?.stats.platinum == true ? t("Tu temporada") : t("Solo Major · 2028"), prop: nil, height: 140, locked: app.me?.stats.platinum != true)
             }.buttonStyle(.plain)
           }

@@ -13,9 +13,12 @@ Status: ☐ to do · ◐ built, not yet checked in the simulator · ☑ done and
 - ◐ Revisar retos: the review queue for verified players and level 21+ (approve or reject goal videos)
 - ◐ Ranking: Clubes and Distritos tabs
 - ◐ Tu camino: "Cómo sumas" points table and the Major card (the website's /path)
-- ☐ Major League page (/league) and its invitation (/league/invite), the level-up page (/levelup)
-- ☐ Cerca (/nearby): games, courts and events near you in tabs; a court's own page (/courts/[id]); another team's page (/crews/[id])
-- ☐ First run like the website: the tutorial before setup (/tutorial); phone verification and Apple/Google/Facebook sign-in
+- ◐ Major League page (/league) and its invitation (/league/invite)
+- ☐ The level-up page (/levelup)
+- ◐ Cerca (/nearby): courts (paid/free), games and events in an area, in tabs
+- ☐ A court's own page (/courts/[id]); another team's page (/crews/[id])
+- ◐ First run like the website: the tutorial before setup (/tutorial)
+- ☐ Phone verification and Apple/Google/Facebook sign-in (only email sign-in is switched on in Supabase today)
   when they're switched on in Supabase (today only email is on, so the website doesn't ask for them either)
 - ☐ Links that open the app: team invite (/join/[code]), friend invite (/i/[handle]), games (/games/[id]), events (/e/[slug])
   as universal links (needs the website to publish apple-app-site-association)

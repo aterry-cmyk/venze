@@ -40,6 +40,7 @@ struct VenzeApp: App {
 
 struct RootView: View {
   @Environment(AppModel.self) private var app
+  @AppStorage("venze.tourSeen") private var tourSeen = false
 
   var body: some View {
     ZStack {
@@ -47,7 +48,9 @@ struct RootView: View {
       switch app.phase {
       case .loading: Splash()
       case .signedOut: WelcomeView()
-      case .needsSetup: SetupFlow()
+      case .needsSetup:
+        // like the website: a new player sees how Venze works first, then sets up their profile
+        if tourSeen { SetupFlow().transition(.opacity) } else { HowItWorksScreen(first: true) { withAnimation { tourSeen = true } }.transition(.opacity) }
       case .ready: MainTabs()
       }
     }
