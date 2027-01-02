@@ -6,6 +6,21 @@ would use it. Only outside links stay outside: email confirmation links, and the
 
 Status: ☐ to do · ◐ built, not yet checked in the simulator · ☑ done and checked in the simulator
 
+## Website features the app still lacks (found comparing every website page, Jan 2)
+- ☐ Perfil: performance chart (points per week), best videos, fan badges (club, national team), your team row, quick
+  actions (Subir un gol, Subir video, Retos, Ranking), the "Gana $10" invite reward (first 1v1 + 10 verified friends,
+  claim the prize), scouting request after 50 games, player card with recent form (Estadísticas tab)
+- ☐ Revisar retos: the review queue for verified players and level 21+ (approve or reject goal videos)
+- ☐ Ranking: Clubes and Distritos tabs
+- ☐ Tu camino: "Cómo sumas" points table and the Major card (the website's /path)
+- ☐ Major League page (/league) and its invitation (/league/invite), the level-up page (/levelup)
+- ☐ Cerca (/nearby): games, courts and events near you in tabs; a court's own page (/courts/[id]); another team's page (/crews/[id])
+- ☐ First run like the website: the tutorial before setup (/tutorial); phone verification and Apple/Google/Facebook sign-in
+  when they're switched on in Supabase (today only email is on, so the website doesn't ask for them either)
+- ☐ Links that open the app: team invite (/join/[code]), friend invite (/i/[handle]), games (/games/[id]), events (/e/[slug])
+  as universal links (needs the website to publish apple-app-site-association)
+- ☐ Merch link in the profile (when MERCH_URL is set)
+
 ## Simulator check so far (cloud build, test account, English/Spanish/Portuguese)
 Opened and showing real data, nothing crashing: launch, Partidos (with the notifications card), Feed, courts map,
 Organizar, Perfil (trophies), Equipo, tournaments list and a tournament page, leaderboard, notices, progress,
