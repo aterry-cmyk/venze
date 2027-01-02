@@ -370,7 +370,10 @@ struct ProfileView: View {
 
 /// "1,2k" like the website's compact numbers.
 func compact(_ n: Int) -> String {
-  n >= 1_000_000 ? String(format: "%.1fM", Double(n) / 1_000_000) : n >= 10_000 ? "\(n / 1000)k" : n >= 1000 ? String(format: "%.1fk", Double(n) / 1000) : "\(n)"
+  if n >= 1_000_000 { return String(format: "%.1fM", Double(n) / 1_000_000) }
+  if n >= 10_000 { return String(n / 1000) + "k" }
+  if n >= 1000 { return String(format: "%.1fk", Double(n) / 1000) }
+  return String(n)
 }
 
 /// "Tu rendimiento": points per week as a glowing line, with the change against the weeks before.
@@ -381,33 +384,58 @@ struct Performance: View {
   var body: some View {
     Card {
       VStack(alignment: .leading, spacing: 10) {
-        HStack {
-          Text(t("Tu rendimiento")).font(.system(size: 16, weight: .bold))
-          Spacer()
-          if let c = change {
-            Label("\(c > 0 ? "+" : "")\(c)%", systemImage: c >= 0 ? "arrow.up" : "arrow.down").font(.system(size: 22, weight: .heavy)).foregroundStyle(c >= 0 ? Theme.lime : Theme.bad)
-          } else if recent > 0 {
-            Label("+\(recent) \(t("pts"))", systemImage: "arrow.up").font(.system(size: 22, weight: .heavy)).foregroundStyle(Theme.lime)
-          }
-        }
-        Canvas { ctx, size in
-          guard per.count > 1 else { return }
-          let mx = CGFloat(max(per.max() ?? 1, 1)), pad: CGFloat = 8
-          let pts = per.enumerated().map { i, v in CGPoint(x: pad + CGFloat(i) * (size.width - pad * 2) / CGFloat(per.count - 1), y: size.height - pad - CGFloat(v) / mx * (size.height - pad * 2)) }
-          var line = Path(); line.addLines(pts)
-          var area = line; area.addLine(to: CGPoint(x: pts.last!.x, y: size.height)); area.addLine(to: CGPoint(x: pts[0].x, y: size.height)); area.closeSubpath()
-          ctx.fill(area, with: .linearGradient(Gradient(colors: [Theme.lime.opacity(0.28), Theme.lime.opacity(0)]), startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height)))
-          var glow = ctx; glow.addFilter(.shadow(color: Theme.lime.opacity(0.8), radius: 6))
-          glow.stroke(line, with: .color(Theme.lime), style: StrokeStyle(lineWidth: 2.4, lineCap: .round, lineJoin: .round))
-          for (i, p) in pts.enumerated() {
-            let r: CGFloat = i == pts.count - 1 ? 4.5 : 2.5
-            ctx.fill(Path(ellipseIn: CGRect(x: p.x - r, y: p.y - r, width: r * 2, height: r * 2)), with: .color(Theme.lime))
-          }
-        }
-        .frame(height: 96)
-        .accessibilityLabel(t("Puntos por semana, últimas 8 semanas"))
+        header
+        Canvas { ctx, size in Self.draw(per, in: &ctx, size: size) }
+          .frame(height: 96)
+          .accessibilityLabel(t("Puntos por semana, últimas 8 semanas"))
         Text(recent > 0 ? t("Puntos por semana, últimas 8 semanas") : t("Juega y sube videos para ver tu rendimiento aquí.")).font(.caption).foregroundStyle(Theme.muted)
       }
+    }
+  }
+
+  private var header: some View {
+    HStack {
+      Text(t("Tu rendimiento")).font(.system(size: 16, weight: .bold))
+      Spacer()
+      if let c = change {
+        let up = c >= 0
+        let label: String = (c > 0 ? "+" : "") + String(c) + "%"
+        Label(label, systemImage: up ? "arrow.up" : "arrow.down").font(.system(size: 22, weight: .heavy)).foregroundStyle(up ? Theme.lime : Theme.bad)
+      } else if recent > 0 {
+        let label: String = "+" + String(recent) + " " + t("pts")
+        Label(label, systemImage: "arrow.up").font(.system(size: 22, weight: .heavy)).foregroundStyle(Theme.lime)
+      }
+    }
+  }
+
+  /// The points as a glowing line with a soft fill under it and a dot per week (the last one bigger).
+  private static func draw(_ per: [Int], in ctx: inout GraphicsContext, size: CGSize) {
+    guard per.count > 1 else { return }
+    let top: Int = max(per.max() ?? 1, 1)
+    let mx = CGFloat(top)
+    let pad: CGFloat = 8
+    let stepX: CGFloat = (size.width - pad * 2) / CGFloat(per.count - 1)
+    let spanY: CGFloat = size.height - pad * 2
+    var pts: [CGPoint] = []
+    for (i, v) in per.enumerated() {
+      let x: CGFloat = pad + CGFloat(i) * stepX
+      let y: CGFloat = size.height - pad - CGFloat(v) / mx * spanY
+      pts.append(CGPoint(x: x, y: y))
+    }
+    var line = Path()
+    line.addLines(pts)
+    var area = line
+    area.addLine(to: CGPoint(x: pts[pts.count - 1].x, y: size.height))
+    area.addLine(to: CGPoint(x: pts[0].x, y: size.height))
+    area.closeSubpath()
+    let fade = Gradient(colors: [Theme.lime.opacity(0.28), Theme.lime.opacity(0)])
+    ctx.fill(area, with: .linearGradient(fade, startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height)))
+    var glow = ctx
+    glow.addFilter(.shadow(color: Theme.lime.opacity(0.8), radius: 6))
+    glow.stroke(line, with: .color(Theme.lime), style: StrokeStyle(lineWidth: 2.4, lineCap: .round, lineJoin: .round))
+    for (i, p) in pts.enumerated() {
+      let r: CGFloat = i == pts.count - 1 ? 4.5 : 2.5
+      ctx.fill(Path(ellipseIn: CGRect(x: p.x - r, y: p.y - r, width: r * 2, height: r * 2)), with: .color(Theme.lime))
     }
   }
 }
