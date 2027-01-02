@@ -26,7 +26,7 @@ struct PlayView: View {
           HeroCarousel(slides: slides) { openTarget($0) }
           PushNudge()
 
-          SectionTitle(text: t("Próximos partidos"), action: t("Ver todos")) { path.append(.map) }
+          SectionTitle(text: t("Próximos partidos"), action: t("Ver todos")) { path.append(.nearby) }
           if loading && open.isEmpty {
             ForEach(0..<2, id: \.self) { _ in RoundedRectangle(cornerRadius: 18).fill(Theme.s1).frame(height: 124).redacted(reason: .placeholder) }
           } else if open.isEmpty {
@@ -436,6 +436,7 @@ enum Route: Hashable {
   case map
   case game(UUID)
   case howItWorks
+  case nearby
 }
 
 /// A game in a list: when, where, how many are in, and the share of the court.
@@ -487,6 +488,7 @@ struct VenzeRoutes: ViewModifier {
       case .map: CourtsMapView()
       case .game(let id): GameView(id: id)
       case .howItWorks: HowItWorksScreen()
+      case .nearby: NearbyScreen(tab: .games)
       }
     }
   }

@@ -1,6 +1,12 @@
 // Texts only the iPhone app shows (ios/). Keys are the exact Spanish text; {a}, {b}… are values, in order.
 // The app reads these through ios/VenzeKit/Sources/VenzeKit/Resources/i18n.json (npm run ios:i18n).
 export const APP: Record<string, string> = {
+  "{a}/hora": "{a}/hora",
+  "por confirmar": "a confirmar",
+  "No hay eventos oficiales ahora. Te avisamos cuando abra el próximo.": "Não há eventos oficiais agora. Avisamos quando abrir o próximo.",
+  "Dónde": "Onde",
+  "CERCA": "PERTO",
+  "Aún no hay canchas aquí. ¿Conoces una? Agrégala.": "Ainda não há quadras aqui. Conhece uma? Adicione.",
   "Ponle un nombre a la cancha (3 a 50 letras).": "Dê um nome à quadra (3 a 50 letras).",
   "No se pudo agregar la cancha.": "Não foi possível adicionar a quadra.",
   "Mueve el mapa hasta que el pin quede sobre la cancha.": "Mova o mapa até o pin ficar sobre a quadra.",

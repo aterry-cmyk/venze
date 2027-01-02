@@ -100,6 +100,10 @@ public struct NearbyCourt: Decodable, Sendable, Identifiable, Equatable, Hashabl
   public let distanceM: Double
   public let upcoming: Int
 
+  public init(id: UUID, name: String, lat: Double, lng: Double, surface: String, lit: Bool, distanceM: Double, upcoming: Int) {
+    self.id = id; self.name = name; self.lat = lat; self.lng = lng; self.surface = surface; self.lit = lit; self.distanceM = distanceM; self.upcoming = upcoming
+  }
+
   enum CodingKeys: String, CodingKey {
     case id, name, lat, lng, surface, lit, upcoming
     case distanceM = "distance_m"

@@ -209,9 +209,13 @@ extension VenzeAPI {
       let crews: [C] = try await decode(client.from("crews").select("id,name,tag,crew_members(user_id)").eq("country", value: me.profile.country)
         .is("event_id", value: nil).eq("youth", value: false).limit(500))
       let pts = await points(of: Array(Set(crews.flatMap { $0.crew_members.map(\.user_id) })), season: season)
-      let rows = crews.map { c in RankEntry(id: c.id.uuidString, name: c.name, players: c.crew_members.count,
-                                            score: c.crew_members.reduce(0) { $0 + (pts[$1.user_id] ?? 0) }, mine: c.id == myCrew, crewId: c.id) }
-        .sorted { $0.score > $1.score }
+      var rows: [RankEntry] = []
+      for c in crews {
+        var score = 0
+        for m in c.crew_members { score += pts[m.user_id] ?? 0 }
+        rows.append(RankEntry(id: c.id.uuidString, name: c.name, players: c.crew_members.count, score: score, mine: c.id == myCrew, crewId: c.id))
+      }
+      rows.sort { $0.score > $1.score }
       let at = rows.firstIndex { $0.mine }
       return (Array(rows.prefix(50)), at.map { $0 + 1 }, at.map { rows[$0].score } ?? 0)
     } catch { throw VenzeError.from(error) }
@@ -231,12 +235,20 @@ extension VenzeAPI {
         data = try await decode(client.from("player_stats").select("points,profiles!inner(area,state,country)").eq("profiles.country", value: cc).gt("points", value: 0).limit(5000))
       }
       var sum: [String: (score: Int, n: Int)] = [:]
-      for r in data { guard let a = r.profiles?.area, let s = r.profiles?.state else { continue }; let k = "\(s)|\(a)"; let x = sum[k] ?? (0, 0); sum[k] = (x.score + r.points, x.n + 1) }
+      for r in data {
+        guard let a = r.profiles?.area, let st = r.profiles?.state else { continue }
+        let k = st + "|" + a
+        let x = sum[k] ?? (score: 0, n: 0)
+        sum[k] = (score: x.score + r.points, n: x.n + 1)
+      }
       let myKey = "\(me.profile.state ?? "")|\(me.profile.area ?? "")"
-      let rows = sum.map { k, x -> RankEntry in
+      var rows: [RankEntry] = []
+      for (k, x) in sum {
         let parts = k.split(separator: "|", maxSplits: 1).map(String.init)
-        return RankEntry(id: k, name: cc == "PE" ? parts[1] : "\(parts[1]), \(parts[0])", players: x.n, score: x.score, mine: k == myKey, crewId: nil)
-      }.sorted { $0.score > $1.score || ($0.score == $1.score && $0.name < $1.name) }
+        let name: String = cc == "PE" ? parts[1] : parts[1] + ", " + parts[0]
+        rows.append(RankEntry(id: k, name: name, players: x.n, score: x.score, mine: k == myKey, crewId: nil))
+      }
+      rows.sort { a, b in a.score != b.score ? a.score > b.score : a.name < b.name }
       let at = rows.firstIndex { $0.mine }
       return (Array(rows.prefix(50)), at.map { $0 + 1 }, at.map { rows[$0].score } ?? 0)
     } catch { throw VenzeError.from(error) }

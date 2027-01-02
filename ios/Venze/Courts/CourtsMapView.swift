@@ -134,6 +134,8 @@ private struct CourtCard: View {
 /// A court: what it is, the games coming up there, directions, and organizing a game there.
 struct CourtSheet: View {
   let court: NearbyCourt
+  /// Off when the court was opened from a list by area, where the distance isn't known.
+  var showDistance = true
   @Environment(AppModel.self) private var app
   @Environment(\.dismiss) private var dismiss
   @State private var games: [Game] = []
@@ -147,7 +149,7 @@ struct CourtSheet: View {
           HStack(spacing: 6) {
             Pill(text: Surface.name(court.surface))
             if court.lit { Pill(text: t("Con luz")) }
-            Pill(text: Distance.text(meters: court.distanceM))
+            if showDistance { Pill(text: Distance.text(meters: court.distanceM)) }
             if full?.kind == "paid" { Pill(text: t("Pagada")) }
           }
           if let a = full?.address ?? full?.district { Text(a).foregroundStyle(Theme.muted) }
