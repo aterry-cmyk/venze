@@ -46,7 +46,6 @@ struct GameView: View {
     }
     .refreshable { await load() }
     .venzeScreen()
-    .navigationTitle(game.map { Mode.name($0.mode) } ?? t("Partido"))
     .navigationBarTitleDisplayMode(.inline)
     .toolbar {
       if let g = game {
@@ -78,28 +77,77 @@ struct GameView: View {
 
   // MARK: Sections
 
+  /// The website's game header: the format as a big title with the status, then a scoreboard card with both sides,
+  /// the score (or VS before the result), when, how long, where, and what it costs.
   private func hero(_ g: Game) -> some View {
-    VStack(alignment: .leading, spacing: 6) {
-      HStack {
-        Text(region.dayLabel(g.startsAt).uppercased()).font(.caption.weight(.bold)).tracking(1.4).foregroundStyle(Theme.lime)
+    let decided = !g.isTraining && ["confirmed", "played"].contains(g.status)
+    let score = g.homeScore.flatMap { h in g.awayScore.map { (h, $0) } }
+    return VStack(alignment: .leading, spacing: 14) {
+      HStack(alignment: .firstTextBaseline) {
+        Text(Mode.name(g.mode).uppercased()).font(Theme.display(44)).accessibilityAddTraits(.isHeader)
         Spacer()
         Pill(text: g.voting() && g.status != "confirmed" ? t("Votando") : g.statusLabel, accent: g.status == "scheduled")
       }
-      Text(region.when(g.startsAt).components(separatedBy: " · ").last ?? "").font(Theme.display(54, italic: false))
-      Text(g.courts?.name ?? t("Cancha")).font(.title3.weight(.semibold))
-      if let d = g.courts?.district { Text(d).font(.subheadline).foregroundStyle(Theme.muted) }
-      if !g.isTraining, ["confirmed", "played"].contains(g.status) {
-        let score = g.homeScore.flatMap { h in g.awayScore.map { "\(h)–\($0)" } }
-        Card {
-          VStack(alignment: .leading, spacing: 4) {
-            Text(score ?? (g.result == "draw" ? t("EMPATE") : g.result == "home" ? t("GANA \(g.homeName)") : g.result == "away" ? t("GANA \(g.awayName)") : t("SIN GANADOR")))
-              .font(Theme.display(34, italic: false)).foregroundStyle(Theme.lime)
-            if g.status == "played" { Text(t("No hubo mayoría en la votación: el partido cuenta, sin ganador.")).font(.caption).foregroundStyle(Theme.muted) }
-            if let e = extras?.earned, e != 0 { Text(t("Ganaste \(e) puntos en este partido.")).font(.subheadline.weight(.semibold)) }
+      Card(padding: 18, tier: true) {
+        VStack(spacing: 14) {
+          if g.isTraining {
+            Text(t("Entrenamiento").uppercased()).font(Theme.display(34)).frame(maxWidth: .infinity)
+          } else {
+            HStack(alignment: .center, spacing: 8) {
+              side(g.home, g.homeName, lead: true)
+              Group {
+                if decided, let (h, a) = score {
+                  Text("\(h)–\(a)").font(.system(size: 64, weight: .black).width(.condensed)).italic().foregroundStyle(Theme.lime)
+                    .shadow(color: Theme.lime.opacity(0.5), radius: 14).minimumScaleFactor(0.5).lineLimit(1)
+                } else if decided {
+                  Text(g.result == "draw" ? t("EMPATE") : g.status == "played" ? t("SIN GANADOR") : t("FINAL")).font(Theme.display(26)).foregroundStyle(Theme.lime)
+                } else {
+                  Text(verbatim: "VS").font(Theme.display(40)).foregroundStyle(Theme.muted)
+                }
+              }
+              .frame(minWidth: 110)
+              side(g.away, g.awayName, lead: false)
+            }
           }
+          if decided, score == nil, g.result == "home" || g.result == "away" {
+            Text(g.result == "home" ? t("GANA \(g.homeName)") : t("GANA \(g.awayName)")).font(Theme.display(22)).foregroundStyle(Theme.lime)
+          }
+          HStack(spacing: 6) {
+            Image(systemName: "clock")
+            Text("\(region.when(g.startsAt)) · \(g.durationMin) min")
+            if let c = g.courts {
+              Text("·")
+              Button { directions(c) } label: { Label(c.name, systemImage: "mappin").underline() }.buttonStyle(.plain)
+            }
+          }
+          .font(.system(size: 13)).foregroundStyle(Theme.muted).lineLimit(2).multilineTextAlignment(.center)
+          if let total = g.costTotal, total > 0 {
+            let all = region.money(total) ?? ""
+            let each = region.money(g.perPlayer) ?? ""
+            (Text(t("Cancha \(all)")) + Text(" · ") + Text(t("\(each) c/u")).foregroundColor(Theme.lime))
+              .font(.system(size: 15, weight: .bold))
+          } else {
+            Text(t("Gratis")).font(.system(size: 15, weight: .bold)).foregroundStyle(Theme.lime)
+          }
+          if g.status == "played" { Text(t("No hubo mayoría en la votación: el partido cuenta, sin ganador.")).font(.caption).foregroundStyle(Theme.muted).multilineTextAlignment(.center) }
+          if let e = extras?.earned, e != 0 { Text(t("Ganaste \(e) puntos en este partido.")).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.lime) }
         }
+        .frame(maxWidth: .infinity)
       }
     }
+  }
+
+  /// One side of the scoreboard: its crest (the team's tag, or its initial) and name; the home side is lime.
+  private func side(_ crew: Game.CrewRef?, _ name: String, lead: Bool) -> some View {
+    VStack(spacing: 8) {
+      Text(crew?.tag ?? String(name.split(separator: " ").last?.prefix(1) ?? "?").uppercased())
+        .font(Theme.display(22, italic: false)).foregroundStyle(lead ? Theme.onLime : Theme.text)
+        .frame(width: 62, height: 62)
+        .background(lead ? AnyShapeStyle(Theme.lime) : AnyShapeStyle(Theme.s2), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .shadow(color: lead ? Theme.lime.opacity(0.45) : .clear, radius: 10)
+      Text(name).font(.system(size: 13, weight: .bold)).lineLimit(1).truncationMode(.tail)
+    }
+    .frame(maxWidth: .infinity)
   }
 
   @ViewBuilder private func actions(_ g: Game) -> some View {
@@ -321,23 +369,27 @@ struct GameView: View {
   private func roster(_ title: String, _ players: [GamePlayer], _ g: Game) -> some View {
     VStack(alignment: .leading, spacing: 8) {
       SectionTitle(text: title)
-      if players.isEmpty { Text(t("Todavía nadie.")).font(.subheadline).foregroundStyle(Theme.muted) }
-      ForEach(players) { p in
-        NavigationLink { PlayerView(handle: p.profiles?.handle ?? "") } label: {
-          HStack(spacing: 12) {
-            AvatarCircle(url: nil, name: p.profiles?.displayName ?? "?", size: 38, avatar: p.profiles?.avatar)
-            VStack(alignment: .leading, spacing: 2) {
-              Text(p.profiles?.displayName ?? t("Jugador")).font(.subheadline.weight(.semibold))
-              Text("@\(p.profiles?.handle ?? "")").font(.caption).foregroundStyle(Theme.muted)
+      Card(padding: 0) {
+        VStack(spacing: 0) {
+          if players.isEmpty { Text(t("Todavía nadie.")).font(.subheadline).foregroundStyle(Theme.muted).padding(14).frame(maxWidth: .infinity, alignment: .leading) }
+          ForEach(players) { p in
+            NavigationLink { PlayerView(handle: p.profiles?.handle ?? "") } label: {
+              HStack(spacing: 12) {
+                AvatarCircle(url: nil, name: p.profiles?.displayName ?? "?", size: 38, avatar: p.profiles?.avatar)
+                (Text(p.profiles?.displayName ?? t("Jugador")).font(.system(size: 15, weight: .bold)).foregroundColor(Theme.text)
+                 + Text(p.userId == g.inCharge ? " · " + t("lleva el partido") : "").font(.caption).foregroundColor(Theme.muted))
+                  .lineLimit(1)
+                Spacer()
+                if p.captain == true { Pill(text: t("Capitán")) }
+                if p.paid == true { Image(systemName: "banknote.fill").foregroundStyle(Theme.good).accessibilityLabel(t("Pagó")) }
+                if p.checkedInAt != nil { Image(systemName: "checkmark").font(.system(size: 14, weight: .bold)).foregroundStyle(Theme.lime).accessibilityLabel(t("Check-in listo")) }
+              }
+              .padding(.horizontal, 14).padding(.vertical, 11)
             }
-            Spacer()
-            if p.captain == true { Pill(text: t("Capitán")) }
-            if p.userId == g.inCharge { Pill(text: t("Lo lleva")) }
-            if p.paid == true { Image(systemName: "banknote.fill").foregroundStyle(Theme.good) }
-            if p.checkedInAt != nil { Image(systemName: "checkmark.seal.fill").foregroundStyle(Theme.good) }
+            .buttonStyle(.plain)
+            if p.id != players.last?.id { Divider().overlay(Theme.edge) }
           }
         }
-        .buttonStyle(.plain)
       }
     }
   }
